@@ -49,7 +49,7 @@ func _draw() -> void:
 	var c := size * 0.5 + Vector2(sin(denied_flash * 40.0) * denied_flash * 4.0, 0)
 	var scale := 1.0 - pressed_flash * 0.1 + _ready_flash * 0.08
 	r *= scale
-	draw_circle(c + Vector2(0, 5), r, Color(UiKit.INK, 0.9))
+	draw_circle(c + Vector2(0, 3), r, Color(UiKit.INK, 0.9))
 	var ready := fraction >= 0.999
 	draw_circle(c, r, UiKit.INK)
 	if ready:
@@ -69,8 +69,10 @@ func _draw() -> void:
 	if _ready_flash > 0.0:
 		draw_arc(c, r * (1.0 + (1.0 - _ready_flash) * 0.4), 0, TAU, 48, Color(tint, _ready_flash), 4.0, true)
 	if _icon != null:
-		var s := r * 1.05
-		draw_texture_rect(_icon, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 1.0 if ready else 0.55))
+		var s := r * 0.87
+		draw_texture_rect(_icon, Rect2(c - Vector2(0, r * 0.18) - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 1.0 if ready else 0.55))
+	var title := "BIG JUMP" if power_id == "pogo" else power_id.to_upper()
+	draw_string(UiKit.font(600), c + Vector2(-r, r * 0.62), title, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 12, UiKit.INK if ready else UiKit.TEXT)
 	if key_text != "":
 		var font := UiKit.font(700)
 		var kp := c + Vector2(0, r * 0.98)

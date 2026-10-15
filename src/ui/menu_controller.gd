@@ -72,9 +72,9 @@ func _side_gradient() -> ShaderMaterial:
 	shader.code = """
 shader_type canvas_item;
 void fragment() {
-	float left = smoothstep(0.62, 0.0, UV.x) * 0.55;
-	float top = smoothstep(0.16, 0.0, UV.y) * 0.45;
-	COLOR = vec4(0.03, 0.05, 0.13, max(left, top));
+	float left = (1.0 - smoothstep(0.30, 0.68, UV.x)) * 0.65;
+	float top = (1.0 - smoothstep(0.0, 0.16, UV.y)) * 0.3;
+	COLOR = vec4(0.055, 0.04, 0.10, max(left, top));
 }
 """
 	var material = ShaderMaterial.new()
@@ -93,23 +93,22 @@ func _build_top_bar() -> void:
 	var row = UiKit.hbox(12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top.add_child(row)
-	_back = UiKit.button("", UiKit.PANEL_LIGHT, Vector2(60, 60), "back", 22)
+	_back = UiKit.button("", UiKit.PANEL, Vector2(52, 52), "back", 20)
+	_back.tooltip_text = "Go back"
 	_back.pressed.connect(func() -> void:
 		Sfx.play("back")
 		back())
 	row.add_child(_back)
-	_title = UiKit.title_label("", 40)
+	_title = UiKit.title_label("", 30)
+	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_title)
 	row.add_child(UiKit.spacer(0, 0, true))
-	_level = UiKit.chip("LV 1", UiKit.PANEL, "star", UiKit.CYAN, 22)
+	_level = UiKit.chip("LV 1", UiKit.PANEL, "star", UiKit.GREEN, 18)
 	row.add_child(_level)
-	_coins = UiKit.chip("0", UiKit.PANEL, "coin", UiKit.GOLD, 24)
+	_coins = UiKit.chip("0", UiKit.PANEL, "coin", UiKit.GOLD, 20)
 	row.add_child(_coins)
-	var add = UiKit.button("", UiKit.GREEN.darkened(0.15), Vector2(52, 52), "plus", 18)
-	add.tooltip_text = "Earn Bells by playing matches and missions"
-	add.pressed.connect(func() -> void: show_screen("missions"))
-	row.add_child(add)
-	_settings = UiKit.button("", UiKit.PANEL_LIGHT, Vector2(56, 56), "gear", 22)
+	_settings = UiKit.button("", UiKit.PANEL, Vector2(52, 52), "gear", 20)
+	_settings.tooltip_text = "Settings"
 	_settings.pressed.connect(func() -> void: show_screen("settings"))
 	row.add_child(_settings)
 
@@ -139,7 +138,7 @@ func show_screen(id: String, args := {}, remember := true) -> void:
 	screen.visible = true
 	screen.on_show(args)
 	var in_match: bool = g.match_state.phase in [g.MatchState.Phase.PLAYING, g.MatchState.Phase.PAUSED]
-	_shade.visible = not in_match and id != "results"
+	_shade.visible = not in_match
 	_top.visible = screen.top_bar and id not in ["pause", "standings"] and not (id == "settings" and in_match)
 	_back.visible = screen.can_go_back and id != "home"
 	_title.text = screen.title

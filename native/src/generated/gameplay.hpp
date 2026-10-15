@@ -1221,8 +1221,8 @@ public:
  static V c_Rules() { return lastbell::script("res://src/data/rules.gd"); }
  static V c_Powers() { return lastbell::script("res://src/data/powers.gd"); }
  static V c_Balance() { return lastbell::script("res://src/game/match_balance.gd"); }
- static V c_INK() { static V value = lastbell::builtin("Color", {V(0.16), V(0.12), V(0.31), V(0.9)}); return value; }
- static V c_INK_SOLID() { static V value = lastbell::builtin("Color", {V(0.13), V(0.09), V(0.26), V(0.96)}); return value; }
+ static V c_INK() { static V value = lastbell::builtin("Color", {V(0.15), V(0.12), V(0.27), V(0.94)}); return value; }
+ static V c_INK_SOLID() { static V value = lastbell::builtin("Color", {V(0.13), V(0.10), V(0.23), V(0.98)}); return value; }
  Variant m_build(Variant l_game);
  Variant m__ink_panel(Variant l_color, Variant l_accent, Variant l_radius, Variant l_padding);
  Variant m__place(Variant l_c);
@@ -1970,27 +1970,27 @@ public:
  static V& s__fonts() {static V *value=new V(lastbell::dictionary({}));return *value;}
  static V c_Icon() { return lastbell::script("res://src/ui/icon.gd"); }
  static V c_FONT_PATH() { static V value = V(String::utf8("res://assets/fonts/Fredoka.ttf")); return value; }
- static V c_BG() { static V value = lastbell::builtin("Color", {V(String::utf8("#1b1433"))}); return value; }
- static V c_PANEL() { static V value = lastbell::builtin("Color", {V(0.16), V(0.12), V(0.31), V(0.95)}); return value; }
- static V c_PANEL_SOFT() { static V value = lastbell::builtin("Color", {V(0.16), V(0.12), V(0.31), V(0.84)}); return value; }
- static V c_PANEL_LIGHT() { static V value = lastbell::builtin("Color", {V(String::utf8("#3d3172"))}); return value; }
- static V c_DARK() { static V value = lastbell::builtin("Color", {V(String::utf8("#130d28"))}); return value; }
- static V c_INK() { static V value = lastbell::builtin("Color", {V(String::utf8("#0b0718"))}); return value; }
- static V c_PAPER() { static V value = lastbell::builtin("Color", {V(String::utf8("#fff4dc"))}); return value; }
- static V c_GOLD() { static V value = lastbell::builtin("Color", {V(String::utf8("#ffcf3a"))}); return value; }
- static V c_ORANGE() { static V value = lastbell::builtin("Color", {V(String::utf8("#ff8a2a"))}); return value; }
- static V c_RED() { static V value = lastbell::builtin("Color", {V(String::utf8("#ff4a6b"))}); return value; }
- static V c_BLUE() { static V value = lastbell::builtin("Color", {V(String::utf8("#4a8dff"))}); return value; }
- static V c_GREEN() { static V value = lastbell::builtin("Color", {V(String::utf8("#35e08a"))}); return value; }
- static V c_CYAN() { static V value = lastbell::builtin("Color", {V(String::utf8("#3fe3ff"))}); return value; }
- static V c_PURPLE() { static V value = lastbell::builtin("Color", {V(String::utf8("#a77bff"))}); return value; }
- static V c_PINK() { static V value = lastbell::builtin("Color", {V(String::utf8("#ff7ac3"))}); return value; }
- static V c_TEXT() { static V value = lastbell::builtin("Color", {V(String::utf8("#fff8ec"))}); return value; }
- static V c_MUTED() { static V value = lastbell::builtin("Color", {V(String::utf8("#beb2de"))}); return value; }
+ static V c_BG() { static V value = lastbell::builtin("Color", {V(String::utf8("#211a36"))}); return value; }
+ static V c_PANEL() { static V value = lastbell::builtin("Color", {V(0.15), V(0.12), V(0.27), V(0.97)}); return value; }
+ static V c_PANEL_SOFT() { static V value = lastbell::builtin("Color", {V(0.15), V(0.12), V(0.27), V(0.94)}); return value; }
+ static V c_PANEL_LIGHT() { static V value = lastbell::builtin("Color", {V(String::utf8("#44376c"))}); return value; }
+ static V c_DARK() { static V value = lastbell::builtin("Color", {V(String::utf8("#19132a"))}); return value; }
+ static V c_INK() { static V value = lastbell::builtin("Color", {V(String::utf8("#110d20"))}); return value; }
+ static V c_PAPER() { static V value = lastbell::builtin("Color", {V(String::utf8("#fff4df"))}); return value; }
+ static V c_GOLD() { static V value = lastbell::builtin("Color", {V(String::utf8("#ffd05b"))}); return value; }
+ static V c_ORANGE() { static V value = lastbell::builtin("Color", {V(String::utf8("#efa35d"))}); return value; }
+ static V c_RED() { static V value = lastbell::builtin("Color", {V(String::utf8("#f16d85"))}); return value; }
+ static V c_BLUE() { static V value = lastbell::builtin("Color", {V(String::utf8("#6398ed"))}); return value; }
+ static V c_GREEN() { static V value = lastbell::builtin("Color", {V(String::utf8("#44d397"))}); return value; }
+ static V c_CYAN() { static V value = lastbell::builtin("Color", {V(String::utf8("#57d5ec"))}); return value; }
+ static V c_PURPLE() { static V value = lastbell::builtin("Color", {V(String::utf8("#b397ea"))}); return value; }
+ static V c_PINK() { static V value = lastbell::builtin("Color", {V(String::utf8("#ed93c2"))}); return value; }
+ static V c_TEXT() { static V value = lastbell::builtin("Color", {V(String::utf8("#fff4df"))}); return value; }
+ static V c_MUTED() { static V value = lastbell::builtin("Color", {V(String::utf8("#c0b7d7"))}); return value; }
  static Variant m_font(Variant l_weight = V(int64_t(600)));
  static Variant m_style(Variant l_color, Variant l_radius = V(int64_t(16)), Variant l_border = V(int64_t(0)), Variant l_border_color = lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.1)}), Variant l_padding = V(int64_t(12)));
- static Variant m_sticker(Variant l_color, Variant l_radius = V(int64_t(14)), Variant l_padding = V(int64_t(12)), Variant l_border = V(int64_t(3)), Variant l_border_color = c_INK());
- static Variant m_button_style(Variant l_color, Variant l_pressed = V(false), Variant l_radius = V(int64_t(16)));
+ static Variant m_sticker(Variant l_color, Variant l_radius = V(int64_t(14)), Variant l_padding = V(int64_t(12)), Variant l_border = V(int64_t(1)), Variant l_border_color = c_MUTED());
+ static Variant m_button_style(Variant l_color, Variant l_pressed = V(false), Variant l_radius = V(int64_t(14)));
  static Variant m_theme();
  static Variant m__circle_texture(Variant l_size, Variant l_color, Variant l_rim);
  static Variant m_label(Variant l_text, Variant l_size = V(int64_t(20)), Variant l_color = c_TEXT(), Variant l_weight = V(int64_t(600)), Variant l_outline = V(int64_t(0)));

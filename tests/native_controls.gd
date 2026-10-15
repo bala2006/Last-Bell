@@ -47,6 +47,16 @@ func _run() -> void:
 	check("Canceled movement releases input", controls._stick_index == -1 and controls.move_vector == Vector2.ZERO)
 	controls._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check("Focus loss clears sprint and all fingers", not controls._run_latched and controls._look_index == -1 and controls._pressed.is_empty())
+	var attack: Control = controls._buttons[1]
+	var jump: Control = controls._buttons[0]
+	check("Attack is largest, normal jump is above it, powers stay left", attack.size.x > jump.size.x and jump.size.x > controls._power_slots[0].size.x and jump.position.y < attack.position.y and is_equal_approx(jump.position.x + jump.size.x * 0.5, attack.position.x + attack.size.x * 0.5) and controls._power_slots[0].position.x < attack.position.x and controls._power_slots[1].position.x < attack.position.x)
+	for spec in [[attack, "hit"], [jump, "jump"], [controls._power_slots[0], "power_1"], [controls._power_slots[1], "power_2"]]:
+		var button: Control = spec[0]
+		var center: Vector2 = button.position + button.size * 0.5
+		touch(controls, 12, center, true)
+		check("Touching %s presses its gameplay action" % spec[1], Input.is_action_pressed(spec[1]))
+		touch(controls, 12, center, false)
+		check("Releasing %s clears its gameplay action" % spec[1], not Input.is_action_pressed(spec[1]))
 	var previous = game.arena_id
 	var rounds = 0 if "--controls-only" in OS.get_cmdline_user_args() else 16
 	for i in rounds:

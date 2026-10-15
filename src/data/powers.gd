@@ -5,7 +5,7 @@ const MAX_LEVEL := 5
 const ORDER := ["dash", "pogo", "shield", "magnet", "stomp", "sneak"]
 const POWERS := {
 	"dash": {"name": "DASH", "desc": "Burst forward. Escape IT or close the gap.", "cooldown": 7.0, "unlock": 1, "color": "#4ee6ff"},
-	"pogo": {"name": "POGO", "desc": "Super jump onto roofs and high ground.", "cooldown": 9.0, "unlock": 1, "color": "#3ddc84"},
+	"pogo": {"name": "BIG JUMP", "desc": "Super jump onto roofs and high ground.", "cooldown": 9.0, "unlock": 1, "color": "#44d397"},
 	"shield": {"name": "BUBBLE", "desc": "2.5s immune to tags and hits.", "cooldown": 16.0, "unlock": 3, "color": "#a66bff"},
 	"magnet": {"name": "MAGNET", "desc": "Pull nearby Bells to you for 5s.", "cooldown": 18.0, "unlock": 5, "color": "#ffc93c"},
 	"stomp": {"name": "STOMP", "desc": "Shockwave that knocks back everyone close.", "cooldown": 14.0, "unlock": 8, "color": "#ff8a3d"},

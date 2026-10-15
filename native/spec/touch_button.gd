@@ -22,14 +22,19 @@ func _draw() -> void:
 	var c := size * 0.5
 	var alpha := 0.35 if dimmed else 1.0
 	var ink := Color(UiKit.INK, 0.92 * alpha)
-	var lift := 1.0 if down else 6.0
+	var lift := 1.0 if down else 3.0
 	var face := c + Vector2(0, 5.0 - lift)
 	draw_circle(c + Vector2(0, 5), r, ink)
 	draw_circle(face, r - 3.0, Color(tint.darkened(0.25) if down else tint, 0.9 * alpha))
-	draw_arc(face, r - 1.5, 0, TAU, 40, ink, 3.0, true)
+	draw_arc(face, r - 1.5, 0, TAU, 40, ink, 2.0, true)
 	draw_arc(face + Vector2(0, -r * 0.12), r * 0.7, PI * 1.15, PI * 1.85, 16, Color(1, 1, 1, 0.35 * alpha), 3.0, true)
 	c = face
-	var s := r * 1.0
-	draw_texture_rect(_texture, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, alpha))
+	var s := r * 0.85
+	var named := action in ["hit", "jump"]
+	var icon_center := c - Vector2(0, r * 0.12 if named else 0.0)
+	draw_texture_rect(_texture, Rect2(icon_center - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, alpha))
+	if named:
+		var text := "TAG / PUSH" if action == "hit" else "JUMP"
+		draw_string(UiKit.font(600), c + Vector2(-r, r * 0.56), text, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 14, Color(UiKit.INK, alpha))
 
 

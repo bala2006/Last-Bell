@@ -51,7 +51,7 @@ func _draw() -> void:
 		"trail":
 			look["trail"] = entry["kind"]
 			look["trail_colors"] = entry["colors"]
-	if slot == "trail":
+	if slot == "trail" and entry["kind"] != "":
 		_draw_trail(o, s, entry["colors"])
 	_draw_kid(o, s, look, slot)
 

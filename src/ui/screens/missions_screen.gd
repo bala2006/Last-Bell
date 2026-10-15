@@ -25,7 +25,7 @@ func build() -> void:
 	var head = UiKit.hbox(8)
 	dcol.add_child(head)
 	head.add_child(UiKit.icon("calendar", 28, UiKit.ORANGE))
-	head.add_child(UiKit.label("DAILY LOGIN", 22, Color.WHITE, 700))
+	head.add_child(UiKit.label("DAILY LOGIN", 22, UiKit.TEXT, 700))
 	_calendar = UiKit.hbox(10)
 	dcol.add_child(_calendar)
 	var row = UiKit.hbox(14)
@@ -39,7 +39,7 @@ func build() -> void:
 	var mhead = UiKit.hbox(8)
 	mcol.add_child(mhead)
 	mhead.add_child(UiKit.icon("missions", 28, UiKit.GREEN))
-	mhead.add_child(UiKit.label("TODAY'S MISSIONS", 22, Color.WHITE, 700))
+	mhead.add_child(UiKit.label("TODAY'S MISSIONS", 22, UiKit.TEXT, 700))
 	mhead.add_child(UiKit.spacer(0, 0, true))
 	_reset_label = UiKit.label("", 15, UiKit.MUTED)
 	mhead.add_child(_reset_label)
@@ -53,7 +53,7 @@ func build() -> void:
 	var rhead = UiKit.hbox(8)
 	rcol.add_child(rhead)
 	rhead.add_child(UiKit.icon("up", 26, UiKit.CYAN))
-	rhead.add_child(UiKit.label("LEVEL ROAD", 22, Color.WHITE, 700))
+	rhead.add_child(UiKit.label("LEVEL ROAD", 22, UiKit.TEXT, 700))
 	_road = UiKit.hbox(8)
 	rcol.add_child(_road)
 	_xp_label = UiKit.label("", 15, UiKit.MUTED)
@@ -76,9 +76,10 @@ func _render() -> void:
 		var reward: Dictionary = Missions.DAILY[i]
 		var claimed: bool = i < int(state["index"]) or (i == int(state["index"]) and not state["can_claim"] and int(state["streak"]) > 0)
 		var claimable: bool = i == int(state["index"]) and state["can_claim"]
-		var color = UiKit.ORANGE if claimable else (UiKit.GREEN.darkened(0.35) if claimed else UiKit.PANEL_LIGHT)
+		var color = UiKit.PANEL_LIGHT if claimable else (UiKit.GREEN.darkened(0.35) if claimed else UiKit.PANEL_LIGHT)
 		var tile = Button.new()
-		tile.custom_minimum_size = Vector2(150, 108)
+		tile.custom_minimum_size = Vector2(0, 100)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.disabled = not claimable
 		UiKit.paint_button(tile, color)
 		var tcol = UiKit.vbox(2)
@@ -86,17 +87,16 @@ func _render() -> void:
 		tcol.alignment = BoxContainer.ALIGNMENT_CENTER
 		tcol.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(tcol)
-		var day = UiKit.label("DAY %d" % (i + 1), 14, Color.WHITE, 700)
+		var day = UiKit.label(("CLAIM" if claimable else "DAY %d" % (i + 1)), 14, UiKit.TEXT, 700)
 		day.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tcol.add_child(day)
-		var icon = UiKit.icon("check" if claimed else ("box" if reward.has("box") else "coin"), 36, Color.WHITE if claimed else UiKit.GOLD)
+		var icon = UiKit.icon("check" if claimed else ("box" if reward.has("box") else "coin"), 36, UiKit.TEXT if claimed else UiKit.GOLD)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		tcol.add_child(icon)
-		var amount = UiKit.label("BELL BOX" if reward.has("box") else "%d" % reward["coins"], 16, Color.WHITE, 700)
+		var amount = UiKit.label("BELL BOX" if reward.has("box") else "%d" % reward["coins"], 16, UiKit.TEXT, 700)
 		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tcol.add_child(amount)
 		if claimable:
-			UiKit.pulse(tile, 1.05, 0.9)
 			tile.pressed.connect(_claim_daily)
 		_calendar.add_child(tile)
 	clear(_missions)
@@ -109,12 +109,12 @@ func _render() -> void:
 		for id: String in Powers.ORDER:
 			if int(Powers.POWERS[id]["unlock"]) == level:
 				unlocks.append(id)
-		var tile = UiKit.panel(UiKit.PANEL_LIGHT, 16, 10, 2, UiKit.CYAN if level == model.level() + 1 else Color(1, 1, 1, 0.08))
+		var tile = UiKit.panel(UiKit.PANEL_LIGHT, 16, 10, 1, UiKit.CYAN if level == model.level() + 1 else Color(1, 1, 1, 0.08))
 		tile.custom_minimum_size = Vector2(90, 120)
 		var tcol = UiKit.vbox(4)
 		tcol.alignment = BoxContainer.ALIGNMENT_CENTER
 		tile.add_child(tcol)
-		var lv = UiKit.label("LV %d" % level, 16, Color.WHITE, 700)
+		var lv = UiKit.label("LV %d" % level, 16, UiKit.TEXT, 700)
 		lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tcol.add_child(lv)
 		var icon = UiKit.icon(unlocks[0] if not unlocks.is_empty() else "coin", 36, Color(Powers.POWERS[unlocks[0]]["color"]) if not unlocks.is_empty() else UiKit.GOLD)
@@ -138,15 +138,13 @@ func _mission_row(mission: Dictionary, index: int) -> Control:
 	var col = UiKit.vbox(4)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	col.add_child(UiKit.label(mission["text"], 19, Color.WHITE, 700))
+	col.add_child(UiKit.label(mission["text"], 19, UiKit.TEXT, 700))
 	var bar = UiKit.progress(UiKit.GREEN, 10, float(mission["goal"]))
 	bar.value = mission["progress"]
 	col.add_child(bar)
 	col.add_child(UiKit.label("%d / %d" % [mission["progress"], mission["goal"]], 13, UiKit.MUTED))
 	var action = UiKit.button("CLAIMED" if claimed else ("CLAIM  +%d" % mission["reward"] if done else "+%d" % mission["reward"]), UiKit.GOLD.darkened(0.1) if done and not claimed else UiKit.PANEL, Vector2(150, 54), "coin", 17)
 	action.disabled = claimed or not done
-	if done and not claimed:
-		UiKit.pulse(action, 1.06, 0.8)
 	action.pressed.connect(func() -> void:
 		var reward: int = Profile.model.claim_mission(index)
 		if reward > 0:

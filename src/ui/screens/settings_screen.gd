@@ -49,7 +49,7 @@ func _row(label_text: String, hint := "") -> HBoxContainer:
 	var col = UiKit.vbox(0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	col.add_child(UiKit.label(label_text, 19, Color.WHITE, 700))
+	col.add_child(UiKit.label(label_text, 19, UiKit.TEXT, 700))
 	if hint != "":
 		var h = UiKit.label(hint, 14, UiKit.MUTED)
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -134,7 +134,7 @@ func _render() -> void:
 				r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var rr = UiKit.hbox(10)
 				r.add_child(rr)
-				var l = UiKit.label(Settings.REMAPPABLE[action], 17, Color.WHITE, 700)
+				var l = UiKit.label(Settings.REMAPPABLE[action], 17, UiKit.TEXT, 700)
 				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				rr.add_child(l)
 				var b = UiKit.button(Settings.binding_name(action), UiKit.PANEL_LIGHT, Vector2(130, 44), "", 16)

@@ -49,17 +49,15 @@ func tab_bar(names: Array, on_select: Callable, selected := 0) -> HBoxContainer:
 	var row = UiKit.hbox(8)
 	var buttons: Array[Button] = []
 	for i in names.size():
-		var b = UiKit.button(str(names[i]), UiKit.PANEL_LIGHT, Vector2(0, 48), "", 18)
+		var b = UiKit.button(str(names[i]), UiKit.PANEL_LIGHT, Vector2(0, 48), "", 16)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		row.add_child(b)
 		buttons.append(b)
 	var paint = func(index: int) -> void:
 		for j in buttons.size():
 			buttons[j].set_pressed_no_signal(j == index)
-			UiKit.paint_button(buttons[j], UiKit.GOLD.darkened(0.05) if j == index else UiKit.PANEL_LIGHT)
-			buttons[j].add_theme_color_override("font_color", Color("#2a1a04") if j == index else UiKit.TEXT)
-			buttons[j].add_theme_color_override("font_pressed_color", Color("#2a1a04") if j == index else UiKit.TEXT)
-			buttons[j].add_theme_color_override("font_hover_color", Color("#2a1a04") if j == index else UiKit.TEXT)
+			UiKit.paint_button(buttons[j], UiKit.GOLD if j == index else UiKit.PANEL_LIGHT)
 	for i in buttons.size():
 		buttons[i].pressed.connect(func() -> void:
 			paint.call(i)

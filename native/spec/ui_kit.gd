@@ -4,23 +4,23 @@ extends RefCounted
 const Icon = preload("res://src/ui/icon.gd")
 const FONT_PATH := "res://assets/fonts/Fredoka.ttf"
 
-const BG := Color("#1b1433")
-const PANEL := Color(0.16, 0.12, 0.31, 0.95)
-const PANEL_SOFT := Color(0.16, 0.12, 0.31, 0.84)
-const PANEL_LIGHT := Color("#3d3172")
-const DARK := Color("#130d28")
-const INK := Color("#0b0718")
-const PAPER := Color("#fff4dc")
-const GOLD := Color("#ffcf3a")
-const ORANGE := Color("#ff8a2a")
-const RED := Color("#ff4a6b")
-const BLUE := Color("#4a8dff")
-const GREEN := Color("#35e08a")
-const CYAN := Color("#3fe3ff")
-const PURPLE := Color("#a77bff")
-const PINK := Color("#ff7ac3")
-const TEXT := Color("#fff8ec")
-const MUTED := Color("#beb2de")
+const BG := Color("#211a36")
+const PANEL := Color(0.15, 0.12, 0.27, 0.97)
+const PANEL_SOFT := Color(0.15, 0.12, 0.27, 0.94)
+const PANEL_LIGHT := Color("#44376c")
+const DARK := Color("#19132a")
+const INK := Color("#110d20")
+const PAPER := Color("#fff4df")
+const GOLD := Color("#ffd05b")
+const ORANGE := Color("#efa35d")
+const RED := Color("#f16d85")
+const BLUE := Color("#6398ed")
+const GREEN := Color("#44d397")
+const CYAN := Color("#57d5ec")
+const PURPLE := Color("#b397ea")
+const PINK := Color("#ed93c2")
+const TEXT := Color("#fff4df")
+const MUTED := Color("#c0b7d7")
 
 static var _fonts: Dictionary = {}
 static var _theme: Theme
@@ -53,25 +53,21 @@ static func style(color: Color, radius := 16, border := 0, border_color := Color
 	return s
 
 
-## Sticker card: solid ink outline and a hard ink drop shadow. Accent colours replace the
-## outline; faint default borders become ink so every card shares the same silhouette.
-static func sticker(color: Color, radius := 14, padding := 12, border := 3, border_color := INK) -> StyleBoxFlat:
-	var s = style(color, radius, maxi(border, 3), border_color if border_color.a > 0.3 else INK, padding)
-	s.shadow_color = Color(INK, 0.85 * color.a)
-	s.shadow_size = 1
-	s.shadow_offset = Vector2(0, 5)
+## Quiet surfaces share a thin edge and a soft shadow.
+static func sticker(color: Color, radius := 14, padding := 12, border := 1, border_color := MUTED) -> StyleBoxFlat:
+	var edge = Color(border_color, minf(border_color.a, 0.55))
+	var s = style(color, radius, mini(border, 2), edge, padding)
+	s.shadow_color = Color(INK, 0.16 * color.a)
+	s.shadow_size = 2
+	s.shadow_offset = Vector2(0, 2)
 	return s
 
 
-## Chunky sticker button: ink outline with a thick ink lip that compresses when pressed.
-static func button_style(color: Color, pressed := false, radius := 16) -> StyleBoxFlat:
-	var s = style(color, radius, 3, INK, 18)
-	s.border_width_bottom = 3 if pressed else 8
-	s.content_margin_top = 10 + (5 if pressed else 0)
-	s.content_margin_bottom = 7
-	s.shadow_color = Color(INK, 0.8)
-	s.shadow_size = 0 if pressed else 1
-	s.shadow_offset = Vector2(0, 4)
+static func button_style(color: Color, pressed := false, radius := 14) -> StyleBoxFlat:
+	var s = style(color.darkened(0.08) if pressed else color, radius, 2, INK, 18)
+	s.border_width_bottom = 2 if pressed else 5
+	s.content_margin_top = 12 + (1 if pressed else 0)
+	s.content_margin_bottom = 12 - (1 if pressed else 0)
 	return s
 
 
@@ -79,11 +75,11 @@ static func theme() -> Theme:
 	if _theme != null:
 		return _theme
 	var t = Theme.new()
-	t.default_font = font(600)
+	t.default_font = font(500)
 	t.default_font_size = 20
 	t.set_color("font_color", "Label", TEXT)
 	t.set_color("font_outline_color", "Label", INK)
-	t.set_constant("outline_size", "Label", 4)
+	t.set_constant("outline_size", "Label", 0)
 	t.set_stylebox("panel", "PanelContainer", sticker(PANEL, 18, 16))
 	t.set_stylebox("panel", "Panel", sticker(PANEL, 18, 16))
 	for state in ["normal", "hover", "focus", "disabled"]:
@@ -93,20 +89,19 @@ static func theme() -> Theme:
 		var s = button_style(c)
 		if state == "focus":
 			s.border_color = GOLD
-			s.set_border_width_all(3)
-			s.border_width_bottom = 8
+			s.set_border_width_all(2)
 		t.set_stylebox(state, "Button", s)
 	t.set_stylebox("pressed", "Button", button_style(PANEL_LIGHT, true))
-	t.set_font("font", "Button", font(700))
+	t.set_font("font", "Button", font(600))
 	t.set_font_size("font_size", "Button", 22)
 	t.set_color("font_color", "Button", TEXT)
 	t.set_color("font_outline_color", "Button", INK)
-	t.set_constant("outline_size", "Button", 5)
+	t.set_constant("outline_size", "Button", 0)
 	t.set_color("font_hover_color", "Button", TEXT)
 	t.set_color("font_pressed_color", "Button", TEXT)
 	t.set_color("font_focus_color", "Button", TEXT)
-	t.set_color("font_disabled_color", "Button", MUTED.darkened(0.3))
-	var edit = style(DARK, 12, 3, INK, 14)
+	t.set_color("font_disabled_color", "Button", MUTED)
+	var edit = style(DARK, 12, 1, Color(MUTED, 0.35), 14)
 	t.set_stylebox("normal", "LineEdit", edit)
 	var edit_focus = edit.duplicate() as StyleBoxFlat
 	edit_focus.border_color = GOLD
@@ -128,9 +123,9 @@ static func theme() -> Theme:
 	t.set_icon("grabber_highlight", "HSlider", knob)
 	t.set_stylebox("background", "ProgressBar", style(INK, 8, 2, INK, 0))
 	t.set_stylebox("fill", "ProgressBar", style(GOLD, 8, 0, Color.TRANSPARENT, 0))
-	var bar = style(Color(1, 1, 1, 0.25), 6, 0, Color.TRANSPARENT, 0)
+	var bar = style(Color(MUTED, 0.45), 6, 0, Color.TRANSPARENT, 0)
 	t.set_stylebox("grabber", "VScrollBar", bar)
-	t.set_stylebox("grabber_highlight", "VScrollBar", style(Color(1, 1, 1, 0.4), 6, 0, Color.TRANSPARENT, 0))
+	t.set_stylebox("grabber_highlight", "VScrollBar", style(Color(MUTED, 0.65), 6, 0, Color.TRANSPARENT, 0))
 	t.set_stylebox("grabber_pressed", "VScrollBar", style(GOLD, 6, 0, Color.TRANSPARENT, 0))
 	var scroll_bg = style(Color(0, 0, 0, 0.18), 6, 0, Color.TRANSPARENT, 0)
 	scroll_bg.content_margin_left = 6
@@ -162,8 +157,7 @@ static func label(text: String, size := 20, color := TEXT, weight := 600, outlin
 	l.add_theme_font_override("font", font(weight))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	if outline <= 0 and size >= 15:
-		outline = clampi(roundi(size * 0.2), 3, 9)
+	outline = clampi(outline, 0, 1)
 	l.add_theme_constant_override("outline_size", outline)
 	l.add_theme_color_override("font_outline_color", INK)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -187,11 +181,11 @@ static func button(text: String, color := PANEL_LIGHT, min_size := Vector2(0, 58
 	b.add_theme_font_size_override("font_size", font_size)
 	paint_button(b, color)
 	if icon_kind != "":
-		b.icon = Icon.texture(icon_kind, 64, TEXT)
+		b.icon = Icon.texture(icon_kind, 64, b.get_theme_color("font_color"))
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", int(font_size * 1.3))
 		b.add_theme_constant_override("h_separation", 10)
-	b.button_down.connect(func() -> void: squash(b, 0.94))
+	b.button_down.connect(func() -> void: squash(b, 0.985))
 	b.button_up.connect(func() -> void: squash(b, 1.0))
 	b.pressed.connect(func() -> void:
 		Sfx.play("click")
@@ -201,14 +195,15 @@ static func button(text: String, color := PANEL_LIGHT, min_size := Vector2(0, 58
 
 static func paint_button(b: Button, color: Color) -> void:
 	b.add_theme_stylebox_override("normal", button_style(color))
-	b.add_theme_stylebox_override("hover", button_style(color.lightened(0.1)))
+	b.add_theme_stylebox_override("hover", button_style(color.lightened(0.06)))
 	b.add_theme_stylebox_override("pressed", button_style(color, true))
-	var focus = button_style(color.lightened(0.05))
-	focus.set_border_width_all(3)
-	focus.border_width_bottom = 8
-	focus.border_color = PAPER
+	var focus = style(Color.TRANSPARENT, 14, 2, PAPER, 18)
 	b.add_theme_stylebox_override("focus", focus)
-	b.add_theme_stylebox_override("disabled", button_style(color.darkened(0.45).lerp(Color("#3a4058"), 0.5)))
+	b.add_theme_stylebox_override("disabled", button_style(PANEL_LIGHT.darkened(0.2)))
+	var text_color = INK if color.get_luminance() > 0.38 else TEXT
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, text_color)
+	b.add_theme_color_override("font_disabled_color", MUTED)
 
 
 static func squash(c: Control, target: float) -> void:
@@ -261,7 +256,7 @@ static func progress(color := GOLD, height := 14.0, max_value := 1.0) -> Progres
 	p.max_value = max_value
 	p.step = 0.0
 	p.custom_minimum_size.y = height
-	p.add_theme_stylebox_override("background", style(Color(INK, 0.85), int(height * 0.5), 2, INK, 0))
+	p.add_theme_stylebox_override("background", style(Color(INK, 0.55), int(height * 0.5), 0, Color.TRANSPARENT, 0))
 	p.add_theme_stylebox_override("fill", style(color, int(height * 0.5), 0, Color.TRANSPARENT, 0))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
@@ -289,10 +284,10 @@ static func chip_text(chip_node: Control, text: String) -> void:
 
 
 static func title_label(text: String, size := 44, color := TEXT) -> Label:
-	var l = label(text, size, color, 700, 10)
-	l.add_theme_color_override("font_shadow_color", Color(INK, 0.9))
+	var l = label(text, size, color, 650, 1)
+	l.add_theme_color_override("font_shadow_color", Color(INK, 0.15))
 	l.add_theme_constant_override("shadow_offset_x", 0)
-	l.add_theme_constant_override("shadow_offset_y", 6)
+	l.add_theme_constant_override("shadow_offset_y", 1)
 	return l
 
 
@@ -301,9 +296,9 @@ static func title_label(text: String, size := 44, color := TEXT) -> Label:
 static func pop(c: CanvasItem, from := 0.6, duration := 0.32) -> void:
 	if c is Control:
 		(c as Control).pivot_offset = (c as Control).size * 0.5
-	c.set("scale", Vector2.ONE * from)
+	c.set("scale", Vector2.ONE * clampf(from, 0.95, 1.05))
 	var tween = c.create_tween()
-	tween.tween_property(c, "scale", Vector2.ONE, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(c, "scale", Vector2.ONE, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 static func fade_in(c: CanvasItem, duration := 0.25, delay := 0.0) -> void:
@@ -336,7 +331,7 @@ static func pulse(c: CanvasItem, amount := 1.08, duration := 0.6) -> Tween:
 	if c is Control:
 		(c as Control).pivot_offset = (c as Control).size * 0.5
 	var tween = c.create_tween().set_loops()
-	tween.tween_property(c, "scale", Vector2.ONE * amount, duration * 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(c, "scale", Vector2.ONE * minf(amount, 1.015), duration * 0.5).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(c, "scale", Vector2.ONE, duration * 0.5).set_trans(Tween.TRANS_SINE)
 	return tween
 

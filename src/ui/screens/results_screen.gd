@@ -22,6 +22,8 @@ var _rp_delta: Label
 var _rank_bar: ProgressBar
 var _extras: VBoxContainer
 var _standings: VBoxContainer
+var _standings_title: Label
+var _you: VBoxContainer
 var _again: Button
 var _home: Button
 var _sequence: Tween
@@ -32,18 +34,27 @@ func build() -> void:
 	title = ""
 	showcase = "home"
 	can_go_back = false
+	top_bar = false
 	var m = content(30, 40, 24)
 	var row = UiKit.hbox(20)
 	m.add_child(row)
-	var left = UiKit.vbox(12)
-	left.custom_minimum_size.x = 520
+	var left_frame = UiKit.vbox(12)
+	left_frame.custom_minimum_size.x = 500
+	row.add_child(left_frame)
+	var summary = ScrollContainer.new()
+	summary.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	summary.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_frame.add_child(summary)
+	var left = UiKit.vbox(10)
+	left.custom_minimum_size.x = 500
 	left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	row.add_child(left)
+	summary.add_child(left)
 	_headline = UiKit.label("", 22, UiKit.MUTED, 700, 8)
 	left.add_child(_headline)
-	_place = UiKit.title_label("#1", 110, UiKit.GOLD)
+	_place = UiKit.title_label("#1", 88, UiKit.GOLD)
 	left.add_child(_place)
-	_place_sub = UiKit.label("", 22, Color.WHITE, 700, 8)
+	_place_sub = UiKit.label("", 18, UiKit.TEXT, 600)
+	_place_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left.add_child(_place_sub)
 	_stats = UiKit.hbox(8)
 	left.add_child(_stats)
@@ -56,15 +67,15 @@ func build() -> void:
 	coin_row.add_child(UiKit.icon("coin", 46, UiKit.GOLD))
 	_coin_total = UiKit.label("+0", 40, UiKit.GOLD, 700)
 	coin_row.add_child(_coin_total)
-	coin_row.add_child(UiKit.label("BELLS", 20, Color.WHITE, 700))
+	coin_row.add_child(UiKit.label("BELLS", 20, UiKit.TEXT, 700))
 	_breakdown = UiKit.vbox(2)
 	rcol.add_child(_breakdown)
 	var xp_row = UiKit.hbox(10)
 	rcol.add_child(xp_row)
 	var lvl = Panel.new()
 	lvl.custom_minimum_size = Vector2(52, 52)
-	lvl.add_theme_stylebox_override("panel", UiKit.style(UiKit.BLUE, 99, 3, Color.WHITE, 0))
-	_level = UiKit.label("1", 24, Color.WHITE, 700)
+	lvl.add_theme_stylebox_override("panel", UiKit.style(UiKit.BLUE, 99, 3, UiKit.TEXT, 0))
+	_level = UiKit.label("1", 24, UiKit.TEXT, 700)
 	_level.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -86,7 +97,7 @@ func build() -> void:
 	_rank_row.add_child(rk)
 	var rk_top = UiKit.hbox(8)
 	rk.add_child(rk_top)
-	_rank_name = UiKit.label("ROOKIE", 20, Color.WHITE, 700)
+	_rank_name = UiKit.label("ROOKIE", 20, UiKit.TEXT, 700)
 	rk_top.add_child(_rank_name)
 	_rp_delta = UiKit.label("", 20, UiKit.GREEN, 700)
 	rk_top.add_child(_rp_delta)
@@ -94,15 +105,15 @@ func build() -> void:
 	rk.add_child(_rank_bar)
 	_extras = UiKit.vbox(6)
 	left.add_child(_extras)
-	left.add_child(UiKit.spacer(0, 0, true))
+	left_frame.add_child(UiKit.spacer(0, 0, false))
 	var buttons = UiKit.hbox(12)
-	left.add_child(buttons)
-	_again = UiKit.button("PLAY AGAIN", UiKit.GOLD, Vector2(240, 70), "play", 26)
+	left_frame.add_child(buttons)
+	_again = UiKit.button("PLAY AGAIN", UiKit.GOLD, Vector2(260, 64), "play", 26)
 	_again.add_theme_color_override("font_color", Color("#2a1a04"))
 	_again.icon = UiKit.Icon.texture("play", 64, Color("#2a1a04"))
 	_again.pressed.connect(g.play_again)
 	buttons.add_child(_again)
-	_home = UiKit.button("HOME", UiKit.PANEL_LIGHT, Vector2(160, 70), "home", 22)
+	_home = UiKit.button("HOME", UiKit.PANEL_LIGHT, Vector2(190, 64), "home", 22)
 	_home.pressed.connect(func() -> void:
 		if g.network.mode != "offline":
 			g.leave_room()
@@ -111,21 +122,24 @@ func build() -> void:
 	buttons.add_child(_home)
 	var right = UiKit.panel(UiKit.PANEL_SOFT, 22, 16, 2)
 	right.custom_minimum_size = Vector2(520, 0)
-	right.size_flags_horizontal = Control.SIZE_SHRINK_END
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_child(UiKit.spacer(0, 0, true))
 	row.add_child(right)
 	var scol = UiKit.vbox(8)
 	right.add_child(scol)
-	scol.add_child(UiKit.label("FINAL STANDINGS", 20, Color.WHITE, 700))
-	scol.add_child(StandingsScreen.header_row())
+	_standings_title = UiKit.label("FINAL STANDINGS", 22, UiKit.TEXT, 600)
+	scol.add_child(_standings_title)
+	scol.add_child(UiKit.margin(StandingsScreen.header_row(), 0, 0, 12, 0))
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.get_v_scroll_bar().custom_minimum_size.x = 12
 	scol.add_child(scroll)
 	_standings = UiKit.vbox(4)
 	_standings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_standings)
+	_you = UiKit.vbox(0)
+	scol.add_child(UiKit.margin(_you, 0, 0, 12, 0))
 
 
 func on_show(args: Dictionary) -> void:
@@ -138,7 +152,7 @@ func on_show(args: Dictionary) -> void:
 	var won: bool = _report.get("won", false)
 	_headline.text = g.mode["name"]
 	_place.text = "#%d" % place
-	_place.add_theme_color_override("font_color", UiKit.GOLD if place == 1 else (UiKit.CYAN if place <= 3 else (UiKit.GREEN if place <= 10 else Color.WHITE)))
+	_place.add_theme_color_override("font_color", UiKit.GOLD if place == 1 else (UiKit.CYAN if place <= 3 else (UiKit.GREEN if place <= 10 else UiKit.TEXT)))
 	if won:
 		_place_sub.text = "VICTORY! LAST ONE STANDING!"
 	elif place <= 3:
@@ -169,8 +183,12 @@ func on_show(args: Dictionary) -> void:
 		r.modulate.a = 0.0
 		_breakdown.add_child(r)
 	clear(_standings)
+	clear(_you)
+	_standings_title.text = "FINAL STANDINGS" if _report.get("complete", true) else "MATCH STANDINGS"
 	for row in g.standings_rows():
 		_standings.add_child(StandingsScreen.player_row(row))
+		if row["local"]:
+			_you.add_child(StandingsScreen.player_row(row))
 	clear(_extras)
 	_coin_total.text = "+0"
 	var level_before: int = rewards.get("level_before", 1)
@@ -190,7 +208,7 @@ func on_show(args: Dictionary) -> void:
 	_play_sequence(rewards, before, after)
 	if not _again.disabled:
 		_again.grab_focus()
-	UiKit.pop(_place, 2.2, 0.45)
+	UiKit.pop(_place, 1.05, 0.3)
 	Sfx.play("finish" if place > 3 else "rank_up")
 
 
@@ -250,8 +268,7 @@ func _play_sequence(rewards: Dictionary, before: Dictionary, after: Dictionary) 
 			Sfx.play("milestone")
 			_extra("MISSION COMPLETE: " + text + " · claim it in Missions", UiKit.GREEN, "missions"))
 		t.tween_interval(0.3)
-	t.tween_callback(func() -> void:
-		UiKit.pulse(_again, 1.04, 1.0))
+
 
 
 func on_hide() -> void:
@@ -260,7 +277,7 @@ func on_hide() -> void:
 
 
 func _extra(text: String, color: Color, icon: String) -> void:
-	var chip = UiKit.chip(text, Color(color.darkened(0.5), 0.9), icon, Color.WHITE, 16)
+	var chip = UiKit.chip(text, Color(color.darkened(0.5), 0.9), icon, UiKit.TEXT, 16)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_extras.add_child(chip)
 	UiKit.pop(chip, 0.6, 0.3)

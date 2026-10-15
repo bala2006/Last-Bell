@@ -44,10 +44,10 @@ func build() -> void:
 	var row = UiKit.hbox(12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(row)
-	_start = UiKit.button("START MATCH", UiKit.GREEN.darkened(0.15), Vector2(240, 60), "play", 22)
+	_start = UiKit.button("START MATCH", UiKit.GOLD, Vector2(240, 60), "play", 22)
 	_start.pressed.connect(func() -> void: g.start_online_room()) # Loads the arena, then starts.
 	row.add_child(_start)
-	var leave = UiKit.button("LEAVE", UiKit.RED.darkened(0.25), Vector2(160, 60), "close", 20)
+	var leave = UiKit.button("LEAVE", UiKit.PANEL_LIGHT, Vector2(160, 60), "close", 20)
 	leave.pressed.connect(func() -> void: g.leave_room())
 	row.add_child(leave)
 

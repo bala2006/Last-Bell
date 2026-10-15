@@ -3070,7 +3070,7 @@ Variant LastBellPowerSlot::m__draw() {
  V l_c = lastbell::binary("+", lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5)), lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f_denied_flash), V(40.0))}), V(f_denied_flash)), V(4.0)), V(int64_t(0))}));
  V l_scale = lastbell::binary("+", lastbell::binary("-", V(1.0), lastbell::binary("*", V(f_pressed_flash), V(0.1))), lastbell::binary("*", V(f__ready_flash), V(0.08)));
  l_r = lastbell::binary("*", l_r, l_scale);
- lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(5))})), l_r, lastbell::builtin("Color", {lastbell::get(c_UiKit(), "INK"), V(0.9)})});
+ lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(3))})), l_r, lastbell::builtin("Color", {lastbell::get(c_UiKit(), "INK"), V(0.9)})});
  V l_ready = lastbell::binary(">=", V(f_fraction), V(0.999));
  lastbell::invoke(V(this), "draw_circle", {l_c, l_r, lastbell::get(c_UiKit(), "INK")});
  if (lastbell::truth(l_ready)) {
@@ -3096,9 +3096,11 @@ Variant LastBellPowerSlot::m__draw() {
    lastbell::invoke(V(this), "draw_arc", {l_c, lastbell::binary("*", l_r, lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::binary("-", V(1.0), V(f__ready_flash)), V(0.4)))), V(int64_t(0)), V(Math::TAU), V(int64_t(48)), lastbell::builtin("Color", {V(f_tint), V(f__ready_flash)}), V(4.0), V(true)});
  }
  if (lastbell::truth(lastbell::binary("!=", V(f__icon), V()))) {
-   V l_s = lastbell::binary("*", l_r, V(1.05));
-   lastbell::invoke(V(this), "draw_texture_rect", {V(f__icon), lastbell::builtin("Rect2", {lastbell::binary("-", l_c, lastbell::binary("*", lastbell::builtin("Vector2", {l_s, l_s}), V(0.5))), lastbell::builtin("Vector2", {l_s, l_s})}), V(false), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), (lastbell::truth(l_ready) ? V(1.0) : V(0.55))})});
+   V l_s = lastbell::binary("*", l_r, V(0.87));
+   lastbell::invoke(V(this), "draw_texture_rect", {V(f__icon), lastbell::builtin("Rect2", {lastbell::binary("-", lastbell::binary("-", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", l_r, V(0.18))})), lastbell::binary("*", lastbell::builtin("Vector2", {l_s, l_s}), V(0.5))), lastbell::builtin("Vector2", {l_s, l_s})}), V(false), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), (lastbell::truth(l_ready) ? V(1.0) : V(0.55))})});
  }
+ V l_title = (lastbell::truth(lastbell::binary("==", V(f_power_id), V(String::utf8("pogo")))) ? V(String::utf8("BIG JUMP")) : lastbell::invoke(V(f_power_id), "to_upper", {}));
+ lastbell::invoke(V(this), "draw_string", {lastbell::invoke(c_UiKit(), "font", {V(int64_t(600))}), lastbell::binary("+", l_c, lastbell::builtin("Vector2", {lastbell::unary("-", l_r), lastbell::binary("*", l_r, V(0.62))})), l_title, V(int64_t(1)), lastbell::binary("*", l_r, V(2.0)), V(int64_t(12)), (lastbell::truth(l_ready) ? lastbell::get(c_UiKit(), "INK") : lastbell::get(c_UiKit(), "TEXT"))});
  if (lastbell::truth(lastbell::binary("!=", V(f_key_text), V(String::utf8(""))))) {
    V l_font = lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))});
    V l_kp = lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", l_r, V(0.98))}));
@@ -3399,15 +3401,21 @@ Variant LastBellTouchButton::m__draw() {
  V l_c = lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5));
  V l_alpha = (lastbell::truth(V(f_dimmed)) ? V(0.35) : V(1.0));
  V l_ink = lastbell::builtin("Color", {lastbell::get(c_UiKit(), "INK"), lastbell::binary("*", V(0.92), l_alpha)});
- V l_lift = (lastbell::truth(V(f_down)) ? V(1.0) : V(6.0));
+ V l_lift = (lastbell::truth(V(f_down)) ? V(1.0) : V(3.0));
  V l_face = lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("-", V(5.0), l_lift)}));
  lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(5))})), l_r, l_ink});
  lastbell::invoke(V(this), "draw_circle", {l_face, lastbell::binary("-", l_r, V(3.0)), lastbell::builtin("Color", {(lastbell::truth(V(f_down)) ? lastbell::invoke(V(f_tint), "darkened", {V(0.25)}) : V(f_tint)), lastbell::binary("*", V(0.9), l_alpha)})});
- lastbell::invoke(V(this), "draw_arc", {l_face, lastbell::binary("-", l_r, V(1.5)), V(int64_t(0)), V(Math::TAU), V(int64_t(40)), l_ink, V(3.0), V(true)});
+ lastbell::invoke(V(this), "draw_arc", {l_face, lastbell::binary("-", l_r, V(1.5)), V(int64_t(0)), V(Math::TAU), V(int64_t(40)), l_ink, V(2.0), V(true)});
  lastbell::invoke(V(this), "draw_arc", {lastbell::binary("+", l_face, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", lastbell::unary("-", l_r), V(0.12))})), lastbell::binary("*", l_r, V(0.7)), lastbell::binary("*", V(Math::PI), V(1.15)), lastbell::binary("*", V(Math::PI), V(1.85)), V(int64_t(16)), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), lastbell::binary("*", V(0.35), l_alpha)}), V(3.0), V(true)});
  l_c = l_face;
- V l_s = lastbell::binary("*", l_r, V(1.0));
- lastbell::invoke(V(this), "draw_texture_rect", {V(f__texture), lastbell::builtin("Rect2", {lastbell::binary("-", l_c, lastbell::binary("*", lastbell::builtin("Vector2", {l_s, l_s}), V(0.5))), lastbell::builtin("Vector2", {l_s, l_s})}), V(false), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), l_alpha})});
+ V l_s = lastbell::binary("*", l_r, V(0.85));
+ V l_named = lastbell::binary("in", V(f_action), lastbell::array({V(String::utf8("hit")), V(String::utf8("jump"))}));
+ V l_icon_center = lastbell::binary("-", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), (lastbell::truth(l_named) ? lastbell::binary("*", l_r, V(0.12)) : V(0.0))}));
+ lastbell::invoke(V(this), "draw_texture_rect", {V(f__texture), lastbell::builtin("Rect2", {lastbell::binary("-", l_icon_center, lastbell::binary("*", lastbell::builtin("Vector2", {l_s, l_s}), V(0.5))), lastbell::builtin("Vector2", {l_s, l_s})}), V(false), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), l_alpha})});
+ if (lastbell::truth(l_named)) {
+   V l_text = (lastbell::truth(lastbell::binary("==", V(f_action), V(String::utf8("hit")))) ? V(String::utf8("TAG / PUSH")) : V(String::utf8("JUMP")));
+   lastbell::invoke(V(this), "draw_string", {lastbell::invoke(c_UiKit(), "font", {V(int64_t(600))}), lastbell::binary("+", l_c, lastbell::builtin("Vector2", {lastbell::unary("-", l_r), lastbell::binary("*", l_r, V(0.56))})), l_text, V(int64_t(1)), lastbell::binary("*", l_r, V(2.0)), V(int64_t(14)), lastbell::builtin("Color", {lastbell::get(c_UiKit(), "INK"), l_alpha})});
+ }
  return V();
 }
 LastBellTouchButton::LastBellTouchButton() {
@@ -3556,7 +3564,7 @@ Variant LastBellHud::m__ink_panel(Variant l_color, Variant l_accent, Variant l_r
  NativeTimer timer("hud._ink_panel");
  V l_panel = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
  l_panel = lastbell::set(l_panel, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
- V l_fill = (lastbell::truth(lastbell::binary("<", lastbell::get(l_accent, "a"), V(0.3))) ? l_color : lastbell::builtin("Color", {lastbell::invoke(l_color, "lerp", {lastbell::invoke(l_accent, "darkened", {V(0.55)}), V(0.38)}), lastbell::get(l_color, "a")}));
+ V l_fill = (lastbell::truth(lastbell::binary("<", lastbell::get(l_accent, "a"), V(0.3))) ? l_color : lastbell::builtin("Color", {lastbell::invoke(l_color, "lerp", {lastbell::invoke(l_accent, "darkened", {V(0.65)}), V(0.12)}), lastbell::get(l_color, "a")}));
  lastbell::invoke(l_panel, "add_theme_stylebox_override", {V(String::utf8("panel")), lastbell::invoke(c_UiKit(), "sticker", {l_fill, l_radius, l_padding, V(int64_t(3)), lastbell::get(c_UiKit(), "INK")})});
  return l_panel;
  return V();
@@ -3599,7 +3607,7 @@ Variant LastBellHud::m__build_clock() {
  NativeTimer timer("hud._build_clock");
  V l_pill = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(0))});
  l_pill = lastbell::set(l_pill, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
- V l_left = lastbell::invoke(c_UiKit(), "panel", {lastbell::get(c_UiKit(), "BLUE"), V(int64_t(0)), V(int64_t(8)), V(int64_t(0))});
+ V l_left = lastbell::invoke(c_UiKit(), "panel", {c_INK(), V(int64_t(0)), V(int64_t(8)), V(int64_t(0))});
  lastbell::set(lastbell::invoke(l_left, "get_theme_stylebox", {V(String::utf8("panel"))}), "corner_radius_top_left", V(int64_t(14)));
  lastbell::set(lastbell::invoke(l_left, "get_theme_stylebox", {V(String::utf8("panel"))}), "corner_radius_bottom_left", V(int64_t(14)));
  l_left = lastbell::set(l_left, "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(84)), V(int64_t(44))}));
@@ -3631,7 +3639,7 @@ Variant LastBellHud::m__build_clock() {
  f__clock_panel = l_pill;
  m__place(l_pill);
  f__prize_chip = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
- lastbell::invoke(V(f__prize_chip), "add_theme_stylebox_override", {V(String::utf8("panel")), lastbell::invoke(c_UiKit(), "sticker", {lastbell::builtin("Color", {V(String::utf8("#3a1f05"))}), V(int64_t(99)), V(int64_t(12)), V(int64_t(3)), lastbell::get(c_UiKit(), "INK")})});
+ lastbell::invoke(V(f__prize_chip), "add_theme_stylebox_override", {V(String::utf8("panel")), lastbell::invoke(c_UiKit(), "sticker", {c_INK(), V(int64_t(99)), V(int64_t(12)), V(int64_t(3)), lastbell::get(c_UiKit(), "INK")})});
  V l_prow = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
  l_prow = lastbell::set(l_prow, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
  lastbell::invoke(V(f__prize_chip), "add_child", {l_prow});
@@ -3688,7 +3696,7 @@ Variant LastBellHud::m__rule_row(Variant l_rule) {
  V l_color = lastbell::invoke(c_Rules(), "color", {l_rule});
  V l_panel = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
  l_panel = lastbell::set(l_panel, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
- V l_sb = lastbell::invoke(c_UiKit(), "sticker", {lastbell::builtin("Color", {lastbell::invoke(l_color, "darkened", {V(0.5)}), V(0.95)}), V(int64_t(10)), V(int64_t(7)), V(int64_t(3)), lastbell::get(c_UiKit(), "INK")});
+ V l_sb = lastbell::invoke(c_UiKit(), "sticker", {lastbell::builtin("Color", {lastbell::invoke(c_INK(), "lerp", {l_color, V(0.1)}), V(0.96)}), V(int64_t(10)), V(int64_t(7)), V(int64_t(3)), lastbell::get(c_UiKit(), "INK")});
  l_sb = lastbell::set(l_sb, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(3))}));
  lastbell::invoke(l_panel, "add_theme_stylebox_override", {V(String::utf8("panel")), l_sb});
  V l_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
@@ -3701,7 +3709,7 @@ Variant LastBellHud::m__rule_row(Variant l_rule) {
  lastbell::invoke(l_row, "add_child", {l_col});
  V l_name_label = lastbell::invoke(c_UiKit(), "label", {lastbell::index(l_info, V(String::utf8("short"))), (lastbell::truth(V(f__touch)) ? V(int64_t(15)) : V(int64_t(16))), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
  lastbell::invoke(l_col, "add_child", {l_name_label});
- V l_sub = lastbell::invoke(c_UiKit(), "label", {lastbell::index(l_info, V(String::utf8("desc"))), (lastbell::truth(V(f__touch)) ? V(int64_t(11)) : V(int64_t(12))), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(500))});
+ V l_sub = lastbell::invoke(c_UiKit(), "label", {lastbell::index(l_info, V(String::utf8("desc"))), (lastbell::truth(V(f__touch)) ? V(int64_t(12)) : V(int64_t(13))), lastbell::get(c_UiKit(), "MUTED"), V(int64_t(500))});
  l_sub = lastbell::set(l_sub, "autowrap_mode", lastbell::get(lastbell::symbol("TextServer"), "AUTOWRAP_WORD_SMART"));
  l_sub = lastbell::set(l_sub, "custom_minimum_size", lastbell::set(lastbell::get(l_sub, "custom_minimum_size"), "x", lastbell::binary("-", V(f__panel_width), V(int64_t(70)))));
  lastbell::invoke(l_col, "add_child", {l_sub});
@@ -4000,7 +4008,7 @@ Variant LastBellHud::m_update(Variant l_delta) {
    V l_fresh = lastbell::index(V(f__rule_rows), V(f__fresh_rule));
    V l_pulse = lastbell::binary("+", V(0.5), lastbell::binary("*", V(0.5), lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(9.0))})));
    l_fresh = lastbell::put(l_fresh, V(String::utf8("style")), lastbell::set(lastbell::index(l_fresh, V(String::utf8("style"))), "border_color", lastbell::invoke(lastbell::get(c_UiKit(), "INK"), "lerp", {lastbell::get(c_UiKit(), "PAPER"), l_pulse})));
-   l_fresh = lastbell::put(l_fresh, V(String::utf8("style")), lastbell::set(lastbell::index(l_fresh, V(String::utf8("style"))), "bg_color", lastbell::builtin("Color", {lastbell::invoke(lastbell::index(l_fresh, V(String::utf8("color"))), "darkened", {lastbell::binary("-", V(0.5), lastbell::binary("*", V(0.2), l_pulse))}), V(0.95)})));
+   l_fresh = lastbell::put(l_fresh, V(String::utf8("style")), lastbell::set(lastbell::index(l_fresh, V(String::utf8("style"))), "bg_color", lastbell::builtin("Color", {lastbell::invoke(c_INK(), "lerp", {lastbell::index(l_fresh, V(String::utf8("color"))), V(0.16)}), V(0.97)})));
  }
  f__refresh = static_cast<double>(lastbell::binary("-", V(f__refresh), l_delta));
  if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", V(f__refresh), V(0.0))) && lastbell::truth(lastbell::binary(">", l_delta, V(0.0)))))) {
@@ -4087,7 +4095,7 @@ Variant LastBellHud::m__update_next(Variant l_bell_seconds) {
    f__next_label = lastbell::set(V(f__next_label), "text", V(String::utf8("NEXT BELL")));
    lastbell::invoke(V(f__next_label), "add_theme_color_override", {V(String::utf8("font_color")), lastbell::get(c_UiKit(), "MUTED")});
  }
- f__next_bar = lastbell::set(V(f__next_bar), "modulate", (lastbell::truth(V(lastbell::truth(l_soon) && lastbell::truth(lastbell::binary("==", lastbell::binary("%", lastbell::builtin("int", {lastbell::binary("*", V(f__clock), V(6.0))}), V(int64_t(2))), V(int64_t(0)))))) ? lastbell::builtin("Color", {V(int64_t(1)), V(0.55), V(0.55)}) : lastbell::get(lastbell::symbol("Color"), "WHITE")));
+ f__next_bar = lastbell::set(V(f__next_bar), "modulate", lastbell::get(lastbell::symbol("Color"), "WHITE"));
  return V();
 }
 Variant LastBellHud::m__update_rule_rows() {
@@ -4151,7 +4159,7 @@ Variant LastBellHud::m__update_rule_rows() {
    l_sub = lastbell::set(l_sub, "visible", V(lastbell::truth(l_dynamic) || lastbell::truth(V(!lastbell::truth(V(f__touch))))));
    if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_rule, V(f__fresh_rule))) || lastbell::truth(lastbell::binary("<=", V(f__fresh_time), V(0.0)))))) {
      l_row = lastbell::put(l_row, V(String::utf8("style")), lastbell::set(lastbell::index(l_row, V(String::utf8("style"))), "border_color", lastbell::get(c_UiKit(), "INK")));
-     l_row = lastbell::put(l_row, V(String::utf8("style")), lastbell::set(lastbell::index(l_row, V(String::utf8("style"))), "bg_color", lastbell::builtin("Color", {lastbell::invoke(lastbell::index(l_row, V(String::utf8("color"))), "darkened", {V(0.5)}), V(0.95)})));
+     l_row = lastbell::put(l_row, V(String::utf8("style")), lastbell::set(lastbell::index(l_row, V(String::utf8("style"))), "bg_color", lastbell::builtin("Color", {lastbell::invoke(c_INK(), "lerp", {lastbell::index(l_row, V(String::utf8("color"))), V(0.12)}), V(0.97)})));
    }
  }
  return V();
@@ -6825,7 +6833,7 @@ Variant LastBellTouchControls::m_build(Variant l_game) {
  f__stick = lastbell::invoke(c_Stick(), "new", {});
  lastbell::invoke(V(f__stick), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
  lastbell::invoke(V(f_root), "add_child", {V(f__stick)});
- for (V l_spec : lastbell::iterate(lastbell::array({lastbell::array({V(String::utf8("jump")), V(String::utf8("jump")), lastbell::get(c_UiKit(), "GREEN")}), lastbell::array({V(String::utf8("hit")), V(String::utf8("tag")), lastbell::get(c_UiKit(), "RED")}), lastbell::array({V(String::utf8("pass_potato")), V(String::utf8("pass")), lastbell::builtin("Color", {V(String::utf8("#f7b32b"))})})}))) {
+ for (V l_spec : lastbell::iterate(lastbell::array({lastbell::array({V(String::utf8("jump")), V(String::utf8("jump")), lastbell::get(c_UiKit(), "BLUE")}), lastbell::array({V(String::utf8("hit")), V(String::utf8("tag")), lastbell::get(c_UiKit(), "RED")}), lastbell::array({V(String::utf8("pass_potato")), V(String::utf8("pass")), lastbell::builtin("Color", {V(String::utf8("#f7b32b"))})})}))) {
    V l_b = lastbell::invoke(c_TouchButton(), "new", {});
    lastbell::invoke(l_b, "setup", {lastbell::index(l_spec, V(int64_t(0))), lastbell::index(l_spec, V(int64_t(1))), lastbell::index(l_spec, V(int64_t(2)))});
    lastbell::invoke(V(f_root), "add_child", {l_b});
@@ -6855,12 +6863,12 @@ Variant LastBellTouchControls::m__layout() {
  f__scale = static_cast<double>(lastbell::builtin("clampf", {lastbell::binary("/", lastbell::get(l_view, "y"), V(720.0)), V(0.8), V(1.6)}));
  V l_insets = m__safe_insets(l_view);
  V l_br = lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_insets, "y")), lastbell::get(l_view, "y")});
- m__place(lastbell::index(V(f__buttons), V(int64_t(0))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(120))), lastbell::unary("-", V(int64_t(120)))}), V(f__scale))), V(int64_t(62)));
- m__place(lastbell::index(V(f__buttons), V(int64_t(1))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(262))), lastbell::unary("-", V(int64_t(92)))}), V(f__scale))), V(int64_t(50)));
+ m__place(lastbell::index(V(f__buttons), V(int64_t(0))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(120))), lastbell::unary("-", V(int64_t(270)))}), V(f__scale))), V(int64_t(48)));
+ m__place(lastbell::index(V(f__buttons), V(int64_t(1))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(120))), lastbell::unary("-", V(int64_t(110)))}), V(f__scale))), V(int64_t(66)));
  m__place(lastbell::index(V(f__buttons), V(int64_t(2))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(380))), lastbell::unary("-", V(int64_t(108)))}), V(f__scale))), V(int64_t(42)));
  f__buttons = static_cast<Array>(lastbell::put(V(f__buttons), V(int64_t(2)), lastbell::set(lastbell::index(V(f__buttons), V(int64_t(2))), "visible", V(false))));
- m__place(lastbell::index(V(f__power_slots), V(int64_t(0))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(252))), lastbell::unary("-", V(int64_t(220)))}), V(f__scale))), V(int64_t(44)));
- m__place(lastbell::index(V(f__power_slots), V(int64_t(1))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(132))), lastbell::unary("-", V(int64_t(270)))}), V(f__scale))), V(int64_t(44)));
+ m__place(lastbell::index(V(f__power_slots), V(int64_t(0))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(266))), lastbell::unary("-", V(int64_t(244)))}), V(f__scale))), V(int64_t(44)));
+ m__place(lastbell::index(V(f__power_slots), V(int64_t(1))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(270))), lastbell::unary("-", V(int64_t(102)))}), V(f__scale))), V(int64_t(44)));
  m__place(V(f__pause), lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_insets, "y")), V(158.0)), lastbell::binary("*", V(26.0), V(f__scale))), lastbell::binary("+", V(14.0), lastbell::binary("*", V(26.0), V(f__scale)))}), V(int64_t(26)));
  f__stick = lastbell::set(V(f__stick), "radius", lastbell::binary("*", V(70.0), V(f__scale)));
  f__stick = lastbell::set(V(f__stick), "rest", lastbell::builtin("Vector2", {lastbell::binary("+", lastbell::get(l_insets, "x"), lastbell::binary("*", V(int64_t(170)), V(f__scale))), lastbell::binary("-", lastbell::get(l_view, "y"), lastbell::binary("*", V(int64_t(170)), V(f__scale)))}));
@@ -9387,22 +9395,20 @@ Variant LastBellUiKit::m_style(Variant l_color, Variant l_radius, Variant l_bord
 }
 Variant LastBellUiKit::m_sticker(Variant l_color, Variant l_radius, Variant l_padding, Variant l_border, Variant l_border_color) {
  NativeTimer timer("ui_kit.sticker");
- V l_s = m_style(l_color, l_radius, lastbell::builtin("maxi", {l_border, V(int64_t(3))}), (lastbell::truth(lastbell::binary(">", lastbell::get(l_border_color, "a"), V(0.3))) ? l_border_color : c_INK()), l_padding);
- l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), lastbell::binary("*", V(0.85), lastbell::get(l_color, "a"))}));
- l_s = lastbell::set(l_s, "shadow_size", V(int64_t(1)));
- l_s = lastbell::set(l_s, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(5))}));
+ V l_edge = lastbell::builtin("Color", {l_border_color, lastbell::builtin("minf", {lastbell::get(l_border_color, "a"), V(0.55)})});
+ V l_s = m_style(l_color, l_radius, lastbell::builtin("mini", {l_border, V(int64_t(2))}), l_edge, l_padding);
+ l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), lastbell::binary("*", V(0.16), lastbell::get(l_color, "a"))}));
+ l_s = lastbell::set(l_s, "shadow_size", V(int64_t(2)));
+ l_s = lastbell::set(l_s, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(2))}));
  return l_s;
  return V();
 }
 Variant LastBellUiKit::m_button_style(Variant l_color, Variant l_pressed, Variant l_radius) {
  NativeTimer timer("ui_kit.button_style");
- V l_s = m_style(l_color, l_radius, V(int64_t(3)), c_INK(), V(int64_t(18)));
- l_s = lastbell::set(l_s, "border_width_bottom", (lastbell::truth(l_pressed) ? V(int64_t(3)) : V(int64_t(8))));
- l_s = lastbell::set(l_s, "content_margin_top", lastbell::binary("+", V(int64_t(10)), (lastbell::truth(l_pressed) ? V(int64_t(5)) : V(int64_t(0)))));
- l_s = lastbell::set(l_s, "content_margin_bottom", V(int64_t(7)));
- l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), V(0.8)}));
- l_s = lastbell::set(l_s, "shadow_size", (lastbell::truth(l_pressed) ? V(int64_t(0)) : V(int64_t(1))));
- l_s = lastbell::set(l_s, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(4))}));
+ V l_s = m_style((lastbell::truth(l_pressed) ? lastbell::invoke(l_color, "darkened", {V(0.08)}) : l_color), l_radius, V(int64_t(2)), c_INK(), V(int64_t(18)));
+ l_s = lastbell::set(l_s, "border_width_bottom", (lastbell::truth(l_pressed) ? V(int64_t(2)) : V(int64_t(5))));
+ l_s = lastbell::set(l_s, "content_margin_top", lastbell::binary("+", V(int64_t(12)), (lastbell::truth(l_pressed) ? V(int64_t(1)) : V(int64_t(0)))));
+ l_s = lastbell::set(l_s, "content_margin_bottom", lastbell::binary("-", V(int64_t(12)), (lastbell::truth(l_pressed) ? V(int64_t(1)) : V(int64_t(0)))));
  return l_s;
  return V();
 }
@@ -9412,11 +9418,11 @@ Variant LastBellUiKit::m_theme() {
    return s__theme();
  }
  V l_t = lastbell::invoke(lastbell::symbol("Theme"), "new", {});
- l_t = lastbell::set(l_t, "default_font", m_font(V(int64_t(600))));
+ l_t = lastbell::set(l_t, "default_font", m_font(V(int64_t(500))));
  l_t = lastbell::set(l_t, "default_font_size", V(int64_t(20)));
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_color")), V(String::utf8("Label")), c_TEXT()});
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_outline_color")), V(String::utf8("Label")), c_INK()});
- lastbell::invoke(l_t, "set_constant", {V(String::utf8("outline_size")), V(String::utf8("Label")), V(int64_t(4))});
+ lastbell::invoke(l_t, "set_constant", {V(String::utf8("outline_size")), V(String::utf8("Label")), V(int64_t(0))});
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("panel")), V(String::utf8("PanelContainer")), m_sticker(c_PANEL(), V(int64_t(18)), V(int64_t(16)))});
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("panel")), V(String::utf8("Panel")), m_sticker(c_PANEL(), V(int64_t(18)), V(int64_t(16)))});
  for (V l_state : lastbell::iterate(lastbell::array({V(String::utf8("normal")), V(String::utf8("hover")), V(String::utf8("focus")), V(String::utf8("disabled"))}))) {
@@ -9427,22 +9433,21 @@ Variant LastBellUiKit::m_theme() {
    V l_s = m_button_style(l_c);
    if (lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("focus"))))) {
      l_s = lastbell::set(l_s, "border_color", c_GOLD());
-     lastbell::invoke(l_s, "set_border_width_all", {V(int64_t(3))});
-     l_s = lastbell::set(l_s, "border_width_bottom", V(int64_t(8)));
+     lastbell::invoke(l_s, "set_border_width_all", {V(int64_t(2))});
    }
    lastbell::invoke(l_t, "set_stylebox", {l_state, V(String::utf8("Button")), l_s});
  }
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("pressed")), V(String::utf8("Button")), m_button_style(c_PANEL_LIGHT(), V(true))});
- lastbell::invoke(l_t, "set_font", {V(String::utf8("font")), V(String::utf8("Button")), m_font(V(int64_t(700)))});
+ lastbell::invoke(l_t, "set_font", {V(String::utf8("font")), V(String::utf8("Button")), m_font(V(int64_t(600)))});
  lastbell::invoke(l_t, "set_font_size", {V(String::utf8("font_size")), V(String::utf8("Button")), V(int64_t(22))});
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_color")), V(String::utf8("Button")), c_TEXT()});
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_outline_color")), V(String::utf8("Button")), c_INK()});
- lastbell::invoke(l_t, "set_constant", {V(String::utf8("outline_size")), V(String::utf8("Button")), V(int64_t(5))});
+ lastbell::invoke(l_t, "set_constant", {V(String::utf8("outline_size")), V(String::utf8("Button")), V(int64_t(0))});
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_hover_color")), V(String::utf8("Button")), c_TEXT()});
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_pressed_color")), V(String::utf8("Button")), c_TEXT()});
  lastbell::invoke(l_t, "set_color", {V(String::utf8("font_focus_color")), V(String::utf8("Button")), c_TEXT()});
- lastbell::invoke(l_t, "set_color", {V(String::utf8("font_disabled_color")), V(String::utf8("Button")), lastbell::invoke(c_MUTED(), "darkened", {V(0.3)})});
- V l_edit = m_style(c_DARK(), V(int64_t(12)), V(int64_t(3)), c_INK(), V(int64_t(14)));
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_disabled_color")), V(String::utf8("Button")), c_MUTED()});
+ V l_edit = m_style(c_DARK(), V(int64_t(12)), V(int64_t(1)), lastbell::builtin("Color", {c_MUTED(), V(0.35)}), V(int64_t(14)));
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("normal")), V(String::utf8("LineEdit")), l_edit});
  V l_edit_focus = lastbell::invoke(l_edit, "duplicate", {});
  l_edit_focus = lastbell::set(l_edit_focus, "border_color", c_GOLD());
@@ -9464,9 +9469,9 @@ Variant LastBellUiKit::m_theme() {
  lastbell::invoke(l_t, "set_icon", {V(String::utf8("grabber_highlight")), V(String::utf8("HSlider")), l_knob});
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("background")), V(String::utf8("ProgressBar")), m_style(c_INK(), V(int64_t(8)), V(int64_t(2)), c_INK(), V(int64_t(0)))});
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("fill")), V(String::utf8("ProgressBar")), m_style(c_GOLD(), V(int64_t(8)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
- V l_bar = m_style(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.25)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
+ V l_bar = m_style(lastbell::builtin("Color", {c_MUTED(), V(0.45)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber")), V(String::utf8("VScrollBar")), l_bar});
- lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_highlight")), V(String::utf8("VScrollBar")), m_style(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.4)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_highlight")), V(String::utf8("VScrollBar")), m_style(lastbell::builtin("Color", {c_MUTED(), V(0.65)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
  lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_pressed")), V(String::utf8("VScrollBar")), m_style(c_GOLD(), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
  V l_scroll_bg = m_style(lastbell::builtin("Color", {V(int64_t(0)), V(int64_t(0)), V(int64_t(0)), V(0.18)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
  l_scroll_bg = lastbell::set(l_scroll_bg, "content_margin_left", V(int64_t(6)));
@@ -9500,9 +9505,7 @@ Variant LastBellUiKit::m_label(Variant l_text, Variant l_size, Variant l_color, 
  lastbell::invoke(l_l, "add_theme_font_override", {V(String::utf8("font")), m_font(l_weight)});
  lastbell::invoke(l_l, "add_theme_font_size_override", {V(String::utf8("font_size")), l_size});
  lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_color")), l_color});
- if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", l_outline, V(int64_t(0)))) && lastbell::truth(lastbell::binary(">=", l_size, V(int64_t(15))))))) {
-   l_outline = lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", l_size, V(0.2))}), V(int64_t(3)), V(int64_t(9))});
- }
+ l_outline = lastbell::builtin("clampi", {l_outline, V(int64_t(0)), V(int64_t(1))});
  lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("outline_size")), l_outline});
  lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_outline_color")), c_INK()});
  l_l = lastbell::set(l_l, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
@@ -9528,12 +9531,12 @@ Variant LastBellUiKit::m_button(Variant l_text, Variant l_color, Variant l_min_s
  lastbell::invoke(l_b, "add_theme_font_size_override", {V(String::utf8("font_size")), l_font_size});
  m_paint_button(l_b, l_color);
  if (lastbell::truth(lastbell::binary("!=", l_icon_kind, V(String::utf8(""))))) {
-   l_b = lastbell::set(l_b, "icon", lastbell::invoke(c_Icon(), "texture", {l_icon_kind, V(int64_t(64)), c_TEXT()}));
+   l_b = lastbell::set(l_b, "icon", lastbell::invoke(c_Icon(), "texture", {l_icon_kind, V(int64_t(64)), lastbell::invoke(l_b, "get_theme_color", {V(String::utf8("font_color"))})}));
    l_b = lastbell::set(l_b, "expand_icon", V(false));
    lastbell::invoke(l_b, "add_theme_constant_override", {V(String::utf8("icon_max_width")), lastbell::builtin("int", {lastbell::binary("*", l_font_size, V(1.3))})});
    lastbell::invoke(l_b, "add_theme_constant_override", {V(String::utf8("h_separation")), V(int64_t(10))});
  }
- lastbell::invoke(lastbell::get(l_b, "button_down"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {m_squash(l_b, V(0.94)); return V();})});
+ lastbell::invoke(lastbell::get(l_b, "button_down"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {m_squash(l_b, V(0.985)); return V();})});
  lastbell::invoke(lastbell::get(l_b, "button_up"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {m_squash(l_b, V(1.0)); return V();})});
  lastbell::invoke(lastbell::get(l_b, "pressed"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {lastbell::invoke(lastbell::autoload(nullptr, "Sfx"), "play", {V(String::utf8("click"))}); lastbell::invoke(lastbell::autoload(nullptr, "Settings"), "vibrate", {V(int64_t(12))}); return V();})});
  return l_b;
@@ -9542,14 +9545,16 @@ Variant LastBellUiKit::m_button(Variant l_text, Variant l_color, Variant l_min_s
 Variant LastBellUiKit::m_paint_button(Variant l_b, Variant l_color) {
  NativeTimer timer("ui_kit.paint_button");
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("normal")), m_button_style(l_color)});
- lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("hover")), m_button_style(lastbell::invoke(l_color, "lightened", {V(0.1)}))});
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("hover")), m_button_style(lastbell::invoke(l_color, "lightened", {V(0.06)}))});
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("pressed")), m_button_style(l_color, V(true))});
- V l_focus = m_button_style(lastbell::invoke(l_color, "lightened", {V(0.05)}));
- lastbell::invoke(l_focus, "set_border_width_all", {V(int64_t(3))});
- l_focus = lastbell::set(l_focus, "border_width_bottom", V(int64_t(8)));
- l_focus = lastbell::set(l_focus, "border_color", c_PAPER());
+ V l_focus = m_style(lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(14)), V(int64_t(2)), c_PAPER(), V(int64_t(18)));
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("focus")), l_focus});
- lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("disabled")), m_button_style(lastbell::invoke(lastbell::invoke(l_color, "darkened", {V(0.45)}), "lerp", {lastbell::builtin("Color", {V(String::utf8("#3a4058"))}), V(0.5)}))});
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("disabled")), m_button_style(lastbell::invoke(c_PANEL_LIGHT(), "darkened", {V(0.2)}))});
+ V l_text_color = (lastbell::truth(lastbell::binary(">", lastbell::invoke(l_color, "get_luminance", {}), V(0.38))) ? c_INK() : c_TEXT());
+ for (V l_state : lastbell::iterate(lastbell::array({V(String::utf8("font_color")), V(String::utf8("font_hover_color")), V(String::utf8("font_pressed_color")), V(String::utf8("font_focus_color"))}))) {
+   lastbell::invoke(l_b, "add_theme_color_override", {l_state, l_text_color});
+ }
+ lastbell::invoke(l_b, "add_theme_color_override", {V(String::utf8("font_disabled_color")), c_MUTED()});
  return V();
 }
 Variant LastBellUiKit::m_squash(Variant l_c, Variant l_target) {
@@ -9610,7 +9615,7 @@ Variant LastBellUiKit::m_progress(Variant l_color, Variant l_height, Variant l_m
  l_p = lastbell::set(l_p, "max_value", l_max_value);
  l_p = lastbell::set(l_p, "step", V(0.0));
  l_p = lastbell::set(l_p, "custom_minimum_size", lastbell::set(lastbell::get(l_p, "custom_minimum_size"), "y", l_height));
- lastbell::invoke(l_p, "add_theme_stylebox_override", {V(String::utf8("background")), m_style(lastbell::builtin("Color", {c_INK(), V(0.85)}), lastbell::builtin("int", {lastbell::binary("*", l_height, V(0.5))}), V(int64_t(2)), c_INK(), V(int64_t(0)))});
+ lastbell::invoke(l_p, "add_theme_stylebox_override", {V(String::utf8("background")), m_style(lastbell::builtin("Color", {c_INK(), V(0.55)}), lastbell::builtin("int", {lastbell::binary("*", l_height, V(0.5))}), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
  lastbell::invoke(l_p, "add_theme_stylebox_override", {V(String::utf8("fill")), m_style(l_color, lastbell::builtin("int", {lastbell::binary("*", l_height, V(0.5))}), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
  l_p = lastbell::set(l_p, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
  return l_p;
@@ -9642,10 +9647,10 @@ Variant LastBellUiKit::m_chip_text(Variant l_chip_node, Variant l_text) {
 }
 Variant LastBellUiKit::m_title_label(Variant l_text, Variant l_size, Variant l_color) {
  NativeTimer timer("ui_kit.title_label");
- V l_l = m_label(l_text, l_size, l_color, V(int64_t(700)), V(int64_t(10)));
- lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_shadow_color")), lastbell::builtin("Color", {c_INK(), V(0.9)})});
+ V l_l = m_label(l_text, l_size, l_color, V(int64_t(650)), V(int64_t(1)));
+ lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_shadow_color")), lastbell::builtin("Color", {c_INK(), V(0.15)})});
  lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("shadow_offset_x")), V(int64_t(0))});
- lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("shadow_offset_y")), V(int64_t(6))});
+ lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("shadow_offset_y")), V(int64_t(1))});
  return l_l;
  return V();
 }
@@ -9654,9 +9659,9 @@ Variant LastBellUiKit::m_pop(Variant l_c, Variant l_from, Variant l_duration) {
  if (lastbell::truth(lastbell::binary("is", l_c, lastbell::symbol("Control")))) {
    l_c = lastbell::set(l_c, "pivot_offset", lastbell::binary("*", lastbell::get(l_c, "size"), V(0.5)));
  }
- lastbell::invoke(l_c, "set", {V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_from)});
+ lastbell::invoke(l_c, "set", {V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), lastbell::builtin("clampf", {l_from, V(0.95), V(1.05)}))});
  V l_tween = lastbell::invoke(l_c, "create_tween", {});
- lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_duration}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_BACK")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
+ lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_duration}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_QUAD")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
  return V();
 }
 Variant LastBellUiKit::m_fade_in(Variant l_c, Variant l_duration, Variant l_delay) {
@@ -9685,7 +9690,7 @@ Variant LastBellUiKit::m_pulse(Variant l_c, Variant l_amount, Variant l_duration
    l_c = lastbell::set(l_c, "pivot_offset", lastbell::binary("*", lastbell::get(l_c, "size"), V(0.5)));
  }
  V l_tween = lastbell::invoke(lastbell::invoke(l_c, "create_tween", {}), "set_loops", {});
- lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_amount), lastbell::binary("*", l_duration, V(0.5))}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_SINE")});
+ lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), lastbell::builtin("minf", {l_amount, V(1.015)})), lastbell::binary("*", l_duration, V(0.5))}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_SINE")});
  lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::get(lastbell::symbol("Vector2"), "ONE"), lastbell::binary("*", l_duration, V(0.5))}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_SINE")});
  return l_tween;
  return V();
@@ -9713,8 +9718,8 @@ LastBellUiKit::LastBellUiKit() {
 void LastBellUiKit::_bind_methods() {
  ClassDB::bind_static_method("LastBellUiKit", D_METHOD("font","weight"), &LastBellUiKit::m_font, DEFVAL(V(int64_t(600))));
  ClassDB::bind_static_method("LastBellUiKit", D_METHOD("style","color","radius","border","border_color","padding"), &LastBellUiKit::m_style, DEFVAL(V(int64_t(16))), DEFVAL(V(int64_t(0))), DEFVAL(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.1)})), DEFVAL(V(int64_t(12))));
- ClassDB::bind_static_method("LastBellUiKit", D_METHOD("sticker","color","radius","padding","border","border_color"), &LastBellUiKit::m_sticker, DEFVAL(V(int64_t(14))), DEFVAL(V(int64_t(12))), DEFVAL(V(int64_t(3))), DEFVAL(c_INK()));
- ClassDB::bind_static_method("LastBellUiKit", D_METHOD("button_style","color","pressed","radius"), &LastBellUiKit::m_button_style, DEFVAL(V(false)), DEFVAL(V(int64_t(16))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("sticker","color","radius","padding","border","border_color"), &LastBellUiKit::m_sticker, DEFVAL(V(int64_t(14))), DEFVAL(V(int64_t(12))), DEFVAL(V(int64_t(1))), DEFVAL(c_MUTED()));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("button_style","color","pressed","radius"), &LastBellUiKit::m_button_style, DEFVAL(V(false)), DEFVAL(V(int64_t(14))));
  ClassDB::bind_static_method("LastBellUiKit", D_METHOD("theme"), &LastBellUiKit::m_theme);
  ClassDB::bind_static_method("LastBellUiKit", D_METHOD("_circle_texture","size","color","rim"), &LastBellUiKit::m__circle_texture);
  ClassDB::bind_static_method("LastBellUiKit", D_METHOD("label","text","size","color","weight","outline"), &LastBellUiKit::m_label, DEFVAL(V(int64_t(20))), DEFVAL(c_TEXT()), DEFVAL(V(int64_t(600))), DEFVAL(V(int64_t(0))));
@@ -9757,8 +9762,8 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("font").ha
  switch(selected->second){
  case 0:if(key!=lastbell::sn("font"))return false;out=m_font((args.size()>0 ? args[0] : V(int64_t(600))));return true;
  case 1:if(key!=lastbell::sn("style"))return false;out=m_style((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(16))), (args.size()>2 ? args[2] : V(int64_t(0))), (args.size()>3 ? args[3] : lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.1)})), (args.size()>4 ? args[4] : V(int64_t(12))));return true;
- case 2:if(key!=lastbell::sn("sticker"))return false;out=m_sticker((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(14))), (args.size()>2 ? args[2] : V(int64_t(12))), (args.size()>3 ? args[3] : V(int64_t(3))), (args.size()>4 ? args[4] : c_INK()));return true;
- case 3:if(key!=lastbell::sn("button_style"))return false;out=m_button_style((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(false)), (args.size()>2 ? args[2] : V(int64_t(16))));return true;
+ case 2:if(key!=lastbell::sn("sticker"))return false;out=m_sticker((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(14))), (args.size()>2 ? args[2] : V(int64_t(12))), (args.size()>3 ? args[3] : V(int64_t(1))), (args.size()>4 ? args[4] : c_MUTED()));return true;
+ case 3:if(key!=lastbell::sn("button_style"))return false;out=m_button_style((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(false)), (args.size()>2 ? args[2] : V(int64_t(14))));return true;
  case 4:if(key!=lastbell::sn("theme"))return false;out=m_theme();return true;
  case 5:if(key!=lastbell::sn("_circle_texture"))return false;out=m__circle_texture((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
  case 6:if(key!=lastbell::sn("label"))return false;out=m_label((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(20))), (args.size()>2 ? args[2] : c_TEXT()), (args.size()>3 ? args[3] : V(int64_t(600))), (args.size()>4 ? args[4] : V(int64_t(0))));return true;
@@ -10294,7 +10299,7 @@ Variant LastBellItemThumb::m__draw() {
    l_look = lastbell::put(l_look, V(String::utf8("trail")), lastbell::index(l_entry, V(String::utf8("kind"))));
    l_look = lastbell::put(l_look, V(String::utf8("trail_colors")), lastbell::index(l_entry, V(String::utf8("colors"))));
  }
- if (lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("trail"))))) {
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("trail")))) && lastbell::truth(lastbell::binary("!=", lastbell::index(l_entry, V(String::utf8("kind"))), V(String::utf8(""))))))) {
    m__draw_trail(l_o, l_s, lastbell::index(l_entry, V(String::utf8("colors"))));
  }
  m__draw_kid(l_o, l_s, l_look, l_slot);

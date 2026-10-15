@@ -6,6 +6,7 @@ const Rules = preload("res://src/data/rules.gd")
 var _rules_box: VBoxContainer
 var _note: Label
 var _resume: Button
+var _rules_scroll: ScrollContainer
 
 
 func build() -> void:
@@ -33,8 +34,12 @@ func build() -> void:
 	col.add_child(_note)
 	col.add_child(UiKit.label("RULES IN PLAY", 16, UiKit.MUTED, 700))
 	_rules_box = UiKit.vbox(6)
-	col.add_child(_rules_box)
-	_resume = UiKit.button("RESUME", UiKit.GREEN.darkened(0.15), Vector2(0, 64), "play", 26)
+	_rules_scroll = ScrollContainer.new()
+	_rules_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_rules_scroll)
+	_rules_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rules_scroll.add_child(_rules_box)
+	_resume = UiKit.button("RESUME", UiKit.GOLD, Vector2(0, 64), "play", 26)
 	_resume.pressed.connect(func() -> void: g.resume_match())
 	col.add_child(_resume)
 	var row = UiKit.hbox(10)
@@ -47,7 +52,7 @@ func build() -> void:
 	settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	settings.pressed.connect(func() -> void: menu.show_screen("settings"))
 	row.add_child(settings)
-	var quit = UiKit.button("LEAVE MATCH", UiKit.RED.darkened(0.25), Vector2(0, 54), "home", 18)
+	var quit = UiKit.button("LEAVE MATCH", UiKit.PANEL_LIGHT, Vector2(0, 54), "home", 18)
 	quit.pressed.connect(func() -> void: g.quit_to_menu())
 	col.add_child(quit)
 
@@ -55,6 +60,7 @@ func build() -> void:
 func on_show(_args: Dictionary) -> void:
 	_note.text = "Online play keeps running while this menu is open." if g.network.mode != "offline" else "The match, bots and timers are paused. Leaving now gives no rewards."
 	clear(_rules_box)
+	_rules_scroll.custom_minimum_size.y = clampi(g.rules.size() * 56, 56, 200)
 	for rule: String in g.rules:
 		var info = Rules.info(rule)
 		var chip = UiKit.panel(Color(Rules.color(rule), 0.18), 14, 10, 2, Rules.color(rule))
@@ -64,7 +70,7 @@ func on_show(_args: Dictionary) -> void:
 		var c = UiKit.vbox(0)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(c)
-		c.add_child(UiKit.label(rule, 17, Color.WHITE, 700))
+		c.add_child(UiKit.label(rule, 17, UiKit.TEXT, 700))
 		var d = UiKit.label(info["desc"], 14, UiKit.MUTED)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(d)

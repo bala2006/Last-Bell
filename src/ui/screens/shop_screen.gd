@@ -51,7 +51,7 @@ func build() -> void:
 	_detail.add_child(dcol)
 	_detail_rarity = UiKit.label("", 16, UiKit.MUTED, 700)
 	dcol.add_child(_detail_rarity)
-	_detail_name = UiKit.label("", 28, Color.WHITE, 700)
+	_detail_name = UiKit.label("", 28, UiKit.TEXT, 700)
 	dcol.add_child(_detail_name)
 	_detail_action = UiKit.button("BUY", UiKit.GOLD, Vector2(0, 60), "coin", 22)
 	_detail_action.pressed.connect(_buy_selected)
@@ -121,8 +121,8 @@ func _item_card(id: String, price: int, deal: bool) -> Control:
 	card.custom_minimum_size = Vector2(170, 236)
 	card.toggle_mode = false
 	for state in ["normal", "hover", "pressed", "focus"]:
-		var s = UiKit.style(UiKit.PANEL.lightened(0.06 if state == "hover" else 0.0), 18, 3, color if state != "focus" else Color.WHITE, 8)
-		s.border_width_bottom = 6
+		var s = UiKit.style(UiKit.PANEL.lightened(0.06 if state == "hover" else 0.0), 18, 1, color if state != "focus" else UiKit.TEXT, 8)
+		s.border_width_bottom = 2
 		card.add_theme_stylebox_override(state, s)
 	var col = UiKit.vbox(2)
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -137,7 +137,7 @@ func _item_card(id: String, price: int, deal: bool) -> Control:
 	thumb.set("base_look", model.look())
 	thumb.set("item_id", id)
 	col.add_child(thumb)
-	var name = UiKit.label(item["name"], 17, Color.WHITE, 700)
+	var name = UiKit.label(item["name"], 17, UiKit.TEXT, 700)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.clip_text = true
 	col.add_child(name)
@@ -147,7 +147,7 @@ func _item_card(id: String, price: int, deal: bool) -> Control:
 	var cost = int(item["price"]) if price < 0 else price
 	var status: Control
 	if equipped:
-		status = UiKit.chip("EQUIPPED", UiKit.GREEN.darkened(0.3), "check", Color.WHITE, 15)
+		status = UiKit.chip("EQUIPPED", UiKit.GREEN.darkened(0.3), "check", UiKit.TEXT, 15)
 	elif owned:
 		status = UiKit.chip("OWNED", UiKit.PANEL_LIGHT, "check", UiKit.GREEN, 15)
 	else:
@@ -155,7 +155,7 @@ func _item_card(id: String, price: int, deal: bool) -> Control:
 	status.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(status)
 	if deal and not owned:
-		var ribbon = UiKit.chip("-20%", UiKit.RED, "", Color.WHITE, 14)
+		var ribbon = UiKit.chip("-20%", UiKit.RED, "", UiKit.TEXT, 14)
 		ribbon.position = Vector2(-6, -8)
 		card.add_child(ribbon)
 	card.pressed.connect(func() -> void: _select(id, cost))
@@ -230,13 +230,13 @@ func _refresh_action() -> void:
 	if model.owns(_selected):
 		var equipped: bool = model.data["equipped"].get(item["slot"], "") == _selected
 		_detail_action.text = "EQUIPPED" if equipped else "EQUIP"
-		_detail_action.icon = UiKit.Icon.texture("check", 64, Color.WHITE)
+		_detail_action.icon = UiKit.Icon.texture("check", 64, UiKit.TEXT)
 		_detail_action.disabled = equipped
 		UiKit.paint_button(_detail_action, UiKit.GREEN.darkened(0.2))
 	else:
 		var affordable: bool = model.coins() >= _selected_price
 		_detail_action.text = ("BUY  ·  " if affordable else "NEED  ·  ") + UiKit.format_number(_selected_price)
-		_detail_action.icon = UiKit.Icon.texture("coin", 64, Color.WHITE)
+		_detail_action.icon = UiKit.Icon.texture("coin", 64, UiKit.TEXT)
 		_detail_action.disabled = not affordable
 		UiKit.paint_button(_detail_action, UiKit.GOLD.darkened(0.1))
 

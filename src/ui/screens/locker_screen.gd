@@ -66,8 +66,8 @@ func _render_items(slot: String) -> void:
 		var card = Button.new()
 		card.custom_minimum_size = Vector2(170, 212)
 		for state in ["normal", "hover", "pressed", "focus"]:
-			var s = UiKit.style(UiKit.GREEN.darkened(0.55) if equipped else UiKit.PANEL.lightened(0.06 if state == "hover" else 0.0), 18, 4 if equipped else 3, UiKit.GREEN if equipped else color, 8)
-			s.border_width_bottom = 6
+			var s = UiKit.style(UiKit.GREEN.darkened(0.55) if equipped else UiKit.PANEL.lightened(0.06 if state == "hover" else 0.0), 18, 2 if equipped else 1, UiKit.GREEN if equipped else color, 8)
+			s.border_width_bottom = 2
 			card.add_theme_stylebox_override(state, s)
 		var col = UiKit.vbox(2)
 		col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -81,7 +81,7 @@ func _render_items(slot: String) -> void:
 		thumb.set("base_look", model.look())
 		thumb.set("item_id", id)
 		col.add_child(thumb)
-		var name = UiKit.label(item["name"], 17, Color.WHITE, 700)
+		var name = UiKit.label(item["name"], 17, UiKit.TEXT, 700)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name.clip_text = true
 		col.add_child(name)
@@ -107,7 +107,8 @@ func _render_items(slot: String) -> void:
 
 func _render_powers() -> void:
 	var model = Profile.model
-	var loadout: Array[String] = model.loadout()
+	var loadout: Array[String] = []
+	loadout.assign(model.loadout())
 	var slots = UiKit.hbox(12)
 	_body.add_child(slots)
 	for i in 2:
@@ -121,7 +122,7 @@ func _render_powers() -> void:
 		var col = UiKit.vbox(0)
 		row.add_child(col)
 		col.add_child(UiKit.label("SLOT %d  ·  %s" % [i + 1, Settings.binding_name("power_%d" % (i + 1))], 14, UiKit.MUTED, 700))
-		col.add_child(UiKit.label(info["name"], 24, Color.WHITE, 700))
+		col.add_child(UiKit.label(info["name"], 24, UiKit.TEXT, 700))
 		slots.add_child(chip)
 	for id: String in Powers.ORDER:
 		var info = Powers.info(id)
@@ -137,11 +138,13 @@ func _render_powers() -> void:
 		row.add_child(col)
 		var head = UiKit.hbox(8)
 		col.add_child(head)
-		head.add_child(UiKit.label(info["name"], 22, Color.WHITE, 700))
+		head.add_child(UiKit.label(info["name"], 22, UiKit.TEXT, 700))
 		if unlocked:
 			head.add_child(UiKit.chip("LV %d" % level, UiKit.PANEL_LIGHT, "", UiKit.GOLD, 14))
 			head.add_child(UiKit.chip("%.1fs" % Powers.cooldown(id, level), UiKit.PANEL_LIGHT, "timer", UiKit.CYAN, 14))
-		col.add_child(UiKit.label(info["desc"] if unlocked else "Unlocks at level %d" % info["unlock"], 15, UiKit.MUTED))
+		var description = UiKit.label(info["desc"] if unlocked else "Unlocks at level %d" % info["unlock"], 15, UiKit.MUTED)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(description)
 		if not unlocked:
 			continue
 		for i in 2:
@@ -203,7 +206,7 @@ func _render_look() -> void:
 			swatch.custom_minimum_size = Vector2(64, 64)
 			var selected = int(model.data[key]) == i
 			for state in ["normal", "hover", "pressed", "focus"]:
-				swatch.add_theme_stylebox_override(state, UiKit.style(Color(colors[i]), 99, 5 if selected else 2, Color.WHITE if selected else Color(0, 0, 0, 0.4), 0))
+				swatch.add_theme_stylebox_override(state, UiKit.style(Color(colors[i]), 99, 5 if selected else 2, UiKit.TEXT if selected else Color(0, 0, 0, 0.4), 0))
 			var index = i
 			swatch.pressed.connect(func() -> void:
 				if key == "skin":

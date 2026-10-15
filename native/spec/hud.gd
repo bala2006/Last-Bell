@@ -12,8 +12,8 @@ const Minimap = preload("res://src/ui/minimap.gd")
 const Rules = preload("res://src/data/rules.gd")
 const Powers = preload("res://src/data/powers.gd")
 const Balance = preload("res://src/game/match_balance.gd")
-const INK := Color(0.16, 0.12, 0.31, 0.9)
-const INK_SOLID := Color(0.13, 0.09, 0.26, 0.96)
+const INK := Color(0.15, 0.12, 0.27, 0.94)
+const INK_SOLID := Color(0.13, 0.10, 0.23, 0.98)
 
 var g: Node3D
 var root: Control
@@ -122,7 +122,7 @@ func build(game: Node3D) -> void:
 func _ink_panel(color: Color, accent: Color, radius: int, padding: int) -> PanelContainer:
 	var panel = PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill = color if accent.a < 0.3 else Color(color.lerp(accent.darkened(0.55), 0.38), color.a)
+	var fill = color if accent.a < 0.3 else Color(color.lerp(accent.darkened(0.65), 0.12), color.a)
 	panel.add_theme_stylebox_override("panel", UiKit.sticker(fill, radius, padding, 3, UiKit.INK))
 	return panel
 
@@ -162,7 +162,7 @@ func _build_status_card() -> void:
 func _build_clock() -> void:
 	var pill = UiKit.hbox(0)
 	pill.alignment = BoxContainer.ALIGNMENT_CENTER
-	var left = UiKit.panel(UiKit.BLUE, 0, 8, 0)
+	var left = UiKit.panel(INK, 0, 8, 0)
 	(left.get_theme_stylebox("panel") as StyleBoxFlat).corner_radius_top_left = 14
 	(left.get_theme_stylebox("panel") as StyleBoxFlat).corner_radius_bottom_left = 14
 	left.custom_minimum_size = Vector2(84, 44)
@@ -194,7 +194,7 @@ func _build_clock() -> void:
 	_clock_panel = pill
 	_place(pill)
 	_prize_chip = PanelContainer.new()
-	_prize_chip.add_theme_stylebox_override("panel", UiKit.sticker(Color("#3a1f05"), 99, 12, 3, UiKit.INK))
+	_prize_chip.add_theme_stylebox_override("panel", UiKit.sticker(INK, 99, 12, 3, UiKit.INK))
 	var prow = UiKit.hbox(8)
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	_prize_chip.add_child(prow)
@@ -250,7 +250,7 @@ func _rule_row(rule: String) -> Dictionary:
 	var color = Rules.color(rule)
 	var panel = PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb = UiKit.sticker(Color(color.darkened(0.5), 0.95), 10, 7, 3, UiKit.INK)
+	var sb = UiKit.sticker(Color(INK.lerp(color, 0.1), 0.96), 10, 7, 3, UiKit.INK)
 	sb.shadow_offset = Vector2(0, 3)
 	panel.add_theme_stylebox_override("panel", sb)
 	var row = UiKit.hbox(8)
@@ -263,7 +263,7 @@ func _rule_row(rule: String) -> Dictionary:
 	row.add_child(col)
 	var name_label = UiKit.label(info["short"], 15 if _touch else 16, UiKit.TEXT, 700)
 	col.add_child(name_label)
-	var sub = UiKit.label(info["desc"], 11 if _touch else 12, UiKit.TEXT, 500)
+	var sub = UiKit.label(info["desc"], 12 if _touch else 13, UiKit.MUTED, 500)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.custom_minimum_size.x = _panel_width - 70
 	col.add_child(sub)
@@ -537,7 +537,7 @@ func update(delta: float) -> void:
 		var fresh = _rule_rows[_fresh_rule]
 		var pulse = 0.5 + 0.5 * sin(_clock * 9.0)
 		fresh["style"].border_color = UiKit.INK.lerp(UiKit.PAPER, pulse)
-		fresh["style"].bg_color = Color(fresh["color"].darkened(0.5 - 0.2 * pulse), 0.95)
+		fresh["style"].bg_color = Color(INK.lerp(fresh["color"], 0.16), 0.97)
 	_refresh -= delta
 	if _refresh > 0.0 and delta > 0.0:
 		return
@@ -607,7 +607,7 @@ func _update_next(bell_seconds: int) -> void:
 	else:
 		_next_label.text = "NEXT BELL"
 		_next_label.add_theme_color_override("font_color", UiKit.MUTED)
-	_next_bar.modulate = Color(1, 0.55, 0.55) if soon and int(_clock * 6.0) % 2 == 0 else Color.WHITE
+	_next_bar.modulate = Color.WHITE
 
 
 ## Live status lines for each rule row (red light state, potato holder, IT count).
@@ -659,7 +659,7 @@ func _update_rule_rows() -> void:
 		sub.visible = dynamic or not _touch
 		if rule != _fresh_rule or _fresh_time <= 0.0:
 			row["style"].border_color = UiKit.INK
-			row["style"].bg_color = Color(row["color"].darkened(0.5), 0.95)
+			row["style"].bg_color = Color(INK.lerp(row["color"], 0.12), 0.97)
 
 
 func _update_crosshair(alive: bool) -> void:

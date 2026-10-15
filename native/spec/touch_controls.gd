@@ -43,7 +43,7 @@ func build(game: Node3D) -> void:
 	_stick = Stick.new()
 	_stick.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(_stick)
-	for spec in [["jump", "jump", UiKit.GREEN], ["hit", "tag", UiKit.RED], ["pass_potato", "pass", Color("#f7b32b")]]:
+	for spec in [["jump", "jump", UiKit.BLUE], ["hit", "tag", UiKit.RED], ["pass_potato", "pass", Color("#f7b32b")]]:
 		var b = TouchButton.new()
 		b.setup(spec[0], spec[1], spec[2])
 		root.add_child(b)
@@ -70,12 +70,12 @@ func _layout() -> void:
 	_scale = clampf(view.y / 720.0, 0.8, 1.6)
 	var insets = _safe_insets(view)
 	var br = Vector2(view.x - insets.y, view.y)
-	_place(_buttons[0], br + Vector2(-120, -120) * _scale, 62)
-	_place(_buttons[1], br + Vector2(-262, -92) * _scale, 50)
+	_place(_buttons[0], br + Vector2(-120, -270) * _scale, 48)
+	_place(_buttons[1], br + Vector2(-120, -110) * _scale, 66)
 	_place(_buttons[2], br + Vector2(-380, -108) * _scale, 42)
 	_buttons[2].visible = false ## Hot potato is retired; the PASS button stays hidden.
-	_place(_power_slots[0], br + Vector2(-252, -220) * _scale, 44)
-	_place(_power_slots[1], br + Vector2(-132, -270) * _scale, 44)
+	_place(_power_slots[0], br + Vector2(-266, -244) * _scale, 44)
+	_place(_power_slots[1], br + Vector2(-270, -102) * _scale, 44)
 	_place(_pause, Vector2(view.x - insets.y - 158.0 - 26.0 * _scale, 14.0 + 26.0 * _scale), 26)
 	_stick.radius = 70.0 * _scale
 	_stick.rest = Vector2(insets.x + 170 * _scale, view.y - 170 * _scale)
