@@ -15,6 +15,9 @@ parser.add_argument("--seconds", type=int, default=30)
 parser.add_argument("--arena", default="schoolyard")
 parser.add_argument("--mode", default="quick")
 parser.add_argument("--serial", default="192.168.1.6:43585")
+parser.add_argument("--harness", choices=["run", "ablate"], default="run", help="Benchmark harness to drive")
+parser.add_argument("--sample", type=float, default=0, help="Per-ablation sample seconds")
+parser.add_argument("--settle", type=float, default=0, help="Per-ablation settle seconds")
 parser.add_argument("--release-apk", help="Prepare in the debug app, then update to this same-signature release APK")
 args = parser.parse_args()
 out = pathlib.Path(args.out)
@@ -55,6 +58,12 @@ else:
     adb("shell", "run-as", package, "rm", "-f", "files/benchmark.json")
     report_path = "files/benchmark.json"
     request_data = {"seconds": args.seconds, "arena": args.arena, "mode": args.mode}
+    if args.harness:
+        request_data["harness"] = args.harness
+    if args.sample:
+        request_data["sample"] = args.sample
+    if args.settle:
+        request_data["settle"] = args.settle
     if args.release_apk:
         report_path = "/sdcard/Android/data/" + package + "/files/benchmark.json"
         request_data["report"] = report_path

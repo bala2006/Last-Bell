@@ -133,7 +133,8 @@ func _ready() -> void:
 		var request = JSON.parse_string(FileAccess.get_file_as_string("user://benchmark-request.json"))
 		DirAccess.remove_absolute("user://benchmark-request.json")
 		if request is Dictionary:
-			var fixture: Node = load("res://tools/benchmark_run.gd").new()
+			var harness: String = "benchmark_ablate" if request.get("harness") == "ablate" else "benchmark_run"
+			var fixture: Node = load("res://tools/%s.gd" % harness).new()
 			fixture.configure(request)
 			add_child(fixture)
 	if "--bake-arenas" in OS.get_cmdline_user_args():
