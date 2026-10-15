@@ -35,7 +35,7 @@ def split_top(text, delimiter=","):
     return result
 
 
-TOKEN = re.compile(r'\s*("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|:=|==|!=|<=|>=|<<|>>|\*\*|&&|\|\||.)')
+TOKEN = re.compile(r'\s*("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|0x[0-9A-Fa-f]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|:=|==|!=|<=|>=|<<|>>|\*\*|&&|\|\||.)')
 PREC = {"or": 1, "and": 2, "in": 3, "is": 3, "==": 3, "!=": 3, "<": 3, ">": 3, "<=": 3, ">=": 3, "|": 4, "^": 5, "&": 6, "<<": 7, ">>": 7, "+": 8, "-": 8, "*": 9, "/": 9, "%": 9, "as": 10}
 
 
@@ -103,6 +103,9 @@ class Parser:
                 condition = self.expression(1)
                 self.take("else")
                 left = ("ternary", condition, left, self.expression())
+            elif token == "not" and self.i + 1 < len(self.tokens) and self.tokens[self.i + 1] == "in":
+                self.take(); self.take("in")
+                left = ("unary", "not", ("binary", "in", left, self.expression(4)))
             elif token in PREC and PREC[token] >= minimum:
                 self.take()
                 left = ("binary", token, left, self.expression(PREC[token] + 1))
@@ -124,14 +127,26 @@ def q(text):
 
 
 def emit(node):
+    global LOCALS
     kind = node[0]
     if kind == "literal":
         token = node[1]
         if token[:1] in ["\"", "'"]:
-            return "V(String(" + q(json.loads(token) if token[0] == '"' else token[1:-1]) + "))"
-        return "V(int64_t(" + token + "))" if token.isdigit() else "V(" + token + ")"
+            return "V(String::utf8(" + q(json.loads(token) if token[0] == '"' else token[1:-1]) + "))"
+        return "V(int64_t(" + token + "))" if token.isdigit() or token.startswith("0x") else "V(" + token + ")"
     if kind == "name":
         name = node[1]
+        if name in CURRENT.get("lambdas", {}):
+            closure = CURRENT["lambdas"][name]
+            previous = LOCALS.copy()
+            LOCALS.update(closure["args"])
+            body, stop = block(closure["body"], 0, 1)
+            if stop != len(closure["body"]):
+                raise ValueError("Incomplete closure: " + name)
+            LOCALS = previous
+            args = "".join(f"V l_{a}=args.size()>{i}?args[{i}]:V();" for i,a in enumerate(closure["args"]))
+            owner = "nullptr" if CURRENT.get("static_context") else "this"
+            return "make_callable(" + owner + ", [=](const std::vector<V>& args) mutable -> V {" + args + " ".join(body) + " return V();})"
         if name in GLOBAL_CONSTANTS:
             return "V(int64_t(" + str(GLOBAL_CONSTANTS[name]) + "))"
         if name.lower() == "inf":
@@ -142,12 +157,16 @@ def emit(node):
             return {"true": "V(true)", "false": "V(false)", "null": "V()", "self": "V(this)", "INF": "V(INFINITY)", "PI": "V(Math::PI)", "TAU": "V(Math::TAU)"}[name]
         if name in LOCALS:
             return "l_" + name
+        if name in CURRENT.get("static_fields",{}):
+            return "s_" + name + "()"
         if name in CURRENT["fields"]:
             return "V(f_" + name + ")"
         if name in CURRENT["constants"]:
             return "c_" + name + "()"
+        if name in CURRENT["methods"]:
+            return "V(Callable(this, " + q(name) + "))"
         if name in ["Sfx", "Settings", "Profile"]:
-            return "autoload(this, " + q(name) + ")"
+            return "autoload(" + ("nullptr" if CURRENT.get("static_context") else "this") + ", " + q(name) + ")"
         if name.isupper() and "_" in name:
             return "get(symbol(" + q(CURRENT["base"]) + "), " + q(name) + ")"
         return "symbol(" + q(name) + ")" if name[:1].isupper() or name in BUILTINS else "get(V(this), " + q(name) + ")"
@@ -189,14 +208,22 @@ def emit(node):
     raise ValueError(f"Unsupported AST: {node}")
 
 
-BUILTINS = set("Vector2 Vector2i Vector3 Vector3i Vector4 Vector4i Color Basis Quaternion AABB Transform2D Transform3D Rect2 Rect2i Projection Array PackedByteArray PackedVector3Array PackedVector2Array PackedFloat32Array PackedInt32Array PackedColorArray float int str sin cos atan2 absf absi maxf maxi minf mini clampf clampi lerpf lerp_angle move_toward floori ceili roundi floorf exp fmod fposmod posmod snappedf randi range is_equal_approx is_instance_valid print push_error".split())
+BUILTINS = set("Vector2 Vector2i Vector3 Vector3i Vector4 Vector4i Color Basis Quaternion AABB Transform2D Transform3D Rect2 Rect2i Projection Array PackedByteArray PackedVector3Array PackedVector2Array PackedFloat32Array PackedInt32Array PackedColorArray float int bool str sin cos atan2 absf absi maxf maxi minf mini clampf clampi lerpf lerp_angle move_toward floori ceili roundi floorf exp fmod fposmod posmod snappedf randi range is_equal_approx is_instance_valid is_finite print push_error push_warning error_string typeof wrapf smoothstep pow sqrt randf randf_range randi_range deg_to_rad rad_to_deg lerp signf ease linear_to_db db_to_linear load preload hash round roundf ceilf abs sign signi clamp floor ceil log inverse_lerp remap".split())
 
 
 def assign(node, value):
+    if node[0] == "call":
+        return value + ";"
+    if node[0] == "ternary":
+        return "if (truth(" + emit(node[1]) + ")) {" + assign(node[2], value) + "} else {" + assign(node[3], value) + "}"
+    if node[0] == "binary" and node[1] == "as":
+        return assign(node[2], value)
     if node[0] == "name":
         name = node[1]
         if name in LOCALS:
             return "l_" + name + " = " + value + ";"
+        if name in CURRENT.get("static_fields",{}):
+            return "s_" + name + "() = " + value + ";"
         if name in CURRENT["fields"]:
             return "f_" + name + " = " + cast(CURRENT["fields"][name][0], value) + ";"
         return "set(V(this), " + q(name) + ", " + value + ");"
@@ -254,7 +281,7 @@ def block(lines, at, indentation):
             first = True
             while at < len(lines) and lines[at][0] == indentation + 1:
                 case = lines[at][1][:-1]
-                checks = " || ".join("truth(binary(\"==\", " + subject + ", " + emit(parse(value)) + "))" for value in split_top(case))
+                checks = "true" if case == "_" else " || ".join("truth(binary(\"==\", " + subject + ", " + emit(parse(value)) + "))" for value in split_top(case))
                 output.append(("if" if first else "else if") + " (" + checks + ") {")
                 body, at = block(lines, at + 1, indentation + 2)
                 output.extend("  " + value for value in body)
@@ -275,10 +302,12 @@ def block(lines, at, indentation):
             output.append("return V();")
         elif line.startswith("return "):
             output.append("return " + emit(parse(line[7:])) + ";")
+        elif line == "pass":
+            pass
         elif line in ["break", "continue"]:
             output.append(line + ";")
         else:
-            match = re.search(r"(?<![=!<>])\s(\+=|-=|\*=|/=|=)\s", line)
+            match = re.search(r"(?<![=!<>])\s(\+=|-=|\*=|/=|\|=|&=|%=|=)\s", line)
             if match:
                 lhs = parse(line[:match.start()])
                 rhs = emit(parse(line[match.end():]))
@@ -339,7 +368,10 @@ def cpp_type(gdtype, value):
 def read_class(stem, native, base, selected=None, excluded=()):
     source = (SPEC / (stem + ".gd")).read_text(encoding="utf-8")
     model = {"name": native, "base": base, "fields": {}, "constants": {}, "methods": {}, "stem": stem}
-    lines = source.splitlines()
+    from native_presentation import normalize, extract_lambdas
+    static_fields = set(re.findall(r'^static var (\w+)',source,re.M))
+    source, model["lambdas"] = extract_lambdas(source)
+    lines = normalize(source).splitlines()
     i = 0
     while i < len(lines):
         line = clean(lines[i])
@@ -361,7 +393,7 @@ def read_class(stem, native, base, selected=None, excluded=()):
         elif line.startswith("enum Phase"):
             model["constants"]["Phase"] = '{"READY": 0, "PLAYING": 1, "PAUSED": 2, "FINISHED": 3}'
         elif re.match(r"(?:static )?func ", line):
-            signature = re.match(r"(static )?func (\w+)\((.*?)\).*?:", line)
+            signature = re.match(r"(static )?func (\w+)\((.*)\)\s*(?:->.*?)?:", line)
             static, name, args = signature.groups()
             body = []
             pending = ""
@@ -391,6 +423,7 @@ def read_class(stem, native, base, selected=None, excluded=()):
             continue
         i += 1
     CLASSES[stem] = model
+    model["static_fields"] = {key:model["fields"].pop(key) for key in static_fields}
     return model
 
 
@@ -407,7 +440,7 @@ def generate():
         ("bot_brain", "LastBellBotBrain", "RefCounted", None, ()),
         ("power_system", "LastBellPowerSystem", "RefCounted", None, ()),
         ("pickups", "LastBellPickups", "Node3D", None, ("build", "_glow_mat", "_build_coins")),
-        ("game", "LastBellSimulation", "Node3D", set("set_giant balance_time _physics_process _countdown_tick _threat_audio _update_actor _control_wish _player_wish cam_forward camera_actor cycle_spectator is_it it_actors is_frozen red_active lava_hot _rebuild_nearby nearby nearby_count nearest_it nearest_target clear_line spawn_clear attack _resolve_attack _aimed_target _clear_contact _hit _set_it _repair_roles _rule_break _teleport_safe _eliminate_actor on_remote_elimination _check_milestones on_coin on_checkpoint add_combo ring_bell _plan_next_rule _deactivate_rule _activate_rule _update_rules _shuffle_rules _give_potato try_pass_potato _transfer_potato _spawn_potato _update_potato _update_props".split()), ()),
+        ("game", "LastBellSimulation", "Node3D", set("set_giant balance_time _physics_process _countdown_tick _threat_audio _update_actor _control_wish _player_wish cam_forward camera_actor cycle_spectator is_it it_actors is_frozen red_active lava_hot _rebuild_nearby nearby nearby_count nearest_it nearest_target clear_line spawn_clear attack _resolve_attack _aimed_target _clear_contact _hit _set_it _repair_roles _start_tag_round _update_tag_round player_number opening_goal_available _rule_break _teleport_safe _eliminate_actor on_remote_elimination _check_milestones on_coin on_checkpoint add_combo ring_bell _plan_next_rule _deactivate_rule _activate_rule _update_rules _shuffle_rules _give_potato try_pass_potato _transfer_potato _spawn_potato _update_potato _update_props".split()), ()),
         ("power_slot", "LastBellPowerSlot", "Control", None, ()),
         ("crosshair", "LastBellCrosshair", "Control", None, ()),
         ("vignette", "LastBellVignette", "Control", None, ()),
@@ -416,6 +449,8 @@ def generate():
     ]
     for spec in specs:
         read_class(*spec)
+    from native_presentation import add_classes
+    add_classes(read_class)
     CLASSES["schoolyard_navigation"]["methods"]["restore_bake"] = {"args": [("data", "")], "body": [], "static": False, "special": "restore_bake"}
     # Avoid exposing the engine's virtual physics callback as a Variant method.
     CLASSES["game"]["methods"]["simulate_tick"] = CLASSES["game"]["methods"].pop("_physics_process")
@@ -427,8 +462,11 @@ def generate():
         if model["stem"] == "game":
             headers.append(" Ref<PhysicsRayQueryParameters3D> ray_query;")
         constructor = [f"{name}::{name}() {{", " register_native(this,this);"]
+        for field, (typ, value) in model.get("static_fields",{}).items():
+            headers.append(f" static V& s_{field}() {{static V *value=new V({emit(parse(value))});return *value;}}")
         for field, (typ, value) in model["fields"].items():
-            headers.append(f" {typ} f_{field};\n Variant get_{field}() const {{ return f_{field}; }}\n void set_{field}(Variant value) {{ f_{field} = {cast(typ, 'value')}; }}")
+            redraw = "queue_redraw();" if model["stem"] == "icon" and field in ["kind", "color"] else ""
+            headers.append(f" {typ} f_{field};\n Variant get_{field}() const {{ return f_{field}; }}\n void set_{field}(Variant value) {{ f_{field} = {cast(typ, 'value')}; {redraw} }}")
             constructor.append(f" f_{field} = {cast(typ, emit(parse(value)))};")
         typed_fields = {"game": {"rules":"STRING","rule_pool":"STRING","actors":"OBJECT","checkpoint_spots":"VECTOR3","spawn_spots":"VECTOR3"}, "actor":{"powers":"STRING","power_levels":"INT","power_cd":"FLOAT"},"match_state":{"scores":"INT","mistakes":"INT","checkpoints":"INT","alive":"BOOL","eliminated_at":"FLOAT","elimination_order":"INT"},"pickups":{"checkpoints":"DICTIONARY","coins":"DICTIONARY"}}
         for field, element in typed_fields.get(model["stem"],{}).items():
@@ -447,13 +485,14 @@ def generate():
         if model["stem"] == "game":
             model["methods"]["native_profile"] = {"args": [], "body": [], "static": False, "special": "profile"}
         for method, info in model["methods"].items():
+            CURRENT["static_context"] = info["static"]
             LOCALS = {arg[0] for arg in info["args"]}
             declaration = ", ".join("Variant l_" + arg[0] + (" = " + emit(parse(arg[1])) if arg[1] else "") for arg in info["args"])
             headers.append(f" {'static ' if info['static'] else ''}Variant m_{method}({declaration});")
             signature = ", ".join("Variant l_" + arg[0] for arg in info["args"])
             definitions.append(f"Variant {name}::m_{method}({signature}) {{")
             definitions.append(f' NativeTimer timer("{model["stem"]}.{method}");')
-            fast = {"game": {"nearby","_rebuild_nearby","_update_actor","nearest_it","nearest_target","clear_line"},"pickups":{"_refresh_coin_mesh","_update_coins"},"power_system":{"tick"}}
+            fast = {"arena_art": {"build","_instance","_flush"}, "minimap": {"terrain_image"}, "game": {"nearby","_rebuild_nearby","_update_actor","nearest_it","nearest_target","clear_line"},"pickups":{"_refresh_coin_mesh","_update_coins"},"power_system":{"tick"}}
             if info.get("special") == "restore_bake":
                 definitions.append("return restore_navigation_bake(this,l_data);")
             elif model["stem"] == "bot_brain" and method == "wish":
@@ -484,27 +523,33 @@ def generate():
             definitions.append("}")
         headers.append(" bool native_get(const StringName&,Variant&) const override;\n bool native_set(const StringName&,const Variant&) override;\n bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override;\n};")
         constructor.append("}")
-        if model["base"] == "Control":
-            for method in ["_draw", "_process"]:
+        if model["base"] == "RefCounted" and "_init" in model["methods"] and not model["methods"]["_init"]["args"]:
+            constructor.insert(-1," m__init();")
+        if model["base"] in ["Control", "Node", "Node3D", "CanvasLayer"]:
+            for method in ["_draw", "_process", "_ready", "_input", "_unhandled_input", "_exit_tree"]:
                 if method in model["methods"]:
-                    signature = "double delta" if method == "_process" else ""
-                    argument = "V(delta)" if signature else ""
+                    signature = "double delta" if method == "_process" else "const Ref<InputEvent> &event" if method in ["_input", "_unhandled_input"] else ""
+                    argument = "V(delta)" if method == "_process" else "V(event)" if signature else ""
                     headers[-1] = headers[-1][:-3] + f" void {method}({signature}) override {{m_{method}({argument});}}\n}};"
             if "_init" in model["methods"]:
                 constructor.insert(-1," m__init();")
         definitions.extend(constructor)
         definitions.append(f"void {name}::_bind_methods() {{")
+        CURRENT["static_context"] = True
         for field, (typ, _) in model["fields"].items():
             variant_type = {"int64_t": "INT", "double": "FLOAT", "bool": "BOOL", "String": "STRING", "Array": "ARRAY", "Dictionary": "DICTIONARY", "Vector3": "VECTOR3", "Vector2": "VECTOR2"}.get(typ, "NIL")
-            definitions.append(f' ClassDB::bind_method(D_METHOD("get_{field}"), &{name}::get_{field}); ClassDB::bind_method(D_METHOD("set_{field}","value"), &{name}::set_{field}); ADD_PROPERTY(PropertyInfo(Variant::{variant_type},"{field}",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_{field}","get_{field}");')
+            prefix = "_property_" if ("set_" + field) in model["methods"] or ("get_" + field) in model["methods"] else ""
+            definitions.append(f' ClassDB::bind_method(D_METHOD("{prefix}get_{field}"), &{name}::get_{field}); ClassDB::bind_method(D_METHOD("{prefix}set_{field}","value"), &{name}::set_{field}); ADD_PROPERTY(PropertyInfo(Variant::{variant_type},"{field}",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"{prefix}set_{field}","{prefix}get_{field}");')
         for method, info in model["methods"].items():
-            if model["base"] == "Control" and method in ["_draw", "_process"]:
+            if model["base"] in ["Control", "Node", "Node3D", "CanvasLayer"] and method in ["_draw", "_process", "_ready", "_input", "_unhandled_input", "_exit_tree"]:
                 continue
             defaults = [emit(parse(value)) for _, value in info["args"] if value]
             arguments = ",".join([q(method)] + [q(arg[0]) for arg in info["args"]])
             suffix = "".join(", DEFVAL(" + default + ")" for default in defaults)
             binder = f"ClassDB::bind_static_method({q(name)}, " if info["static"] else "ClassDB::bind_method("
             definitions.append(f' {binder}D_METHOD({arguments}), &{name}::m_{method}{suffix});')
+            if method == "_init":
+                definitions.append(f' ClassDB::bind_method(D_METHOD("native_initialize"), &{name}::m_{method}{suffix});')
         definitions.append("}")
         for verb in ["get", "set", "call"]:
             entries = list(model["methods"] if verb == "call" else model["fields"])
@@ -531,7 +576,7 @@ def generate():
             definitions.append(" } return false;\n}")
     helpers = r"(?<![:\w])(get|set|index|put|invoke|mutate|builtin|binary|unary|truth|iterate|symbol|script|autoload|array|dictionary|sn)\("
     qualify = lambda text: re.sub(helpers, r"lastbell::\1(", text)
-    forward = "class LastBellNavigation;class LastBellSimulation;class LastBellPickups;class LastBellPowerSystem;\nVariant fast_bot_wish(Variant,Variant,Variant);\nVariant fast_bot_goal(Variant,Variant,Variant);\nVariant build_navigation_fast(LastBellNavigation*,Variant);\nVariant closest_navigation_fast(LastBellNavigation*,Variant,Variant);\nVariant restore_navigation_bake(LastBellNavigation*,Variant);\nVariant fast_game_nearest_it(LastBellSimulation*,Variant,Variant);\nVariant fast_game_nearest_target(LastBellSimulation*,Variant);\nVariant fast_game_clear_line(LastBellSimulation*,Variant,Variant,Variant);\nVariant fast_game_nearby(LastBellSimulation*,Variant,Variant);\nVariant fast_game__rebuild_nearby(LastBellSimulation*);\nVariant fast_game__update_actor(LastBellSimulation*,Variant,Variant);\nVariant fast_pickups__update_coins(LastBellPickups*,Variant);\nVariant fast_pickups__refresh_coin_mesh(LastBellPickups*);\nVariant fast_power_system_tick(LastBellPowerSystem*,Variant,Variant);\n"
+    forward = "class LastBellNavigation;class LastBellSimulation;class LastBellPickups;class LastBellPowerSystem;\nVariant fast_bot_wish(Variant,Variant,Variant);\nVariant fast_bot_goal(Variant,Variant,Variant);\nVariant build_navigation_fast(LastBellNavigation*,Variant);\nVariant closest_navigation_fast(LastBellNavigation*,Variant,Variant);\nVariant restore_navigation_bake(LastBellNavigation*,Variant);\nVariant fast_game_nearest_it(LastBellSimulation*,Variant,Variant);\nVariant fast_game_nearest_target(LastBellSimulation*,Variant);\nVariant fast_game_clear_line(LastBellSimulation*,Variant,Variant,Variant);\nVariant fast_game_nearby(LastBellSimulation*,Variant,Variant);\nVariant fast_game__rebuild_nearby(LastBellSimulation*);\nVariant fast_game__update_actor(LastBellSimulation*,Variant,Variant);\nVariant fast_pickups__update_coins(LastBellPickups*,Variant);\nVariant fast_pickups__refresh_coin_mesh(LastBellPickups*);\nVariant fast_power_system_tick(LastBellPowerSystem*,Variant,Variant);\nclass LastBellArenaArt;Variant fast_arena_art_build(LastBellArenaArt*,Variant,Variant);Variant fast_arena_art__instance(LastBellArenaArt*,Variant,Variant,Variant,Variant,Variant);Variant fast_arena_art__flush(LastBellArenaArt*);\nclass LastBellMinimap;Variant fast_minimap_terrain(Variant,Variant);inline Variant fast_minimap_terrain_image(LastBellMinimap*,Variant w,Variant p){return fast_minimap_terrain(w,p);}\n"
     (OUT / "gameplay.hpp").write_text('#pragma once\n#include "../runtime.hpp"\nnamespace lastbell {\n' + forward + qualify("\n".join(headers)) + "\n}\n", encoding="utf-8")
     (OUT / "gameplay.cpp").write_text('// Generated by tools/native_codegen.py. Edit native/spec, then regenerate.\n#include "gameplay.hpp"\nnamespace lastbell {\n' + qualify("\n".join(definitions)) + "\n}\n", encoding="utf-8")
     (OUT / "register.inc").write_text("\n".join(f"ClassDB::register_class<{model['name']}>();" for model in CLASSES.values()), encoding="utf-8")
@@ -540,7 +585,7 @@ def generate():
     types = {"bool": "bool", "int": "int64_t", "float": "double", "String": "String", "Variant": "Variant", "Object": "Object*"}
     utilities = []
     for function in api["utility_functions"]:
-        if function["name"] not in BUILTINS or function["name"] == "is_instance_valid":
+        if function["name"] not in BUILTINS or function["name"] in ("is_instance_valid", "typeof"):
             continue
         name = function["name"]
         if function.get("is_vararg"):

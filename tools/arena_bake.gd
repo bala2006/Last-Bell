@@ -33,9 +33,10 @@ func _run() -> void:
 		file.store_var(data)
 		print("BAKED ", id)
 	DirAccess.make_dir_recursive_absolute("res://assets/ui/icons")
-	for key in Icon._cache:
-		assert(ResourceSaver.save(Icon._cache[key], "res://assets/ui/icons/%s.res" % key, ResourceSaver.FLAG_COMPRESS) == OK)
-	print("BAKED UI ICONS ", Icon._cache.size())
+	var icons: Dictionary = Icon.cached_textures()
+	for key in icons:
+		assert(ResourceSaver.save(icons[key], "res://assets/ui/icons/%s.res" % key, ResourceSaver.FLAG_COMPRESS) == OK)
+	print("BAKED UI ICONS ", icons.size())
 	get_tree().quit()
 
 func _set_owner(node: Node, owner: Node) -> void:

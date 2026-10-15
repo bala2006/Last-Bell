@@ -103,7 +103,7 @@ func build(game: Node3D) -> void:
 		light.distance_fade_length = 10.0
 		node.add_child(light)
 		node.visible = false
-		checkpoints.append({"node": node, "gem": gem, "position": Vector3.ZERO, "active": false, "delay": 0.0, "life": 0.0})
+		checkpoints.append({"node": node, "gem": gem, "label": label, "position": Vector3.ZERO, "active": false, "delay": 0.0, "life": 0.0})
 	_build_coins()
 
 

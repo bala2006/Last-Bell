@@ -79,6 +79,7 @@ var red_grace := 0.0
 var amber_warned := false
 var hazard_recovery := 0.0
 var preview_announced := false
+var _music_clock := 0.0
 var pending_rule := ""
 var pending_remove := ""
 var lava_level := -0.6
@@ -87,6 +88,11 @@ var potato_holder := -1
 var potato_timer := 0.0
 var potato_last_tick := -1
 var it_ids: Dictionary = {}
+var tag_round_timer := 0.0 ## Shared IT countdown: when it hits 0 every IT is out.
+var tag_break := 0.0 ## Pause between tag rounds.
+var tag_round := 0
+var prize_pool := 0 ## Squid-style pot: every elimination adds a stake plus the loser's Bells.
+var rounds_survived := 0 ## Tag rounds the local player outlasted (missions).
 var ring_radius := 112.0
 var checkpoint_spots: Array[Vector3] = []
 var spawn_spots: Array[Vector3] = []
@@ -520,6 +526,9 @@ func enter_menu(screen := "home") -> void:
 		_deactivate_rule(rule)
 	rules.assign(["TAG"])
 	it_ids.clear()
+	tag_round_timer = 0.0
+	tag_break = 0.0
+	tag_round = 0
 	pickups.hide_all()
 	props.potato.visible = false
 	props.ice_plane.visible = false
@@ -639,6 +648,9 @@ func _start_match(with_countdown := true) -> void:
 	cam.mode = "play"
 	cam.distance = 4.6
 	it_ids.clear()
+	tag_round_timer = 0.0
+	tag_break = 0.0
+	tag_round = 0
 	snapshot_sequence = 0
 	last_snapshot = -1
 	snapshot_timer = 0.0
@@ -828,7 +840,14 @@ func _physics_process(delta: float) -> void:
 		Sfx.set_music_tension(1.0)
 	round_clock += delta
 	hazard_recovery = maxf(0.0, hazard_recovery - delta)
+	_music_clock -= delta
+	if _music_clock <= 0.0:
+		_music_clock = 0.5
+		var alive_share = float(match_state.alive_count()) / float(maxi(match_count, 1))
+		var heat = 0.12 + 0.16 * float(rules.size() - 1) + 0.45 * (1.0 - alive_share) + (0.2 if is_it(player.id) else 0.0) + (0.15 if bell_timer < 5.0 else 0.0)
+		Sfx.set_music_tension(1.0 if match_state.sudden_death else clampf(heat, 0.0, 1.0))
 	bell_timer -= delta
+	_update_tag_round(delta)
 	if bell_timer <= 4.0 and not preview_announced:
 		preview_announced = true
 		Sfx.play("warning")
@@ -1009,6 +1028,7 @@ func _control_wish(a: Actor, delta: float) -> Vector3:
 		var input := network.consume_input(a.id)
 		a.control_yaw = input["yaw"]
 		a.control_pitch = input["pitch"]
+		a.control_jump_held = input.get("jump_held", false)
 		if input["jump"]:
 			a.jump_buffer = 0.14
 		if input["hit"]:
@@ -1068,6 +1088,11 @@ func cycle_spectator(direction: int) -> void:
 
 
 # -------------------------------------------------------------- queries ---
+
+## Squid-style bib number: the local player is always 456.
+func player_number(a: Actor) -> String:
+	return "456" if a.is_player else "%03d" % (a.id + 1)
+
 
 func is_it(id: int) -> bool:
 	return it_ids.has(id)
@@ -1258,13 +1283,18 @@ func _hit(attacker: Actor, victim: Actor) -> void:
 		Sfx.play("hit")
 		Settings.vibrate(30)
 	if is_it(attacker.id) and not is_it(victim.id) and not (victim.id == attacker.last_tagger and attacker.no_tag_back > 0.0):
-		attacker.tags += 1
-		_rule_break(victim, "TAGGED!", false)
+		var rewarded := match_state.elapsed - victim.last_tag_cost_at >= Balance.TAG_REPEAT_SECONDS and victim.rule_cd <= 0.0
+		if rewarded:
+			victim.last_tag_cost_at = match_state.elapsed
+			attacker.tags += 1
+			_rule_break(victim, "TAGGED!", false)
 		if match_state.is_alive(victim.id):
 			_set_it(victim.id, attacker.id, true)
-		if attacker.is_player:
+		if rewarded:
 			add_combo(attacker, 2)
 			on_coin(attacker, 2, hit_pos)
+		elif attacker.is_player:
+			hud.announce("IT PASSED", "Repeat tag: no extra point lost or Bells awarded.", UiKit.CYAN, 1, "tag")
 	if potato_holder == attacker.id:
 		_transfer_potato(attacker, victim)
 
@@ -1277,9 +1307,11 @@ func _set_it(new_id: int, from_id: int, announce: bool) -> void:
 		actors[from_id].tag_timer = 0.0
 	it_ids[new_id] = true
 	var a := actors[new_id]
-	a.tag_timer = Balance.tag_timeout(balance_time())
+	a.tag_timer = tag_round_timer
 	a.last_tagger = from_id
-	a.no_tag_back = 2.5
+	a.no_tag_back = Balance.TAG_RETURN_GRACE
+	a.it_assignments += 1
+	a.last_it_round = tag_round
 	if announce:
 		if a.is_player:
 			hud.you_are_it(actors[from_id].display_name if from_id >= 0 else "")
@@ -1299,24 +1331,97 @@ func _repair_roles() -> void:
 	for id in it_ids.keys():
 		if not match_state.is_alive(int(id)):
 			it_ids.erase(id)
-	var target_count := maxi(1, ceili(match_state.alive_count() * 0.08))
-	while it_ids.size() < target_count:
-		var candidates: Array[int] = []
+	if it_ids.is_empty() and tag_break <= 0.0:
+		_start_tag_round()
+
+
+## Rotate IT toward players with the least exposure, randomizing equal histories.
+## One shared countdown starts. Passing IT
+## never resets it; whoever is IT when it reaches zero is eliminated.
+func _start_tag_round() -> void:
+	var alive_now := match_state.alive_count()
+	if alive_now <= 1:
+		return
+	var target_count := mini(maxi(1, ceili(alive_now * 0.08)), alive_now - 1)
+	tag_round += 1
+	tag_round_timer = Balance.tag_timeout(balance_time())
+	var candidates: Array[int] = []
+	for a in actors:
+		if match_state.is_alive(a.id) and a.protection <= 0.0:
+			candidates.append(a.id)
+	if candidates.size() < target_count:
+		candidates.clear()
 		for a in actors:
-			if match_state.is_alive(a.id) and not is_it(a.id) and a.protection <= 0.0:
+			if match_state.is_alive(a.id):
 				candidates.append(a.id)
-		if candidates.is_empty():
-			for a in actors:
-				if match_state.is_alive(a.id) and not is_it(a.id):
-					candidates.append(a.id)
+	for i in target_count:
 		if candidates.is_empty():
 			break
-		_set_it(candidates[rng.randi_range(0, candidates.size() - 1)], -1, false)
+		var eligible: Array[int] = []
+		var fewest := 1000000
+		var oldest := 1000000
+		for id in candidates:
+			var a: Actor = actors[id]
+			if a.it_assignments < fewest or (a.it_assignments == fewest and a.last_it_round < oldest):
+				fewest = a.it_assignments
+				oldest = a.last_it_round
+				eligible.clear()
+			if a.it_assignments == fewest and a.last_it_round == oldest:
+				eligible.append(id)
+		var chosen := eligible[rng.randi_range(0, eligible.size() - 1)]
+		_set_it(chosen, -1, false)
+		candidates.erase(chosen)
+	if tag_round > 1 and match_state.elapsed > 1.0:
+		hud.announce("TAG ROUND %d" % tag_round, "%d new IT  ·  %ds on the clock" % [it_ids.size(), ceili(tag_round_timer)], UiKit.GOLD, 1, "tag")
+
+
+## Runs the shared IT countdown (host/offline). Frozen during red light because nobody can pass.
+func _update_tag_round(delta: float) -> void:
+	if network.mode == "client":
+		return
+	tag_break = maxf(0.0, tag_break - delta)
+	if it_ids.is_empty():
+		return
+	if not red_active():
+		tag_round_timer = maxf(0.0, tag_round_timer - delta)
+	for id in it_ids:
+		actors[int(id)].tag_timer = tag_round_timer
+	if tag_round_timer > 0.0:
+		return
+	var caught: Array[Actor] = it_actors()
+	for a in actors:
+		if match_state.is_alive(a.id) and not is_it(a.id):
+			a.tag_rounds += 1
+	rounds_survived = player.tag_rounds
+	it_ids.clear()
+	tag_break = 3.0
+	var names := []
+	for a in caught:
+		names.append(a.display_name)
+		fx.ring_wave(a.body.global_position + Vector3(0, 1.0, 0), UiKit.RED, 3.0, 0.4)
+		fx.pop_text("BOOM!", a.body.global_position + Vector3(0, 2.6, 0), UiKit.RED, 0.02)
+		if practice_mode:
+			a.rule_cd = 0.0
+			a.protection = 0.0
+			_rule_break(a, "STILL IT AT ZERO!", false)
+		elif match_state.is_alive(a.id):
+			a.last_penalty = "STILL IT AT ZERO!"
+			match_state.eliminate(a.id)
+			a.lives = 0
+			if a.is_player:
+				hud.penalty("STILL IT AT ZERO!", 0)
+			network.send_feedback(a.id, "BOOM! YOU WERE IT", "The tag timer ran out.", UiKit.RED)
+			_eliminate_actor(a)
+	if not caught.is_empty():
+		cam.add_shake(0.2)
+		Sfx.play("stomp", 0.8, -4.0)
+		hud.announce("BOOM! TAG ROUND OVER", ", ".join(names) + (" lost points" if practice_mode else " eliminated") + ". New IT in 3s.", UiKit.RED, 2, "eliminated")
 
 
 func _rule_break(a: Actor, reason: String, teleport: bool) -> void:
 	if match_state.phase != MatchState.Phase.PLAYING or not match_state.is_alive(a.id) or a.rule_cd > 0.0 or a.protection > 0.0:
 		return
+	a.last_penalty = reason
 	a.rule_cd = Balance.PENALTY_GRACE
 	var eliminated := match_state.penalize(a.id)
 	a.lives = match_state.scores[a.id]
@@ -1361,6 +1466,9 @@ func _teleport_safe(a: Actor) -> void:
 
 
 func _eliminate_actor(a: Actor) -> void:
+	if a.elimination_recorded:
+		return
+	a.elimination_recorded = true
 	a.body.visible = false
 	a.shape.set_deferred("disabled", true)
 	a.body.velocity = Vector3.ZERO
@@ -1371,7 +1479,13 @@ func _eliminate_actor(a: Actor) -> void:
 	it_ids.erase(a.id)
 	fx.poof(a.body.global_position + Vector3(0, 1.0, 0), a.color, 24)
 	var place := match_state.alive_count() + 1
-	hud.feed("%s is out  ·  #%d" % [a.display_name, place], UiKit.PINK if a.is_player else UiKit.MUTED)
+	var forfeited := 0
+	if not practice_mode:
+		forfeited = Balance.PRIZE_STAKE
+		prize_pool += forfeited
+		props.add_prize(prize_pool, float(match_count - match_state.alive_count()) / float(maxi(match_count - 1, 1)))
+		Sfx.play("prize", 1.0, -6.0 if a.is_player else -12.0)
+	hud.player_out(a, place, forfeited)
 	if potato_holder == a.id:
 		_spawn_potato(a.id)
 	if a.is_player:
@@ -1405,37 +1519,46 @@ func _check_milestones() -> void:
 # ---------------------------------------------------- pickups and combos ---
 
 func on_coin(a: Actor, value: int, pos: Vector3) -> void:
-	if not a.is_player:
-		a.coins += value
-		return
 	var gained := value * a.combo_multiplier()
 	a.coins += gained
 	add_combo(a, 1)
+	if not a.is_player:
+		return
 	Sfx.play("coin_big" if value > 1 else "coin", 1.0 + minf(a.combo, 15) * 0.03, -2.0)
 	hud.coin_pop(pos, gained)
 	if value > 1 or gained > 1:
 		fx.pop_text("+%d" % gained, pos + Vector3(0, 0.5, 0), UiKit.GOLD, 0.007, 0.6)
 
 
+func opening_goal_available(a: Actor) -> bool:
+	return not practice_mode and match_state.phase == MatchState.Phase.PLAYING and match_state.is_alive(a.id) and match_state.elapsed < Balance.OPENING_SECONDS and not a.opening_claimed
+
+
 func on_checkpoint(a: Actor, pos: Vector3) -> void:
+	var opening := opening_goal_available(a)
+	if opening:
+		a.opening_claimed = true
+		a.coins += Balance.OPENING_BELLS
 	fx.ring_wave(pos + Vector3(0, 0.1, 0), UiKit.CYAN, 2.4, 0.4)
 	if a.body.global_position.distance_to(camera.global_position) < 25.0:
-		fx.pop_text("+3", pos + Vector3(0, 2.0, 0), UiKit.GREEN, 0.012)
+		fx.pop_text("+3" if match_state.scores[a.id] < 15 else "MAX 15", pos + Vector3(0, 2.0, 0), UiKit.GREEN, 0.012)
 	if a.is_player:
 		Sfx.play("score")
 		add_combo(a, 2)
 		hud.checkpoint(match_state.scores[a.id])
 		Settings.vibrate(20)
-	network.send_feedback(a.id, "+3 CHECKPOINT", "%d points. Keep moving!" % match_state.scores[a.id], UiKit.GREEN)
+		if opening:
+			hud.announce("OPENING GOAL!", "+%d Bells kept. Checkpoints now restore points." % Balance.OPENING_BELLS, UiKit.GOLD, 2, "check")
+	network.send_feedback(a.id, "OPENING GOAL!" if opening else "CHECKPOINT", "+%d Bells kept" % Balance.OPENING_BELLS if opening else "%d / 15 points" % match_state.scores[a.id], UiKit.GREEN)
 
 
 func add_combo(a: Actor, amount: int) -> void:
-	if not a.is_player:
-		return
 	var before := a.combo_multiplier()
 	a.combo += amount
 	a.combo_t = 4.0
 	a.combo_max = maxi(a.combo_max, a.combo)
+	if not a.is_player:
+		return
 	var after := a.combo_multiplier()
 	if after > before:
 		hud.combo_up(after)
@@ -1470,6 +1593,12 @@ func ring_bell() -> void:
 		rule_pool.erase(pending_rule)
 		rule_pool.append(pending_rule)
 	hud.bell_rang(added, removed)
+	if bell_count % 4 == 0:
+		for a in actors:
+			if match_state.is_alive(a.id) and match_state.scores[a.id] < 8:
+				match_state.scores[a.id] += 1
+				a.lives = match_state.scores[a.id]
+		hud.announce("RECESS BELL", "A hazard lifted. Players below 8 points recover +1.", UiKit.GREEN, 2, "bell")
 	hud.refresh_rules()
 	_plan_next_rule()
 	for a in actors:

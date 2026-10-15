@@ -16,9 +16,10 @@ func touch(controls: Node, index: int, point: Vector2, pressed: bool, canceled =
 	event.position = point
 	event.pressed = pressed
 	event.canceled = canceled
-	controls._input(event)
+	controls.get_viewport().push_input(event, true)
 
 func _run() -> void:
+	root.get_node("Profile").suppress_save = true
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	while not game.arena_ready:
@@ -26,6 +27,7 @@ func _run() -> void:
 	await game.start_mode("practice", false, "schoolyard")
 	game.touch.set_active(true)
 	var controls = game.touch
+	check("Touch handler is registered with the engine", controls.is_processing_input())
 	var base: Vector2 = controls._stick.rest
 	touch(controls, 0, base, true)
 	controls._update_stick(base + Vector2(500, 0))
@@ -46,7 +48,8 @@ func _run() -> void:
 	controls._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check("Focus loss clears sprint and all fingers", not controls._run_latched and controls._look_index == -1 and controls._pressed.is_empty())
 	var previous = game.arena_id
-	for i in 16:
+	var rounds = 0 if "--controls-only" in OS.get_cmdline_user_args() else 16
+	for i in rounds:
 		await game.start_mode("quick", false)
 		check("Random match %d loads a different arena" % i, game.arena_ready and not game.arena_loading and game.arena_id != previous)
 		previous = game.arena_id

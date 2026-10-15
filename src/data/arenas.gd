@@ -35,7 +35,7 @@ const ARENAS := {
 		"theme": {
 			"sun_rot": Vector3(-17, -72, 0), "sun_color": "#ffb47a", "sun_energy": 1.55,
 			"ambient": "#f2cdb0", "ambient_energy": 0.48, "exposure": 1.05,
-			"zenith": "#3a4d8f", "horizon": "#f5b48a", "glow": "#ff8c4d", "ground": "#73614c", "clouds": 0.3,
+			"zenith": "#3a4d8f", "horizon": "#f5b48a", "glow": "#ff8c4d", "ground": "#73614c", "clouds": 0.3, "stars": 0.25,
 			"fog": "#e9bd98", "land": "#b49a6c", "hills": ["#a8875a", "#c9a774"],
 		},
 	},
@@ -46,7 +46,7 @@ const ARENAS := {
 		"theme": {
 			"sun_rot": Vector3(-10, -118, 0), "sun_color": "#ffa585", "sun_energy": 0.95,
 			"ambient": "#c4bdff", "ambient_energy": 0.55, "exposure": 1.12,
-			"zenith": "#141a52", "horizon": "#a46fae", "glow": "#ff8a73", "ground": "#33333f", "clouds": 0.35,
+			"zenith": "#141a52", "horizon": "#a46fae", "glow": "#ff8a73", "ground": "#33333f", "clouds": 0.35, "stars": 0.9,
 			"fog": "#6f6491", "land": "#3d5a35", "hills": ["#2f4630", "#3e5a3a"], "trees": ["#2e4a2a", "#3f5e35"],
 			"skyline": ["#2a2f48", "#3d4466"],
 		},

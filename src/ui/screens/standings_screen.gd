@@ -38,8 +38,8 @@ func build() -> void:
 
 
 static func header_row() -> Control:
-	var row = UiKit.hbox(10)
-	for spec in [["#", 50], ["PLAYER", 0], ["PTS", 70], ["TAGS", 70], ["MISS", 70], ["STATUS", 120]]:
+	var row = UiKit.hbox(6)
+	for spec in [["#", 40], ["PLAYER", 0], ["PTS", 44], ["TAGS", 44], ["MISS", 44], ["STATUS", 92]]:
 		var l = UiKit.label(spec[0], 14, UiKit.MUTED, 700)
 		if spec[1] == 0:
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -52,11 +52,11 @@ static func header_row() -> Control:
 static func player_row(row: Dictionary) -> Control:
 	var you: bool = row["local"]
 	var chip = UiKit.panel(Color(UiKit.GOLD, 0.22) if you else Color(0, 0, 0, 0.18), 12, 8, 2 if you else 0, UiKit.GOLD)
-	var r = UiKit.hbox(10)
+	var r = UiKit.hbox(6)
 	chip.add_child(r)
 	var rank: int = row["rank"]
 	var place = UiKit.label("#%d" % rank, 17, UiKit.GOLD if rank <= 3 else UiKit.MUTED, 700)
-	place.custom_minimum_size.x = 50
+	place.custom_minimum_size.x = 40
 	r.add_child(place)
 	var swatch = ColorRect.new()
 	swatch.color = row["color"]
@@ -64,14 +64,15 @@ static func player_row(row: Dictionary) -> Control:
 	r.add_child(swatch)
 	var name = UiKit.label(("YOU · " if you else "") + str(row["name"]), 17, Color.WHITE if row["alive"] else UiKit.MUTED, 700 if you else 600)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.custom_minimum_size.x = 90
 	name.clip_text = true
 	r.add_child(name)
 	for value in [row["score"], row["tags"], row["mistakes"]]:
 		var l = UiKit.label(str(value), 17, Color.WHITE, 600)
-		l.custom_minimum_size.x = 70
+		l.custom_minimum_size.x = 44
 		r.add_child(l)
 	var status = UiKit.label(row["status"], 15, UiKit.GREEN if row["alive"] else UiKit.PINK, 700)
-	status.custom_minimum_size.x = 120
+	status.custom_minimum_size.x = 92
 	r.add_child(status)
 	return chip
 

@@ -3,6 +3,7 @@
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/classes/control.hpp>
+#include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/classes/canvas_layer.hpp>
 #include <godot_cpp/classes/physics_ray_query_parameters3d.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -17,6 +18,7 @@
 #include <vector>
 #include <unordered_map>
 #include <string>
+#include <functional>
 #include <godot_cpp/core/math.hpp>
 
 namespace lastbell {
@@ -45,6 +47,7 @@ V mutate(V,const char*,std::initializer_list<V>);
 V builtin(const char*,std::initializer_list<V>);
 V binary(const char*,V,V);
 V unary(const char*,V);
+V make_callable(Object*,std::function<V(const std::vector<V>&)>);
 inline bool truth(const V &value) { return value.booleanize(); }
 struct NativeTimer {
     const char *name;

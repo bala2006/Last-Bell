@@ -8,6 +8,7 @@ const Materials = preload("res://src/world/material_library.gd")
 const ArenaArt = preload("res://src/world/arena_art.gd")
 const ArenaProps = preload("res://src/world/arena_props.gd")
 const SkyEnvironment = preload("res://src/world/sky_environment.gd")
+var ink_pass: MeshInstance3D
 const VoxelWorld = preload("res://src/world/voxel_world.gd")
 const Arenas = preload("res://src/data/arenas.gd")
 const Navigation = preload("res://src/world/schoolyard_navigation.gd")
@@ -39,6 +40,7 @@ const COUNTDOWN = 3.0
 const MILESTONES = [25, 10, 5, 3, 2]
 var _last_match_arena = ""
 var _match_starting = false
+var _result_complete = false
 var _slow_frame_windows = 0
 var _arena_bake: Dictionary = {}
 var benchmark_sampling = false
@@ -83,11 +85,13 @@ func _ready() -> void:
 	camera.current = true
 	add_child(camera)
 	fx.camera = camera
+	_build_ink_pass()
 	cam = CameraRig.new(self, camera)
 	powers = PowerSystem.new(self)
 	_set_loading(loading, "Waking up 50 classmates...", 0.8)
 	await get_tree().process_frame
 	_build_actors()
+	LastBellTextures.stylize(self)
 	network = MatchNetwork.new()
 	network.name = "ArenaNetwork"
 	add_child(network)
@@ -135,8 +139,36 @@ func _ready() -> void:
 	if "--bake-arenas" in OS.get_cmdline_user_args():
 		var baker: Node = load("res://tools/arena_bake.gd").new()
 		add_child(baker)
+	if "--arena-probe" in OS.get_cmdline_user_args():
+		add_child(load("res://tools/arena_probe.gd").new())
 	if "--visual" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/visual_capture.gd").new())
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--hud-capture="):
+			add_child(load("res://tools/hud_capture.gd").new())
+
+## Comic ink outlines: a full-screen quad parented to the camera (see ink_outline.gdshader).
+func _build_ink_pass() -> void:
+	var shader = Shader.new()
+	var code: String = (load("res://assets/shaders/ink_outline.gdshader") as Shader).code
+	if _forward_plus:
+		code = code.replace("shader_type spatial;", "shader_type spatial;\n#define USE_NORMALS")
+	shader.code = code
+	var material = ShaderMaterial.new()
+	material.shader = shader
+	material.render_priority = 127
+	var quad = QuadMesh.new()
+	quad.size = Vector2(2, 2)
+	quad.flip_faces = true
+	ink_pass = MeshInstance3D.new()
+	ink_pass.name = "InkPass"
+	ink_pass.mesh = quad
+	ink_pass.material_override = material
+	ink_pass.extra_cull_margin = 16384.0
+	ink_pass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ink_pass.position = Vector3(0, 0, -0.5)
+	camera.add_child(ink_pass)
+
 
 # --------------------------------------------------------------- loading ---
 
@@ -258,6 +290,7 @@ func load_arena(id: String) -> void:
 	apply_quality()
 	arena_ready = was_ready
 	arena_loading = false
+	LastBellTextures.stylize(self)
 	if cam.mode == "menu":
 		_arrange_showcase()
 	reset_physics_interpolation()
@@ -301,6 +334,9 @@ func _build_world() -> void:
 		_time_stage("baked_resources", clock)
 		return
 	map_info = arena_map.generate(world)
+	# Curbs along paths and roads, gravel foundations at wall bases (flush, native pass).
+	var edges = {VoxelWorld.PATH: VoxelWorld.COBBLE, VoxelWorld.GRAVEL: VoxelWorld.COBBLE, VoxelWorld.ASPHALT: VoxelWorld.CONCRETE_GREY, VoxelWorld.LINE_YELLOW: VoxelWorld.CONCRETE_GREY, VoxelWorld.TRACK: VoxelWorld.CONCRETE_WHITE, VoxelWorld.SAND: VoxelWorld.STONE_BRICK}
+	world.organize_ground(VoxelWorld.GRASS, edges, VoxelWorld.GRAVEL)
 	clock = _time_stage("generate", clock)
 	var atlas = Materials.atlas("albedo")
 	var opaque = StandardMaterial3D.new()
@@ -373,6 +409,10 @@ func apply_quality() -> void:
 	sky.apply_quality(profile, _forward_plus)
 	var viewport = get_viewport()
 	viewport.msaa_3d = profile["msaa"]
+	var level = Settings.effective_quality()
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 else Viewport.SCREEN_SPACE_AA_DISABLED)
+	viewport.use_debanding = _forward_plus and level >= 2
+	viewport.fsr_sharpness = 0.35
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if _forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
 	_render_scale = profile["scale"]
 	viewport.scaling_3d_scale = _render_scale
@@ -434,7 +474,10 @@ func _make_actor(i: int, display_name: String, look: Dictionary, spawn: Vector3)
 	var body = CharacterBody3D.new()
 	body.name = "Actor%d" % i
 	body.position = spawn
-	body.floor_snap_length = 0.3
+	body.floor_snap_length = 0.45
+	body.safe_margin = 0.025
+	body.floor_constant_speed = true
+	body.max_slides = 5
 	body.floor_max_angle = deg_to_rad(50.0)
 	add_child(body)
 	var shape = CollisionShape3D.new()
@@ -479,6 +522,7 @@ func _make_actor(i: int, display_name: String, look: Dictionary, spawn: Vector3)
 func apply_player_look() -> void:
 	player.look = Profile.model.look()
 	player.rig.apply_look(player.look)
+	LastBellTextures.stylize(player.rig)
 	player.display_name = Profile.model.data["name"]
 	player.badge.text = player.display_name
 
@@ -504,6 +548,9 @@ func enter_menu(screen = "home") -> void:
 		_deactivate_rule(rule)
 	rules.assign(["TAG"])
 	it_ids.clear()
+	tag_round_timer = 0.0
+	tag_break = 0.0
+	tag_round = 0
 	pickups.hide_all()
 	props.potato.visible = false
 	props.ice_plane.visible = false
@@ -602,8 +649,12 @@ func _start_match(with_countdown = true) -> void:
 	practice_mode = mode_id == "practice"
 	rng.seed = match_seed if match_seed != 0 else randi()
 	match_state.start(match_count, float(mode["duration"]))
+	_result_complete = false
 	rules.assign(["TAG"])
-	rule_pool.assign(["RED LIGHT", "FLOOR IS LAVA", "HOT POTATO", "GIANT", "ICE FLOOR", "DARKNESS"])
+	rule_pool.assign(["RED LIGHT", "FLOOR IS LAVA", "GIANT", "ICE FLOOR", "DARKNESS"])
+	prize_pool = 0
+	rounds_survived = 0
+	props.add_prize(0, 0.0)
 	_shuffle_rules()
 	navigation.set_lava(false)
 	bell_count = 0
@@ -628,6 +679,9 @@ func _start_match(with_countdown = true) -> void:
 	cam.mode = "play"
 	cam.distance = 4.6
 	it_ids.clear()
+	tag_round_timer = 0.0
+	tag_break = 0.0
+	tag_round = 0
 	snapshot_sequence = 0
 	last_snapshot = -1
 	snapshot_timer = 0.0
@@ -693,6 +747,7 @@ func _start_match(with_countdown = true) -> void:
 		a.badge.visible = false
 		a.body.reset_physics_interpolation()
 	cam.reset_behind(player)
+	_rebuild_nearby()
 	pickups.reset(int(mode["coins"]) if network.mode != "client" else 0)
 	_repair_roles()
 	_plan_next_rule()
@@ -714,7 +769,7 @@ func _start_match(with_countdown = true) -> void:
 func _begin_play_feedback() -> void:
 	Sfx.play("go")
 	var title = "RECESS STARTS!" if not practice_mode else "TRAINING YARD"
-	hud.announce(title, "15 points each. Checkpoints +3. Mistakes -1. Last one standing wins!", UiKit.GREEN, 2, "bell")
+	hud.announce(title, "Claim a cyan checkpoint for +15 Bells. Pass IT before zero!" if not practice_mode else "Checkpoints +3. Mistakes -1. Press B to try the next rule.", UiKit.GREEN, 2, "bell")
 
 
 func pause_match() -> void:
@@ -744,23 +799,27 @@ func finish_match() -> void:
 	if results_shown:
 		return
 	results_shown = true
+	_result_complete = match_state.phase == MatchState.Phase.FINISHED
 	var winners = match_state.winners()
 	var place = match_state.rank(player.id) if not match_state.alive.is_empty() else match_count
 	var won = winners.has(player.id)
 	var survived = match_state.elapsed if match_state.is_alive(player.id) else maxf(0.0, match_state.eliminated_at[player.id])
 	var report = {
-		"mode": mode_id, "place": place, "players": match_count, "won": won,
+		"mode": mode_id, "place": place, "players": match_count, "won": won, "complete": _result_complete,
 		"tags": player.tags, "coins": player.coins, "checkpoints": player.checkpoints,
 		"mistakes": match_state.mistakes[player.id] if player.id < match_state.mistakes.size() else 0,
 		"survived": survived, "powers_used": player.powers_used, "potato_passes": player.potato_passes,
 		"red_lights": player.red_survived, "combo_max": player.combo_max,
 		"winner": actors[winners[0]].display_name if not winners.is_empty() else "",
+		"tag_rounds": player.tag_rounds,
 	}
+	if not practice_mode:
+		report["prize_pool"] = prize_pool
 	var rewards = Profile.model.apply_match(report, Profile.today())
 	Profile.commit()
+	match_state.phase = MatchState.Phase.FINISHED
 	if network.mode == "host":
 		network.send_snapshot(Snapshot.pack(self), true)
-	match_state.phase = MatchState.Phase.FINISHED
 	hud.set_game_visible(false)
 	touch.set_active(false)
 	Sfx.stop()
@@ -778,6 +837,22 @@ func leave_after_elimination() -> void:
 	if network.mode != "offline":
 		network.leave()
 	finish_match()
+
+
+func play_again() -> void:
+	if _match_starting or arena_loading:
+		return
+	if network.mode == "host":
+		if match_state.phase == MatchState.Phase.FINISHED:
+			start_online_room()
+		return
+	if network.mode == "client":
+		return
+	if match_state.is_alive(player.id) and match_state.phase != MatchState.Phase.FINISHED:
+		return
+	if not results_shown:
+		finish_match()
+	start_mode(mode_id, true, arena_id)
 
 
 # -------------------------------------------------------------- per frame ---
@@ -834,6 +909,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		pause_match()
 		return
 	if not match_state.is_alive(player.id):
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+				get_viewport().set_input_as_handled()
+				leave_after_elimination()
+				return
+			if event.keycode == KEY_SPACE and hud.blocks_touch():
+				get_viewport().set_input_as_handled()
+				hud._spectate()
+				return
+		if hud.blocks_touch():
+			return
 		if event.is_action_pressed("power_1"):
 			cycle_spectator(-1)
 		elif event.is_action_pressed("power_2"):
@@ -867,7 +953,7 @@ func standings_rows() -> Array[Dictionary]:
 		var a = actors[id]
 		var seconds = int(match_state.eliminated_at[id])
 		var status = "ALIVE" if match_state.is_alive(id) else "OUT %d:%02d" % [seconds / 60, seconds % 60]
-		if match_state.phase == MatchState.Phase.FINISHED and match_state.is_alive(id):
+		if match_state.phase == MatchState.Phase.FINISHED and _result_complete and match_state.is_alive(id):
 			status = "WINNER"
 		rows.append({"rank": rank_value, "name": a.display_name, "score": match_state.scores[id], "mistakes": match_state.mistakes[id], "checkpoints": match_state.checkpoints[id], "tags": a.tags, "status": status, "local": id == player.id, "bot": a.is_bot and id != player.id, "alive": match_state.is_alive(id), "color": a.color})
 		rank_value += 1
@@ -952,21 +1038,34 @@ func _client_tick(delta: float) -> void:
 	var jump: bool = active and Input.is_action_just_pressed("jump")
 	var hit: bool = active and Input.is_action_just_pressed("hit")
 	var pass_pressed: bool = active and Input.is_action_just_pressed("pass_potato")
-	network.send_input(delta, input, cam.yaw, jump, hit, pass_pressed, -cam.pitch)
+	network.send_input(delta, input, cam.yaw, jump, hit, pass_pressed, -cam.pitch, active and Input.is_action_pressed("jump"))
 	countdown = maxf(0.0, countdown - delta)
 	match_state.elapsed += delta
 	round_clock += delta
+	bell_timer = maxf(0.0, bell_timer - delta)
+	red_timer = maxf(0.0, red_timer - delta)
+	hazard_recovery = maxf(0.0, hazard_recovery - delta)
+	tag_break = maxf(0.0, tag_break - delta)
+	if not red_active():
+		tag_round_timer = maxf(0.0, tag_round_timer - delta)
 	red_grace = maxf(0.0, red_grace - delta)
 	for a in actors:
 		if not match_state.is_alive(a.id):
 			continue
 		var previous = a.body.global_position
+		a.tag_timer = tag_round_timer if is_it(a.id) else 0.0
 		if a.is_player:
 			var wish = Vector3(input.x, 0, input.y).rotated(Vector3.UP, cam.yaw)
 			if is_frozen():
 				wish = Vector3.ZERO
 			var speed = RUN_SPEED * (0.62 if a.giant else 1.0) * (1.08 if is_it(a.id) else 1.0)
-			a.move_vel = a.move_vel.move_toward(wish * speed, delta * (5.5 if rules.has("ICE FLOOR") else 55.0))
+			var steering = wish.length_squared() > 0.01
+			var accel = (62.0 if steering else 78.0) if a.body.is_on_floor() else (26.0 if steering else 6.0)
+			if a.body.is_on_floor() and steering and a.move_vel.length_squared() > 1.0 and a.move_vel.normalized().dot(wish.normalized()) < -0.2:
+				accel *= 1.6
+			if rules.has("ICE FLOOR") and a.body.is_on_floor():
+				accel = 5.5 if steering else 3.0
+			a.move_vel = a.move_vel.move_toward(wish * speed, delta * accel)
 			var vy = a.body.velocity.y - GRAVITY * delta
 			if a.body.is_on_floor():
 				vy = JUMP_VELOCITY if jump and not is_frozen() else -0.5

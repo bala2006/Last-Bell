@@ -6,6 +6,7 @@ enum Phase { READY, PLAYING, PAUSED, FINISHED }
 const MAX_PLAYERS := 50
 const DURATION := 600.0
 const START_POINTS := 15
+const MAX_POINTS := 15 ## Points never exceed the starting total.
 const CHECKPOINT_POINTS := 3
 const PENALTY := 1
 
@@ -70,10 +71,15 @@ func alive_count() -> int:
 	return alive.count(true)
 
 
-func collect_checkpoint(id: int) -> bool:
-	if phase != Phase.PLAYING or not is_alive(id) or sudden_death:
+## True when a checkpoint would do nothing (already at the 15-point cap).
+func is_full(id: int) -> bool:
+	return id >= 0 and id < scores.size() and scores[id] >= MAX_POINTS
+
+
+func collect_checkpoint(id: int, allow_full := false) -> bool:
+	if phase != Phase.PLAYING or not is_alive(id) or sudden_death or (is_full(id) and not allow_full):
 		return false
-	scores[id] += CHECKPOINT_POINTS
+	scores[id] = mini(MAX_POINTS, scores[id] + CHECKPOINT_POINTS)
 	checkpoints[id] += 1
 	return true
 

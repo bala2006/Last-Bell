@@ -68,13 +68,19 @@ func _run() -> void:
 	game.actors[1].body.global_position = Vector3(-4.5, 0.12, 15.5)
 	game.actors[1].network_position = game.actors[1].body.global_position
 	var start: Vector3 = game.actors[1].body.global_position
+	game.actors[1].coins = 73
+	game.actors[1].tags = 3
+	game.actors[1].combo_max = 9
+	game.prize_pool = 1707
+	game.match_state.scores[1] = 11
 	game.match_state.collect_checkpoint(1)
 	game.match_state.penalize(1)
 	_check("Host start fills 48 empty slots with bots", game.actors.filter(func(a) -> bool: return a.peer_id == 0).size() == 48 and game.match_state.alive_count() == 50)
 	await _wait_for(func() -> bool: return _read("network-client-moving").has("joined"))
 	_check("Remote input moves the server's human actor", game.actors[1].body.global_position.distance_to(start) > 2.0)
 	_check("Remote camera pitch reaches the host avatar", absf(game.actors[1].control_pitch + 0.32) < 0.01 and absf(game.actors[1].rig._head.rotation.x + 0.32) < 0.03)
-	_check("Client receives host-authoritative points", _read("network-client-moving").get("score", -1) == 17)
+	_check("Client receives host-authoritative points", _read("network-client-moving").get("score", -1) == 13)
+	_check("Client receives the real pot and its own earned stats", _read("network-client-moving").get("coins", -1) == 73 and _read("network-client-moving").get("tags", -1) == 3 and _read("network-client-moving").get("pot", -1) == 1707)
 	game.pause_match()
 	var elapsed: float = game.match_state.elapsed
 	await create_timer(0.3).timeout
@@ -92,14 +98,18 @@ func _run() -> void:
 	game.finish_match()
 	await _wait_for(func() -> bool: return _read("network-client-round-one").has("passed"))
 	_check("Final results reach the eliminated client", _read("network-client-round-one").get("passed", false))
+	_check("Losing client keeps its authoritative earnings", _read("network-client-round-one").get("kept_earnings", false))
 	game.network.start_room(55502, game.arena_id)
 	await _wait_for(func() -> bool: return not game.network.loading_round and game.network.started)
 	for actor in game.actors:
 		actor.protection = 20.0
 	await _wait_for(func() -> bool: return _read("network-client-rematch").has("passed"))
 	_check("Host rematch restores the connected human and all bots", _read("network-client-rematch").get("passed", false) and game.match_state.alive_count() == 50)
+	game.match_state.scores[1] = 11
 	game.match_state.collect_checkpoint(1)
 	game.match_state.penalize(1)
+	game.actors[1].coins = 101
+	game.actors[1].tags = 4
 	for id in 50:
 		if id != 1:
 			game.match_state.eliminate(id)
@@ -107,6 +117,7 @@ func _run() -> void:
 	game.finish_match()
 	await _wait_for(func() -> bool: return _read("network-client").has("passed"))
 	_check("Client sees its sole-survivor win and all 50 placements", _read("network-client").get("passed", false))
+	_check("Winning client receives its personal earnings and full prize", _read("network-client").get("paid_winner", false))
 	await _wait_for(func() -> bool: return game.network.members.size() == 1, 3.0)
 	_check("Disconnected human slot returns to bot control", game.actors[1].peer_id == 0 and game.network.members.size() == 1)
 	_finish(game)

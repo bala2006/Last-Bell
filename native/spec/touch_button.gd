@@ -21,9 +21,14 @@ func _draw() -> void:
 	var r := size.x * 0.5
 	var c := size * 0.5
 	var alpha := 0.35 if dimmed else 1.0
-	draw_circle(c + Vector2(0, 4), r, Color(0, 0, 0, 0.25 * alpha))
-	draw_circle(c, r * (0.92 if down else 1.0), Color(tint.darkened(0.2) if down else tint, 0.78 * alpha))
-	draw_arc(c, r * (0.92 if down else 1.0), 0, TAU, 40, Color(1, 1, 1, 0.8 * alpha), 3.0, true)
+	var ink := Color(UiKit.INK, 0.92 * alpha)
+	var lift := 1.0 if down else 6.0
+	var face := c + Vector2(0, 5.0 - lift)
+	draw_circle(c + Vector2(0, 5), r, ink)
+	draw_circle(face, r - 3.0, Color(tint.darkened(0.25) if down else tint, 0.9 * alpha))
+	draw_arc(face, r - 1.5, 0, TAU, 40, ink, 3.0, true)
+	draw_arc(face + Vector2(0, -r * 0.12), r * 0.7, PI * 1.15, PI * 1.85, 16, Color(1, 1, 1, 0.35 * alpha), 3.0, true)
+	c = face
 	var s := r * 1.0
 	draw_texture_rect(_texture, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, alpha))
 

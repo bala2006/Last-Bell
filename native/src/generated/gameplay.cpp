@@ -3,10 +3,14 @@
 namespace lastbell {
 Variant LastBellActor::m_reset_match_state() {
  NativeTimer timer("actor.reset_match_state");
+ f_footstep_time = static_cast<double>(V(0.0));
  f_move_vel = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  f_knock = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  f_coyote = static_cast<double>(V(0.0));
  f_jump_buffer = static_cast<double>(V(0.0));
+ f_air_time = static_cast<double>(V(0.0));
+ f_mantle_cd = static_cast<double>(V(0.0));
+ f_jump_held = static_cast<bool>(V(false));
  f_giant = static_cast<bool>(V(false));
  f_hit_cd = static_cast<double>(V(0.0));
  f_rule_cd = static_cast<double>(V(0.0));
@@ -17,6 +21,13 @@ Variant LastBellActor::m_reset_match_state() {
  f_last_tagger = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
  f_no_tag_back = static_cast<double>(V(0.0));
  f_tag_timer = static_cast<double>(V(0.0));
+ f_it_assignments = static_cast<int64_t>(V(int64_t(0)));
+ f_last_it_round = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ f_last_tag_cost_at = static_cast<double>(lastbell::unary("-", V(1000.0)));
+ f_last_penalty = static_cast<String>(V(String::utf8("")));
+ f_opening_claimed = static_cast<bool>(V(false));
+ f_elimination_recorded = static_cast<bool>(V(false));
+ f_tag_rounds = static_cast<int64_t>(V(int64_t(0)));
  f_pass_cd = static_cast<double>(V(0.0));
  f_last_passer = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
  f_pass_back_cd = static_cast<double>(V(0.0));
@@ -46,6 +57,7 @@ Variant LastBellActor::m_reset_match_state() {
  f_direct_clear = static_cast<bool>(V(false));
  f_control_yaw = static_cast<double>(V(0.0));
  f_control_pitch = static_cast<double>(V(0.0));
+ f_control_jump_held = static_cast<bool>(V(false));
  return V();
 }
 Variant LastBellActor::m_position() {
@@ -71,7 +83,7 @@ Variant LastBellActor::m_combo_multiplier() {
 LastBellActor::LastBellActor() {
  register_native(this,this);
  f_id = static_cast<int64_t>(V(int64_t(0)));
- f_display_name = static_cast<String>(V(String("")));
+ f_display_name = static_cast<String>(V(String::utf8("")));
  f_is_player = static_cast<bool>(V(false));
  f_is_bot = static_cast<bool>(V(true));
  f_body = V();
@@ -85,6 +97,10 @@ LastBellActor::LastBellActor() {
  f_knock = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  f_coyote = static_cast<double>(V(0.0));
  f_jump_buffer = static_cast<double>(V(0.0));
+ f_footstep_time = static_cast<double>(V(0.0));
+ f_air_time = static_cast<double>(V(0.0));
+ f_mantle_cd = static_cast<double>(V(0.0));
+ f_jump_held = static_cast<bool>(V(false));
  f_spawn = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  f_last_safe = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  f_previous_position = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
@@ -100,6 +116,13 @@ LastBellActor::LastBellActor() {
  f_last_tagger = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
  f_no_tag_back = static_cast<double>(V(0.0));
  f_tag_timer = static_cast<double>(V(0.0));
+ f_it_assignments = static_cast<int64_t>(V(int64_t(0)));
+ f_last_it_round = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ f_last_tag_cost_at = static_cast<double>(lastbell::unary("-", V(1000.0)));
+ f_last_penalty = static_cast<String>(V(String::utf8("")));
+ f_opening_claimed = static_cast<bool>(V(false));
+ f_elimination_recorded = static_cast<bool>(V(false));
+ f_tag_rounds = static_cast<int64_t>(V(int64_t(0)));
  f_pass_cd = static_cast<double>(V(0.0));
  f_last_passer = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
  f_pass_back_cd = static_cast<double>(V(0.0));
@@ -107,7 +130,7 @@ LastBellActor::LastBellActor() {
  f_red_penalized = static_cast<bool>(V(false));
  f_outside_time = static_cast<double>(V(0.0));
  f_checkpoint_cd = static_cast<double>(V(0.0));
- f_powers = static_cast<Array>(lastbell::array({V(String("dash")), V(String("pogo"))}));
+ f_powers = static_cast<Array>(lastbell::array({V(String::utf8("dash")), V(String::utf8("pogo"))}));
  f_power_levels = static_cast<Array>(lastbell::array({V(int64_t(1)), V(int64_t(1))}));
  f_power_cd = static_cast<Array>(lastbell::array({V(0.0), V(0.0)}));
  f_dash_t = static_cast<double>(V(0.0));
@@ -138,6 +161,7 @@ LastBellActor::LastBellActor() {
  f_peer_id = static_cast<int64_t>(V(int64_t(0)));
  f_control_yaw = static_cast<double>(V(0.0));
  f_control_pitch = static_cast<double>(V(0.0));
+ f_control_jump_held = static_cast<bool>(V(false));
  f_network_position = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  f_network_yaw = static_cast<double>(V(0.0));
  {Array typed;typed.set_typed(Variant::STRING,StringName(),Variant());typed.assign(f_powers);f_powers=typed;}
@@ -160,6 +184,10 @@ void LastBellActor::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_knock"), &LastBellActor::get_knock); ClassDB::bind_method(D_METHOD("set_knock","value"), &LastBellActor::set_knock); ADD_PROPERTY(PropertyInfo(Variant::VECTOR3,"knock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_knock","get_knock");
  ClassDB::bind_method(D_METHOD("get_coyote"), &LastBellActor::get_coyote); ClassDB::bind_method(D_METHOD("set_coyote","value"), &LastBellActor::set_coyote); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"coyote",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_coyote","get_coyote");
  ClassDB::bind_method(D_METHOD("get_jump_buffer"), &LastBellActor::get_jump_buffer); ClassDB::bind_method(D_METHOD("set_jump_buffer","value"), &LastBellActor::set_jump_buffer); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"jump_buffer",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_jump_buffer","get_jump_buffer");
+ ClassDB::bind_method(D_METHOD("get_footstep_time"), &LastBellActor::get_footstep_time); ClassDB::bind_method(D_METHOD("set_footstep_time","value"), &LastBellActor::set_footstep_time); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"footstep_time",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_footstep_time","get_footstep_time");
+ ClassDB::bind_method(D_METHOD("get_air_time"), &LastBellActor::get_air_time); ClassDB::bind_method(D_METHOD("set_air_time","value"), &LastBellActor::set_air_time); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"air_time",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_air_time","get_air_time");
+ ClassDB::bind_method(D_METHOD("get_mantle_cd"), &LastBellActor::get_mantle_cd); ClassDB::bind_method(D_METHOD("set_mantle_cd","value"), &LastBellActor::set_mantle_cd); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"mantle_cd",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_mantle_cd","get_mantle_cd");
+ ClassDB::bind_method(D_METHOD("get_jump_held"), &LastBellActor::get_jump_held); ClassDB::bind_method(D_METHOD("set_jump_held","value"), &LastBellActor::set_jump_held); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"jump_held",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_jump_held","get_jump_held");
  ClassDB::bind_method(D_METHOD("get_spawn"), &LastBellActor::get_spawn); ClassDB::bind_method(D_METHOD("set_spawn","value"), &LastBellActor::set_spawn); ADD_PROPERTY(PropertyInfo(Variant::VECTOR3,"spawn",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_spawn","get_spawn");
  ClassDB::bind_method(D_METHOD("get_last_safe"), &LastBellActor::get_last_safe); ClassDB::bind_method(D_METHOD("set_last_safe","value"), &LastBellActor::set_last_safe); ADD_PROPERTY(PropertyInfo(Variant::VECTOR3,"last_safe",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_last_safe","get_last_safe");
  ClassDB::bind_method(D_METHOD("get_previous_position"), &LastBellActor::get_previous_position); ClassDB::bind_method(D_METHOD("set_previous_position","value"), &LastBellActor::set_previous_position); ADD_PROPERTY(PropertyInfo(Variant::VECTOR3,"previous_position",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_previous_position","get_previous_position");
@@ -175,6 +203,13 @@ void LastBellActor::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_last_tagger"), &LastBellActor::get_last_tagger); ClassDB::bind_method(D_METHOD("set_last_tagger","value"), &LastBellActor::set_last_tagger); ADD_PROPERTY(PropertyInfo(Variant::INT,"last_tagger",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_last_tagger","get_last_tagger");
  ClassDB::bind_method(D_METHOD("get_no_tag_back"), &LastBellActor::get_no_tag_back); ClassDB::bind_method(D_METHOD("set_no_tag_back","value"), &LastBellActor::set_no_tag_back); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"no_tag_back",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_no_tag_back","get_no_tag_back");
  ClassDB::bind_method(D_METHOD("get_tag_timer"), &LastBellActor::get_tag_timer); ClassDB::bind_method(D_METHOD("set_tag_timer","value"), &LastBellActor::set_tag_timer); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"tag_timer",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_tag_timer","get_tag_timer");
+ ClassDB::bind_method(D_METHOD("get_it_assignments"), &LastBellActor::get_it_assignments); ClassDB::bind_method(D_METHOD("set_it_assignments","value"), &LastBellActor::set_it_assignments); ADD_PROPERTY(PropertyInfo(Variant::INT,"it_assignments",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_it_assignments","get_it_assignments");
+ ClassDB::bind_method(D_METHOD("get_last_it_round"), &LastBellActor::get_last_it_round); ClassDB::bind_method(D_METHOD("set_last_it_round","value"), &LastBellActor::set_last_it_round); ADD_PROPERTY(PropertyInfo(Variant::INT,"last_it_round",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_last_it_round","get_last_it_round");
+ ClassDB::bind_method(D_METHOD("get_last_tag_cost_at"), &LastBellActor::get_last_tag_cost_at); ClassDB::bind_method(D_METHOD("set_last_tag_cost_at","value"), &LastBellActor::set_last_tag_cost_at); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"last_tag_cost_at",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_last_tag_cost_at","get_last_tag_cost_at");
+ ClassDB::bind_method(D_METHOD("get_last_penalty"), &LastBellActor::get_last_penalty); ClassDB::bind_method(D_METHOD("set_last_penalty","value"), &LastBellActor::set_last_penalty); ADD_PROPERTY(PropertyInfo(Variant::STRING,"last_penalty",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_last_penalty","get_last_penalty");
+ ClassDB::bind_method(D_METHOD("get_opening_claimed"), &LastBellActor::get_opening_claimed); ClassDB::bind_method(D_METHOD("set_opening_claimed","value"), &LastBellActor::set_opening_claimed); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"opening_claimed",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_opening_claimed","get_opening_claimed");
+ ClassDB::bind_method(D_METHOD("get_elimination_recorded"), &LastBellActor::get_elimination_recorded); ClassDB::bind_method(D_METHOD("set_elimination_recorded","value"), &LastBellActor::set_elimination_recorded); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"elimination_recorded",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_elimination_recorded","get_elimination_recorded");
+ ClassDB::bind_method(D_METHOD("get_tag_rounds"), &LastBellActor::get_tag_rounds); ClassDB::bind_method(D_METHOD("set_tag_rounds","value"), &LastBellActor::set_tag_rounds); ADD_PROPERTY(PropertyInfo(Variant::INT,"tag_rounds",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_tag_rounds","get_tag_rounds");
  ClassDB::bind_method(D_METHOD("get_pass_cd"), &LastBellActor::get_pass_cd); ClassDB::bind_method(D_METHOD("set_pass_cd","value"), &LastBellActor::set_pass_cd); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"pass_cd",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_pass_cd","get_pass_cd");
  ClassDB::bind_method(D_METHOD("get_last_passer"), &LastBellActor::get_last_passer); ClassDB::bind_method(D_METHOD("set_last_passer","value"), &LastBellActor::set_last_passer); ADD_PROPERTY(PropertyInfo(Variant::INT,"last_passer",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_last_passer","get_last_passer");
  ClassDB::bind_method(D_METHOD("get_pass_back_cd"), &LastBellActor::get_pass_back_cd); ClassDB::bind_method(D_METHOD("set_pass_back_cd","value"), &LastBellActor::set_pass_back_cd); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"pass_back_cd",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_pass_back_cd","get_pass_back_cd");
@@ -213,6 +248,7 @@ void LastBellActor::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_peer_id"), &LastBellActor::get_peer_id); ClassDB::bind_method(D_METHOD("set_peer_id","value"), &LastBellActor::set_peer_id); ADD_PROPERTY(PropertyInfo(Variant::INT,"peer_id",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_peer_id","get_peer_id");
  ClassDB::bind_method(D_METHOD("get_control_yaw"), &LastBellActor::get_control_yaw); ClassDB::bind_method(D_METHOD("set_control_yaw","value"), &LastBellActor::set_control_yaw); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"control_yaw",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_control_yaw","get_control_yaw");
  ClassDB::bind_method(D_METHOD("get_control_pitch"), &LastBellActor::get_control_pitch); ClassDB::bind_method(D_METHOD("set_control_pitch","value"), &LastBellActor::set_control_pitch); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"control_pitch",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_control_pitch","get_control_pitch");
+ ClassDB::bind_method(D_METHOD("get_control_jump_held"), &LastBellActor::get_control_jump_held); ClassDB::bind_method(D_METHOD("set_control_jump_held","value"), &LastBellActor::set_control_jump_held); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"control_jump_held",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_control_jump_held","get_control_jump_held");
  ClassDB::bind_method(D_METHOD("get_network_position"), &LastBellActor::get_network_position); ClassDB::bind_method(D_METHOD("set_network_position","value"), &LastBellActor::set_network_position); ADD_PROPERTY(PropertyInfo(Variant::VECTOR3,"network_position",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_network_position","get_network_position");
  ClassDB::bind_method(D_METHOD("get_network_yaw"), &LastBellActor::get_network_yaw); ClassDB::bind_method(D_METHOD("set_network_yaw","value"), &LastBellActor::set_network_yaw); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"network_yaw",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_network_yaw","get_network_yaw");
  ClassDB::bind_method(D_METHOD("reset_match_state"), &LastBellActor::m_reset_match_state);
@@ -222,7 +258,7 @@ void LastBellActor::_bind_methods() {
  ClassDB::bind_method(D_METHOD("combo_multiplier"), &LastBellActor::m_combo_multiplier);
 }
 bool LastBellActor::native_get(const StringName &key,Variant &out) const {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("id").hash(),0},{lastbell::sn("display_name").hash(),1},{lastbell::sn("is_player").hash(),2},{lastbell::sn("is_bot").hash(),3},{lastbell::sn("body").hash(),4},{lastbell::sn("shape").hash(),5},{lastbell::sn("rig").hash(),6},{lastbell::sn("badge").hash(),7},{lastbell::sn("glow").hash(),8},{lastbell::sn("color").hash(),9},{lastbell::sn("look").hash(),10},{lastbell::sn("move_vel").hash(),11},{lastbell::sn("knock").hash(),12},{lastbell::sn("coyote").hash(),13},{lastbell::sn("jump_buffer").hash(),14},{lastbell::sn("spawn").hash(),15},{lastbell::sn("last_safe").hash(),16},{lastbell::sn("previous_position").hash(),17},{lastbell::sn("giant").hash(),18},{lastbell::sn("lives").hash(),19},{lastbell::sn("hit_cd").hash(),20},{lastbell::sn("rule_cd").hash(),21},{lastbell::sn("stun").hash(),22},{lastbell::sn("protection").hash(),23},{lastbell::sn("impact_cd").hash(),24},{lastbell::sn("attack_windup").hash(),25},{lastbell::sn("attack_direction").hash(),26},{lastbell::sn("last_tagger").hash(),27},{lastbell::sn("no_tag_back").hash(),28},{lastbell::sn("tag_timer").hash(),29},{lastbell::sn("pass_cd").hash(),30},{lastbell::sn("last_passer").hash(),31},{lastbell::sn("pass_back_cd").hash(),32},{lastbell::sn("red_reaction").hash(),33},{lastbell::sn("red_penalized").hash(),34},{lastbell::sn("outside_time").hash(),35},{lastbell::sn("checkpoint_cd").hash(),36},{lastbell::sn("powers").hash(),37},{lastbell::sn("power_levels").hash(),38},{lastbell::sn("power_cd").hash(),39},{lastbell::sn("dash_t").hash(),40},{lastbell::sn("shield_t").hash(),41},{lastbell::sn("magnet_t").hash(),42},{lastbell::sn("sneak_t").hash(),43},{lastbell::sn("power_think").hash(),44},{lastbell::sn("coins").hash(),45},{lastbell::sn("tags").hash(),46},{lastbell::sn("checkpoints").hash(),47},{lastbell::sn("powers_used").hash(),48},{lastbell::sn("potato_passes").hash(),49},{lastbell::sn("red_survived").hash(),50},{lastbell::sn("combo").hash(),51},{lastbell::sn("combo_t").hash(),52},{lastbell::sn("combo_max").hash(),53},{lastbell::sn("ai_target").hash(),54},{lastbell::sn("ai_timer").hash(),55},{lastbell::sn("think_timer").hash(),56},{lastbell::sn("path").hash(),57},{lastbell::sn("path_index").hash(),58},{lastbell::sn("repath").hash(),59},{lastbell::sn("stuck").hash(),60},{lastbell::sn("direct_timer").hash(),61},{lastbell::sn("direct_clear").hash(),62},{lastbell::sn("direct_goal").hash(),63},{lastbell::sn("skill").hash(),64},{lastbell::sn("peer_id").hash(),65},{lastbell::sn("control_yaw").hash(),66},{lastbell::sn("control_pitch").hash(),67},{lastbell::sn("network_position").hash(),68},{lastbell::sn("network_yaw").hash(),69}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("id").hash(),0},{lastbell::sn("display_name").hash(),1},{lastbell::sn("is_player").hash(),2},{lastbell::sn("is_bot").hash(),3},{lastbell::sn("body").hash(),4},{lastbell::sn("shape").hash(),5},{lastbell::sn("rig").hash(),6},{lastbell::sn("badge").hash(),7},{lastbell::sn("glow").hash(),8},{lastbell::sn("color").hash(),9},{lastbell::sn("look").hash(),10},{lastbell::sn("move_vel").hash(),11},{lastbell::sn("knock").hash(),12},{lastbell::sn("coyote").hash(),13},{lastbell::sn("jump_buffer").hash(),14},{lastbell::sn("footstep_time").hash(),15},{lastbell::sn("air_time").hash(),16},{lastbell::sn("mantle_cd").hash(),17},{lastbell::sn("jump_held").hash(),18},{lastbell::sn("spawn").hash(),19},{lastbell::sn("last_safe").hash(),20},{lastbell::sn("previous_position").hash(),21},{lastbell::sn("giant").hash(),22},{lastbell::sn("lives").hash(),23},{lastbell::sn("hit_cd").hash(),24},{lastbell::sn("rule_cd").hash(),25},{lastbell::sn("stun").hash(),26},{lastbell::sn("protection").hash(),27},{lastbell::sn("impact_cd").hash(),28},{lastbell::sn("attack_windup").hash(),29},{lastbell::sn("attack_direction").hash(),30},{lastbell::sn("last_tagger").hash(),31},{lastbell::sn("no_tag_back").hash(),32},{lastbell::sn("tag_timer").hash(),33},{lastbell::sn("it_assignments").hash(),34},{lastbell::sn("last_it_round").hash(),35},{lastbell::sn("last_tag_cost_at").hash(),36},{lastbell::sn("last_penalty").hash(),37},{lastbell::sn("opening_claimed").hash(),38},{lastbell::sn("elimination_recorded").hash(),39},{lastbell::sn("tag_rounds").hash(),40},{lastbell::sn("pass_cd").hash(),41},{lastbell::sn("last_passer").hash(),42},{lastbell::sn("pass_back_cd").hash(),43},{lastbell::sn("red_reaction").hash(),44},{lastbell::sn("red_penalized").hash(),45},{lastbell::sn("outside_time").hash(),46},{lastbell::sn("checkpoint_cd").hash(),47},{lastbell::sn("powers").hash(),48},{lastbell::sn("power_levels").hash(),49},{lastbell::sn("power_cd").hash(),50},{lastbell::sn("dash_t").hash(),51},{lastbell::sn("shield_t").hash(),52},{lastbell::sn("magnet_t").hash(),53},{lastbell::sn("sneak_t").hash(),54},{lastbell::sn("power_think").hash(),55},{lastbell::sn("coins").hash(),56},{lastbell::sn("tags").hash(),57},{lastbell::sn("checkpoints").hash(),58},{lastbell::sn("powers_used").hash(),59},{lastbell::sn("potato_passes").hash(),60},{lastbell::sn("red_survived").hash(),61},{lastbell::sn("combo").hash(),62},{lastbell::sn("combo_t").hash(),63},{lastbell::sn("combo_max").hash(),64},{lastbell::sn("ai_target").hash(),65},{lastbell::sn("ai_timer").hash(),66},{lastbell::sn("think_timer").hash(),67},{lastbell::sn("path").hash(),68},{lastbell::sn("path_index").hash(),69},{lastbell::sn("repath").hash(),70},{lastbell::sn("stuck").hash(),71},{lastbell::sn("direct_timer").hash(),72},{lastbell::sn("direct_clear").hash(),73},{lastbell::sn("direct_goal").hash(),74},{lastbell::sn("skill").hash(),75},{lastbell::sn("peer_id").hash(),76},{lastbell::sn("control_yaw").hash(),77},{lastbell::sn("control_pitch").hash(),78},{lastbell::sn("control_jump_held").hash(),79},{lastbell::sn("network_position").hash(),80},{lastbell::sn("network_yaw").hash(),81}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("id"))return false;out=get_id();return true;
@@ -240,65 +276,77 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("id").hash
  case 12:if(key!=lastbell::sn("knock"))return false;out=get_knock();return true;
  case 13:if(key!=lastbell::sn("coyote"))return false;out=get_coyote();return true;
  case 14:if(key!=lastbell::sn("jump_buffer"))return false;out=get_jump_buffer();return true;
- case 15:if(key!=lastbell::sn("spawn"))return false;out=get_spawn();return true;
- case 16:if(key!=lastbell::sn("last_safe"))return false;out=get_last_safe();return true;
- case 17:if(key!=lastbell::sn("previous_position"))return false;out=get_previous_position();return true;
- case 18:if(key!=lastbell::sn("giant"))return false;out=get_giant();return true;
- case 19:if(key!=lastbell::sn("lives"))return false;out=get_lives();return true;
- case 20:if(key!=lastbell::sn("hit_cd"))return false;out=get_hit_cd();return true;
- case 21:if(key!=lastbell::sn("rule_cd"))return false;out=get_rule_cd();return true;
- case 22:if(key!=lastbell::sn("stun"))return false;out=get_stun();return true;
- case 23:if(key!=lastbell::sn("protection"))return false;out=get_protection();return true;
- case 24:if(key!=lastbell::sn("impact_cd"))return false;out=get_impact_cd();return true;
- case 25:if(key!=lastbell::sn("attack_windup"))return false;out=get_attack_windup();return true;
- case 26:if(key!=lastbell::sn("attack_direction"))return false;out=get_attack_direction();return true;
- case 27:if(key!=lastbell::sn("last_tagger"))return false;out=get_last_tagger();return true;
- case 28:if(key!=lastbell::sn("no_tag_back"))return false;out=get_no_tag_back();return true;
- case 29:if(key!=lastbell::sn("tag_timer"))return false;out=get_tag_timer();return true;
- case 30:if(key!=lastbell::sn("pass_cd"))return false;out=get_pass_cd();return true;
- case 31:if(key!=lastbell::sn("last_passer"))return false;out=get_last_passer();return true;
- case 32:if(key!=lastbell::sn("pass_back_cd"))return false;out=get_pass_back_cd();return true;
- case 33:if(key!=lastbell::sn("red_reaction"))return false;out=get_red_reaction();return true;
- case 34:if(key!=lastbell::sn("red_penalized"))return false;out=get_red_penalized();return true;
- case 35:if(key!=lastbell::sn("outside_time"))return false;out=get_outside_time();return true;
- case 36:if(key!=lastbell::sn("checkpoint_cd"))return false;out=get_checkpoint_cd();return true;
- case 37:if(key!=lastbell::sn("powers"))return false;out=get_powers();return true;
- case 38:if(key!=lastbell::sn("power_levels"))return false;out=get_power_levels();return true;
- case 39:if(key!=lastbell::sn("power_cd"))return false;out=get_power_cd();return true;
- case 40:if(key!=lastbell::sn("dash_t"))return false;out=get_dash_t();return true;
- case 41:if(key!=lastbell::sn("shield_t"))return false;out=get_shield_t();return true;
- case 42:if(key!=lastbell::sn("magnet_t"))return false;out=get_magnet_t();return true;
- case 43:if(key!=lastbell::sn("sneak_t"))return false;out=get_sneak_t();return true;
- case 44:if(key!=lastbell::sn("power_think"))return false;out=get_power_think();return true;
- case 45:if(key!=lastbell::sn("coins"))return false;out=get_coins();return true;
- case 46:if(key!=lastbell::sn("tags"))return false;out=get_tags();return true;
- case 47:if(key!=lastbell::sn("checkpoints"))return false;out=get_checkpoints();return true;
- case 48:if(key!=lastbell::sn("powers_used"))return false;out=get_powers_used();return true;
- case 49:if(key!=lastbell::sn("potato_passes"))return false;out=get_potato_passes();return true;
- case 50:if(key!=lastbell::sn("red_survived"))return false;out=get_red_survived();return true;
- case 51:if(key!=lastbell::sn("combo"))return false;out=get_combo();return true;
- case 52:if(key!=lastbell::sn("combo_t"))return false;out=get_combo_t();return true;
- case 53:if(key!=lastbell::sn("combo_max"))return false;out=get_combo_max();return true;
- case 54:if(key!=lastbell::sn("ai_target"))return false;out=get_ai_target();return true;
- case 55:if(key!=lastbell::sn("ai_timer"))return false;out=get_ai_timer();return true;
- case 56:if(key!=lastbell::sn("think_timer"))return false;out=get_think_timer();return true;
- case 57:if(key!=lastbell::sn("path"))return false;out=get_path();return true;
- case 58:if(key!=lastbell::sn("path_index"))return false;out=get_path_index();return true;
- case 59:if(key!=lastbell::sn("repath"))return false;out=get_repath();return true;
- case 60:if(key!=lastbell::sn("stuck"))return false;out=get_stuck();return true;
- case 61:if(key!=lastbell::sn("direct_timer"))return false;out=get_direct_timer();return true;
- case 62:if(key!=lastbell::sn("direct_clear"))return false;out=get_direct_clear();return true;
- case 63:if(key!=lastbell::sn("direct_goal"))return false;out=get_direct_goal();return true;
- case 64:if(key!=lastbell::sn("skill"))return false;out=get_skill();return true;
- case 65:if(key!=lastbell::sn("peer_id"))return false;out=get_peer_id();return true;
- case 66:if(key!=lastbell::sn("control_yaw"))return false;out=get_control_yaw();return true;
- case 67:if(key!=lastbell::sn("control_pitch"))return false;out=get_control_pitch();return true;
- case 68:if(key!=lastbell::sn("network_position"))return false;out=get_network_position();return true;
- case 69:if(key!=lastbell::sn("network_yaw"))return false;out=get_network_yaw();return true;
+ case 15:if(key!=lastbell::sn("footstep_time"))return false;out=get_footstep_time();return true;
+ case 16:if(key!=lastbell::sn("air_time"))return false;out=get_air_time();return true;
+ case 17:if(key!=lastbell::sn("mantle_cd"))return false;out=get_mantle_cd();return true;
+ case 18:if(key!=lastbell::sn("jump_held"))return false;out=get_jump_held();return true;
+ case 19:if(key!=lastbell::sn("spawn"))return false;out=get_spawn();return true;
+ case 20:if(key!=lastbell::sn("last_safe"))return false;out=get_last_safe();return true;
+ case 21:if(key!=lastbell::sn("previous_position"))return false;out=get_previous_position();return true;
+ case 22:if(key!=lastbell::sn("giant"))return false;out=get_giant();return true;
+ case 23:if(key!=lastbell::sn("lives"))return false;out=get_lives();return true;
+ case 24:if(key!=lastbell::sn("hit_cd"))return false;out=get_hit_cd();return true;
+ case 25:if(key!=lastbell::sn("rule_cd"))return false;out=get_rule_cd();return true;
+ case 26:if(key!=lastbell::sn("stun"))return false;out=get_stun();return true;
+ case 27:if(key!=lastbell::sn("protection"))return false;out=get_protection();return true;
+ case 28:if(key!=lastbell::sn("impact_cd"))return false;out=get_impact_cd();return true;
+ case 29:if(key!=lastbell::sn("attack_windup"))return false;out=get_attack_windup();return true;
+ case 30:if(key!=lastbell::sn("attack_direction"))return false;out=get_attack_direction();return true;
+ case 31:if(key!=lastbell::sn("last_tagger"))return false;out=get_last_tagger();return true;
+ case 32:if(key!=lastbell::sn("no_tag_back"))return false;out=get_no_tag_back();return true;
+ case 33:if(key!=lastbell::sn("tag_timer"))return false;out=get_tag_timer();return true;
+ case 34:if(key!=lastbell::sn("it_assignments"))return false;out=get_it_assignments();return true;
+ case 35:if(key!=lastbell::sn("last_it_round"))return false;out=get_last_it_round();return true;
+ case 36:if(key!=lastbell::sn("last_tag_cost_at"))return false;out=get_last_tag_cost_at();return true;
+ case 37:if(key!=lastbell::sn("last_penalty"))return false;out=get_last_penalty();return true;
+ case 38:if(key!=lastbell::sn("opening_claimed"))return false;out=get_opening_claimed();return true;
+ case 39:if(key!=lastbell::sn("elimination_recorded"))return false;out=get_elimination_recorded();return true;
+ case 40:if(key!=lastbell::sn("tag_rounds"))return false;out=get_tag_rounds();return true;
+ case 41:if(key!=lastbell::sn("pass_cd"))return false;out=get_pass_cd();return true;
+ case 42:if(key!=lastbell::sn("last_passer"))return false;out=get_last_passer();return true;
+ case 43:if(key!=lastbell::sn("pass_back_cd"))return false;out=get_pass_back_cd();return true;
+ case 44:if(key!=lastbell::sn("red_reaction"))return false;out=get_red_reaction();return true;
+ case 45:if(key!=lastbell::sn("red_penalized"))return false;out=get_red_penalized();return true;
+ case 46:if(key!=lastbell::sn("outside_time"))return false;out=get_outside_time();return true;
+ case 47:if(key!=lastbell::sn("checkpoint_cd"))return false;out=get_checkpoint_cd();return true;
+ case 48:if(key!=lastbell::sn("powers"))return false;out=get_powers();return true;
+ case 49:if(key!=lastbell::sn("power_levels"))return false;out=get_power_levels();return true;
+ case 50:if(key!=lastbell::sn("power_cd"))return false;out=get_power_cd();return true;
+ case 51:if(key!=lastbell::sn("dash_t"))return false;out=get_dash_t();return true;
+ case 52:if(key!=lastbell::sn("shield_t"))return false;out=get_shield_t();return true;
+ case 53:if(key!=lastbell::sn("magnet_t"))return false;out=get_magnet_t();return true;
+ case 54:if(key!=lastbell::sn("sneak_t"))return false;out=get_sneak_t();return true;
+ case 55:if(key!=lastbell::sn("power_think"))return false;out=get_power_think();return true;
+ case 56:if(key!=lastbell::sn("coins"))return false;out=get_coins();return true;
+ case 57:if(key!=lastbell::sn("tags"))return false;out=get_tags();return true;
+ case 58:if(key!=lastbell::sn("checkpoints"))return false;out=get_checkpoints();return true;
+ case 59:if(key!=lastbell::sn("powers_used"))return false;out=get_powers_used();return true;
+ case 60:if(key!=lastbell::sn("potato_passes"))return false;out=get_potato_passes();return true;
+ case 61:if(key!=lastbell::sn("red_survived"))return false;out=get_red_survived();return true;
+ case 62:if(key!=lastbell::sn("combo"))return false;out=get_combo();return true;
+ case 63:if(key!=lastbell::sn("combo_t"))return false;out=get_combo_t();return true;
+ case 64:if(key!=lastbell::sn("combo_max"))return false;out=get_combo_max();return true;
+ case 65:if(key!=lastbell::sn("ai_target"))return false;out=get_ai_target();return true;
+ case 66:if(key!=lastbell::sn("ai_timer"))return false;out=get_ai_timer();return true;
+ case 67:if(key!=lastbell::sn("think_timer"))return false;out=get_think_timer();return true;
+ case 68:if(key!=lastbell::sn("path"))return false;out=get_path();return true;
+ case 69:if(key!=lastbell::sn("path_index"))return false;out=get_path_index();return true;
+ case 70:if(key!=lastbell::sn("repath"))return false;out=get_repath();return true;
+ case 71:if(key!=lastbell::sn("stuck"))return false;out=get_stuck();return true;
+ case 72:if(key!=lastbell::sn("direct_timer"))return false;out=get_direct_timer();return true;
+ case 73:if(key!=lastbell::sn("direct_clear"))return false;out=get_direct_clear();return true;
+ case 74:if(key!=lastbell::sn("direct_goal"))return false;out=get_direct_goal();return true;
+ case 75:if(key!=lastbell::sn("skill"))return false;out=get_skill();return true;
+ case 76:if(key!=lastbell::sn("peer_id"))return false;out=get_peer_id();return true;
+ case 77:if(key!=lastbell::sn("control_yaw"))return false;out=get_control_yaw();return true;
+ case 78:if(key!=lastbell::sn("control_pitch"))return false;out=get_control_pitch();return true;
+ case 79:if(key!=lastbell::sn("control_jump_held"))return false;out=get_control_jump_held();return true;
+ case 80:if(key!=lastbell::sn("network_position"))return false;out=get_network_position();return true;
+ case 81:if(key!=lastbell::sn("network_yaw"))return false;out=get_network_yaw();return true;
  } return false;
 }
 bool LastBellActor::native_set(const StringName &key,const Variant &value) {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("id").hash(),0},{lastbell::sn("display_name").hash(),1},{lastbell::sn("is_player").hash(),2},{lastbell::sn("is_bot").hash(),3},{lastbell::sn("body").hash(),4},{lastbell::sn("shape").hash(),5},{lastbell::sn("rig").hash(),6},{lastbell::sn("badge").hash(),7},{lastbell::sn("glow").hash(),8},{lastbell::sn("color").hash(),9},{lastbell::sn("look").hash(),10},{lastbell::sn("move_vel").hash(),11},{lastbell::sn("knock").hash(),12},{lastbell::sn("coyote").hash(),13},{lastbell::sn("jump_buffer").hash(),14},{lastbell::sn("spawn").hash(),15},{lastbell::sn("last_safe").hash(),16},{lastbell::sn("previous_position").hash(),17},{lastbell::sn("giant").hash(),18},{lastbell::sn("lives").hash(),19},{lastbell::sn("hit_cd").hash(),20},{lastbell::sn("rule_cd").hash(),21},{lastbell::sn("stun").hash(),22},{lastbell::sn("protection").hash(),23},{lastbell::sn("impact_cd").hash(),24},{lastbell::sn("attack_windup").hash(),25},{lastbell::sn("attack_direction").hash(),26},{lastbell::sn("last_tagger").hash(),27},{lastbell::sn("no_tag_back").hash(),28},{lastbell::sn("tag_timer").hash(),29},{lastbell::sn("pass_cd").hash(),30},{lastbell::sn("last_passer").hash(),31},{lastbell::sn("pass_back_cd").hash(),32},{lastbell::sn("red_reaction").hash(),33},{lastbell::sn("red_penalized").hash(),34},{lastbell::sn("outside_time").hash(),35},{lastbell::sn("checkpoint_cd").hash(),36},{lastbell::sn("powers").hash(),37},{lastbell::sn("power_levels").hash(),38},{lastbell::sn("power_cd").hash(),39},{lastbell::sn("dash_t").hash(),40},{lastbell::sn("shield_t").hash(),41},{lastbell::sn("magnet_t").hash(),42},{lastbell::sn("sneak_t").hash(),43},{lastbell::sn("power_think").hash(),44},{lastbell::sn("coins").hash(),45},{lastbell::sn("tags").hash(),46},{lastbell::sn("checkpoints").hash(),47},{lastbell::sn("powers_used").hash(),48},{lastbell::sn("potato_passes").hash(),49},{lastbell::sn("red_survived").hash(),50},{lastbell::sn("combo").hash(),51},{lastbell::sn("combo_t").hash(),52},{lastbell::sn("combo_max").hash(),53},{lastbell::sn("ai_target").hash(),54},{lastbell::sn("ai_timer").hash(),55},{lastbell::sn("think_timer").hash(),56},{lastbell::sn("path").hash(),57},{lastbell::sn("path_index").hash(),58},{lastbell::sn("repath").hash(),59},{lastbell::sn("stuck").hash(),60},{lastbell::sn("direct_timer").hash(),61},{lastbell::sn("direct_clear").hash(),62},{lastbell::sn("direct_goal").hash(),63},{lastbell::sn("skill").hash(),64},{lastbell::sn("peer_id").hash(),65},{lastbell::sn("control_yaw").hash(),66},{lastbell::sn("control_pitch").hash(),67},{lastbell::sn("network_position").hash(),68},{lastbell::sn("network_yaw").hash(),69}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("id").hash(),0},{lastbell::sn("display_name").hash(),1},{lastbell::sn("is_player").hash(),2},{lastbell::sn("is_bot").hash(),3},{lastbell::sn("body").hash(),4},{lastbell::sn("shape").hash(),5},{lastbell::sn("rig").hash(),6},{lastbell::sn("badge").hash(),7},{lastbell::sn("glow").hash(),8},{lastbell::sn("color").hash(),9},{lastbell::sn("look").hash(),10},{lastbell::sn("move_vel").hash(),11},{lastbell::sn("knock").hash(),12},{lastbell::sn("coyote").hash(),13},{lastbell::sn("jump_buffer").hash(),14},{lastbell::sn("footstep_time").hash(),15},{lastbell::sn("air_time").hash(),16},{lastbell::sn("mantle_cd").hash(),17},{lastbell::sn("jump_held").hash(),18},{lastbell::sn("spawn").hash(),19},{lastbell::sn("last_safe").hash(),20},{lastbell::sn("previous_position").hash(),21},{lastbell::sn("giant").hash(),22},{lastbell::sn("lives").hash(),23},{lastbell::sn("hit_cd").hash(),24},{lastbell::sn("rule_cd").hash(),25},{lastbell::sn("stun").hash(),26},{lastbell::sn("protection").hash(),27},{lastbell::sn("impact_cd").hash(),28},{lastbell::sn("attack_windup").hash(),29},{lastbell::sn("attack_direction").hash(),30},{lastbell::sn("last_tagger").hash(),31},{lastbell::sn("no_tag_back").hash(),32},{lastbell::sn("tag_timer").hash(),33},{lastbell::sn("it_assignments").hash(),34},{lastbell::sn("last_it_round").hash(),35},{lastbell::sn("last_tag_cost_at").hash(),36},{lastbell::sn("last_penalty").hash(),37},{lastbell::sn("opening_claimed").hash(),38},{lastbell::sn("elimination_recorded").hash(),39},{lastbell::sn("tag_rounds").hash(),40},{lastbell::sn("pass_cd").hash(),41},{lastbell::sn("last_passer").hash(),42},{lastbell::sn("pass_back_cd").hash(),43},{lastbell::sn("red_reaction").hash(),44},{lastbell::sn("red_penalized").hash(),45},{lastbell::sn("outside_time").hash(),46},{lastbell::sn("checkpoint_cd").hash(),47},{lastbell::sn("powers").hash(),48},{lastbell::sn("power_levels").hash(),49},{lastbell::sn("power_cd").hash(),50},{lastbell::sn("dash_t").hash(),51},{lastbell::sn("shield_t").hash(),52},{lastbell::sn("magnet_t").hash(),53},{lastbell::sn("sneak_t").hash(),54},{lastbell::sn("power_think").hash(),55},{lastbell::sn("coins").hash(),56},{lastbell::sn("tags").hash(),57},{lastbell::sn("checkpoints").hash(),58},{lastbell::sn("powers_used").hash(),59},{lastbell::sn("potato_passes").hash(),60},{lastbell::sn("red_survived").hash(),61},{lastbell::sn("combo").hash(),62},{lastbell::sn("combo_t").hash(),63},{lastbell::sn("combo_max").hash(),64},{lastbell::sn("ai_target").hash(),65},{lastbell::sn("ai_timer").hash(),66},{lastbell::sn("think_timer").hash(),67},{lastbell::sn("path").hash(),68},{lastbell::sn("path_index").hash(),69},{lastbell::sn("repath").hash(),70},{lastbell::sn("stuck").hash(),71},{lastbell::sn("direct_timer").hash(),72},{lastbell::sn("direct_clear").hash(),73},{lastbell::sn("direct_goal").hash(),74},{lastbell::sn("skill").hash(),75},{lastbell::sn("peer_id").hash(),76},{lastbell::sn("control_yaw").hash(),77},{lastbell::sn("control_pitch").hash(),78},{lastbell::sn("control_jump_held").hash(),79},{lastbell::sn("network_position").hash(),80},{lastbell::sn("network_yaw").hash(),81}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("id"))return false;set_id(value);return true;
@@ -316,61 +364,73 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("id").hash
  case 12:if(key!=lastbell::sn("knock"))return false;set_knock(value);return true;
  case 13:if(key!=lastbell::sn("coyote"))return false;set_coyote(value);return true;
  case 14:if(key!=lastbell::sn("jump_buffer"))return false;set_jump_buffer(value);return true;
- case 15:if(key!=lastbell::sn("spawn"))return false;set_spawn(value);return true;
- case 16:if(key!=lastbell::sn("last_safe"))return false;set_last_safe(value);return true;
- case 17:if(key!=lastbell::sn("previous_position"))return false;set_previous_position(value);return true;
- case 18:if(key!=lastbell::sn("giant"))return false;set_giant(value);return true;
- case 19:if(key!=lastbell::sn("lives"))return false;set_lives(value);return true;
- case 20:if(key!=lastbell::sn("hit_cd"))return false;set_hit_cd(value);return true;
- case 21:if(key!=lastbell::sn("rule_cd"))return false;set_rule_cd(value);return true;
- case 22:if(key!=lastbell::sn("stun"))return false;set_stun(value);return true;
- case 23:if(key!=lastbell::sn("protection"))return false;set_protection(value);return true;
- case 24:if(key!=lastbell::sn("impact_cd"))return false;set_impact_cd(value);return true;
- case 25:if(key!=lastbell::sn("attack_windup"))return false;set_attack_windup(value);return true;
- case 26:if(key!=lastbell::sn("attack_direction"))return false;set_attack_direction(value);return true;
- case 27:if(key!=lastbell::sn("last_tagger"))return false;set_last_tagger(value);return true;
- case 28:if(key!=lastbell::sn("no_tag_back"))return false;set_no_tag_back(value);return true;
- case 29:if(key!=lastbell::sn("tag_timer"))return false;set_tag_timer(value);return true;
- case 30:if(key!=lastbell::sn("pass_cd"))return false;set_pass_cd(value);return true;
- case 31:if(key!=lastbell::sn("last_passer"))return false;set_last_passer(value);return true;
- case 32:if(key!=lastbell::sn("pass_back_cd"))return false;set_pass_back_cd(value);return true;
- case 33:if(key!=lastbell::sn("red_reaction"))return false;set_red_reaction(value);return true;
- case 34:if(key!=lastbell::sn("red_penalized"))return false;set_red_penalized(value);return true;
- case 35:if(key!=lastbell::sn("outside_time"))return false;set_outside_time(value);return true;
- case 36:if(key!=lastbell::sn("checkpoint_cd"))return false;set_checkpoint_cd(value);return true;
- case 37:if(key!=lastbell::sn("powers"))return false;set_powers(value);return true;
- case 38:if(key!=lastbell::sn("power_levels"))return false;set_power_levels(value);return true;
- case 39:if(key!=lastbell::sn("power_cd"))return false;set_power_cd(value);return true;
- case 40:if(key!=lastbell::sn("dash_t"))return false;set_dash_t(value);return true;
- case 41:if(key!=lastbell::sn("shield_t"))return false;set_shield_t(value);return true;
- case 42:if(key!=lastbell::sn("magnet_t"))return false;set_magnet_t(value);return true;
- case 43:if(key!=lastbell::sn("sneak_t"))return false;set_sneak_t(value);return true;
- case 44:if(key!=lastbell::sn("power_think"))return false;set_power_think(value);return true;
- case 45:if(key!=lastbell::sn("coins"))return false;set_coins(value);return true;
- case 46:if(key!=lastbell::sn("tags"))return false;set_tags(value);return true;
- case 47:if(key!=lastbell::sn("checkpoints"))return false;set_checkpoints(value);return true;
- case 48:if(key!=lastbell::sn("powers_used"))return false;set_powers_used(value);return true;
- case 49:if(key!=lastbell::sn("potato_passes"))return false;set_potato_passes(value);return true;
- case 50:if(key!=lastbell::sn("red_survived"))return false;set_red_survived(value);return true;
- case 51:if(key!=lastbell::sn("combo"))return false;set_combo(value);return true;
- case 52:if(key!=lastbell::sn("combo_t"))return false;set_combo_t(value);return true;
- case 53:if(key!=lastbell::sn("combo_max"))return false;set_combo_max(value);return true;
- case 54:if(key!=lastbell::sn("ai_target"))return false;set_ai_target(value);return true;
- case 55:if(key!=lastbell::sn("ai_timer"))return false;set_ai_timer(value);return true;
- case 56:if(key!=lastbell::sn("think_timer"))return false;set_think_timer(value);return true;
- case 57:if(key!=lastbell::sn("path"))return false;set_path(value);return true;
- case 58:if(key!=lastbell::sn("path_index"))return false;set_path_index(value);return true;
- case 59:if(key!=lastbell::sn("repath"))return false;set_repath(value);return true;
- case 60:if(key!=lastbell::sn("stuck"))return false;set_stuck(value);return true;
- case 61:if(key!=lastbell::sn("direct_timer"))return false;set_direct_timer(value);return true;
- case 62:if(key!=lastbell::sn("direct_clear"))return false;set_direct_clear(value);return true;
- case 63:if(key!=lastbell::sn("direct_goal"))return false;set_direct_goal(value);return true;
- case 64:if(key!=lastbell::sn("skill"))return false;set_skill(value);return true;
- case 65:if(key!=lastbell::sn("peer_id"))return false;set_peer_id(value);return true;
- case 66:if(key!=lastbell::sn("control_yaw"))return false;set_control_yaw(value);return true;
- case 67:if(key!=lastbell::sn("control_pitch"))return false;set_control_pitch(value);return true;
- case 68:if(key!=lastbell::sn("network_position"))return false;set_network_position(value);return true;
- case 69:if(key!=lastbell::sn("network_yaw"))return false;set_network_yaw(value);return true;
+ case 15:if(key!=lastbell::sn("footstep_time"))return false;set_footstep_time(value);return true;
+ case 16:if(key!=lastbell::sn("air_time"))return false;set_air_time(value);return true;
+ case 17:if(key!=lastbell::sn("mantle_cd"))return false;set_mantle_cd(value);return true;
+ case 18:if(key!=lastbell::sn("jump_held"))return false;set_jump_held(value);return true;
+ case 19:if(key!=lastbell::sn("spawn"))return false;set_spawn(value);return true;
+ case 20:if(key!=lastbell::sn("last_safe"))return false;set_last_safe(value);return true;
+ case 21:if(key!=lastbell::sn("previous_position"))return false;set_previous_position(value);return true;
+ case 22:if(key!=lastbell::sn("giant"))return false;set_giant(value);return true;
+ case 23:if(key!=lastbell::sn("lives"))return false;set_lives(value);return true;
+ case 24:if(key!=lastbell::sn("hit_cd"))return false;set_hit_cd(value);return true;
+ case 25:if(key!=lastbell::sn("rule_cd"))return false;set_rule_cd(value);return true;
+ case 26:if(key!=lastbell::sn("stun"))return false;set_stun(value);return true;
+ case 27:if(key!=lastbell::sn("protection"))return false;set_protection(value);return true;
+ case 28:if(key!=lastbell::sn("impact_cd"))return false;set_impact_cd(value);return true;
+ case 29:if(key!=lastbell::sn("attack_windup"))return false;set_attack_windup(value);return true;
+ case 30:if(key!=lastbell::sn("attack_direction"))return false;set_attack_direction(value);return true;
+ case 31:if(key!=lastbell::sn("last_tagger"))return false;set_last_tagger(value);return true;
+ case 32:if(key!=lastbell::sn("no_tag_back"))return false;set_no_tag_back(value);return true;
+ case 33:if(key!=lastbell::sn("tag_timer"))return false;set_tag_timer(value);return true;
+ case 34:if(key!=lastbell::sn("it_assignments"))return false;set_it_assignments(value);return true;
+ case 35:if(key!=lastbell::sn("last_it_round"))return false;set_last_it_round(value);return true;
+ case 36:if(key!=lastbell::sn("last_tag_cost_at"))return false;set_last_tag_cost_at(value);return true;
+ case 37:if(key!=lastbell::sn("last_penalty"))return false;set_last_penalty(value);return true;
+ case 38:if(key!=lastbell::sn("opening_claimed"))return false;set_opening_claimed(value);return true;
+ case 39:if(key!=lastbell::sn("elimination_recorded"))return false;set_elimination_recorded(value);return true;
+ case 40:if(key!=lastbell::sn("tag_rounds"))return false;set_tag_rounds(value);return true;
+ case 41:if(key!=lastbell::sn("pass_cd"))return false;set_pass_cd(value);return true;
+ case 42:if(key!=lastbell::sn("last_passer"))return false;set_last_passer(value);return true;
+ case 43:if(key!=lastbell::sn("pass_back_cd"))return false;set_pass_back_cd(value);return true;
+ case 44:if(key!=lastbell::sn("red_reaction"))return false;set_red_reaction(value);return true;
+ case 45:if(key!=lastbell::sn("red_penalized"))return false;set_red_penalized(value);return true;
+ case 46:if(key!=lastbell::sn("outside_time"))return false;set_outside_time(value);return true;
+ case 47:if(key!=lastbell::sn("checkpoint_cd"))return false;set_checkpoint_cd(value);return true;
+ case 48:if(key!=lastbell::sn("powers"))return false;set_powers(value);return true;
+ case 49:if(key!=lastbell::sn("power_levels"))return false;set_power_levels(value);return true;
+ case 50:if(key!=lastbell::sn("power_cd"))return false;set_power_cd(value);return true;
+ case 51:if(key!=lastbell::sn("dash_t"))return false;set_dash_t(value);return true;
+ case 52:if(key!=lastbell::sn("shield_t"))return false;set_shield_t(value);return true;
+ case 53:if(key!=lastbell::sn("magnet_t"))return false;set_magnet_t(value);return true;
+ case 54:if(key!=lastbell::sn("sneak_t"))return false;set_sneak_t(value);return true;
+ case 55:if(key!=lastbell::sn("power_think"))return false;set_power_think(value);return true;
+ case 56:if(key!=lastbell::sn("coins"))return false;set_coins(value);return true;
+ case 57:if(key!=lastbell::sn("tags"))return false;set_tags(value);return true;
+ case 58:if(key!=lastbell::sn("checkpoints"))return false;set_checkpoints(value);return true;
+ case 59:if(key!=lastbell::sn("powers_used"))return false;set_powers_used(value);return true;
+ case 60:if(key!=lastbell::sn("potato_passes"))return false;set_potato_passes(value);return true;
+ case 61:if(key!=lastbell::sn("red_survived"))return false;set_red_survived(value);return true;
+ case 62:if(key!=lastbell::sn("combo"))return false;set_combo(value);return true;
+ case 63:if(key!=lastbell::sn("combo_t"))return false;set_combo_t(value);return true;
+ case 64:if(key!=lastbell::sn("combo_max"))return false;set_combo_max(value);return true;
+ case 65:if(key!=lastbell::sn("ai_target"))return false;set_ai_target(value);return true;
+ case 66:if(key!=lastbell::sn("ai_timer"))return false;set_ai_timer(value);return true;
+ case 67:if(key!=lastbell::sn("think_timer"))return false;set_think_timer(value);return true;
+ case 68:if(key!=lastbell::sn("path"))return false;set_path(value);return true;
+ case 69:if(key!=lastbell::sn("path_index"))return false;set_path_index(value);return true;
+ case 70:if(key!=lastbell::sn("repath"))return false;set_repath(value);return true;
+ case 71:if(key!=lastbell::sn("stuck"))return false;set_stuck(value);return true;
+ case 72:if(key!=lastbell::sn("direct_timer"))return false;set_direct_timer(value);return true;
+ case 73:if(key!=lastbell::sn("direct_clear"))return false;set_direct_clear(value);return true;
+ case 74:if(key!=lastbell::sn("direct_goal"))return false;set_direct_goal(value);return true;
+ case 75:if(key!=lastbell::sn("skill"))return false;set_skill(value);return true;
+ case 76:if(key!=lastbell::sn("peer_id"))return false;set_peer_id(value);return true;
+ case 77:if(key!=lastbell::sn("control_yaw"))return false;set_control_yaw(value);return true;
+ case 78:if(key!=lastbell::sn("control_pitch"))return false;set_control_pitch(value);return true;
+ case 79:if(key!=lastbell::sn("control_jump_held"))return false;set_control_jump_held(value);return true;
+ case 80:if(key!=lastbell::sn("network_position"))return false;set_network_position(value);return true;
+ case 81:if(key!=lastbell::sn("network_yaw"))return false;set_network_yaw(value);return true;
  } return false;
 }
 bool LastBellActor::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
@@ -445,12 +505,17 @@ Variant LastBellMatchState::m_alive_count() {
  return lastbell::invoke(V(f_alive), "count", {V(true)});
  return V();
 }
-Variant LastBellMatchState::m_collect_checkpoint(Variant l_id) {
+Variant LastBellMatchState::m_is_full(Variant l_id) {
+ NativeTimer timer("match_state.is_full");
+ return V(lastbell::truth(V(lastbell::truth(lastbell::binary(">=", l_id, V(int64_t(0)))) && lastbell::truth(lastbell::binary("<", l_id, lastbell::invoke(V(f_scores), "size", {}))))) && lastbell::truth(lastbell::binary(">=", lastbell::index(V(f_scores), l_id), c_MAX_POINTS())));
+ return V();
+}
+Variant LastBellMatchState::m_collect_checkpoint(Variant l_id, Variant l_allow_full) {
  NativeTimer timer("match_state.collect_checkpoint");
- if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("!=", V(f_phase), lastbell::get(c_Phase(), "PLAYING"))) || lastbell::truth(V(!lastbell::truth(m_is_alive(l_id)))))) || lastbell::truth(V(f_sudden_death))))) {
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("!=", V(f_phase), lastbell::get(c_Phase(), "PLAYING"))) || lastbell::truth(V(!lastbell::truth(m_is_alive(l_id)))))) || lastbell::truth(V(f_sudden_death)))) || lastbell::truth(V(lastbell::truth(m_is_full(l_id)) && lastbell::truth(V(!lastbell::truth(l_allow_full)))))))) {
    return V(false);
  }
- f_scores = static_cast<Array>(lastbell::put(V(f_scores), l_id, lastbell::binary("+", lastbell::index(V(f_scores), l_id), c_CHECKPOINT_POINTS())));
+ f_scores = static_cast<Array>(lastbell::put(V(f_scores), l_id, lastbell::builtin("mini", {c_MAX_POINTS(), lastbell::binary("+", lastbell::index(V(f_scores), l_id), c_CHECKPOINT_POINTS())})));
  f_checkpoints = static_cast<Array>(lastbell::put(V(f_checkpoints), l_id, lastbell::binary("+", lastbell::index(V(f_checkpoints), l_id), V(int64_t(1)))));
  return V(true);
  return V();
@@ -543,7 +608,8 @@ void LastBellMatchState::_bind_methods() {
  ClassDB::bind_method(D_METHOD("resume"), &LastBellMatchState::m_resume);
  ClassDB::bind_method(D_METHOD("is_alive","id"), &LastBellMatchState::m_is_alive);
  ClassDB::bind_method(D_METHOD("alive_count"), &LastBellMatchState::m_alive_count);
- ClassDB::bind_method(D_METHOD("collect_checkpoint","id"), &LastBellMatchState::m_collect_checkpoint);
+ ClassDB::bind_method(D_METHOD("is_full","id"), &LastBellMatchState::m_is_full);
+ ClassDB::bind_method(D_METHOD("collect_checkpoint","id","allow_full"), &LastBellMatchState::m_collect_checkpoint, DEFVAL(V(false)));
  ClassDB::bind_method(D_METHOD("penalize","id"), &LastBellMatchState::m_penalize);
  ClassDB::bind_method(D_METHOD("eliminate","id"), &LastBellMatchState::m_eliminate);
  ClassDB::bind_method(D_METHOD("rank","id"), &LastBellMatchState::m_rank);
@@ -583,7 +649,7 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("phase").h
  } return false;
 }
 bool LastBellMatchState::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("start").hash(),0},{lastbell::sn("tick").hash(),1},{lastbell::sn("remaining").hash(),2},{lastbell::sn("pause").hash(),3},{lastbell::sn("resume").hash(),4},{lastbell::sn("is_alive").hash(),5},{lastbell::sn("alive_count").hash(),6},{lastbell::sn("collect_checkpoint").hash(),7},{lastbell::sn("penalize").hash(),8},{lastbell::sn("eliminate").hash(),9},{lastbell::sn("rank").hash(),10},{lastbell::sn("winners").hash(),11},{lastbell::sn("standings").hash(),12}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("start").hash(),0},{lastbell::sn("tick").hash(),1},{lastbell::sn("remaining").hash(),2},{lastbell::sn("pause").hash(),3},{lastbell::sn("resume").hash(),4},{lastbell::sn("is_alive").hash(),5},{lastbell::sn("alive_count").hash(),6},{lastbell::sn("is_full").hash(),7},{lastbell::sn("collect_checkpoint").hash(),8},{lastbell::sn("penalize").hash(),9},{lastbell::sn("eliminate").hash(),10},{lastbell::sn("rank").hash(),11},{lastbell::sn("winners").hash(),12},{lastbell::sn("standings").hash(),13}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("start"))return false;out=m_start((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : c_DURATION()));return true;
@@ -593,12 +659,13 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("start").h
  case 4:if(key!=lastbell::sn("resume"))return false;out=m_resume();return true;
  case 5:if(key!=lastbell::sn("is_alive"))return false;out=m_is_alive((args.size()>0 ? args[0] : V()));return true;
  case 6:if(key!=lastbell::sn("alive_count"))return false;out=m_alive_count();return true;
- case 7:if(key!=lastbell::sn("collect_checkpoint"))return false;out=m_collect_checkpoint((args.size()>0 ? args[0] : V()));return true;
- case 8:if(key!=lastbell::sn("penalize"))return false;out=m_penalize((args.size()>0 ? args[0] : V()));return true;
- case 9:if(key!=lastbell::sn("eliminate"))return false;out=m_eliminate((args.size()>0 ? args[0] : V()));return true;
- case 10:if(key!=lastbell::sn("rank"))return false;out=m_rank((args.size()>0 ? args[0] : V()));return true;
- case 11:if(key!=lastbell::sn("winners"))return false;out=m_winners();return true;
- case 12:if(key!=lastbell::sn("standings"))return false;out=m_standings();return true;
+ case 7:if(key!=lastbell::sn("is_full"))return false;out=m_is_full((args.size()>0 ? args[0] : V()));return true;
+ case 8:if(key!=lastbell::sn("collect_checkpoint"))return false;out=m_collect_checkpoint((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(false)));return true;
+ case 9:if(key!=lastbell::sn("penalize"))return false;out=m_penalize((args.size()>0 ? args[0] : V()));return true;
+ case 10:if(key!=lastbell::sn("eliminate"))return false;out=m_eliminate((args.size()>0 ? args[0] : V()));return true;
+ case 11:if(key!=lastbell::sn("rank"))return false;out=m_rank((args.size()>0 ? args[0] : V()));return true;
+ case 12:if(key!=lastbell::sn("winners"))return false;out=m_winners();return true;
+ case 13:if(key!=lastbell::sn("standings"))return false;out=m_standings();return true;
  } return false;
 }
 Variant LastBellNavigation::m_build(Variant l_world) {
@@ -812,7 +879,7 @@ Variant LastBellPowerSystem::m_equip(Variant l_a, Variant l_ids, Variant l_level
  l_a = lastbell::set(l_a, "powers", lastbell::invoke(l_ids, "duplicate", {}));
  l_a = lastbell::set(l_a, "power_levels", lastbell::invoke(l_levels, "duplicate", {}));
  while (lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(l_a, "powers"), "size", {}), V(int64_t(2))))) {
-   l_a = lastbell::set(l_a, "powers", lastbell::mutate(lastbell::get(l_a, "powers"), "append", {V(String("dash"))}));
+   l_a = lastbell::set(l_a, "powers", lastbell::mutate(lastbell::get(l_a, "powers"), "append", {V(String::utf8("dash"))}));
  }
  while (lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(l_a, "power_levels"), "size", {}), V(int64_t(2))))) {
    l_a = lastbell::set(l_a, "power_levels", lastbell::mutate(lastbell::get(l_a, "power_levels"), "append", {V(int64_t(1))}));
@@ -829,33 +896,33 @@ Variant LastBellPowerSystem::m_ready_fraction(Variant l_a, Variant l_slot) {
 Variant LastBellPowerSystem::m_blocked_reason(Variant l_a, Variant l_slot) {
  NativeTimer timer("power_system.blocked_reason");
  if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", lastbell::get(lastbell::get(V(f_g), "match_state"), "phase"), lastbell::get(lastbell::get(lastbell::get(V(f_g), "MatchState"), "Phase"), "PLAYING"))) || lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(l_a, "id")}))))))) {
-   return V(String("offline"));
+   return V(String::utf8("offline"));
  }
  if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_slot, V(int64_t(0)))) || lastbell::truth(lastbell::binary(">=", l_slot, lastbell::invoke(lastbell::get(l_a, "powers"), "size", {})))))) {
-   return V(String("slot"));
+   return V(String::utf8("slot"));
  }
  if (lastbell::truth(lastbell::binary(">", lastbell::index(lastbell::get(l_a, "power_cd"), l_slot), V(0.0)))) {
-   return V(String("cooldown"));
+   return V(String::utf8("cooldown"));
  }
  if (lastbell::truth(lastbell::invoke(V(f_g), "is_frozen", {}))) {
-   return V(String("red light"));
+   return V(String::utf8("red light"));
  }
  V l_id = lastbell::index(lastbell::get(l_a, "powers"), l_slot);
- if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_id, V(String("pogo")))) && lastbell::truth(V(!lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(l_a, "body"), "is_on_floor", {})) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "coyote"), V(0.0)))))))))) {
-   return V(String("airborne"));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("pogo")))) && lastbell::truth(V(!lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(l_a, "body"), "is_on_floor", {})) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "coyote"), V(0.0)))))))))) {
+   return V(String::utf8("airborne"));
  }
- if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_id, V(String("stomp")))) && lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "protection"), V(0.0)))))) {
-   return V(String("protected"));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("stomp")))) && lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "protection"), V(0.0)))))) {
+   return V(String::utf8("protected"));
  }
- return V(String(""));
+ return V(String::utf8(""));
  return V();
 }
 Variant LastBellPowerSystem::m_use(Variant l_a, Variant l_slot, Variant l_direction) {
  NativeTimer timer("power_system.use");
  V l_reason = m_blocked_reason(l_a, l_slot);
- if (lastbell::truth(lastbell::binary("!=", l_reason, V(String(""))))) {
-   if (lastbell::truth(V(lastbell::truth(lastbell::get(l_a, "is_player")) && lastbell::truth(lastbell::binary("in", l_reason, lastbell::array({V(String("cooldown")), V(String("red light")), V(String("airborne")), V(String("protected"))})))))) {
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("denied"))});
+ if (lastbell::truth(lastbell::binary("!=", l_reason, V(String::utf8(""))))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::get(l_a, "is_player")) && lastbell::truth(lastbell::binary("in", l_reason, lastbell::array({V(String::utf8("cooldown")), V(String::utf8("red light")), V(String::utf8("airborne")), V(String::utf8("protected"))})))))) {
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("denied"))});
      lastbell::invoke(lastbell::get(V(f_g), "hud"), "power_denied", {l_slot, l_reason});
    }
    return V(false);
@@ -863,7 +930,7 @@ Variant LastBellPowerSystem::m_use(Variant l_a, Variant l_slot, Variant l_direct
  V l_id = lastbell::index(lastbell::get(l_a, "powers"), l_slot);
  V l_pos = lastbell::get(lastbell::get(l_a, "body"), "global_position");
  V l_near_camera = lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(V(f_g), "camera"), "global_position"), "distance_to", {l_pos}), V(20.0));
- if (lastbell::truth(lastbell::binary("==", l_id, V(String("dash"))))) {
+ if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("dash"))))) {
    V l_dir = l_direction;
    if (lastbell::truth(lastbell::binary("<", lastbell::invoke(l_dir, "length_squared", {}), V(0.01)))) {
      l_dir = lastbell::builtin("Vector3", {lastbell::get(lastbell::get(l_a, "move_vel"), "x"), V(int64_t(0)), lastbell::get(lastbell::get(l_a, "move_vel"), "z")});
@@ -880,28 +947,28 @@ Variant LastBellPowerSystem::m_use(Variant l_a, Variant l_slot, Variant l_direct
    }
    l_a = lastbell::set(l_a, "rig", lastbell::set(lastbell::get(l_a, "rig"), "rotation", lastbell::set(lastbell::get(lastbell::get(l_a, "rig"), "rotation"), "y", lastbell::builtin("atan2", {lastbell::unary("-", lastbell::get(l_dir, "x")), lastbell::unary("-", lastbell::get(l_dir, "z"))}))));
    if (lastbell::truth(l_near_camera)) {
-     lastbell::invoke(lastbell::get(V(f_g), "fx"), "poof", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#d6f6ff"))}), V(int64_t(10))});
+     lastbell::invoke(lastbell::get(V(f_g), "fx"), "poof", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#d6f6ff"))}), V(int64_t(10))});
    }
  }
- else if (lastbell::truth(lastbell::binary("==", l_id, V(String("pogo"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("pogo"))))) {
    l_a = lastbell::set(l_a, "body", lastbell::set(lastbell::get(l_a, "body"), "velocity", lastbell::set(lastbell::get(lastbell::get(l_a, "body"), "velocity"), "y", lastbell::binary("*", lastbell::get(c_Powers(), "POGO_VELOCITY"), (lastbell::truth(lastbell::get(l_a, "giant")) ? V(1.1) : V(1.0))))));
    l_a = lastbell::set(l_a, "coyote", V(0.0));
    l_a = lastbell::set(l_a, "jump_buffer", V(0.0));
    if (lastbell::truth(l_near_camera)) {
-     lastbell::invoke(lastbell::get(V(f_g), "fx"), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.08), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#3ddc84"))}), V(1.6), V(0.35)});
+     lastbell::invoke(lastbell::get(V(f_g), "fx"), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.08), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#3ddc84"))}), V(1.6), V(0.35)});
    }
  }
- else if (lastbell::truth(lastbell::binary("==", l_id, V(String("shield"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("shield"))))) {
    l_a = lastbell::set(l_a, "shield_t", lastbell::get(c_Powers(), "SHIELD_TIME"));
    lastbell::invoke(lastbell::get(l_a, "rig"), "set_bubble", {V(true)});
  }
- else if (lastbell::truth(lastbell::binary("==", l_id, V(String("magnet"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("magnet"))))) {
    l_a = lastbell::set(l_a, "magnet_t", lastbell::get(c_Powers(), "MAGNET_TIME"));
    if (lastbell::truth(l_near_camera)) {
-     lastbell::invoke(lastbell::get(V(f_g), "fx"), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#ffc93c"))}), lastbell::get(c_Powers(), "MAGNET_RADIUS"), V(0.5)});
+     lastbell::invoke(lastbell::get(V(f_g), "fx"), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#ffc93c"))}), lastbell::get(c_Powers(), "MAGNET_RADIUS"), V(0.5)});
    }
  }
- else if (lastbell::truth(lastbell::binary("==", l_id, V(String("stomp"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("stomp"))))) {
    for (V l_o : lastbell::iterate(lastbell::invoke(V(f_g), "nearby", {l_pos, lastbell::get(c_Powers(), "STOMP_RADIUS")}))) {
      if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_o, l_a)) || lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(l_o, "id")})))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_o, "protection"), V(0.0))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_o, "shield_t"), V(0.0)))))) {
        continue;
@@ -920,12 +987,12 @@ Variant LastBellPowerSystem::m_use(Variant l_a, Variant l_slot, Variant l_direct
      lastbell::invoke(lastbell::get(l_o, "rig"), "hurt", {});
    }
    if (lastbell::truth(l_near_camera)) {
-     lastbell::invoke(lastbell::get(V(f_g), "fx"), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.08), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#ff8a3d"))}), lastbell::get(c_Powers(), "STOMP_RADIUS"), V(0.4)});
-     lastbell::invoke(lastbell::get(V(f_g), "fx"), "poof", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.3), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#c9b48a"))}), V(int64_t(18))});
+     lastbell::invoke(lastbell::get(V(f_g), "fx"), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.08), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#ff8a3d"))}), lastbell::get(c_Powers(), "STOMP_RADIUS"), V(0.4)});
+     lastbell::invoke(lastbell::get(V(f_g), "fx"), "poof", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.3), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#c9b48a"))}), V(int64_t(18))});
      lastbell::invoke(lastbell::get(V(f_g), "cam"), "add_shake", {V(0.35)});
    }
  }
- else if (lastbell::truth(lastbell::binary("==", l_id, V(String("sneak"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("sneak"))))) {
    l_a = lastbell::set(l_a, "sneak_t", lastbell::get(c_Powers(), "SNEAK_TIME"));
    lastbell::invoke(lastbell::get(l_a, "rig"), "set_ghost", {V(0.6)});
  }
@@ -980,7 +1047,7 @@ Variant LastBellPowerSystem::m_bot_think(Variant l_a, Variant l_delta) {
      l_away = lastbell::set(l_away, "y", V(0.0));
    }
    V l_fire = V(false);
-   if (lastbell::truth(lastbell::binary("==", l_id, V(String("dash"))))) {
+   if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("dash"))))) {
      if (lastbell::truth(lastbell::binary("<", l_it_distance, V(4.5)))) {
        l_fire = V(true);
      }
@@ -995,19 +1062,19 @@ Variant LastBellPowerSystem::m_bot_think(Variant l_a, Variant l_delta) {
        }
      }
    }
-   else if (lastbell::truth(lastbell::binary("==", l_id, V(String("pogo"))))) {
+   else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("pogo"))))) {
      l_fire = V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_g), "lava_hot", {})) && lastbell::truth(lastbell::binary("<", lastbell::get(l_pos, "y"), V(0.9))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "stuck"), V(0.4))))) || lastbell::truth(lastbell::binary("<", l_it_distance, V(3.0))));
    }
-   else if (lastbell::truth(lastbell::binary("==", l_id, V(String("shield"))))) {
+   else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("shield"))))) {
      l_fire = V(lastbell::truth(lastbell::binary("<", l_it_distance, V(3.2))) || lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary(">=", lastbell::get(V(f_g), "potato_holder"), V(int64_t(0)))) && lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_g), "potato_holder"), lastbell::get(l_a, "id"))))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(lastbell::index(lastbell::get(V(f_g), "actors"), lastbell::get(V(f_g), "potato_holder")), "body"), "global_position"), "distance_to", {l_pos}), V(3.0))))));
    }
-   else if (lastbell::truth(lastbell::binary("==", l_id, V(String("magnet"))))) {
+   else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("magnet"))))) {
      l_fire = lastbell::binary(">=", lastbell::invoke(lastbell::get(V(f_g), "pickups"), "coins_near", {l_pos, V(9.0)}), V(int64_t(2)));
    }
-   else if (lastbell::truth(lastbell::binary("==", l_id, V(String("stomp"))))) {
+   else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("stomp"))))) {
      l_fire = V(lastbell::truth(lastbell::binary("<", l_it_distance, V(2.8))) || lastbell::truth(lastbell::binary(">=", lastbell::invoke(V(f_g), "nearby_count", {l_pos, V(3.0)}), V(int64_t(3)))));
    }
-   else if (lastbell::truth(lastbell::binary("==", l_id, V(String("sneak"))))) {
+   else if (lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("sneak"))))) {
      l_fire = lastbell::binary("<", l_it_distance, V(7.0));
    }
    if (lastbell::truth(V(lastbell::truth(l_fire) && lastbell::truth(m_use(l_a, l_slot, l_away))))) {
@@ -1023,6 +1090,7 @@ LastBellPowerSystem::LastBellPowerSystem() {
 void LastBellPowerSystem::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_g"), &LastBellPowerSystem::get_g); ClassDB::bind_method(D_METHOD("set_g","value"), &LastBellPowerSystem::set_g); ADD_PROPERTY(PropertyInfo(Variant::NIL,"g",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_g","get_g");
  ClassDB::bind_method(D_METHOD("_init","game"), &LastBellPowerSystem::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellPowerSystem::m__init);
  ClassDB::bind_method(D_METHOD("equip","a","ids","levels"), &LastBellPowerSystem::m_equip);
  ClassDB::bind_method(D_METHOD("ready_fraction","a","slot"), &LastBellPowerSystem::m_ready_fraction);
  ClassDB::bind_method(D_METHOD("blocked_reason","a","slot"), &LastBellPowerSystem::m_blocked_reason);
@@ -1063,25 +1131,26 @@ Variant LastBellPickups::m_reset(Variant l_count) {
  NativeTimer timer("pickups.reset");
  f_coin_count = static_cast<int64_t>(lastbell::builtin("clampi", {l_count, V(int64_t(0)), lastbell::invoke(V(f_coins), "size", {})}));
  for (V l_pickup : lastbell::iterate(V(f_checkpoints))) {
-   l_pickup = lastbell::put(l_pickup, V(String("active")), V(false));
-   l_pickup = lastbell::put(l_pickup, V(String("delay")), V(0.0));
-   l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "visible", V(false)));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), V(false));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("delay")), V(0.0));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", V(false)));
  }
  for (V l_coin : lastbell::iterate(V(f_coins))) {
-   l_coin = lastbell::put(l_coin, V(String("active")), V(false));
-   l_coin = lastbell::put(l_coin, V(String("delay")), lastbell::invoke(lastbell::get(V(f_g), "rng"), "randf_range", {V(0.0), V(3.0)}));
+   l_coin = lastbell::put(l_coin, V(String::utf8("active")), V(false));
+   l_coin = lastbell::put(l_coin, V(String::utf8("delay")), lastbell::invoke(lastbell::get(V(f_g), "rng"), "randf_range", {V(0.0), V(3.0)}));
  }
  f__group_timer = static_cast<double>(V(0.5));
+ m__update_checkpoints(V(0.0));
  return V();
 }
 Variant LastBellPickups::m_hide_all() {
  NativeTimer timer("pickups.hide_all");
  for (V l_pickup : lastbell::iterate(V(f_checkpoints))) {
-   l_pickup = lastbell::put(l_pickup, V(String("active")), V(false));
-   l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "visible", V(false)));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), V(false));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", V(false)));
  }
  for (V l_coin : lastbell::iterate(V(f_coins))) {
-   l_coin = lastbell::put(l_coin, V(String("active")), V(false));
+   l_coin = lastbell::put(l_coin, V(String::utf8("active")), V(false));
  }
  m__refresh_coin_mesh();
  return V();
@@ -1090,7 +1159,7 @@ Variant LastBellPickups::m_coins_near(Variant l_pos, Variant l_radius) {
  NativeTimer timer("pickups.coins_near");
  V l_count = V(int64_t(0));
  for (V l_coin : lastbell::iterate(V(f_coins))) {
-   if (lastbell::truth(V(lastbell::truth(lastbell::index(l_coin, V(String("active")))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::index(l_coin, V(String("position"))), "distance_squared_to", {l_pos}), lastbell::binary("*", l_radius, l_radius)))))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::index(l_coin, V(String::utf8("active")))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::index(l_coin, V(String::utf8("position"))), "distance_squared_to", {l_pos}), lastbell::binary("*", l_radius, l_radius)))))) {
      l_count = lastbell::binary("+", l_count, V(int64_t(1)));
    }
  }
@@ -1101,8 +1170,8 @@ Variant LastBellPickups::m_active_coins() {
  NativeTimer timer("pickups.active_coins");
  V l_out = lastbell::array({});
  for (V l_coin : lastbell::iterate(V(f_coins))) {
-   if (lastbell::truth(lastbell::index(l_coin, V(String("active"))))) {
-     l_out = lastbell::mutate(l_out, "append", {lastbell::index(l_coin, V(String("position")))});
+   if (lastbell::truth(lastbell::index(l_coin, V(String::utf8("active"))))) {
+     l_out = lastbell::mutate(l_out, "append", {lastbell::index(l_coin, V(String::utf8("position")))});
    }
  }
  return l_out;
@@ -1113,11 +1182,11 @@ Variant LastBellPickups::m_nearest_checkpoint(Variant l_pos) {
  V l_best = lastbell::get(lastbell::symbol("Vector3"), "INF");
  V l_distance = V(INFINITY);
  for (V l_pickup : lastbell::iterate(V(f_checkpoints))) {
-   if (lastbell::truth(lastbell::index(l_pickup, V(String("active"))))) {
-     V l_d = lastbell::invoke(l_pos, "distance_to", {lastbell::index(l_pickup, V(String("position")))});
+   if (lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active"))))) {
+     V l_d = lastbell::invoke(l_pos, "distance_to", {lastbell::index(l_pickup, V(String::utf8("position")))});
      if (lastbell::truth(lastbell::binary("<", l_d, l_distance))) {
        l_distance = l_d;
-       l_best = lastbell::index(l_pickup, V(String("position")));
+       l_best = lastbell::index(l_pickup, V(String::utf8("position")));
      }
    }
  }
@@ -1127,7 +1196,7 @@ Variant LastBellPickups::m_nearest_checkpoint(Variant l_pos) {
 Variant LastBellPickups::m_update(Variant l_delta) {
  NativeTimer timer("pickups.update");
  f__clock = static_cast<double>(lastbell::binary("+", V(f__clock), l_delta));
- if (lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String("client"))))) {
+ if (lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("client"))))) {
    m__animate_checkpoints();
    return V();
  }
@@ -1137,11 +1206,13 @@ Variant LastBellPickups::m_update(Variant l_delta) {
 }
 Variant LastBellPickups::m__animate_checkpoints() {
  NativeTimer timer("pickups._animate_checkpoints");
+ V l_text = (lastbell::truth(lastbell::invoke(V(f_g), "opening_goal_available", {lastbell::get(V(f_g), "player")})) ? lastbell::binary("%", V(String::utf8("+%d BELLS")), lastbell::get(c_Balance(), "OPENING_BELLS")) : V(String::utf8("+3 POINTS")));
  for (V l_i : lastbell::iterate(lastbell::invoke(V(f_checkpoints), "size", {}))) {
    V l_pickup = lastbell::index(V(f_checkpoints), l_i);
-   if (lastbell::truth(lastbell::index(l_pickup, V(String("active"))))) {
-     l_pickup = lastbell::put(l_pickup, V(String("gem")), lastbell::set(lastbell::index(l_pickup, V(String("gem"))), "rotation", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String("gem"))), "rotation"), "y", lastbell::binary("+", lastbell::binary("*", V(f__clock), V(1.5)), l_i))));
-     l_pickup = lastbell::put(l_pickup, V(String("gem")), lastbell::set(lastbell::index(l_pickup, V(String("gem"))), "position", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String("gem"))), "position"), "y", lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(3.5)), l_i)}), V(0.12))))));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("label")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("label"))), "text", l_text));
+   if (lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active"))))) {
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("gem")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("gem"))), "rotation", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String::utf8("gem"))), "rotation"), "y", lastbell::binary("+", lastbell::binary("*", V(f__clock), V(1.5)), l_i))));
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("gem")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("gem"))), "position", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String::utf8("gem"))), "position"), "y", lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(3.5)), l_i)}), V(0.12))))));
    }
  }
  return V();
@@ -1155,7 +1226,7 @@ Variant LastBellPickups::m__checkpoint_position() {
    if (lastbell::truth(lastbell::binary(">", lastbell::invoke(lastbell::builtin("Vector2", {lastbell::get(l_spot, "x"), lastbell::get(l_spot, "z")}), "distance_to", {lastbell::get(c_Balance(), "CENTER")}), lastbell::binary("-", lastbell::get(V(f_g), "ring_radius"), V(2.0))))) {
      continue;
    }
-   if (lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary("<", lastbell::get(l_spot, "y"), V(0.9)))))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary("<", lastbell::get(l_spot, "y"), V(0.9)))))) {
      continue;
    }
    if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f_g), "spawn_clear", {l_spot}))))) {
@@ -1163,7 +1234,7 @@ Variant LastBellPickups::m__checkpoint_position() {
    }
    V l_clear = V(true);
    for (V l_other : lastbell::iterate(V(f_checkpoints))) {
-     if (lastbell::truth(V(lastbell::truth(lastbell::index(l_other, V(String("active")))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::index(l_other, V(String("position"))), "distance_squared_to", {l_spot}), V(64.0)))))) {
+     if (lastbell::truth(V(lastbell::truth(lastbell::index(l_other, V(String::utf8("active")))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::index(l_other, V(String::utf8("position"))), "distance_squared_to", {l_spot}), V(64.0)))))) {
        l_clear = V(false);
        break;
      }
@@ -1187,71 +1258,75 @@ Variant LastBellPickups::m__checkpoint_position() {
 }
 Variant LastBellPickups::m__update_checkpoints(Variant l_delta) {
  NativeTimer timer("pickups._update_checkpoints");
+ m__animate_checkpoints();
  V l_count = (lastbell::truth(lastbell::get(lastbell::get(V(f_g), "match_state"), "sudden_death")) ? V(int64_t(0)) : lastbell::invoke(c_Balance(), "checkpoint_count", {lastbell::invoke(lastbell::get(V(f_g), "match_state"), "alive_count", {})}));
  for (V l_i : lastbell::iterate(lastbell::invoke(V(f_checkpoints), "size", {}))) {
    V l_pickup = lastbell::index(V(f_checkpoints), l_i);
    if (lastbell::truth(lastbell::binary(">=", l_i, l_count))) {
-     l_pickup = lastbell::put(l_pickup, V(String("active")), V(false));
-     l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "visible", V(false)));
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), V(false));
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", V(false)));
      continue;
    }
-   l_pickup = lastbell::put(l_pickup, V(String("delay")), lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", lastbell::index(l_pickup, V(String("delay"))), l_delta)}));
-   if (lastbell::truth(lastbell::index(l_pickup, V(String("active"))))) {
-     l_pickup = lastbell::put(l_pickup, V(String("life")), lastbell::binary("-", lastbell::index(l_pickup, V(String("life"))), l_delta));
-     V l_p = lastbell::index(l_pickup, V(String("position")));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("delay")), lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", lastbell::index(l_pickup, V(String::utf8("delay"))), l_delta)}));
+   if (lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active"))))) {
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("life")), lastbell::binary("-", lastbell::index(l_pickup, V(String::utf8("life"))), l_delta));
+     V l_p = lastbell::index(l_pickup, V(String::utf8("position")));
      V l_outside = lastbell::binary(">", lastbell::invoke(lastbell::builtin("Vector2", {lastbell::get(l_p, "x"), lastbell::get(l_p, "z")}), "distance_to", {lastbell::get(c_Balance(), "CENTER")}), lastbell::binary("-", lastbell::get(V(f_g), "ring_radius"), V(1.0)));
-     if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<=", lastbell::index(l_pickup, V(String("life"))), V(0.0))) || lastbell::truth(l_outside))) || lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary("<", lastbell::get(l_p, "y"), V(0.9)))))))) {
-       l_pickup = lastbell::put(l_pickup, V(String("active")), V(false));
-       l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "visible", V(false)));
-       l_pickup = lastbell::put(l_pickup, V(String("delay")), V(1.0));
+     if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<=", lastbell::index(l_pickup, V(String::utf8("life"))), V(0.0))) || lastbell::truth(l_outside))) || lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary("<", lastbell::get(l_p, "y"), V(0.9)))))))) {
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), V(false));
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", V(false)));
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("delay")), V(1.0));
      }
    }
-   if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::index(l_pickup, V(String("active")))))) && lastbell::truth(lastbell::binary("<=", lastbell::index(l_pickup, V(String("delay"))), V(0.0)))))) {
+   if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active")))))) && lastbell::truth(lastbell::binary("<=", lastbell::index(l_pickup, V(String::utf8("delay"))), V(0.0)))))) {
      V l_spot = m__checkpoint_position();
      if (lastbell::truth(lastbell::invoke(l_spot, "is_finite", {}))) {
-       l_pickup = lastbell::put(l_pickup, V(String("position")), l_spot);
-       l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "position", lastbell::binary("+", l_spot, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.06), V(int64_t(0))}))));
-       lastbell::invoke(lastbell::index(l_pickup, V(String("node"))), "reset_physics_interpolation", {});
-       l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "visible", V(true)));
-       l_pickup = lastbell::put(l_pickup, V(String("active")), V(true));
-       l_pickup = lastbell::put(l_pickup, V(String("life")), lastbell::get(c_Balance(), "CHECKPOINT_LIFETIME"));
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("position")), l_spot);
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "position", lastbell::binary("+", l_spot, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.06), V(int64_t(0))}))));
+       lastbell::invoke(lastbell::index(l_pickup, V(String::utf8("node"))), "reset_physics_interpolation", {});
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", V(true)));
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), V(true));
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("life")), lastbell::get(c_Balance(), "CHECKPOINT_LIFETIME"));
      }
      else {
-       l_pickup = lastbell::put(l_pickup, V(String("delay")), V(1.0));
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("delay")), V(1.0));
      }
    }
-   if (lastbell::truth(V(!lastbell::truth(lastbell::index(l_pickup, V(String("active"))))))) {
+   if (lastbell::truth(V(!lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active"))))))) {
      continue;
    }
-   l_pickup = lastbell::put(l_pickup, V(String("gem")), lastbell::set(lastbell::index(l_pickup, V(String("gem"))), "rotation", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String("gem"))), "rotation"), "y", lastbell::binary("+", lastbell::binary("*", V(f__clock), V(1.5)), l_i))));
-   l_pickup = lastbell::put(l_pickup, V(String("gem")), lastbell::set(lastbell::index(l_pickup, V(String("gem"))), "position", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String("gem"))), "position"), "y", lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(3.5)), l_i)}), V(0.12))))));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("gem")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("gem"))), "rotation", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String::utf8("gem"))), "rotation"), "y", lastbell::binary("+", lastbell::binary("*", V(f__clock), V(1.5)), l_i))));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("gem")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("gem"))), "position", lastbell::set(lastbell::get(lastbell::index(l_pickup, V(String::utf8("gem"))), "position"), "y", lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(3.5)), l_i)}), V(0.12))))));
    if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_g), "red_active", {})) || lastbell::truth(lastbell::binary(">", lastbell::get(V(f_g), "hazard_recovery"), V(0.0)))))) {
      continue;
    }
    V l_collector = V();
    V l_distance = V(INFINITY);
-   for (V l_a : lastbell::iterate(lastbell::invoke(V(f_g), "nearby", {lastbell::index(l_pickup, V(String("position"))), V(2.0)}))) {
-     if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(l_a, "id")})))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "protection"), V(0.0))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "checkpoint_cd"), V(0.0)))))) {
+   for (V l_a : lastbell::iterate(lastbell::invoke(V(f_g), "nearby", {lastbell::index(l_pickup, V(String::utf8("position"))), V(2.0)}))) {
+     if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(l_a, "id")})))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "protection"), V(0.0))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "checkpoint_cd"), V(0.0))))) || lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_full", {lastbell::get(l_a, "id")})) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f_g), "opening_goal_available", {l_a}))))))))) {
        continue;
      }
-     V l_offset = lastbell::binary("-", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::index(l_pickup, V(String("position"))));
+     V l_offset = lastbell::binary("-", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::index(l_pickup, V(String::utf8("position"))));
      V l_flat = lastbell::invoke(lastbell::builtin("Vector2", {lastbell::get(l_offset, "x"), lastbell::get(l_offset, "z")}), "length", {});
      if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", l_flat, lastbell::get(c_Balance(), "CHECKPOINT_REACH"))) || lastbell::truth(lastbell::binary(">", lastbell::builtin("absf", {lastbell::get(l_offset, "y")}), V(1.0)))))) {
        continue;
      }
-     if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_flat, l_distance)) && lastbell::truth(lastbell::invoke(V(f_g), "clear_line", {lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(1)), V(int64_t(0))})), lastbell::binary("+", lastbell::index(l_pickup, V(String("position"))), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(1)), V(int64_t(0))}))}))))) {
+     if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_flat, l_distance)) && lastbell::truth(lastbell::invoke(V(f_g), "clear_line", {lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(1)), V(int64_t(0))})), lastbell::binary("+", lastbell::index(l_pickup, V(String::utf8("position"))), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(1)), V(int64_t(0))}))}))))) {
        l_distance = l_flat;
        l_collector = l_a;
      }
    }
-   if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_collector, V())) && lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "collect_checkpoint", {lastbell::get(l_collector, "id")}))))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_collector, V())) && lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "collect_checkpoint", {lastbell::get(l_collector, "id"), lastbell::invoke(V(f_g), "opening_goal_available", {l_collector})}))))) {
      l_collector = lastbell::set(l_collector, "checkpoint_cd", lastbell::get(c_Balance(), "PICKUP_LOCK"));
      l_collector = lastbell::set(l_collector, "lives", lastbell::index(lastbell::get(lastbell::get(V(f_g), "match_state"), "scores"), lastbell::get(l_collector, "id")));
      l_collector = lastbell::set(l_collector, "checkpoints", lastbell::binary("+", lastbell::get(l_collector, "checkpoints"), V(int64_t(1))));
-     l_pickup = lastbell::put(l_pickup, V(String("active")), V(false));
-     l_pickup = lastbell::put(l_pickup, V(String("node")), lastbell::set(lastbell::index(l_pickup, V(String("node"))), "visible", V(false)));
-     l_pickup = lastbell::put(l_pickup, V(String("delay")), lastbell::binary("+", lastbell::invoke(c_Balance(), "checkpoint_delay", {lastbell::invoke(V(f_g), "balance_time", {})}), lastbell::invoke(lastbell::get(V(f_g), "rng"), "randf_range", {V(0.0), V(4.0)})));
-     lastbell::invoke(V(f_g), "on_checkpoint", {l_collector, lastbell::index(l_pickup, V(String("position")))});
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), V(false));
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", V(false)));
+     l_pickup = lastbell::put(l_pickup, V(String::utf8("delay")), lastbell::binary("+", lastbell::invoke(c_Balance(), "checkpoint_delay", {lastbell::invoke(V(f_g), "balance_time", {})}), lastbell::invoke(lastbell::get(V(f_g), "rng"), "randf_range", {V(0.0), V(4.0)})));
+     if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", lastbell::get(lastbell::get(V(f_g), "match_state"), "elapsed"), lastbell::get(c_Balance(), "OPENING_SECONDS"))) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "practice_mode"))))))) {
+       l_pickup = lastbell::put(l_pickup, V(String::utf8("delay")), V(3.0));
+     }
+     lastbell::invoke(V(f_g), "on_checkpoint", {l_collector, lastbell::index(l_pickup, V(String::utf8("position")))});
    }
  }
  return V();
@@ -1265,7 +1340,7 @@ Variant LastBellPickups::m__spawn_group() {
  NativeTimer timer("pickups._spawn_group");
  V l_free = lastbell::array({});
  for (V l_i : lastbell::iterate(V(f_coin_count))) {
-   if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::index(lastbell::index(V(f_coins), l_i), V(String("active")))))) && lastbell::truth(lastbell::binary("<=", lastbell::index(lastbell::index(V(f_coins), l_i), V(String("delay"))), V(0.0)))))) {
+   if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::index(lastbell::index(V(f_coins), l_i), V(String::utf8("active")))))) && lastbell::truth(lastbell::binary("<=", lastbell::index(lastbell::index(V(f_coins), l_i), V(String::utf8("delay"))), V(0.0)))))) {
      l_free = lastbell::mutate(l_free, "append", {l_i});
    }
  }
@@ -1288,9 +1363,9 @@ Variant LastBellPickups::m__spawn_group() {
        break;
      }
      V l_coin = lastbell::index(V(f_coins), lastbell::index(l_free, l_k));
-     l_coin = lastbell::put(l_coin, V(String("position")), lastbell::binary("+", l_p, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.75), V(int64_t(0))})));
-     l_coin = lastbell::put(l_coin, V(String("value")), (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_k, lastbell::binary("-", l_length, V(int64_t(1))))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(V(f_g), "rng"), "randf", {}), V(0.18))))) ? V(int64_t(5)) : V(int64_t(1))));
-     l_coin = lastbell::put(l_coin, V(String("active")), V(true));
+     l_coin = lastbell::put(l_coin, V(String::utf8("position")), lastbell::binary("+", l_p, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.75), V(int64_t(0))})));
+     l_coin = lastbell::put(l_coin, V(String::utf8("value")), (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_k, lastbell::binary("-", l_length, V(int64_t(1))))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(V(f_g), "rng"), "randf", {}), V(0.18))))) ? V(int64_t(5)) : V(int64_t(1))));
+     l_coin = lastbell::put(l_coin, V(String::utf8("active")), V(true));
      l_placed = lastbell::binary("+", l_placed, V(int64_t(1)));
    }
    if (lastbell::truth(lastbell::binary(">", l_placed, V(int64_t(0))))) {
@@ -1399,7 +1474,7 @@ Variant LastBellSimulation::m_set_giant(Variant l_a, Variant l_on) {
 }
 Variant LastBellSimulation::m_balance_time() {
  NativeTimer timer("game.balance_time");
- V l_duration = lastbell::index(V(f_mode), V(String("duration")));
+ V l_duration = lastbell::index(V(f_mode), V(String::utf8("duration")));
  if (lastbell::truth(lastbell::binary("<=", l_duration, V(0.0)))) {
    return lastbell::builtin("minf", {lastbell::get(V(f_match_state), "elapsed"), V(110.0)});
  }
@@ -1412,7 +1487,7 @@ Variant LastBellSimulation::m__countdown_tick(Variant l_delta) {
  f_countdown = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f_countdown), l_delta)}));
  V l_after = lastbell::builtin("ceili", {V(f_countdown)});
  if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_after, l_before)) && lastbell::truth(lastbell::binary(">", l_after, V(int64_t(0))))))) {
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("countdown"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("countdown"))});
    lastbell::invoke(V(f_hud), "show_countdown", {l_after});
  }
  if (lastbell::truth(lastbell::binary("<=", V(f_countdown), V(0.0)))) {
@@ -1441,7 +1516,7 @@ Variant LastBellSimulation::m__threat_audio(Variant l_delta) {
  V l_threat = m_nearest_it(V(f_player), V(6.0));
  if (lastbell::truth(lastbell::binary("!=", l_threat, V()))) {
    V l_d = lastbell::invoke(lastbell::get(lastbell::get(l_threat, "body"), "global_position"), "distance_to", {lastbell::get(lastbell::get(V(f_player), "body"), "global_position")});
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("heartbeat")), V(1.0), lastbell::binary("-", lastbell::unary("-", V(4.0)), l_d)});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("heartbeat")), V(1.0), lastbell::binary("-", lastbell::unary("-", V(4.0)), l_d)});
    f__heartbeat = static_cast<double>(lastbell::builtin("lerpf", {V(0.45), V(0.9), lastbell::binary("/", l_d, V(6.0))}));
  }
  return V();
@@ -1455,20 +1530,21 @@ Variant LastBellSimulation::m__control_wish(Variant l_a, Variant l_delta) {
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
    return m__player_wish(l_a);
  }
- if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "peer_id"), V(int64_t(1)))) && lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String("host"))))))) {
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "peer_id"), V(int64_t(1)))) && lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String::utf8("host"))))))) {
    V l_input = lastbell::invoke(V(f_network), "consume_input", {lastbell::get(l_a, "id")});
-   l_a = lastbell::set(l_a, "control_yaw", lastbell::index(l_input, V(String("yaw"))));
-   l_a = lastbell::set(l_a, "control_pitch", lastbell::index(l_input, V(String("pitch"))));
-   if (lastbell::truth(lastbell::index(l_input, V(String("jump"))))) {
+   l_a = lastbell::set(l_a, "control_yaw", lastbell::index(l_input, V(String::utf8("yaw"))));
+   l_a = lastbell::set(l_a, "control_pitch", lastbell::index(l_input, V(String::utf8("pitch"))));
+   l_a = lastbell::set(l_a, "control_jump_held", lastbell::invoke(l_input, "get", {V(String::utf8("jump_held")), V(false)}));
+   if (lastbell::truth(lastbell::index(l_input, V(String::utf8("jump"))))) {
      l_a = lastbell::set(l_a, "jump_buffer", V(0.14));
    }
-   if (lastbell::truth(lastbell::index(l_input, V(String("hit"))))) {
+   if (lastbell::truth(lastbell::index(l_input, V(String::utf8("hit"))))) {
      m_attack(l_a);
    }
-   if (lastbell::truth(lastbell::index(l_input, V(String("pass"))))) {
+   if (lastbell::truth(lastbell::index(l_input, V(String::utf8("pass"))))) {
      m_try_pass_potato(l_a);
    }
-   V l_wish = lastbell::index(l_input, V(String("wish")));
+   V l_wish = lastbell::index(l_input, V(String::utf8("wish")));
    return lastbell::invoke(lastbell::builtin("Vector3", {lastbell::get(l_wish, "x"), V(int64_t(0)), lastbell::get(l_wish, "y")}), "rotated", {lastbell::get(lastbell::symbol("Vector3"), "UP"), lastbell::get(l_a, "control_yaw")});
  }
  return lastbell::invoke(c_BotBrain(), "wish", {V(this), l_a, l_delta});
@@ -1480,22 +1556,22 @@ Variant LastBellSimulation::m__player_wish(Variant l_a) {
    return lastbell::get(lastbell::symbol("Vector3"), "ZERO");
  }
  V l_input = lastbell::invoke(V(f_touch), "movement_input", {});
- if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String("jump"))}))) {
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String::utf8("jump"))}))) {
    l_a = lastbell::set(l_a, "jump_buffer", V(0.14));
  }
- if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String("hit"))}))) {
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String::utf8("hit"))}))) {
    m_attack(l_a);
  }
- if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String("pass_potato"))}))) {
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String::utf8("pass_potato"))}))) {
    m_try_pass_potato(l_a);
  }
- if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String("power_1"))}))) {
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String::utf8("power_1"))}))) {
    lastbell::invoke(V(f_powers), "use", {l_a, V(int64_t(0))});
  }
- if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String("power_2"))}))) {
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String::utf8("power_2"))}))) {
    lastbell::invoke(V(f_powers), "use", {l_a, V(int64_t(1))});
  }
- if (lastbell::truth(V(lastbell::truth(V(f_practice_mode)) && lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String("bell"))}))))) {
+ if (lastbell::truth(V(lastbell::truth(V(f_practice_mode)) && lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_just_pressed", {V(String::utf8("bell"))}))))) {
    m_ring_bell();
  }
  return lastbell::invoke(lastbell::builtin("Vector3", {lastbell::get(l_input, "x"), V(int64_t(0)), lastbell::get(l_input, "y")}), "rotated", {lastbell::get(lastbell::symbol("Vector3"), "UP"), lastbell::get(V(f_cam), "yaw")});
@@ -1539,6 +1615,11 @@ Variant LastBellSimulation::m_cycle_spectator(Variant l_direction) {
  f_cam = lastbell::set(V(f_cam), "pivot", lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  return V();
 }
+Variant LastBellSimulation::m_player_number(Variant l_a) {
+ NativeTimer timer("game.player_number");
+ return (lastbell::truth(lastbell::get(l_a, "is_player")) ? V(String::utf8("456")) : lastbell::binary("%", V(String::utf8("%03d")), lastbell::binary("+", lastbell::get(l_a, "id"), V(int64_t(1)))));
+ return V();
+}
 Variant LastBellSimulation::m_is_it(Variant l_id) {
  NativeTimer timer("game.is_it");
  return lastbell::invoke(V(f_it_ids), "has", {l_id});
@@ -1562,12 +1643,12 @@ Variant LastBellSimulation::m_is_frozen() {
 }
 Variant LastBellSimulation::m_red_active() {
  NativeTimer timer("game.red_active");
- return V(lastbell::truth(V(lastbell::truth(V(f_red_light)) && lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String("RED LIGHT"))})))) && lastbell::truth(lastbell::binary("<=", V(f_hazard_recovery), V(0.0))));
+ return V(lastbell::truth(V(lastbell::truth(V(f_red_light)) && lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String::utf8("RED LIGHT"))})))) && lastbell::truth(lastbell::binary("<=", V(f_hazard_recovery), V(0.0))));
  return V();
 }
 Variant LastBellSimulation::m_lava_hot() {
  NativeTimer timer("game.lava_hot");
- return V(lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary(">", V(f_lava_level), V(0.05))))) && lastbell::truth(lastbell::binary("<=", V(f_hazard_recovery), V(0.0))));
+ return V(lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String::utf8("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary(">", V(f_lava_level), V(0.05))))) && lastbell::truth(lastbell::binary("<=", V(f_hazard_recovery), V(0.0))));
  return V();
 }
 Variant LastBellSimulation::m__rebuild_nearby() {
@@ -1631,14 +1712,14 @@ Variant LastBellSimulation::m__resolve_attack(Variant l_a) {
  }
  lastbell::invoke(lastbell::get(l_a, "rig"), "swing", {});
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("swish")), V(1.0), lastbell::unary("-", V(8.0))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("swish")), V(1.0), lastbell::unary("-", V(8.0))});
  }
  V l_victim = m__aimed_target(l_a, lastbell::binary("*", V(2.8), lastbell::invoke(l_a, "scale_factor", {})), lastbell::get(l_a, "attack_direction"), V(false));
  if (lastbell::truth(lastbell::binary("!=", l_victim, V()))) {
    m__hit(l_a, l_victim);
  }
  else if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("MISS")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.1), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#d6f6ff"))}), V(0.005), V(0.5)});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("MISS")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.1), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#d6f6ff"))}), V(0.005), V(0.5)});
  }
  return V();
 }
@@ -1690,10 +1771,10 @@ Variant LastBellSimulation::m__hit(Variant l_attacker, Variant l_victim) {
  }
  V l_hit_pos = lastbell::binary("+", lastbell::get(lastbell::get(l_victim, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.3), V(int64_t(0))}));
  if (lastbell::truth(lastbell::binary(">", lastbell::get(l_victim, "shield_t"), V(0.0)))) {
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("BLOCKED!")), lastbell::binary("+", l_hit_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::get(c_UiKit(), "PURPLE"), V(0.01)});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("BLOCKED!")), lastbell::binary("+", l_hit_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::get(c_UiKit(), "PURPLE"), V(0.01)});
    lastbell::invoke(V(f_fx), "ring_wave", {l_hit_pos, lastbell::get(c_UiKit(), "PURPLE"), V(1.6), V(0.25)});
    if (lastbell::truth(V(lastbell::truth(lastbell::get(l_attacker, "is_player")) || lastbell::truth(lastbell::get(l_victim, "is_player"))))) {
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("shield")), V(1.3)});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("shield")), V(1.3)});
    }
    return V();
  }
@@ -1715,21 +1796,28 @@ Variant LastBellSimulation::m__hit(Variant l_attacker, Variant l_victim) {
  l_victim = lastbell::set(l_victim, "stun", V(0.35));
  lastbell::invoke(lastbell::get(l_victim, "rig"), "hurt", {});
  lastbell::invoke(V(f_fx), "poof", {l_hit_pos, lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(16))});
- lastbell::invoke(V(f_fx), "pop_text", {lastbell::index(lastbell::array({V(String("BONK!")), V(String("POW!")), V(String("BOP!")), V(String("WHAM!"))}), lastbell::invoke(V(f_rng), "randi_range", {V(int64_t(0)), V(int64_t(3))})), lastbell::binary("+", l_hit_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::get(c_UiKit(), "GOLD")});
+ lastbell::invoke(V(f_fx), "pop_text", {lastbell::index(lastbell::array({V(String::utf8("BONK!")), V(String::utf8("POW!")), V(String::utf8("BOP!")), V(String::utf8("WHAM!"))}), lastbell::invoke(V(f_rng), "randi_range", {V(int64_t(0)), V(int64_t(3))})), lastbell::binary("+", l_hit_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))})), lastbell::get(c_UiKit(), "GOLD")});
  if (lastbell::truth(V(lastbell::truth(lastbell::get(l_attacker, "is_player")) || lastbell::truth(lastbell::get(l_victim, "is_player"))))) {
    lastbell::invoke(V(f_cam), "add_shake", {lastbell::binary("*", V(0.25), (lastbell::truth(lastbell::get(l_attacker, "giant")) ? V(2.0) : V(1.0)))});
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("hit"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("hit"))});
    lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(30))});
  }
  if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(m_is_it(lastbell::get(l_attacker, "id"))) && lastbell::truth(V(!lastbell::truth(m_is_it(lastbell::get(l_victim, "id"))))))) && lastbell::truth(V(!lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(l_victim, "id"), lastbell::get(l_attacker, "last_tagger"))) && lastbell::truth(lastbell::binary(">", lastbell::get(l_attacker, "no_tag_back"), V(0.0)))))))))) {
-   l_attacker = lastbell::set(l_attacker, "tags", lastbell::binary("+", lastbell::get(l_attacker, "tags"), V(int64_t(1))));
-   m__rule_break(l_victim, V(String("TAGGED!")), V(false));
+   V l_rewarded = V(lastbell::truth(lastbell::binary(">=", lastbell::binary("-", lastbell::get(V(f_match_state), "elapsed"), lastbell::get(l_victim, "last_tag_cost_at")), lastbell::get(c_Balance(), "TAG_REPEAT_SECONDS"))) && lastbell::truth(lastbell::binary("<=", lastbell::get(l_victim, "rule_cd"), V(0.0))));
+   if (lastbell::truth(l_rewarded)) {
+     l_victim = lastbell::set(l_victim, "last_tag_cost_at", lastbell::get(V(f_match_state), "elapsed"));
+     l_attacker = lastbell::set(l_attacker, "tags", lastbell::binary("+", lastbell::get(l_attacker, "tags"), V(int64_t(1))));
+     m__rule_break(l_victim, V(String::utf8("TAGGED!")), V(false));
+   }
    if (lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_victim, "id")}))) {
      m__set_it(lastbell::get(l_victim, "id"), lastbell::get(l_attacker, "id"), V(true));
    }
-   if (lastbell::truth(lastbell::get(l_attacker, "is_player"))) {
+   if (lastbell::truth(l_rewarded)) {
      m_add_combo(l_attacker, V(int64_t(2)));
      m_on_coin(l_attacker, V(int64_t(2)), l_hit_pos);
+   }
+   else if (lastbell::truth(lastbell::get(l_attacker, "is_player"))) {
+     lastbell::invoke(V(f_hud), "announce", {V(String::utf8("IT PASSED")), V(String::utf8("Repeat tag: no extra point lost or Bells awarded.")), lastbell::get(c_UiKit(), "CYAN"), V(int64_t(1)), V(String::utf8("tag"))});
    }
  }
  if (lastbell::truth(lastbell::binary("==", V(f_potato_holder), lastbell::get(l_attacker, "id")))) {
@@ -1748,29 +1836,31 @@ Variant LastBellSimulation::m__set_it(Variant l_new_id, Variant l_from_id, Varia
  }
  f_it_ids = static_cast<Dictionary>(lastbell::put(V(f_it_ids), l_new_id, V(true)));
  V l_a = lastbell::index(V(f_actors), l_new_id);
- l_a = lastbell::set(l_a, "tag_timer", lastbell::invoke(c_Balance(), "tag_timeout", {m_balance_time()}));
+ l_a = lastbell::set(l_a, "tag_timer", V(f_tag_round_timer));
  l_a = lastbell::set(l_a, "last_tagger", l_from_id);
- l_a = lastbell::set(l_a, "no_tag_back", V(2.5));
+ l_a = lastbell::set(l_a, "no_tag_back", lastbell::get(c_Balance(), "TAG_RETURN_GRACE"));
+ l_a = lastbell::set(l_a, "it_assignments", lastbell::binary("+", lastbell::get(l_a, "it_assignments"), V(int64_t(1))));
+ l_a = lastbell::set(l_a, "last_it_round", V(f_tag_round));
  if (lastbell::truth(l_announce)) {
    if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-     lastbell::invoke(V(f_hud), "you_are_it", {(lastbell::truth(lastbell::binary(">=", l_from_id, V(int64_t(0)))) ? lastbell::get(lastbell::index(V(f_actors), l_from_id), "display_name") : V(String("")))});
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("tagged"))});
+     lastbell::invoke(V(f_hud), "you_are_it", {(lastbell::truth(lastbell::binary(">=", l_from_id, V(int64_t(0)))) ? lastbell::get(lastbell::index(V(f_actors), l_from_id), "display_name") : V(String::utf8("")))});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("tagged"))});
      lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(60))});
    }
    else if (lastbell::truth(lastbell::binary("==", l_from_id, lastbell::get(V(f_player), "id")))) {
      lastbell::invoke(V(f_hud), "you_tagged", {lastbell::get(l_a, "display_name")});
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("score"))});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("score"))});
    }
-   lastbell::invoke(V(f_network), "send_feedback", {l_new_id, V(String("YOU'RE IT!")), V(String("Tag someone before your timer expires.")), lastbell::get(c_UiKit(), "RED")});
+   lastbell::invoke(V(f_network), "send_feedback", {l_new_id, V(String::utf8("YOU'RE IT!")), V(String::utf8("Tag someone before your timer expires.")), lastbell::get(c_UiKit(), "RED")});
  }
  else if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(V(f_hud), "you_are_it", {V(String(""))});
+   lastbell::invoke(V(f_hud), "you_are_it", {V(String::utf8(""))});
  }
  return V();
 }
 Variant LastBellSimulation::m__repair_roles() {
  NativeTimer timer("game._repair_roles");
- if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String("client")))) || lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_match_state), "phase"), lastbell::get(lastbell::get(c_MatchState(), "Phase"), "PLAYING")))))) {
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String::utf8("client")))) || lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_match_state), "phase"), lastbell::get(lastbell::get(c_MatchState(), "Phase"), "PLAYING")))))) {
    return V();
  }
  for (V l_id : lastbell::iterate(lastbell::invoke(V(f_it_ids), "keys", {}))) {
@@ -1778,25 +1868,113 @@ Variant LastBellSimulation::m__repair_roles() {
      lastbell::invoke(V(f_it_ids), "erase", {l_id});
    }
  }
- V l_target_count = lastbell::builtin("maxi", {V(int64_t(1)), lastbell::builtin("ceili", {lastbell::binary("*", lastbell::invoke(V(f_match_state), "alive_count", {}), V(0.08))})});
- while (lastbell::truth(lastbell::binary("<", lastbell::invoke(V(f_it_ids), "size", {}), l_target_count))) {
-   V l_candidates = lastbell::array({});
+ if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_it_ids), "is_empty", {})) && lastbell::truth(lastbell::binary("<=", V(f_tag_break), V(0.0)))))) {
+   m__start_tag_round();
+ }
+ return V();
+}
+Variant LastBellSimulation::m__start_tag_round() {
+ NativeTimer timer("game._start_tag_round");
+ V l_alive_now = lastbell::invoke(V(f_match_state), "alive_count", {});
+ if (lastbell::truth(lastbell::binary("<=", l_alive_now, V(int64_t(1))))) {
+   return V();
+ }
+ V l_target_count = lastbell::builtin("mini", {lastbell::builtin("maxi", {V(int64_t(1)), lastbell::builtin("ceili", {lastbell::binary("*", l_alive_now, V(0.08))})}), lastbell::binary("-", l_alive_now, V(int64_t(1)))});
+ f_tag_round = static_cast<int64_t>(lastbell::binary("+", V(f_tag_round), V(int64_t(1))));
+ f_tag_round_timer = static_cast<double>(lastbell::invoke(c_Balance(), "tag_timeout", {m_balance_time()}));
+ V l_candidates = lastbell::array({});
+ for (V l_a : lastbell::iterate(V(f_actors))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})) && lastbell::truth(lastbell::binary("<=", lastbell::get(l_a, "protection"), V(0.0)))))) {
+     l_candidates = lastbell::mutate(l_candidates, "append", {lastbell::get(l_a, "id")});
+   }
+ }
+ if (lastbell::truth(lastbell::binary("<", lastbell::invoke(l_candidates, "size", {}), l_target_count))) {
+   l_candidates = lastbell::mutate(l_candidates, "clear", {});
    for (V l_a : lastbell::iterate(V(f_actors))) {
-     if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})) && lastbell::truth(V(!lastbell::truth(m_is_it(lastbell::get(l_a, "id"))))))) && lastbell::truth(lastbell::binary("<=", lastbell::get(l_a, "protection"), V(0.0)))))) {
+     if (lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")}))) {
        l_candidates = lastbell::mutate(l_candidates, "append", {lastbell::get(l_a, "id")});
      }
    }
-   if (lastbell::truth(lastbell::invoke(l_candidates, "is_empty", {}))) {
-     for (V l_a : lastbell::iterate(V(f_actors))) {
-       if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})) && lastbell::truth(V(!lastbell::truth(m_is_it(lastbell::get(l_a, "id")))))))) {
-         l_candidates = lastbell::mutate(l_candidates, "append", {lastbell::get(l_a, "id")});
-       }
-     }
-   }
+ }
+ for (V l_i : lastbell::iterate(l_target_count)) {
    if (lastbell::truth(lastbell::invoke(l_candidates, "is_empty", {}))) {
      break;
    }
-   m__set_it(lastbell::index(l_candidates, lastbell::invoke(V(f_rng), "randi_range", {V(int64_t(0)), lastbell::binary("-", lastbell::invoke(l_candidates, "size", {}), V(int64_t(1)))})), lastbell::unary("-", V(int64_t(1))), V(false));
+   V l_eligible = lastbell::array({});
+   V l_fewest = V(int64_t(1000000));
+   V l_oldest = V(int64_t(1000000));
+   for (V l_id : lastbell::iterate(l_candidates)) {
+     V l_a = lastbell::index(V(f_actors), l_id);
+     if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", lastbell::get(l_a, "it_assignments"), l_fewest)) || lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(l_a, "it_assignments"), l_fewest)) && lastbell::truth(lastbell::binary("<", lastbell::get(l_a, "last_it_round"), l_oldest))))))) {
+       l_fewest = lastbell::get(l_a, "it_assignments");
+       l_oldest = lastbell::get(l_a, "last_it_round");
+       l_eligible = lastbell::mutate(l_eligible, "clear", {});
+     }
+     if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(l_a, "it_assignments"), l_fewest)) && lastbell::truth(lastbell::binary("==", lastbell::get(l_a, "last_it_round"), l_oldest))))) {
+       l_eligible = lastbell::mutate(l_eligible, "append", {l_id});
+     }
+   }
+   V l_chosen = lastbell::index(l_eligible, lastbell::invoke(V(f_rng), "randi_range", {V(int64_t(0)), lastbell::binary("-", lastbell::invoke(l_eligible, "size", {}), V(int64_t(1)))}));
+   m__set_it(l_chosen, lastbell::unary("-", V(int64_t(1))), V(false));
+   lastbell::invoke(l_candidates, "erase", {l_chosen});
+ }
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", V(f_tag_round), V(int64_t(1)))) && lastbell::truth(lastbell::binary(">", lastbell::get(V(f_match_state), "elapsed"), V(1.0)))))) {
+   lastbell::invoke(V(f_hud), "announce", {lastbell::binary("%", V(String::utf8("TAG ROUND %d")), V(f_tag_round)), lastbell::binary("%", V(String::utf8("%d new IT  \u00b7  %ds on the clock")), lastbell::array({lastbell::invoke(V(f_it_ids), "size", {}), lastbell::builtin("ceili", {V(f_tag_round_timer)})})), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(1)), V(String::utf8("tag"))});
+ }
+ return V();
+}
+Variant LastBellSimulation::m__update_tag_round(Variant l_delta) {
+ NativeTimer timer("game._update_tag_round");
+ if (lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String::utf8("client"))))) {
+   return V();
+ }
+ f_tag_break = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f_tag_break), l_delta)}));
+ if (lastbell::truth(lastbell::invoke(V(f_it_ids), "is_empty", {}))) {
+   return V();
+ }
+ if (lastbell::truth(V(!lastbell::truth(m_red_active())))) {
+   f_tag_round_timer = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f_tag_round_timer), l_delta)}));
+ }
+ for (V l_id : lastbell::iterate(V(f_it_ids))) {
+   f_actors = static_cast<Array>(lastbell::put(V(f_actors), lastbell::builtin("int", {l_id}), lastbell::set(lastbell::index(V(f_actors), lastbell::builtin("int", {l_id})), "tag_timer", V(f_tag_round_timer))));
+ }
+ if (lastbell::truth(lastbell::binary(">", V(f_tag_round_timer), V(0.0)))) {
+   return V();
+ }
+ V l_caught = m_it_actors();
+ for (V l_a : lastbell::iterate(V(f_actors))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})) && lastbell::truth(V(!lastbell::truth(m_is_it(lastbell::get(l_a, "id")))))))) {
+     l_a = lastbell::set(l_a, "tag_rounds", lastbell::binary("+", lastbell::get(l_a, "tag_rounds"), V(int64_t(1))));
+   }
+ }
+ f_rounds_survived = static_cast<int64_t>(lastbell::get(V(f_player), "tag_rounds"));
+ f_it_ids = static_cast<Dictionary>(lastbell::mutate(V(f_it_ids), "clear", {}));
+ f_tag_break = static_cast<double>(V(3.0));
+ V l_names = lastbell::array({});
+ for (V l_a : lastbell::iterate(l_caught)) {
+   l_names = lastbell::mutate(l_names, "append", {lastbell::get(l_a, "display_name")});
+   lastbell::invoke(V(f_fx), "ring_wave", {lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.0), V(int64_t(0))})), lastbell::get(c_UiKit(), "RED"), V(3.0), V(0.4)});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("BOOM!")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.6), V(int64_t(0))})), lastbell::get(c_UiKit(), "RED"), V(0.02)});
+   if (lastbell::truth(V(f_practice_mode))) {
+     l_a = lastbell::set(l_a, "rule_cd", V(0.0));
+     l_a = lastbell::set(l_a, "protection", V(0.0));
+     m__rule_break(l_a, V(String::utf8("STILL IT AT ZERO!")), V(false));
+   }
+   else if (lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")}))) {
+     l_a = lastbell::set(l_a, "last_penalty", V(String::utf8("STILL IT AT ZERO!")));
+     lastbell::invoke(V(f_match_state), "eliminate", {lastbell::get(l_a, "id")});
+     l_a = lastbell::set(l_a, "lives", V(int64_t(0)));
+     if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
+       lastbell::invoke(V(f_hud), "penalty", {V(String::utf8("STILL IT AT ZERO!")), V(int64_t(0))});
+     }
+     lastbell::invoke(V(f_network), "send_feedback", {lastbell::get(l_a, "id"), V(String::utf8("BOOM! YOU WERE IT")), V(String::utf8("The tag timer ran out.")), lastbell::get(c_UiKit(), "RED")});
+     m__eliminate_actor(l_a);
+   }
+ }
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_caught, "is_empty", {}))))) {
+   lastbell::invoke(V(f_cam), "add_shake", {V(0.2)});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("stomp")), V(0.8), lastbell::unary("-", V(4.0))});
+   lastbell::invoke(V(f_hud), "announce", {V(String::utf8("BOOM! TAG ROUND OVER")), lastbell::binary("+", lastbell::binary("+", lastbell::invoke(V(String::utf8(", ")), "join", {l_names}), (lastbell::truth(V(f_practice_mode)) ? V(String::utf8(" lost points")) : V(String::utf8(" eliminated")))), V(String::utf8(". New IT in 3s."))), lastbell::get(c_UiKit(), "RED"), V(int64_t(2)), V(String::utf8("eliminated"))});
  }
  return V();
 }
@@ -1805,22 +1983,23 @@ Variant LastBellSimulation::m__rule_break(Variant l_a, Variant l_reason, Variant
  if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_match_state), "phase"), lastbell::get(lastbell::get(c_MatchState(), "Phase"), "PLAYING"))) || lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "rule_cd"), V(0.0))))) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "protection"), V(0.0)))))) {
    return V();
  }
+ l_a = lastbell::set(l_a, "last_penalty", l_reason);
  l_a = lastbell::set(l_a, "rule_cd", lastbell::get(c_Balance(), "PENALTY_GRACE"));
  V l_eliminated = lastbell::invoke(V(f_match_state), "penalize", {lastbell::get(l_a, "id")});
  l_a = lastbell::set(l_a, "lives", lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id")));
  l_a = lastbell::set(l_a, "combo", V(int64_t(0)));
  l_a = lastbell::set(l_a, "combo_t", V(0.0));
  if (lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(l_a, "body"), "global_position"), "distance_to", {lastbell::get(V(f_camera), "global_position")}), V(25.0)))) {
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("-1")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.8), V(int64_t(0))})), lastbell::get(c_UiKit(), "PINK"), V(0.008)});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("-1")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.8), V(int64_t(0))})), lastbell::get(c_UiKit(), "PINK"), V(0.008)});
  }
  lastbell::invoke(lastbell::get(l_a, "rig"), "hurt", {});
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("penalty"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("penalty"))});
    lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(50))});
    lastbell::invoke(V(f_hud), "penalty", {l_reason, lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id"))});
    lastbell::invoke(V(f_cam), "add_shake", {V(0.2)});
  }
- lastbell::invoke(V(f_network), "send_feedback", {lastbell::get(l_a, "id"), l_reason, lastbell::binary("%", V(String("%d points left")), lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id"))), lastbell::get(c_UiKit(), "PINK")});
+ lastbell::invoke(V(f_network), "send_feedback", {lastbell::get(l_a, "id"), l_reason, lastbell::binary("%", V(String::utf8("%d points left")), lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id"))), lastbell::get(c_UiKit(), "PINK")});
  if (lastbell::truth(l_eliminated)) {
    m__eliminate_actor(l_a);
  }
@@ -1860,8 +2039,12 @@ Variant LastBellSimulation::m__teleport_safe(Variant l_a) {
 }
 Variant LastBellSimulation::m__eliminate_actor(Variant l_a) {
  NativeTimer timer("game._eliminate_actor");
+ if (lastbell::truth(lastbell::get(l_a, "elimination_recorded"))) {
+   return V();
+ }
+ l_a = lastbell::set(l_a, "elimination_recorded", V(true));
  l_a = lastbell::set(l_a, "body", lastbell::set(lastbell::get(l_a, "body"), "visible", V(false)));
- lastbell::invoke(lastbell::get(l_a, "shape"), "set_deferred", {V(String("disabled")), V(true)});
+ lastbell::invoke(lastbell::get(l_a, "shape"), "set_deferred", {V(String::utf8("disabled")), V(true)});
  l_a = lastbell::set(l_a, "body", lastbell::set(lastbell::get(l_a, "body"), "velocity", lastbell::get(lastbell::symbol("Vector3"), "ZERO")));
  l_a = lastbell::set(l_a, "move_vel", lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
  l_a = lastbell::set(l_a, "knock", lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
@@ -1870,14 +2053,21 @@ Variant LastBellSimulation::m__eliminate_actor(Variant l_a) {
  lastbell::invoke(V(f_it_ids), "erase", {lastbell::get(l_a, "id")});
  lastbell::invoke(V(f_fx), "poof", {lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.0), V(int64_t(0))})), lastbell::get(l_a, "color"), V(int64_t(24))});
  V l_place = lastbell::binary("+", lastbell::invoke(V(f_match_state), "alive_count", {}), V(int64_t(1)));
- lastbell::invoke(V(f_hud), "feed", {lastbell::binary("%", V(String("%s is out  \u00b7  #%d")), lastbell::array({lastbell::get(l_a, "display_name"), l_place})), (lastbell::truth(lastbell::get(l_a, "is_player")) ? lastbell::get(c_UiKit(), "PINK") : lastbell::get(c_UiKit(), "MUTED"))});
+ V l_forfeited = V(int64_t(0));
+ if (lastbell::truth(V(!lastbell::truth(V(f_practice_mode))))) {
+   l_forfeited = lastbell::get(c_Balance(), "PRIZE_STAKE");
+   f_prize_pool = static_cast<int64_t>(lastbell::binary("+", V(f_prize_pool), l_forfeited));
+   lastbell::invoke(V(f_props), "add_prize", {V(f_prize_pool), lastbell::binary("/", lastbell::builtin("float", {lastbell::binary("-", V(f_match_count), lastbell::invoke(V(f_match_state), "alive_count", {}))}), lastbell::builtin("float", {lastbell::builtin("maxi", {lastbell::binary("-", V(f_match_count), V(int64_t(1))), V(int64_t(1))})}))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("prize")), V(1.0), (lastbell::truth(lastbell::get(l_a, "is_player")) ? lastbell::unary("-", V(6.0)) : lastbell::unary("-", V(12.0)))});
+ }
+ lastbell::invoke(V(f_hud), "player_out", {l_a, l_place, l_forfeited});
  if (lastbell::truth(lastbell::binary("==", V(f_potato_holder), lastbell::get(l_a, "id")))) {
    m__spawn_potato(lastbell::get(l_a, "id"));
  }
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
    f_spectator_id = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
    m_cycle_spectator(V(int64_t(1)));
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("eliminated"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("eliminated"))});
    lastbell::invoke(V(f_hud), "show_eliminated", {lastbell::invoke(V(f_match_state), "rank", {lastbell::get(l_a, "id")}), V(f_match_count)});
  }
  else {
@@ -1887,7 +2077,7 @@ Variant LastBellSimulation::m__eliminate_actor(Variant l_a) {
 }
 Variant LastBellSimulation::m_on_remote_elimination(Variant l_a) {
  NativeTimer timer("game.on_remote_elimination");
- lastbell::invoke(V(f_hud), "feed", {lastbell::binary("%", V(String("%s is out")), lastbell::get(l_a, "display_name")), lastbell::get(c_UiKit(), "MUTED")});
+ lastbell::invoke(V(f_hud), "feed", {lastbell::binary("%", V(String::utf8("%s is out")), lastbell::get(l_a, "display_name")), lastbell::get(c_UiKit(), "MUTED")});
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
    m_cycle_spectator(V(int64_t(1)));
    lastbell::invoke(V(f_hud), "show_eliminated", {lastbell::invoke(V(f_match_state), "rank", {lastbell::get(l_a, "id")}), V(f_match_count)});
@@ -1904,7 +2094,7 @@ Variant LastBellSimulation::m__check_milestones() {
    if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<=", l_alive, l_milestone)) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f__milestones_hit), "has", {l_milestone})))))) && lastbell::truth(lastbell::binary(">", V(f_match_count), l_milestone))))) {
      f__milestones_hit = static_cast<Dictionary>(lastbell::put(V(f__milestones_hit), l_milestone, V(true)));
      lastbell::invoke(V(f_hud), "milestone", {l_milestone});
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("milestone"))});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("milestone"))});
      return V();
    }
  }
@@ -1912,48 +2102,60 @@ Variant LastBellSimulation::m__check_milestones() {
 }
 Variant LastBellSimulation::m_on_coin(Variant l_a, Variant l_value, Variant l_pos) {
  NativeTimer timer("game.on_coin");
- if (lastbell::truth(V(!lastbell::truth(lastbell::get(l_a, "is_player"))))) {
-   l_a = lastbell::set(l_a, "coins", lastbell::binary("+", lastbell::get(l_a, "coins"), l_value));
-   return V();
- }
  V l_gained = lastbell::binary("*", l_value, lastbell::invoke(l_a, "combo_multiplier", {}));
  l_a = lastbell::set(l_a, "coins", lastbell::binary("+", lastbell::get(l_a, "coins"), l_gained));
  m_add_combo(l_a, V(int64_t(1)));
- lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {(lastbell::truth(lastbell::binary(">", l_value, V(int64_t(1)))) ? V(String("coin_big")) : V(String("coin"))), lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("minf", {lastbell::get(l_a, "combo"), V(int64_t(15))}), V(0.03))), lastbell::unary("-", V(2.0))});
+ if (lastbell::truth(V(!lastbell::truth(lastbell::get(l_a, "is_player"))))) {
+   return V();
+ }
+ lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {(lastbell::truth(lastbell::binary(">", l_value, V(int64_t(1)))) ? V(String::utf8("coin_big")) : V(String::utf8("coin"))), lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("minf", {lastbell::get(l_a, "combo"), V(int64_t(15))}), V(0.03))), lastbell::unary("-", V(2.0))});
  lastbell::invoke(V(f_hud), "coin_pop", {l_pos, l_gained});
  if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", l_value, V(int64_t(1)))) || lastbell::truth(lastbell::binary(">", l_gained, V(int64_t(1))))))) {
-   lastbell::invoke(V(f_fx), "pop_text", {lastbell::binary("%", V(String("+%d")), l_gained), lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.5), V(int64_t(0))})), lastbell::get(c_UiKit(), "GOLD"), V(0.007), V(0.6)});
+   lastbell::invoke(V(f_fx), "pop_text", {lastbell::binary("%", V(String::utf8("+%d")), l_gained), lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.5), V(int64_t(0))})), lastbell::get(c_UiKit(), "GOLD"), V(0.007), V(0.6)});
  }
+ return V();
+}
+Variant LastBellSimulation::m_opening_goal_available(Variant l_a) {
+ NativeTimer timer("game.opening_goal_available");
+ return V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(V(f_practice_mode)))) && lastbell::truth(lastbell::binary("==", lastbell::get(V(f_match_state), "phase"), lastbell::get(lastbell::get(c_MatchState(), "Phase"), "PLAYING"))))) && lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})))) && lastbell::truth(lastbell::binary("<", lastbell::get(V(f_match_state), "elapsed"), lastbell::get(c_Balance(), "OPENING_SECONDS"))))) && lastbell::truth(V(!lastbell::truth(lastbell::get(l_a, "opening_claimed")))));
  return V();
 }
 Variant LastBellSimulation::m_on_checkpoint(Variant l_a, Variant l_pos) {
  NativeTimer timer("game.on_checkpoint");
+ V l_opening = m_opening_goal_available(l_a);
+ if (lastbell::truth(l_opening)) {
+   l_a = lastbell::set(l_a, "opening_claimed", V(true));
+   l_a = lastbell::set(l_a, "coins", lastbell::binary("+", lastbell::get(l_a, "coins"), lastbell::get(c_Balance(), "OPENING_BELLS")));
+ }
  lastbell::invoke(V(f_fx), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.1), V(int64_t(0))})), lastbell::get(c_UiKit(), "CYAN"), V(2.4), V(0.4)});
  if (lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(l_a, "body"), "global_position"), "distance_to", {lastbell::get(V(f_camera), "global_position")}), V(25.0)))) {
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("+3")), lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(2.0), V(int64_t(0))})), lastbell::get(c_UiKit(), "GREEN"), V(0.012)});
+   lastbell::invoke(V(f_fx), "pop_text", {(lastbell::truth(lastbell::binary("<", lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id")), V(int64_t(15)))) ? V(String::utf8("+3")) : V(String::utf8("MAX 15"))), lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(2.0), V(int64_t(0))})), lastbell::get(c_UiKit(), "GREEN"), V(0.012)});
  }
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("score"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("score"))});
    m_add_combo(l_a, V(int64_t(2)));
    lastbell::invoke(V(f_hud), "checkpoint", {lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id"))});
    lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(20))});
+   if (lastbell::truth(l_opening)) {
+     lastbell::invoke(V(f_hud), "announce", {V(String::utf8("OPENING GOAL!")), lastbell::binary("%", V(String::utf8("+%d Bells kept. Checkpoints now restore points.")), lastbell::get(c_Balance(), "OPENING_BELLS")), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(2)), V(String::utf8("check"))});
+   }
  }
- lastbell::invoke(V(f_network), "send_feedback", {lastbell::get(l_a, "id"), V(String("+3 CHECKPOINT")), lastbell::binary("%", V(String("%d points. Keep moving!")), lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id"))), lastbell::get(c_UiKit(), "GREEN")});
+ lastbell::invoke(V(f_network), "send_feedback", {lastbell::get(l_a, "id"), (lastbell::truth(l_opening) ? V(String::utf8("OPENING GOAL!")) : V(String::utf8("CHECKPOINT"))), (lastbell::truth(l_opening) ? lastbell::binary("%", V(String::utf8("+%d Bells kept")), lastbell::get(c_Balance(), "OPENING_BELLS")) : lastbell::binary("%", V(String::utf8("%d / 15 points")), lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id")))), lastbell::get(c_UiKit(), "GREEN")});
  return V();
 }
 Variant LastBellSimulation::m_add_combo(Variant l_a, Variant l_amount) {
  NativeTimer timer("game.add_combo");
- if (lastbell::truth(V(!lastbell::truth(lastbell::get(l_a, "is_player"))))) {
-   return V();
- }
  V l_before = lastbell::invoke(l_a, "combo_multiplier", {});
  l_a = lastbell::set(l_a, "combo", lastbell::binary("+", lastbell::get(l_a, "combo"), l_amount));
  l_a = lastbell::set(l_a, "combo_t", V(4.0));
  l_a = lastbell::set(l_a, "combo_max", lastbell::builtin("maxi", {lastbell::get(l_a, "combo_max"), lastbell::get(l_a, "combo")}));
+ if (lastbell::truth(V(!lastbell::truth(lastbell::get(l_a, "is_player"))))) {
+   return V();
+ }
  V l_after = lastbell::invoke(l_a, "combo_multiplier", {});
  if (lastbell::truth(lastbell::binary(">", l_after, l_before))) {
    lastbell::invoke(V(f_hud), "combo_up", {l_after});
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("milestone")), lastbell::binary("+", V(1.0), lastbell::binary("*", l_after, V(0.08))), lastbell::unary("-", V(4.0))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("milestone")), lastbell::binary("+", V(1.0), lastbell::binary("*", l_after, V(0.08))), lastbell::unary("-", V(4.0))});
  }
  return V();
 }
@@ -1972,21 +2174,30 @@ Variant LastBellSimulation::m_ring_bell() {
  f_amber_warned = static_cast<bool>(V(false));
  lastbell::invoke(V(f_props), "ring_bell", {});
  lastbell::invoke(V(f_cam), "add_shake", {V(0.25)});
- lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("bell"))});
- lastbell::invoke(V(f_fx), "pop_text", {V(String("DING!")), lastbell::binary("+", lastbell::get(lastbell::get(V(f_props), "bell_pivot"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.0), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#fff2a0"))}), V(0.03)});
+ lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("bell"))});
+ lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("DING!")), lastbell::binary("+", lastbell::get(lastbell::get(V(f_props), "bell_pivot"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.0), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#fff2a0"))}), V(0.03)});
  V l_removed = V(f_pending_remove);
- if (lastbell::truth(lastbell::binary("!=", V(f_pending_remove), V(String(""))))) {
+ if (lastbell::truth(lastbell::binary("!=", V(f_pending_remove), V(String::utf8(""))))) {
    lastbell::invoke(V(f_rules), "erase", {V(f_pending_remove)});
    m__deactivate_rule(V(f_pending_remove));
  }
  V l_added = V(f_pending_rule);
- if (lastbell::truth(lastbell::binary("!=", V(f_pending_rule), V(String(""))))) {
+ if (lastbell::truth(lastbell::binary("!=", V(f_pending_rule), V(String::utf8(""))))) {
    f_rules = static_cast<Array>(lastbell::mutate(V(f_rules), "append", {V(f_pending_rule)}));
    m__activate_rule(V(f_pending_rule));
    lastbell::invoke(V(f_rule_pool), "erase", {V(f_pending_rule)});
    f_rule_pool = static_cast<Array>(lastbell::mutate(V(f_rule_pool), "append", {V(f_pending_rule)}));
  }
  lastbell::invoke(V(f_hud), "bell_rang", {l_added, l_removed});
+ if (lastbell::truth(lastbell::binary("==", lastbell::binary("%", V(f_bell_count), V(int64_t(4))), V(int64_t(0))))) {
+   for (V l_a : lastbell::iterate(V(f_actors))) {
+     if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})) && lastbell::truth(lastbell::binary("<", lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id")), V(int64_t(8))))))) {
+       f_match_state = lastbell::set(V(f_match_state), "scores", lastbell::put(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id"), lastbell::binary("+", lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id")), V(int64_t(1)))));
+       l_a = lastbell::set(l_a, "lives", lastbell::index(lastbell::get(V(f_match_state), "scores"), lastbell::get(l_a, "id")));
+     }
+   }
+   lastbell::invoke(V(f_hud), "announce", {V(String::utf8("RECESS BELL")), V(String::utf8("A hazard lifted. Players below 8 points recover +1.")), lastbell::get(c_UiKit(), "GREEN"), V(int64_t(2)), V(String::utf8("bell"))});
+ }
  lastbell::invoke(V(f_hud), "refresh_rules", {});
  m__plan_next_rule();
  for (V l_a : lastbell::iterate(V(f_actors))) {
@@ -1996,8 +2207,8 @@ Variant LastBellSimulation::m_ring_bell() {
 }
 Variant LastBellSimulation::m__plan_next_rule() {
  NativeTimer timer("game._plan_next_rule");
- f_pending_remove = static_cast<String>(V(String("")));
- f_pending_rule = static_cast<String>(V(String("")));
+ f_pending_remove = static_cast<String>(V(String::utf8("")));
+ f_pending_rule = static_cast<String>(V(String::utf8("")));
  V l_max_modifiers = (lastbell::truth(lastbell::binary("<", m_balance_time(), V(420.0))) ? V(int64_t(2)) : c_MAX_MODIFIERS());
  if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", lastbell::invoke(V(f_rules), "size", {}), l_max_modifiers)) || lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::binary("%", lastbell::binary("+", V(f_bell_count), V(int64_t(1))), V(int64_t(4))), V(int64_t(0)))) && lastbell::truth(lastbell::binary(">", lastbell::invoke(V(f_rules), "size", {}), V(int64_t(1))))))))) {
    f_pending_remove = static_cast<String>(lastbell::index(V(f_rules), V(int64_t(1))));
@@ -2010,7 +2221,7 @@ Variant LastBellSimulation::m__plan_next_rule() {
      continue;
    }
    V l_allowed = V(true);
-   for (V l_conflict : lastbell::iterate(lastbell::invoke(lastbell::invoke(c_Rules(), "info", {l_candidate}), "get", {V(String("conflicts")), lastbell::array({})}))) {
+   for (V l_conflict : lastbell::iterate(lastbell::invoke(lastbell::invoke(c_Rules(), "info", {l_candidate}), "get", {V(String::utf8("conflicts")), lastbell::array({})}))) {
      if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_rules), "has", {l_conflict})) && lastbell::truth(lastbell::binary("!=", l_conflict, V(f_pending_remove)))))) {
        l_allowed = V(false);
      }
@@ -2024,47 +2235,47 @@ Variant LastBellSimulation::m__plan_next_rule() {
 }
 Variant LastBellSimulation::m__deactivate_rule(Variant l_rule) {
  NativeTimer timer("game._deactivate_rule");
- if (lastbell::truth(lastbell::binary("==", l_rule, V(String("RED LIGHT"))))) {
+ if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("RED LIGHT"))))) {
    f_red_light = static_cast<bool>(V(false));
    f_red_grace = static_cast<double>(V(0.0));
    f_amber_warned = static_cast<bool>(V(false));
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("FLOOR IS LAVA"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("FLOOR IS LAVA"))))) {
    f_lava_level = static_cast<double>(lastbell::unary("-", V(0.6)));
    lastbell::invoke(V(f_props), "set_lava_level", {V(f_lava_level), V(false)});
    lastbell::invoke(V(f_navigation), "set_lava", {V(false)});
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("HOT POTATO"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("HOT POTATO"))))) {
    f_potato_holder = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
    f_potato_timer = static_cast<double>(V(0.0));
    f_props = lastbell::set(V(f_props), "potato", lastbell::set(lastbell::get(V(f_props), "potato"), "visible", V(false)));
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("GIANT"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("GIANT"))))) {
    for (V l_a : lastbell::iterate(V(f_actors))) {
      if (lastbell::truth(lastbell::get(l_a, "giant"))) {
        m_set_giant(l_a, V(false));
      }
    }
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("ICE FLOOR"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("ICE FLOOR"))))) {
    f_props = lastbell::set(V(f_props), "ice_plane", lastbell::set(lastbell::get(V(f_props), "ice_plane"), "visible", V(false)));
  }
  return V();
 }
 Variant LastBellSimulation::m__activate_rule(Variant l_rule) {
  NativeTimer timer("game._activate_rule");
- if (lastbell::truth(lastbell::binary("==", l_rule, V(String("RED LIGHT"))))) {
+ if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("RED LIGHT"))))) {
    f_red_light = static_cast<bool>(V(false));
    f_red_timer = static_cast<double>(V(4.0));
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("FLOOR IS LAVA"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("FLOOR IS LAVA"))))) {
    f_lava_level = static_cast<double>(lastbell::unary("-", V(0.6)));
    lastbell::invoke(V(f_props), "set_lava_level", {V(f_lava_level), V(true)});
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("HOT POTATO"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("HOT POTATO"))))) {
    m__spawn_potato();
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("GIANT"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("GIANT"))))) {
    V l_candidates = lastbell::array({});
    for (V l_o : lastbell::iterate(V(f_actors))) {
      if (lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_o, "id")}))) {
@@ -2075,14 +2286,14 @@ Variant LastBellSimulation::m__activate_rule(Variant l_rule) {
      V l_giant = lastbell::index(l_candidates, lastbell::invoke(V(f_rng), "randi_range", {V(int64_t(0)), lastbell::binary("-", lastbell::invoke(l_candidates, "size", {}), V(int64_t(1)))}));
      m_set_giant(l_giant, V(true));
      l_giant = lastbell::set(l_giant, "body", lastbell::set(lastbell::get(l_giant, "body"), "global_position", lastbell::binary("+", lastbell::get(lastbell::get(l_giant, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.6), V(int64_t(0))}))));
-     lastbell::invoke(V(f_fx), "poof", {lastbell::binary("+", lastbell::get(lastbell::get(l_giant, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.5), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String("GIANT"))}), V(int64_t(24))});
-     lastbell::invoke(V(f_fx), "pop_text", {V(String("GIANT!")), lastbell::binary("+", lastbell::get(lastbell::get(l_giant, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(4.2), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String("GIANT"))}), V(0.02)});
+     lastbell::invoke(V(f_fx), "poof", {lastbell::binary("+", lastbell::get(lastbell::get(l_giant, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.5), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String::utf8("GIANT"))}), V(int64_t(24))});
+     lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("GIANT!")), lastbell::binary("+", lastbell::get(lastbell::get(l_giant, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(4.2), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String::utf8("GIANT"))}), V(0.02)});
      if (lastbell::truth(lastbell::get(l_giant, "is_player"))) {
-       lastbell::invoke(V(f_hud), "announce", {V(String("YOU'RE GIANT!")), V(String("Huge knockback. Smash through the yard!")), lastbell::invoke(c_Rules(), "color", {V(String("GIANT"))}), V(int64_t(2)), V(String("giant"))});
+       lastbell::invoke(V(f_hud), "announce", {V(String::utf8("YOU'RE GIANT!")), V(String::utf8("Huge knockback. Smash through the yard!")), lastbell::invoke(c_Rules(), "color", {V(String::utf8("GIANT"))}), V(int64_t(2)), V(String::utf8("giant"))});
      }
    }
  }
- else if (lastbell::truth(lastbell::binary("==", l_rule, V(String("ICE FLOOR"))))) {
+ else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("ICE FLOOR"))))) {
    f_props = lastbell::set(V(f_props), "ice_plane", lastbell::set(lastbell::get(V(f_props), "ice_plane"), "visible", V(true)));
  }
  return V();
@@ -2093,15 +2304,15 @@ Variant LastBellSimulation::m__update_rules(Variant l_delta) {
    return V();
  }
  f_red_grace = static_cast<double>(lastbell::builtin("maxf", {lastbell::binary("-", V(f_red_grace), l_delta), V(0.0)}));
- if (lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String("RED LIGHT"))}))) {
+ if (lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String::utf8("RED LIGHT"))}))) {
    f_red_timer = static_cast<double>(lastbell::binary("-", V(f_red_timer), l_delta));
    if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(V(f_red_light)))) && lastbell::truth(lastbell::binary("<=", V(f_red_timer), V(1.0))))) && lastbell::truth(V(!lastbell::truth(V(f_amber_warned))))))) {
      f_amber_warned = static_cast<bool>(V(true));
      for (V l_a : lastbell::iterate(V(f_actors))) {
        l_a = lastbell::set(l_a, "red_reaction", lastbell::invoke(V(f_rng), "randf_range", {V(0.15), V(0.45)}));
      }
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("warning"))});
-     lastbell::invoke(V(f_hud), "light_changed", {V(String("amber"))});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("warning"))});
+     lastbell::invoke(V(f_hud), "light_changed", {V(String::utf8("amber"))});
    }
    if (lastbell::truth(lastbell::binary("<=", V(f_red_timer), V(0.0)))) {
      f_red_light = static_cast<bool>(V(!lastbell::truth(V(f_red_light))));
@@ -2114,13 +2325,13 @@ Variant LastBellSimulation::m__update_rules(Variant l_delta) {
          }
        }
        f_red_grace = static_cast<double>(V(0.45));
-       lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("red"))});
-       lastbell::invoke(V(f_hud), "light_changed", {V(String("red"))});
+       lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("red"))});
+       lastbell::invoke(V(f_hud), "light_changed", {V(String::utf8("red"))});
      }
      else {
        f_amber_warned = static_cast<bool>(V(false));
-       lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("green"))});
-       lastbell::invoke(V(f_hud), "light_changed", {V(String("green"))});
+       lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("green"))});
+       lastbell::invoke(V(f_hud), "light_changed", {V(String::utf8("green"))});
        for (V l_a : lastbell::iterate(V(f_actors))) {
          if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_match_state), "is_alive", {lastbell::get(l_a, "id")})) && lastbell::truth(V(!lastbell::truth(lastbell::get(l_a, "red_penalized"))))))) {
            l_a = lastbell::set(l_a, "red_survived", lastbell::binary("+", lastbell::get(l_a, "red_survived"), V(int64_t(1))));
@@ -2132,7 +2343,7 @@ Variant LastBellSimulation::m__update_rules(Variant l_delta) {
      }
    }
  }
- if (lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String("FLOOR IS LAVA"))}))) {
+ if (lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String::utf8("FLOOR IS LAVA"))}))) {
    f_lava_level = static_cast<double>(lastbell::builtin("move_toward", {V(f_lava_level), V(0.12), lastbell::binary("*", l_delta, V(0.25))}));
    lastbell::invoke(V(f_props), "set_lava_level", {V(f_lava_level), V(true)});
  }
@@ -2160,11 +2371,11 @@ Variant LastBellSimulation::m__give_potato(Variant l_id, Variant l_from_id) {
  l_a = lastbell::set(l_a, "last_passer", l_from_id);
  l_a = lastbell::set(l_a, "pass_back_cd", V(1.6));
  if (lastbell::truth(lastbell::binary(">=", l_from_id, V(int64_t(0))))) {
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("CATCH!")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(3.2), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String("HOT POTATO"))})});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("CATCH!")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(3.2), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String::utf8("HOT POTATO"))})});
  }
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(V(f_hud), "announce", {V(String("HOT POTATO!")), V(String("Aim at someone close and PASS it!")), lastbell::invoke(c_Rules(), "color", {V(String("HOT POTATO"))}), V(int64_t(2)), V(String("potato"))});
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("warning"))});
+   lastbell::invoke(V(f_hud), "announce", {V(String::utf8("HOT POTATO!")), V(String::utf8("Aim at someone close and PASS it!")), lastbell::invoke(c_Rules(), "color", {V(String::utf8("HOT POTATO"))}), V(int64_t(2)), V(String::utf8("potato"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("warning"))});
  }
  return V();
 }
@@ -2179,7 +2390,7 @@ Variant LastBellSimulation::m_try_pass_potato(Variant l_a) {
    lastbell::invoke(lastbell::get(l_a, "rig"), "swing", {});
  }
  else if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("AIM AT SOMEONE CLOSE!")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.8), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String("HOT POTATO"))}), V(0.005)});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("AIM AT SOMEONE CLOSE!")), lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.8), V(int64_t(0))})), lastbell::invoke(c_Rules(), "color", {V(String::utf8("HOT POTATO"))}), V(0.005)});
  }
  return V();
 }
@@ -2197,7 +2408,7 @@ Variant LastBellSimulation::m__transfer_potato(Variant l_a, Variant l_target) {
  l_a = lastbell::set(l_a, "potato_passes", lastbell::binary("+", lastbell::get(l_a, "potato_passes"), V(int64_t(1))));
  if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
    m_add_combo(l_a, V(int64_t(1)));
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("swish"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("swish"))});
  }
  m__give_potato(lastbell::get(l_target, "id"), lastbell::get(l_a, "id"));
  return V(true);
@@ -2224,7 +2435,7 @@ Variant LastBellSimulation::m__spawn_potato(Variant l_exclude_id) {
 }
 Variant LastBellSimulation::m__update_potato(Variant l_delta) {
  NativeTimer timer("game._update_potato");
- if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String("HOT POTATO"))}))))) {
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String::utf8("HOT POTATO"))}))))) {
    return V();
  }
  if (lastbell::truth(lastbell::binary("<", V(f_potato_holder), V(int64_t(0))))) {
@@ -2239,7 +2450,7 @@ Variant LastBellSimulation::m__update_potato(Variant l_delta) {
  if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<=", l_seconds, V(int64_t(4)))) && lastbell::truth(lastbell::binary("!=", l_seconds, V(f_potato_last_tick))))) && lastbell::truth(V(!lastbell::truth(m_red_active())))))) {
    f_potato_last_tick = static_cast<int64_t>(l_seconds);
    if (lastbell::truth(V(lastbell::truth(lastbell::get(l_holder, "is_player")) || lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(l_holder, "body"), "global_position"), "distance_to", {lastbell::get(V(f_camera), "global_position")}), V(15.0)))))) {
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("tick")), lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::binary("-", V(int64_t(4)), l_seconds), V(0.1)))});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("tick")), lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::binary("-", V(int64_t(4)), l_seconds), V(0.1)))});
    }
  }
  V l_top = lastbell::binary("*", V(2.75), lastbell::invoke(l_holder, "scale_factor", {}));
@@ -2252,12 +2463,12 @@ Variant LastBellSimulation::m__update_potato(Variant l_delta) {
  f_props = lastbell::set(V(f_props), "potato_light", lastbell::set(lastbell::get(V(f_props), "potato_light"), "light_energy", lastbell::binary("+", V(1.5), lastbell::binary("*", lastbell::builtin("absf", {lastbell::builtin("sin", {lastbell::binary("*", V(f_round_clock), lastbell::binary("+", V(4.0), lastbell::binary("/", V(18.0), lastbell::builtin("maxf", {V(f_potato_timer), V(0.6)}))))})}), V(2.5)))));
  if (lastbell::truth(lastbell::binary("<=", V(f_potato_timer), V(0.0)))) {
    V l_pos = lastbell::get(lastbell::get(l_holder, "body"), "global_position");
-   lastbell::invoke(V(f_fx), "poof", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(1.5), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#ff7b2e"))}), V(int64_t(40))});
-   lastbell::invoke(V(f_fx), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.2), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#ff7b2e"))}), V(4.0), V(0.4)});
-   lastbell::invoke(V(f_fx), "pop_text", {V(String("KABOOM!")), lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(3.5), V(int64_t(0))})), lastbell::builtin("Color", {V(String("#ff7b2e"))}), V(0.02)});
+   lastbell::invoke(V(f_fx), "poof", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(1.5), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#ff7b2e"))}), V(int64_t(40))});
+   lastbell::invoke(V(f_fx), "ring_wave", {lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.2), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#ff7b2e"))}), V(4.0), V(0.4)});
+   lastbell::invoke(V(f_fx), "pop_text", {V(String::utf8("KABOOM!")), lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(3.5), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#ff7b2e"))}), V(0.02)});
    if (lastbell::truth(lastbell::binary("<", lastbell::invoke(l_pos, "distance_to", {lastbell::get(V(f_camera), "global_position")}), V(20.0)))) {
      lastbell::invoke(V(f_cam), "add_shake", {V(0.6)});
-     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("stomp"))});
+     lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("stomp"))});
    }
    for (V l_o : lastbell::iterate(V(f_actors))) {
      V l_d = lastbell::binary("-", lastbell::get(lastbell::get(l_o, "body"), "global_position"), l_pos);
@@ -2267,7 +2478,7 @@ Variant LastBellSimulation::m__update_potato(Variant l_delta) {
        l_o = lastbell::set(l_o, "body", lastbell::set(lastbell::get(l_o, "body"), "velocity", lastbell::set(lastbell::get(lastbell::get(l_o, "body"), "velocity"), "y", V(8.0))));
      }
    }
-   m__rule_break(l_holder, V(String("HOT POTATO POPPED!")), V(false));
+   m__rule_break(l_holder, V(String::utf8("HOT POTATO POPPED!")), V(false));
    m__spawn_potato(lastbell::get(l_holder, "id"));
  }
  return V();
@@ -2276,7 +2487,7 @@ Variant LastBellSimulation::m__update_props(Variant l_delta) {
  NativeTimer timer("game._update_props");
  lastbell::invoke(V(f_props), "update", {l_delta});
  lastbell::invoke(V(f_props), "set_chalkboard", {V(f_rules), V(f_pending_rule)});
- f_darkness = static_cast<double>(lastbell::builtin("move_toward", {V(f_darkness), (lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String("DARKNESS"))})) ? V(1.0) : V(0.0)), lastbell::binary("*", l_delta, V(0.5))}));
+ f_darkness = static_cast<double>(lastbell::builtin("move_toward", {V(f_darkness), (lastbell::truth(lastbell::invoke(V(f_rules), "has", {V(String::utf8("DARKNESS"))})) ? V(1.0) : V(0.0)), lastbell::binary("*", l_delta, V(0.5))}));
  lastbell::invoke(V(f_sky), "set_mood", {V(f_darkness), (lastbell::truth(m_lava_hot()) ? V(1.0) : V(0.0)), l_delta});
  for (V l_a : lastbell::iterate(V(f_actors))) {
    V l_lit = V(lastbell::truth(V(lastbell::truth(lastbell::binary(">", V(f_darkness), V(0.05))) && lastbell::truth(lastbell::get(lastbell::get(l_a, "body"), "visible")))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(l_a, "body"), "global_position"), "distance_to", {lastbell::get(V(f_camera), "global_position")}), V(14.0))));
@@ -2290,7 +2501,7 @@ Variant LastBellSimulation::m_simulate_tick(Variant l_delta) {
  if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("==", V(f_player), V())) || lastbell::truth(V(!lastbell::truth(V(f_arena_ready)))))) || lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_match_state), "phase"), lastbell::get(lastbell::get(c_MatchState(), "Phase"), "PLAYING")))))) {
    return V();
  }
- if (lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String("client"))))) {
+ if (lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String::utf8("client"))))) {
    lastbell::invoke(V(this), "_client_tick", {l_delta});
    return V();
  }
@@ -2307,16 +2518,24 @@ Variant LastBellSimulation::m_simulate_tick(Variant l_delta) {
  }
  if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(l_was_sudden))) && lastbell::truth(lastbell::get(V(f_match_state), "sudden_death"))))) {
    lastbell::invoke(V(f_pickups), "hide_all", {});
-   lastbell::invoke(V(f_hud), "announce", {V(String("SUDDEN DEATH!")), V(String("No more checkpoints. The ring closes until one remains.")), lastbell::get(c_UiKit(), "PINK"), V(int64_t(3)), V(String("eliminated"))});
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("finish"))});
+   lastbell::invoke(V(f_hud), "announce", {V(String::utf8("SUDDEN DEATH!")), V(String::utf8("No more checkpoints. The ring closes until one remains.")), lastbell::get(c_UiKit(), "PINK"), V(int64_t(3)), V(String::utf8("eliminated"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("finish"))});
    lastbell::invoke(lastbell::autoload(this, "Sfx"), "set_music_tension", {V(1.0)});
  }
  f_round_clock = static_cast<double>(lastbell::binary("+", V(f_round_clock), l_delta));
  f_hazard_recovery = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f_hazard_recovery), l_delta)}));
+ f__music_clock = static_cast<double>(lastbell::binary("-", V(f__music_clock), l_delta));
+ if (lastbell::truth(lastbell::binary("<=", V(f__music_clock), V(0.0)))) {
+   f__music_clock = static_cast<double>(V(0.5));
+   V l_alive_share = lastbell::binary("/", lastbell::builtin("float", {lastbell::invoke(V(f_match_state), "alive_count", {})}), lastbell::builtin("float", {lastbell::builtin("maxi", {V(f_match_count), V(int64_t(1))})}));
+   V l_heat = lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", V(0.12), lastbell::binary("*", V(0.16), lastbell::builtin("float", {lastbell::binary("-", lastbell::invoke(V(f_rules), "size", {}), V(int64_t(1)))}))), lastbell::binary("*", V(0.45), lastbell::binary("-", V(1.0), l_alive_share))), (lastbell::truth(m_is_it(lastbell::get(V(f_player), "id"))) ? V(0.2) : V(0.0))), (lastbell::truth(lastbell::binary("<", V(f_bell_timer), V(5.0))) ? V(0.15) : V(0.0)));
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "set_music_tension", {(lastbell::truth(lastbell::get(V(f_match_state), "sudden_death")) ? V(1.0) : lastbell::builtin("clampf", {l_heat, V(0.0), V(1.0)}))});
+ }
  f_bell_timer = static_cast<double>(lastbell::binary("-", V(f_bell_timer), l_delta));
+ m__update_tag_round(l_delta);
  if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", V(f_bell_timer), V(4.0))) && lastbell::truth(V(!lastbell::truth(V(f_preview_announced))))))) {
    f_preview_announced = static_cast<bool>(V(true));
-   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String("warning"))});
+   lastbell::invoke(lastbell::autoload(this, "Sfx"), "play", {V(String::utf8("warning"))});
  }
  if (lastbell::truth(lastbell::binary("<=", V(f_bell_timer), V(0.0)))) {
    m_ring_bell();
@@ -2345,7 +2564,7 @@ Variant LastBellSimulation::m_simulate_tick(Variant l_delta) {
  f_snapshot_timer = static_cast<double>(lastbell::binary("-", V(f_snapshot_timer), l_delta));
  if (lastbell::truth(lastbell::binary("<=", V(f_snapshot_timer), V(0.0)))) {
    f_snapshot_timer = static_cast<double>(V(0.1));
-   if (lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String("host"))))) {
+   if (lastbell::truth(lastbell::binary("==", lastbell::get(V(f_network), "mode"), V(String::utf8("host"))))) {
      lastbell::invoke(V(f_network), "send_snapshot", {lastbell::invoke(c_Snapshot(), "pack", {V(this)})});
    }
  }
@@ -2359,7 +2578,7 @@ LastBellSimulation::LastBellSimulation() {
  register_native(this,this);
  f_world = V();
  f_map_info = static_cast<Dictionary>(lastbell::dictionary({}));
- f_arena_id = static_cast<String>(V(String("")));
+ f_arena_id = static_cast<String>(V(String::utf8("")));
  f_arena_map = V();
  f_arena_loading = static_cast<bool>(V(false));
  f_arena_timings = static_cast<Dictionary>(lastbell::dictionary({}));
@@ -2381,10 +2600,10 @@ LastBellSimulation::LastBellSimulation() {
  f_menu = V();
  f_network = V();
  f_cloth_tex = V();
- f_mode_id = static_cast<String>(V(String("survival")));
- f_mode = static_cast<Dictionary>(lastbell::index(lastbell::get(c_Modes(), "MODES"), V(String("survival"))));
+ f_mode_id = static_cast<String>(V(String::utf8("survival")));
+ f_mode = static_cast<Dictionary>(lastbell::index(lastbell::get(c_Modes(), "MODES"), V(String::utf8("survival"))));
  f_practice_mode = static_cast<bool>(V(false));
- f_rules = static_cast<Array>(lastbell::array({V(String("TAG"))}));
+ f_rules = static_cast<Array>(lastbell::array({V(String::utf8("TAG"))}));
  f_rule_pool = static_cast<Array>(lastbell::array({}));
  f_bell_timer = static_cast<double>(V(26.0));
  f_bell_count = static_cast<int64_t>(V(int64_t(0)));
@@ -2396,14 +2615,20 @@ LastBellSimulation::LastBellSimulation() {
  f_amber_warned = static_cast<bool>(V(false));
  f_hazard_recovery = static_cast<double>(V(0.0));
  f_preview_announced = static_cast<bool>(V(false));
- f_pending_rule = static_cast<String>(V(String("")));
- f_pending_remove = static_cast<String>(V(String("")));
+ f__music_clock = static_cast<double>(V(0.0));
+ f_pending_rule = static_cast<String>(V(String::utf8("")));
+ f_pending_remove = static_cast<String>(V(String::utf8("")));
  f_lava_level = static_cast<double>(lastbell::unary("-", V(0.6)));
  f_darkness = static_cast<double>(V(0.0));
  f_potato_holder = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
  f_potato_timer = static_cast<double>(V(0.0));
  f_potato_last_tick = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
  f_it_ids = static_cast<Dictionary>(lastbell::dictionary({}));
+ f_tag_round_timer = static_cast<double>(V(0.0));
+ f_tag_break = static_cast<double>(V(0.0));
+ f_tag_round = static_cast<int64_t>(V(int64_t(0)));
+ f_prize_pool = static_cast<int64_t>(V(int64_t(0)));
+ f_rounds_survived = static_cast<int64_t>(V(int64_t(0)));
  f_ring_radius = static_cast<double>(V(112.0));
  f_checkpoint_spots = static_cast<Array>(lastbell::array({}));
  f_spawn_spots = static_cast<Array>(lastbell::array({}));
@@ -2474,6 +2699,7 @@ void LastBellSimulation::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_amber_warned"), &LastBellSimulation::get_amber_warned); ClassDB::bind_method(D_METHOD("set_amber_warned","value"), &LastBellSimulation::set_amber_warned); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"amber_warned",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_amber_warned","get_amber_warned");
  ClassDB::bind_method(D_METHOD("get_hazard_recovery"), &LastBellSimulation::get_hazard_recovery); ClassDB::bind_method(D_METHOD("set_hazard_recovery","value"), &LastBellSimulation::set_hazard_recovery); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"hazard_recovery",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_hazard_recovery","get_hazard_recovery");
  ClassDB::bind_method(D_METHOD("get_preview_announced"), &LastBellSimulation::get_preview_announced); ClassDB::bind_method(D_METHOD("set_preview_announced","value"), &LastBellSimulation::set_preview_announced); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"preview_announced",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_preview_announced","get_preview_announced");
+ ClassDB::bind_method(D_METHOD("get__music_clock"), &LastBellSimulation::get__music_clock); ClassDB::bind_method(D_METHOD("set__music_clock","value"), &LastBellSimulation::set__music_clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_music_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__music_clock","get__music_clock");
  ClassDB::bind_method(D_METHOD("get_pending_rule"), &LastBellSimulation::get_pending_rule); ClassDB::bind_method(D_METHOD("set_pending_rule","value"), &LastBellSimulation::set_pending_rule); ADD_PROPERTY(PropertyInfo(Variant::STRING,"pending_rule",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_pending_rule","get_pending_rule");
  ClassDB::bind_method(D_METHOD("get_pending_remove"), &LastBellSimulation::get_pending_remove); ClassDB::bind_method(D_METHOD("set_pending_remove","value"), &LastBellSimulation::set_pending_remove); ADD_PROPERTY(PropertyInfo(Variant::STRING,"pending_remove",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_pending_remove","get_pending_remove");
  ClassDB::bind_method(D_METHOD("get_lava_level"), &LastBellSimulation::get_lava_level); ClassDB::bind_method(D_METHOD("set_lava_level","value"), &LastBellSimulation::set_lava_level); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"lava_level",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_lava_level","get_lava_level");
@@ -2482,6 +2708,11 @@ void LastBellSimulation::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_potato_timer"), &LastBellSimulation::get_potato_timer); ClassDB::bind_method(D_METHOD("set_potato_timer","value"), &LastBellSimulation::set_potato_timer); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"potato_timer",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_potato_timer","get_potato_timer");
  ClassDB::bind_method(D_METHOD("get_potato_last_tick"), &LastBellSimulation::get_potato_last_tick); ClassDB::bind_method(D_METHOD("set_potato_last_tick","value"), &LastBellSimulation::set_potato_last_tick); ADD_PROPERTY(PropertyInfo(Variant::INT,"potato_last_tick",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_potato_last_tick","get_potato_last_tick");
  ClassDB::bind_method(D_METHOD("get_it_ids"), &LastBellSimulation::get_it_ids); ClassDB::bind_method(D_METHOD("set_it_ids","value"), &LastBellSimulation::set_it_ids); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"it_ids",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_it_ids","get_it_ids");
+ ClassDB::bind_method(D_METHOD("get_tag_round_timer"), &LastBellSimulation::get_tag_round_timer); ClassDB::bind_method(D_METHOD("set_tag_round_timer","value"), &LastBellSimulation::set_tag_round_timer); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"tag_round_timer",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_tag_round_timer","get_tag_round_timer");
+ ClassDB::bind_method(D_METHOD("get_tag_break"), &LastBellSimulation::get_tag_break); ClassDB::bind_method(D_METHOD("set_tag_break","value"), &LastBellSimulation::set_tag_break); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"tag_break",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_tag_break","get_tag_break");
+ ClassDB::bind_method(D_METHOD("get_tag_round"), &LastBellSimulation::get_tag_round); ClassDB::bind_method(D_METHOD("set_tag_round","value"), &LastBellSimulation::set_tag_round); ADD_PROPERTY(PropertyInfo(Variant::INT,"tag_round",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_tag_round","get_tag_round");
+ ClassDB::bind_method(D_METHOD("get_prize_pool"), &LastBellSimulation::get_prize_pool); ClassDB::bind_method(D_METHOD("set_prize_pool","value"), &LastBellSimulation::set_prize_pool); ADD_PROPERTY(PropertyInfo(Variant::INT,"prize_pool",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_prize_pool","get_prize_pool");
+ ClassDB::bind_method(D_METHOD("get_rounds_survived"), &LastBellSimulation::get_rounds_survived); ClassDB::bind_method(D_METHOD("set_rounds_survived","value"), &LastBellSimulation::set_rounds_survived); ADD_PROPERTY(PropertyInfo(Variant::INT,"rounds_survived",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_rounds_survived","get_rounds_survived");
  ClassDB::bind_method(D_METHOD("get_ring_radius"), &LastBellSimulation::get_ring_radius); ClassDB::bind_method(D_METHOD("set_ring_radius","value"), &LastBellSimulation::set_ring_radius); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"ring_radius",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_ring_radius","get_ring_radius");
  ClassDB::bind_method(D_METHOD("get_checkpoint_spots"), &LastBellSimulation::get_checkpoint_spots); ClassDB::bind_method(D_METHOD("set_checkpoint_spots","value"), &LastBellSimulation::set_checkpoint_spots); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"checkpoint_spots",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_checkpoint_spots","get_checkpoint_spots");
  ClassDB::bind_method(D_METHOD("get_spawn_spots"), &LastBellSimulation::get_spawn_spots); ClassDB::bind_method(D_METHOD("set_spawn_spots","value"), &LastBellSimulation::set_spawn_spots); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"spawn_spots",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_spawn_spots","get_spawn_spots");
@@ -2516,6 +2747,7 @@ void LastBellSimulation::_bind_methods() {
  ClassDB::bind_method(D_METHOD("cam_forward"), &LastBellSimulation::m_cam_forward);
  ClassDB::bind_method(D_METHOD("camera_actor"), &LastBellSimulation::m_camera_actor);
  ClassDB::bind_method(D_METHOD("cycle_spectator","direction"), &LastBellSimulation::m_cycle_spectator);
+ ClassDB::bind_method(D_METHOD("player_number","a"), &LastBellSimulation::m_player_number);
  ClassDB::bind_method(D_METHOD("is_it","id"), &LastBellSimulation::m_is_it);
  ClassDB::bind_method(D_METHOD("it_actors"), &LastBellSimulation::m_it_actors);
  ClassDB::bind_method(D_METHOD("is_frozen"), &LastBellSimulation::m_is_frozen);
@@ -2535,12 +2767,15 @@ void LastBellSimulation::_bind_methods() {
  ClassDB::bind_method(D_METHOD("_hit","attacker","victim"), &LastBellSimulation::m__hit);
  ClassDB::bind_method(D_METHOD("_set_it","new_id","from_id","announce"), &LastBellSimulation::m__set_it);
  ClassDB::bind_method(D_METHOD("_repair_roles"), &LastBellSimulation::m__repair_roles);
+ ClassDB::bind_method(D_METHOD("_start_tag_round"), &LastBellSimulation::m__start_tag_round);
+ ClassDB::bind_method(D_METHOD("_update_tag_round","delta"), &LastBellSimulation::m__update_tag_round);
  ClassDB::bind_method(D_METHOD("_rule_break","a","reason","teleport"), &LastBellSimulation::m__rule_break);
  ClassDB::bind_method(D_METHOD("_teleport_safe","a"), &LastBellSimulation::m__teleport_safe);
  ClassDB::bind_method(D_METHOD("_eliminate_actor","a"), &LastBellSimulation::m__eliminate_actor);
  ClassDB::bind_method(D_METHOD("on_remote_elimination","a"), &LastBellSimulation::m_on_remote_elimination);
  ClassDB::bind_method(D_METHOD("_check_milestones"), &LastBellSimulation::m__check_milestones);
  ClassDB::bind_method(D_METHOD("on_coin","a","value","pos"), &LastBellSimulation::m_on_coin);
+ ClassDB::bind_method(D_METHOD("opening_goal_available","a"), &LastBellSimulation::m_opening_goal_available);
  ClassDB::bind_method(D_METHOD("on_checkpoint","a","pos"), &LastBellSimulation::m_on_checkpoint);
  ClassDB::bind_method(D_METHOD("add_combo","a","amount"), &LastBellSimulation::m_add_combo);
  ClassDB::bind_method(D_METHOD("ring_bell"), &LastBellSimulation::m_ring_bell);
@@ -2559,7 +2794,7 @@ void LastBellSimulation::_bind_methods() {
  ClassDB::bind_method(D_METHOD("native_profile"), &LastBellSimulation::m_native_profile);
 }
 bool LastBellSimulation::native_get(const StringName &key,Variant &out) const {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("world").hash(),0},{lastbell::sn("map_info").hash(),1},{lastbell::sn("arena_id").hash(),2},{lastbell::sn("arena_map").hash(),3},{lastbell::sn("arena_loading").hash(),4},{lastbell::sn("arena_timings").hash(),5},{lastbell::sn("navigation").hash(),6},{lastbell::sn("actors").hash(),7},{lastbell::sn("player").hash(),8},{lastbell::sn("match_state").hash(),9},{lastbell::sn("rng").hash(),10},{lastbell::sn("camera").hash(),11},{lastbell::sn("cam").hash(),12},{lastbell::sn("sky").hash(),13},{lastbell::sn("props").hash(),14},{lastbell::sn("details").hash(),15},{lastbell::sn("fx").hash(),16},{lastbell::sn("pickups").hash(),17},{lastbell::sn("powers").hash(),18},{lastbell::sn("hud").hash(),19},{lastbell::sn("touch").hash(),20},{lastbell::sn("menu").hash(),21},{lastbell::sn("network").hash(),22},{lastbell::sn("cloth_tex").hash(),23},{lastbell::sn("mode_id").hash(),24},{lastbell::sn("mode").hash(),25},{lastbell::sn("practice_mode").hash(),26},{lastbell::sn("rules").hash(),27},{lastbell::sn("rule_pool").hash(),28},{lastbell::sn("bell_timer").hash(),29},{lastbell::sn("bell_count").hash(),30},{lastbell::sn("round_clock").hash(),31},{lastbell::sn("countdown").hash(),32},{lastbell::sn("red_light").hash(),33},{lastbell::sn("red_timer").hash(),34},{lastbell::sn("red_grace").hash(),35},{lastbell::sn("amber_warned").hash(),36},{lastbell::sn("hazard_recovery").hash(),37},{lastbell::sn("preview_announced").hash(),38},{lastbell::sn("pending_rule").hash(),39},{lastbell::sn("pending_remove").hash(),40},{lastbell::sn("lava_level").hash(),41},{lastbell::sn("darkness").hash(),42},{lastbell::sn("potato_holder").hash(),43},{lastbell::sn("potato_timer").hash(),44},{lastbell::sn("potato_last_tick").hash(),45},{lastbell::sn("it_ids").hash(),46},{lastbell::sn("ring_radius").hash(),47},{lastbell::sn("checkpoint_spots").hash(),48},{lastbell::sn("spawn_spots").hash(),49},{lastbell::sn("nearby_cells").hash(),50},{lastbell::sn("path_budget").hash(),51},{lastbell::sn("spectator_id").hash(),52},{lastbell::sn("match_count").hash(),53},{lastbell::sn("match_seed").hash(),54},{lastbell::sn("roster").hash(),55},{lastbell::sn("snapshot_sequence").hash(),56},{lastbell::sn("last_snapshot").hash(),57},{lastbell::sn("snapshot_timer").hash(),58},{lastbell::sn("arena_ready").hash(),59},{lastbell::sn("showcase_position").hash(),60},{lastbell::sn("showcase_yaw").hash(),61},{lastbell::sn("results_shown").hash(),62},{lastbell::sn("_milestones_hit").hash(),63},{lastbell::sn("_heartbeat").hash(),64},{lastbell::sn("_forward_plus").hash(),65},{lastbell::sn("_render_scale").hash(),66},{lastbell::sn("_dyn_time").hash(),67},{lastbell::sn("_dyn_frames").hash(),68},{lastbell::sn("_menu_clock").hash(),69},{lastbell::sn("_menu_runners").hash(),70}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("world").hash(),0},{lastbell::sn("map_info").hash(),1},{lastbell::sn("arena_id").hash(),2},{lastbell::sn("arena_map").hash(),3},{lastbell::sn("arena_loading").hash(),4},{lastbell::sn("arena_timings").hash(),5},{lastbell::sn("navigation").hash(),6},{lastbell::sn("actors").hash(),7},{lastbell::sn("player").hash(),8},{lastbell::sn("match_state").hash(),9},{lastbell::sn("rng").hash(),10},{lastbell::sn("camera").hash(),11},{lastbell::sn("cam").hash(),12},{lastbell::sn("sky").hash(),13},{lastbell::sn("props").hash(),14},{lastbell::sn("details").hash(),15},{lastbell::sn("fx").hash(),16},{lastbell::sn("pickups").hash(),17},{lastbell::sn("powers").hash(),18},{lastbell::sn("hud").hash(),19},{lastbell::sn("touch").hash(),20},{lastbell::sn("menu").hash(),21},{lastbell::sn("network").hash(),22},{lastbell::sn("cloth_tex").hash(),23},{lastbell::sn("mode_id").hash(),24},{lastbell::sn("mode").hash(),25},{lastbell::sn("practice_mode").hash(),26},{lastbell::sn("rules").hash(),27},{lastbell::sn("rule_pool").hash(),28},{lastbell::sn("bell_timer").hash(),29},{lastbell::sn("bell_count").hash(),30},{lastbell::sn("round_clock").hash(),31},{lastbell::sn("countdown").hash(),32},{lastbell::sn("red_light").hash(),33},{lastbell::sn("red_timer").hash(),34},{lastbell::sn("red_grace").hash(),35},{lastbell::sn("amber_warned").hash(),36},{lastbell::sn("hazard_recovery").hash(),37},{lastbell::sn("preview_announced").hash(),38},{lastbell::sn("_music_clock").hash(),39},{lastbell::sn("pending_rule").hash(),40},{lastbell::sn("pending_remove").hash(),41},{lastbell::sn("lava_level").hash(),42},{lastbell::sn("darkness").hash(),43},{lastbell::sn("potato_holder").hash(),44},{lastbell::sn("potato_timer").hash(),45},{lastbell::sn("potato_last_tick").hash(),46},{lastbell::sn("it_ids").hash(),47},{lastbell::sn("tag_round_timer").hash(),48},{lastbell::sn("tag_break").hash(),49},{lastbell::sn("tag_round").hash(),50},{lastbell::sn("prize_pool").hash(),51},{lastbell::sn("rounds_survived").hash(),52},{lastbell::sn("ring_radius").hash(),53},{lastbell::sn("checkpoint_spots").hash(),54},{lastbell::sn("spawn_spots").hash(),55},{lastbell::sn("nearby_cells").hash(),56},{lastbell::sn("path_budget").hash(),57},{lastbell::sn("spectator_id").hash(),58},{lastbell::sn("match_count").hash(),59},{lastbell::sn("match_seed").hash(),60},{lastbell::sn("roster").hash(),61},{lastbell::sn("snapshot_sequence").hash(),62},{lastbell::sn("last_snapshot").hash(),63},{lastbell::sn("snapshot_timer").hash(),64},{lastbell::sn("arena_ready").hash(),65},{lastbell::sn("showcase_position").hash(),66},{lastbell::sn("showcase_yaw").hash(),67},{lastbell::sn("results_shown").hash(),68},{lastbell::sn("_milestones_hit").hash(),69},{lastbell::sn("_heartbeat").hash(),70},{lastbell::sn("_forward_plus").hash(),71},{lastbell::sn("_render_scale").hash(),72},{lastbell::sn("_dyn_time").hash(),73},{lastbell::sn("_dyn_frames").hash(),74},{lastbell::sn("_menu_clock").hash(),75},{lastbell::sn("_menu_runners").hash(),76}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("world"))return false;out=get_world();return true;
@@ -2601,42 +2836,48 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("world").h
  case 36:if(key!=lastbell::sn("amber_warned"))return false;out=get_amber_warned();return true;
  case 37:if(key!=lastbell::sn("hazard_recovery"))return false;out=get_hazard_recovery();return true;
  case 38:if(key!=lastbell::sn("preview_announced"))return false;out=get_preview_announced();return true;
- case 39:if(key!=lastbell::sn("pending_rule"))return false;out=get_pending_rule();return true;
- case 40:if(key!=lastbell::sn("pending_remove"))return false;out=get_pending_remove();return true;
- case 41:if(key!=lastbell::sn("lava_level"))return false;out=get_lava_level();return true;
- case 42:if(key!=lastbell::sn("darkness"))return false;out=get_darkness();return true;
- case 43:if(key!=lastbell::sn("potato_holder"))return false;out=get_potato_holder();return true;
- case 44:if(key!=lastbell::sn("potato_timer"))return false;out=get_potato_timer();return true;
- case 45:if(key!=lastbell::sn("potato_last_tick"))return false;out=get_potato_last_tick();return true;
- case 46:if(key!=lastbell::sn("it_ids"))return false;out=get_it_ids();return true;
- case 47:if(key!=lastbell::sn("ring_radius"))return false;out=get_ring_radius();return true;
- case 48:if(key!=lastbell::sn("checkpoint_spots"))return false;out=get_checkpoint_spots();return true;
- case 49:if(key!=lastbell::sn("spawn_spots"))return false;out=get_spawn_spots();return true;
- case 50:if(key!=lastbell::sn("nearby_cells"))return false;out=get_nearby_cells();return true;
- case 51:if(key!=lastbell::sn("path_budget"))return false;out=get_path_budget();return true;
- case 52:if(key!=lastbell::sn("spectator_id"))return false;out=get_spectator_id();return true;
- case 53:if(key!=lastbell::sn("match_count"))return false;out=get_match_count();return true;
- case 54:if(key!=lastbell::sn("match_seed"))return false;out=get_match_seed();return true;
- case 55:if(key!=lastbell::sn("roster"))return false;out=get_roster();return true;
- case 56:if(key!=lastbell::sn("snapshot_sequence"))return false;out=get_snapshot_sequence();return true;
- case 57:if(key!=lastbell::sn("last_snapshot"))return false;out=get_last_snapshot();return true;
- case 58:if(key!=lastbell::sn("snapshot_timer"))return false;out=get_snapshot_timer();return true;
- case 59:if(key!=lastbell::sn("arena_ready"))return false;out=get_arena_ready();return true;
- case 60:if(key!=lastbell::sn("showcase_position"))return false;out=get_showcase_position();return true;
- case 61:if(key!=lastbell::sn("showcase_yaw"))return false;out=get_showcase_yaw();return true;
- case 62:if(key!=lastbell::sn("results_shown"))return false;out=get_results_shown();return true;
- case 63:if(key!=lastbell::sn("_milestones_hit"))return false;out=get__milestones_hit();return true;
- case 64:if(key!=lastbell::sn("_heartbeat"))return false;out=get__heartbeat();return true;
- case 65:if(key!=lastbell::sn("_forward_plus"))return false;out=get__forward_plus();return true;
- case 66:if(key!=lastbell::sn("_render_scale"))return false;out=get__render_scale();return true;
- case 67:if(key!=lastbell::sn("_dyn_time"))return false;out=get__dyn_time();return true;
- case 68:if(key!=lastbell::sn("_dyn_frames"))return false;out=get__dyn_frames();return true;
- case 69:if(key!=lastbell::sn("_menu_clock"))return false;out=get__menu_clock();return true;
- case 70:if(key!=lastbell::sn("_menu_runners"))return false;out=get__menu_runners();return true;
+ case 39:if(key!=lastbell::sn("_music_clock"))return false;out=get__music_clock();return true;
+ case 40:if(key!=lastbell::sn("pending_rule"))return false;out=get_pending_rule();return true;
+ case 41:if(key!=lastbell::sn("pending_remove"))return false;out=get_pending_remove();return true;
+ case 42:if(key!=lastbell::sn("lava_level"))return false;out=get_lava_level();return true;
+ case 43:if(key!=lastbell::sn("darkness"))return false;out=get_darkness();return true;
+ case 44:if(key!=lastbell::sn("potato_holder"))return false;out=get_potato_holder();return true;
+ case 45:if(key!=lastbell::sn("potato_timer"))return false;out=get_potato_timer();return true;
+ case 46:if(key!=lastbell::sn("potato_last_tick"))return false;out=get_potato_last_tick();return true;
+ case 47:if(key!=lastbell::sn("it_ids"))return false;out=get_it_ids();return true;
+ case 48:if(key!=lastbell::sn("tag_round_timer"))return false;out=get_tag_round_timer();return true;
+ case 49:if(key!=lastbell::sn("tag_break"))return false;out=get_tag_break();return true;
+ case 50:if(key!=lastbell::sn("tag_round"))return false;out=get_tag_round();return true;
+ case 51:if(key!=lastbell::sn("prize_pool"))return false;out=get_prize_pool();return true;
+ case 52:if(key!=lastbell::sn("rounds_survived"))return false;out=get_rounds_survived();return true;
+ case 53:if(key!=lastbell::sn("ring_radius"))return false;out=get_ring_radius();return true;
+ case 54:if(key!=lastbell::sn("checkpoint_spots"))return false;out=get_checkpoint_spots();return true;
+ case 55:if(key!=lastbell::sn("spawn_spots"))return false;out=get_spawn_spots();return true;
+ case 56:if(key!=lastbell::sn("nearby_cells"))return false;out=get_nearby_cells();return true;
+ case 57:if(key!=lastbell::sn("path_budget"))return false;out=get_path_budget();return true;
+ case 58:if(key!=lastbell::sn("spectator_id"))return false;out=get_spectator_id();return true;
+ case 59:if(key!=lastbell::sn("match_count"))return false;out=get_match_count();return true;
+ case 60:if(key!=lastbell::sn("match_seed"))return false;out=get_match_seed();return true;
+ case 61:if(key!=lastbell::sn("roster"))return false;out=get_roster();return true;
+ case 62:if(key!=lastbell::sn("snapshot_sequence"))return false;out=get_snapshot_sequence();return true;
+ case 63:if(key!=lastbell::sn("last_snapshot"))return false;out=get_last_snapshot();return true;
+ case 64:if(key!=lastbell::sn("snapshot_timer"))return false;out=get_snapshot_timer();return true;
+ case 65:if(key!=lastbell::sn("arena_ready"))return false;out=get_arena_ready();return true;
+ case 66:if(key!=lastbell::sn("showcase_position"))return false;out=get_showcase_position();return true;
+ case 67:if(key!=lastbell::sn("showcase_yaw"))return false;out=get_showcase_yaw();return true;
+ case 68:if(key!=lastbell::sn("results_shown"))return false;out=get_results_shown();return true;
+ case 69:if(key!=lastbell::sn("_milestones_hit"))return false;out=get__milestones_hit();return true;
+ case 70:if(key!=lastbell::sn("_heartbeat"))return false;out=get__heartbeat();return true;
+ case 71:if(key!=lastbell::sn("_forward_plus"))return false;out=get__forward_plus();return true;
+ case 72:if(key!=lastbell::sn("_render_scale"))return false;out=get__render_scale();return true;
+ case 73:if(key!=lastbell::sn("_dyn_time"))return false;out=get__dyn_time();return true;
+ case 74:if(key!=lastbell::sn("_dyn_frames"))return false;out=get__dyn_frames();return true;
+ case 75:if(key!=lastbell::sn("_menu_clock"))return false;out=get__menu_clock();return true;
+ case 76:if(key!=lastbell::sn("_menu_runners"))return false;out=get__menu_runners();return true;
  } return false;
 }
 bool LastBellSimulation::native_set(const StringName &key,const Variant &value) {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("world").hash(),0},{lastbell::sn("map_info").hash(),1},{lastbell::sn("arena_id").hash(),2},{lastbell::sn("arena_map").hash(),3},{lastbell::sn("arena_loading").hash(),4},{lastbell::sn("arena_timings").hash(),5},{lastbell::sn("navigation").hash(),6},{lastbell::sn("actors").hash(),7},{lastbell::sn("player").hash(),8},{lastbell::sn("match_state").hash(),9},{lastbell::sn("rng").hash(),10},{lastbell::sn("camera").hash(),11},{lastbell::sn("cam").hash(),12},{lastbell::sn("sky").hash(),13},{lastbell::sn("props").hash(),14},{lastbell::sn("details").hash(),15},{lastbell::sn("fx").hash(),16},{lastbell::sn("pickups").hash(),17},{lastbell::sn("powers").hash(),18},{lastbell::sn("hud").hash(),19},{lastbell::sn("touch").hash(),20},{lastbell::sn("menu").hash(),21},{lastbell::sn("network").hash(),22},{lastbell::sn("cloth_tex").hash(),23},{lastbell::sn("mode_id").hash(),24},{lastbell::sn("mode").hash(),25},{lastbell::sn("practice_mode").hash(),26},{lastbell::sn("rules").hash(),27},{lastbell::sn("rule_pool").hash(),28},{lastbell::sn("bell_timer").hash(),29},{lastbell::sn("bell_count").hash(),30},{lastbell::sn("round_clock").hash(),31},{lastbell::sn("countdown").hash(),32},{lastbell::sn("red_light").hash(),33},{lastbell::sn("red_timer").hash(),34},{lastbell::sn("red_grace").hash(),35},{lastbell::sn("amber_warned").hash(),36},{lastbell::sn("hazard_recovery").hash(),37},{lastbell::sn("preview_announced").hash(),38},{lastbell::sn("pending_rule").hash(),39},{lastbell::sn("pending_remove").hash(),40},{lastbell::sn("lava_level").hash(),41},{lastbell::sn("darkness").hash(),42},{lastbell::sn("potato_holder").hash(),43},{lastbell::sn("potato_timer").hash(),44},{lastbell::sn("potato_last_tick").hash(),45},{lastbell::sn("it_ids").hash(),46},{lastbell::sn("ring_radius").hash(),47},{lastbell::sn("checkpoint_spots").hash(),48},{lastbell::sn("spawn_spots").hash(),49},{lastbell::sn("nearby_cells").hash(),50},{lastbell::sn("path_budget").hash(),51},{lastbell::sn("spectator_id").hash(),52},{lastbell::sn("match_count").hash(),53},{lastbell::sn("match_seed").hash(),54},{lastbell::sn("roster").hash(),55},{lastbell::sn("snapshot_sequence").hash(),56},{lastbell::sn("last_snapshot").hash(),57},{lastbell::sn("snapshot_timer").hash(),58},{lastbell::sn("arena_ready").hash(),59},{lastbell::sn("showcase_position").hash(),60},{lastbell::sn("showcase_yaw").hash(),61},{lastbell::sn("results_shown").hash(),62},{lastbell::sn("_milestones_hit").hash(),63},{lastbell::sn("_heartbeat").hash(),64},{lastbell::sn("_forward_plus").hash(),65},{lastbell::sn("_render_scale").hash(),66},{lastbell::sn("_dyn_time").hash(),67},{lastbell::sn("_dyn_frames").hash(),68},{lastbell::sn("_menu_clock").hash(),69},{lastbell::sn("_menu_runners").hash(),70}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("world").hash(),0},{lastbell::sn("map_info").hash(),1},{lastbell::sn("arena_id").hash(),2},{lastbell::sn("arena_map").hash(),3},{lastbell::sn("arena_loading").hash(),4},{lastbell::sn("arena_timings").hash(),5},{lastbell::sn("navigation").hash(),6},{lastbell::sn("actors").hash(),7},{lastbell::sn("player").hash(),8},{lastbell::sn("match_state").hash(),9},{lastbell::sn("rng").hash(),10},{lastbell::sn("camera").hash(),11},{lastbell::sn("cam").hash(),12},{lastbell::sn("sky").hash(),13},{lastbell::sn("props").hash(),14},{lastbell::sn("details").hash(),15},{lastbell::sn("fx").hash(),16},{lastbell::sn("pickups").hash(),17},{lastbell::sn("powers").hash(),18},{lastbell::sn("hud").hash(),19},{lastbell::sn("touch").hash(),20},{lastbell::sn("menu").hash(),21},{lastbell::sn("network").hash(),22},{lastbell::sn("cloth_tex").hash(),23},{lastbell::sn("mode_id").hash(),24},{lastbell::sn("mode").hash(),25},{lastbell::sn("practice_mode").hash(),26},{lastbell::sn("rules").hash(),27},{lastbell::sn("rule_pool").hash(),28},{lastbell::sn("bell_timer").hash(),29},{lastbell::sn("bell_count").hash(),30},{lastbell::sn("round_clock").hash(),31},{lastbell::sn("countdown").hash(),32},{lastbell::sn("red_light").hash(),33},{lastbell::sn("red_timer").hash(),34},{lastbell::sn("red_grace").hash(),35},{lastbell::sn("amber_warned").hash(),36},{lastbell::sn("hazard_recovery").hash(),37},{lastbell::sn("preview_announced").hash(),38},{lastbell::sn("_music_clock").hash(),39},{lastbell::sn("pending_rule").hash(),40},{lastbell::sn("pending_remove").hash(),41},{lastbell::sn("lava_level").hash(),42},{lastbell::sn("darkness").hash(),43},{lastbell::sn("potato_holder").hash(),44},{lastbell::sn("potato_timer").hash(),45},{lastbell::sn("potato_last_tick").hash(),46},{lastbell::sn("it_ids").hash(),47},{lastbell::sn("tag_round_timer").hash(),48},{lastbell::sn("tag_break").hash(),49},{lastbell::sn("tag_round").hash(),50},{lastbell::sn("prize_pool").hash(),51},{lastbell::sn("rounds_survived").hash(),52},{lastbell::sn("ring_radius").hash(),53},{lastbell::sn("checkpoint_spots").hash(),54},{lastbell::sn("spawn_spots").hash(),55},{lastbell::sn("nearby_cells").hash(),56},{lastbell::sn("path_budget").hash(),57},{lastbell::sn("spectator_id").hash(),58},{lastbell::sn("match_count").hash(),59},{lastbell::sn("match_seed").hash(),60},{lastbell::sn("roster").hash(),61},{lastbell::sn("snapshot_sequence").hash(),62},{lastbell::sn("last_snapshot").hash(),63},{lastbell::sn("snapshot_timer").hash(),64},{lastbell::sn("arena_ready").hash(),65},{lastbell::sn("showcase_position").hash(),66},{lastbell::sn("showcase_yaw").hash(),67},{lastbell::sn("results_shown").hash(),68},{lastbell::sn("_milestones_hit").hash(),69},{lastbell::sn("_heartbeat").hash(),70},{lastbell::sn("_forward_plus").hash(),71},{lastbell::sn("_render_scale").hash(),72},{lastbell::sn("_dyn_time").hash(),73},{lastbell::sn("_dyn_frames").hash(),74},{lastbell::sn("_menu_clock").hash(),75},{lastbell::sn("_menu_runners").hash(),76}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("world"))return false;set_world(value);return true;
@@ -2678,42 +2919,48 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("world").h
  case 36:if(key!=lastbell::sn("amber_warned"))return false;set_amber_warned(value);return true;
  case 37:if(key!=lastbell::sn("hazard_recovery"))return false;set_hazard_recovery(value);return true;
  case 38:if(key!=lastbell::sn("preview_announced"))return false;set_preview_announced(value);return true;
- case 39:if(key!=lastbell::sn("pending_rule"))return false;set_pending_rule(value);return true;
- case 40:if(key!=lastbell::sn("pending_remove"))return false;set_pending_remove(value);return true;
- case 41:if(key!=lastbell::sn("lava_level"))return false;set_lava_level(value);return true;
- case 42:if(key!=lastbell::sn("darkness"))return false;set_darkness(value);return true;
- case 43:if(key!=lastbell::sn("potato_holder"))return false;set_potato_holder(value);return true;
- case 44:if(key!=lastbell::sn("potato_timer"))return false;set_potato_timer(value);return true;
- case 45:if(key!=lastbell::sn("potato_last_tick"))return false;set_potato_last_tick(value);return true;
- case 46:if(key!=lastbell::sn("it_ids"))return false;set_it_ids(value);return true;
- case 47:if(key!=lastbell::sn("ring_radius"))return false;set_ring_radius(value);return true;
- case 48:if(key!=lastbell::sn("checkpoint_spots"))return false;set_checkpoint_spots(value);return true;
- case 49:if(key!=lastbell::sn("spawn_spots"))return false;set_spawn_spots(value);return true;
- case 50:if(key!=lastbell::sn("nearby_cells"))return false;set_nearby_cells(value);return true;
- case 51:if(key!=lastbell::sn("path_budget"))return false;set_path_budget(value);return true;
- case 52:if(key!=lastbell::sn("spectator_id"))return false;set_spectator_id(value);return true;
- case 53:if(key!=lastbell::sn("match_count"))return false;set_match_count(value);return true;
- case 54:if(key!=lastbell::sn("match_seed"))return false;set_match_seed(value);return true;
- case 55:if(key!=lastbell::sn("roster"))return false;set_roster(value);return true;
- case 56:if(key!=lastbell::sn("snapshot_sequence"))return false;set_snapshot_sequence(value);return true;
- case 57:if(key!=lastbell::sn("last_snapshot"))return false;set_last_snapshot(value);return true;
- case 58:if(key!=lastbell::sn("snapshot_timer"))return false;set_snapshot_timer(value);return true;
- case 59:if(key!=lastbell::sn("arena_ready"))return false;set_arena_ready(value);return true;
- case 60:if(key!=lastbell::sn("showcase_position"))return false;set_showcase_position(value);return true;
- case 61:if(key!=lastbell::sn("showcase_yaw"))return false;set_showcase_yaw(value);return true;
- case 62:if(key!=lastbell::sn("results_shown"))return false;set_results_shown(value);return true;
- case 63:if(key!=lastbell::sn("_milestones_hit"))return false;set__milestones_hit(value);return true;
- case 64:if(key!=lastbell::sn("_heartbeat"))return false;set__heartbeat(value);return true;
- case 65:if(key!=lastbell::sn("_forward_plus"))return false;set__forward_plus(value);return true;
- case 66:if(key!=lastbell::sn("_render_scale"))return false;set__render_scale(value);return true;
- case 67:if(key!=lastbell::sn("_dyn_time"))return false;set__dyn_time(value);return true;
- case 68:if(key!=lastbell::sn("_dyn_frames"))return false;set__dyn_frames(value);return true;
- case 69:if(key!=lastbell::sn("_menu_clock"))return false;set__menu_clock(value);return true;
- case 70:if(key!=lastbell::sn("_menu_runners"))return false;set__menu_runners(value);return true;
+ case 39:if(key!=lastbell::sn("_music_clock"))return false;set__music_clock(value);return true;
+ case 40:if(key!=lastbell::sn("pending_rule"))return false;set_pending_rule(value);return true;
+ case 41:if(key!=lastbell::sn("pending_remove"))return false;set_pending_remove(value);return true;
+ case 42:if(key!=lastbell::sn("lava_level"))return false;set_lava_level(value);return true;
+ case 43:if(key!=lastbell::sn("darkness"))return false;set_darkness(value);return true;
+ case 44:if(key!=lastbell::sn("potato_holder"))return false;set_potato_holder(value);return true;
+ case 45:if(key!=lastbell::sn("potato_timer"))return false;set_potato_timer(value);return true;
+ case 46:if(key!=lastbell::sn("potato_last_tick"))return false;set_potato_last_tick(value);return true;
+ case 47:if(key!=lastbell::sn("it_ids"))return false;set_it_ids(value);return true;
+ case 48:if(key!=lastbell::sn("tag_round_timer"))return false;set_tag_round_timer(value);return true;
+ case 49:if(key!=lastbell::sn("tag_break"))return false;set_tag_break(value);return true;
+ case 50:if(key!=lastbell::sn("tag_round"))return false;set_tag_round(value);return true;
+ case 51:if(key!=lastbell::sn("prize_pool"))return false;set_prize_pool(value);return true;
+ case 52:if(key!=lastbell::sn("rounds_survived"))return false;set_rounds_survived(value);return true;
+ case 53:if(key!=lastbell::sn("ring_radius"))return false;set_ring_radius(value);return true;
+ case 54:if(key!=lastbell::sn("checkpoint_spots"))return false;set_checkpoint_spots(value);return true;
+ case 55:if(key!=lastbell::sn("spawn_spots"))return false;set_spawn_spots(value);return true;
+ case 56:if(key!=lastbell::sn("nearby_cells"))return false;set_nearby_cells(value);return true;
+ case 57:if(key!=lastbell::sn("path_budget"))return false;set_path_budget(value);return true;
+ case 58:if(key!=lastbell::sn("spectator_id"))return false;set_spectator_id(value);return true;
+ case 59:if(key!=lastbell::sn("match_count"))return false;set_match_count(value);return true;
+ case 60:if(key!=lastbell::sn("match_seed"))return false;set_match_seed(value);return true;
+ case 61:if(key!=lastbell::sn("roster"))return false;set_roster(value);return true;
+ case 62:if(key!=lastbell::sn("snapshot_sequence"))return false;set_snapshot_sequence(value);return true;
+ case 63:if(key!=lastbell::sn("last_snapshot"))return false;set_last_snapshot(value);return true;
+ case 64:if(key!=lastbell::sn("snapshot_timer"))return false;set_snapshot_timer(value);return true;
+ case 65:if(key!=lastbell::sn("arena_ready"))return false;set_arena_ready(value);return true;
+ case 66:if(key!=lastbell::sn("showcase_position"))return false;set_showcase_position(value);return true;
+ case 67:if(key!=lastbell::sn("showcase_yaw"))return false;set_showcase_yaw(value);return true;
+ case 68:if(key!=lastbell::sn("results_shown"))return false;set_results_shown(value);return true;
+ case 69:if(key!=lastbell::sn("_milestones_hit"))return false;set__milestones_hit(value);return true;
+ case 70:if(key!=lastbell::sn("_heartbeat"))return false;set__heartbeat(value);return true;
+ case 71:if(key!=lastbell::sn("_forward_plus"))return false;set__forward_plus(value);return true;
+ case 72:if(key!=lastbell::sn("_render_scale"))return false;set__render_scale(value);return true;
+ case 73:if(key!=lastbell::sn("_dyn_time"))return false;set__dyn_time(value);return true;
+ case 74:if(key!=lastbell::sn("_dyn_frames"))return false;set__dyn_frames(value);return true;
+ case 75:if(key!=lastbell::sn("_menu_clock"))return false;set__menu_clock(value);return true;
+ case 76:if(key!=lastbell::sn("_menu_runners"))return false;set__menu_runners(value);return true;
  } return false;
 }
 bool LastBellSimulation::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("set_giant").hash(),0},{lastbell::sn("balance_time").hash(),1},{lastbell::sn("_countdown_tick").hash(),2},{lastbell::sn("_threat_audio").hash(),3},{lastbell::sn("_update_actor").hash(),4},{lastbell::sn("_control_wish").hash(),5},{lastbell::sn("_player_wish").hash(),6},{lastbell::sn("cam_forward").hash(),7},{lastbell::sn("camera_actor").hash(),8},{lastbell::sn("cycle_spectator").hash(),9},{lastbell::sn("is_it").hash(),10},{lastbell::sn("it_actors").hash(),11},{lastbell::sn("is_frozen").hash(),12},{lastbell::sn("red_active").hash(),13},{lastbell::sn("lava_hot").hash(),14},{lastbell::sn("_rebuild_nearby").hash(),15},{lastbell::sn("nearby").hash(),16},{lastbell::sn("nearby_count").hash(),17},{lastbell::sn("nearest_it").hash(),18},{lastbell::sn("nearest_target").hash(),19},{lastbell::sn("clear_line").hash(),20},{lastbell::sn("spawn_clear").hash(),21},{lastbell::sn("attack").hash(),22},{lastbell::sn("_resolve_attack").hash(),23},{lastbell::sn("_aimed_target").hash(),24},{lastbell::sn("_clear_contact").hash(),25},{lastbell::sn("_hit").hash(),26},{lastbell::sn("_set_it").hash(),27},{lastbell::sn("_repair_roles").hash(),28},{lastbell::sn("_rule_break").hash(),29},{lastbell::sn("_teleport_safe").hash(),30},{lastbell::sn("_eliminate_actor").hash(),31},{lastbell::sn("on_remote_elimination").hash(),32},{lastbell::sn("_check_milestones").hash(),33},{lastbell::sn("on_coin").hash(),34},{lastbell::sn("on_checkpoint").hash(),35},{lastbell::sn("add_combo").hash(),36},{lastbell::sn("ring_bell").hash(),37},{lastbell::sn("_plan_next_rule").hash(),38},{lastbell::sn("_deactivate_rule").hash(),39},{lastbell::sn("_activate_rule").hash(),40},{lastbell::sn("_update_rules").hash(),41},{lastbell::sn("_shuffle_rules").hash(),42},{lastbell::sn("_give_potato").hash(),43},{lastbell::sn("try_pass_potato").hash(),44},{lastbell::sn("_transfer_potato").hash(),45},{lastbell::sn("_spawn_potato").hash(),46},{lastbell::sn("_update_potato").hash(),47},{lastbell::sn("_update_props").hash(),48},{lastbell::sn("simulate_tick").hash(),49},{lastbell::sn("native_profile").hash(),50}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("set_giant").hash(),0},{lastbell::sn("balance_time").hash(),1},{lastbell::sn("_countdown_tick").hash(),2},{lastbell::sn("_threat_audio").hash(),3},{lastbell::sn("_update_actor").hash(),4},{lastbell::sn("_control_wish").hash(),5},{lastbell::sn("_player_wish").hash(),6},{lastbell::sn("cam_forward").hash(),7},{lastbell::sn("camera_actor").hash(),8},{lastbell::sn("cycle_spectator").hash(),9},{lastbell::sn("player_number").hash(),10},{lastbell::sn("is_it").hash(),11},{lastbell::sn("it_actors").hash(),12},{lastbell::sn("is_frozen").hash(),13},{lastbell::sn("red_active").hash(),14},{lastbell::sn("lava_hot").hash(),15},{lastbell::sn("_rebuild_nearby").hash(),16},{lastbell::sn("nearby").hash(),17},{lastbell::sn("nearby_count").hash(),18},{lastbell::sn("nearest_it").hash(),19},{lastbell::sn("nearest_target").hash(),20},{lastbell::sn("clear_line").hash(),21},{lastbell::sn("spawn_clear").hash(),22},{lastbell::sn("attack").hash(),23},{lastbell::sn("_resolve_attack").hash(),24},{lastbell::sn("_aimed_target").hash(),25},{lastbell::sn("_clear_contact").hash(),26},{lastbell::sn("_hit").hash(),27},{lastbell::sn("_set_it").hash(),28},{lastbell::sn("_repair_roles").hash(),29},{lastbell::sn("_start_tag_round").hash(),30},{lastbell::sn("_update_tag_round").hash(),31},{lastbell::sn("_rule_break").hash(),32},{lastbell::sn("_teleport_safe").hash(),33},{lastbell::sn("_eliminate_actor").hash(),34},{lastbell::sn("on_remote_elimination").hash(),35},{lastbell::sn("_check_milestones").hash(),36},{lastbell::sn("on_coin").hash(),37},{lastbell::sn("opening_goal_available").hash(),38},{lastbell::sn("on_checkpoint").hash(),39},{lastbell::sn("add_combo").hash(),40},{lastbell::sn("ring_bell").hash(),41},{lastbell::sn("_plan_next_rule").hash(),42},{lastbell::sn("_deactivate_rule").hash(),43},{lastbell::sn("_activate_rule").hash(),44},{lastbell::sn("_update_rules").hash(),45},{lastbell::sn("_shuffle_rules").hash(),46},{lastbell::sn("_give_potato").hash(),47},{lastbell::sn("try_pass_potato").hash(),48},{lastbell::sn("_transfer_potato").hash(),49},{lastbell::sn("_spawn_potato").hash(),50},{lastbell::sn("_update_potato").hash(),51},{lastbell::sn("_update_props").hash(),52},{lastbell::sn("simulate_tick").hash(),53},{lastbell::sn("native_profile").hash(),54}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("set_giant"))return false;out=m_set_giant((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
@@ -2726,47 +2973,51 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("set_giant
  case 7:if(key!=lastbell::sn("cam_forward"))return false;out=m_cam_forward();return true;
  case 8:if(key!=lastbell::sn("camera_actor"))return false;out=m_camera_actor();return true;
  case 9:if(key!=lastbell::sn("cycle_spectator"))return false;out=m_cycle_spectator((args.size()>0 ? args[0] : V()));return true;
- case 10:if(key!=lastbell::sn("is_it"))return false;out=m_is_it((args.size()>0 ? args[0] : V()));return true;
- case 11:if(key!=lastbell::sn("it_actors"))return false;out=m_it_actors();return true;
- case 12:if(key!=lastbell::sn("is_frozen"))return false;out=m_is_frozen();return true;
- case 13:if(key!=lastbell::sn("red_active"))return false;out=m_red_active();return true;
- case 14:if(key!=lastbell::sn("lava_hot"))return false;out=m_lava_hot();return true;
- case 15:if(key!=lastbell::sn("_rebuild_nearby"))return false;out=m__rebuild_nearby();return true;
- case 16:if(key!=lastbell::sn("nearby"))return false;out=m_nearby((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 17:if(key!=lastbell::sn("nearby_count"))return false;out=m_nearby_count((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 18:if(key!=lastbell::sn("nearest_it"))return false;out=m_nearest_it((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 19:if(key!=lastbell::sn("nearest_target"))return false;out=m_nearest_target((args.size()>0 ? args[0] : V()));return true;
- case 20:if(key!=lastbell::sn("clear_line"))return false;out=m_clear_line((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : lastbell::array({})));return true;
- case 21:if(key!=lastbell::sn("spawn_clear"))return false;out=m_spawn_clear((args.size()>0 ? args[0] : V()));return true;
- case 22:if(key!=lastbell::sn("attack"))return false;out=m_attack((args.size()>0 ? args[0] : V()));return true;
- case 23:if(key!=lastbell::sn("_resolve_attack"))return false;out=m__resolve_attack((args.size()>0 ? args[0] : V()));return true;
- case 24:if(key!=lastbell::sn("_aimed_target"))return false;out=m__aimed_target((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
- case 25:if(key!=lastbell::sn("_clear_contact"))return false;out=m__clear_contact((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 26:if(key!=lastbell::sn("_hit"))return false;out=m__hit((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 27:if(key!=lastbell::sn("_set_it"))return false;out=m__set_it((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
- case 28:if(key!=lastbell::sn("_repair_roles"))return false;out=m__repair_roles();return true;
- case 29:if(key!=lastbell::sn("_rule_break"))return false;out=m__rule_break((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
- case 30:if(key!=lastbell::sn("_teleport_safe"))return false;out=m__teleport_safe((args.size()>0 ? args[0] : V()));return true;
- case 31:if(key!=lastbell::sn("_eliminate_actor"))return false;out=m__eliminate_actor((args.size()>0 ? args[0] : V()));return true;
- case 32:if(key!=lastbell::sn("on_remote_elimination"))return false;out=m_on_remote_elimination((args.size()>0 ? args[0] : V()));return true;
- case 33:if(key!=lastbell::sn("_check_milestones"))return false;out=m__check_milestones();return true;
- case 34:if(key!=lastbell::sn("on_coin"))return false;out=m_on_coin((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
- case 35:if(key!=lastbell::sn("on_checkpoint"))return false;out=m_on_checkpoint((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 36:if(key!=lastbell::sn("add_combo"))return false;out=m_add_combo((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 37:if(key!=lastbell::sn("ring_bell"))return false;out=m_ring_bell();return true;
- case 38:if(key!=lastbell::sn("_plan_next_rule"))return false;out=m__plan_next_rule();return true;
- case 39:if(key!=lastbell::sn("_deactivate_rule"))return false;out=m__deactivate_rule((args.size()>0 ? args[0] : V()));return true;
- case 40:if(key!=lastbell::sn("_activate_rule"))return false;out=m__activate_rule((args.size()>0 ? args[0] : V()));return true;
- case 41:if(key!=lastbell::sn("_update_rules"))return false;out=m__update_rules((args.size()>0 ? args[0] : V()));return true;
- case 42:if(key!=lastbell::sn("_shuffle_rules"))return false;out=m__shuffle_rules();return true;
- case 43:if(key!=lastbell::sn("_give_potato"))return false;out=m__give_potato((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 44:if(key!=lastbell::sn("try_pass_potato"))return false;out=m_try_pass_potato((args.size()>0 ? args[0] : V()));return true;
- case 45:if(key!=lastbell::sn("_transfer_potato"))return false;out=m__transfer_potato((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
- case 46:if(key!=lastbell::sn("_spawn_potato"))return false;out=m__spawn_potato((args.size()>0 ? args[0] : lastbell::unary("-", V(int64_t(1)))));return true;
- case 47:if(key!=lastbell::sn("_update_potato"))return false;out=m__update_potato((args.size()>0 ? args[0] : V()));return true;
- case 48:if(key!=lastbell::sn("_update_props"))return false;out=m__update_props((args.size()>0 ? args[0] : V()));return true;
- case 49:if(key!=lastbell::sn("simulate_tick"))return false;out=m_simulate_tick((args.size()>0 ? args[0] : V()));return true;
- case 50:if(key!=lastbell::sn("native_profile"))return false;out=m_native_profile();return true;
+ case 10:if(key!=lastbell::sn("player_number"))return false;out=m_player_number((args.size()>0 ? args[0] : V()));return true;
+ case 11:if(key!=lastbell::sn("is_it"))return false;out=m_is_it((args.size()>0 ? args[0] : V()));return true;
+ case 12:if(key!=lastbell::sn("it_actors"))return false;out=m_it_actors();return true;
+ case 13:if(key!=lastbell::sn("is_frozen"))return false;out=m_is_frozen();return true;
+ case 14:if(key!=lastbell::sn("red_active"))return false;out=m_red_active();return true;
+ case 15:if(key!=lastbell::sn("lava_hot"))return false;out=m_lava_hot();return true;
+ case 16:if(key!=lastbell::sn("_rebuild_nearby"))return false;out=m__rebuild_nearby();return true;
+ case 17:if(key!=lastbell::sn("nearby"))return false;out=m_nearby((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 18:if(key!=lastbell::sn("nearby_count"))return false;out=m_nearby_count((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 19:if(key!=lastbell::sn("nearest_it"))return false;out=m_nearest_it((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 20:if(key!=lastbell::sn("nearest_target"))return false;out=m_nearest_target((args.size()>0 ? args[0] : V()));return true;
+ case 21:if(key!=lastbell::sn("clear_line"))return false;out=m_clear_line((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : lastbell::array({})));return true;
+ case 22:if(key!=lastbell::sn("spawn_clear"))return false;out=m_spawn_clear((args.size()>0 ? args[0] : V()));return true;
+ case 23:if(key!=lastbell::sn("attack"))return false;out=m_attack((args.size()>0 ? args[0] : V()));return true;
+ case 24:if(key!=lastbell::sn("_resolve_attack"))return false;out=m__resolve_attack((args.size()>0 ? args[0] : V()));return true;
+ case 25:if(key!=lastbell::sn("_aimed_target"))return false;out=m__aimed_target((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 26:if(key!=lastbell::sn("_clear_contact"))return false;out=m__clear_contact((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 27:if(key!=lastbell::sn("_hit"))return false;out=m__hit((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 28:if(key!=lastbell::sn("_set_it"))return false;out=m__set_it((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 29:if(key!=lastbell::sn("_repair_roles"))return false;out=m__repair_roles();return true;
+ case 30:if(key!=lastbell::sn("_start_tag_round"))return false;out=m__start_tag_round();return true;
+ case 31:if(key!=lastbell::sn("_update_tag_round"))return false;out=m__update_tag_round((args.size()>0 ? args[0] : V()));return true;
+ case 32:if(key!=lastbell::sn("_rule_break"))return false;out=m__rule_break((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 33:if(key!=lastbell::sn("_teleport_safe"))return false;out=m__teleport_safe((args.size()>0 ? args[0] : V()));return true;
+ case 34:if(key!=lastbell::sn("_eliminate_actor"))return false;out=m__eliminate_actor((args.size()>0 ? args[0] : V()));return true;
+ case 35:if(key!=lastbell::sn("on_remote_elimination"))return false;out=m_on_remote_elimination((args.size()>0 ? args[0] : V()));return true;
+ case 36:if(key!=lastbell::sn("_check_milestones"))return false;out=m__check_milestones();return true;
+ case 37:if(key!=lastbell::sn("on_coin"))return false;out=m_on_coin((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 38:if(key!=lastbell::sn("opening_goal_available"))return false;out=m_opening_goal_available((args.size()>0 ? args[0] : V()));return true;
+ case 39:if(key!=lastbell::sn("on_checkpoint"))return false;out=m_on_checkpoint((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 40:if(key!=lastbell::sn("add_combo"))return false;out=m_add_combo((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 41:if(key!=lastbell::sn("ring_bell"))return false;out=m_ring_bell();return true;
+ case 42:if(key!=lastbell::sn("_plan_next_rule"))return false;out=m__plan_next_rule();return true;
+ case 43:if(key!=lastbell::sn("_deactivate_rule"))return false;out=m__deactivate_rule((args.size()>0 ? args[0] : V()));return true;
+ case 44:if(key!=lastbell::sn("_activate_rule"))return false;out=m__activate_rule((args.size()>0 ? args[0] : V()));return true;
+ case 45:if(key!=lastbell::sn("_update_rules"))return false;out=m__update_rules((args.size()>0 ? args[0] : V()));return true;
+ case 46:if(key!=lastbell::sn("_shuffle_rules"))return false;out=m__shuffle_rules();return true;
+ case 47:if(key!=lastbell::sn("_give_potato"))return false;out=m__give_potato((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 48:if(key!=lastbell::sn("try_pass_potato"))return false;out=m_try_pass_potato((args.size()>0 ? args[0] : V()));return true;
+ case 49:if(key!=lastbell::sn("_transfer_potato"))return false;out=m__transfer_potato((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 50:if(key!=lastbell::sn("_spawn_potato"))return false;out=m__spawn_potato((args.size()>0 ? args[0] : lastbell::unary("-", V(int64_t(1)))));return true;
+ case 51:if(key!=lastbell::sn("_update_potato"))return false;out=m__update_potato((args.size()>0 ? args[0] : V()));return true;
+ case 52:if(key!=lastbell::sn("_update_props"))return false;out=m__update_props((args.size()>0 ? args[0] : V()));return true;
+ case 53:if(key!=lastbell::sn("simulate_tick"))return false;out=m_simulate_tick((args.size()>0 ? args[0] : V()));return true;
+ case 54:if(key!=lastbell::sn("native_profile"))return false;out=m_native_profile();return true;
  } return false;
 }
 Variant LastBellPowerSlot::m__init() {
@@ -2819,9 +3070,9 @@ Variant LastBellPowerSlot::m__draw() {
  V l_c = lastbell::binary("+", lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5)), lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f_denied_flash), V(40.0))}), V(f_denied_flash)), V(4.0)), V(int64_t(0))}));
  V l_scale = lastbell::binary("+", lastbell::binary("-", V(1.0), lastbell::binary("*", V(f_pressed_flash), V(0.1))), lastbell::binary("*", V(f__ready_flash), V(0.08)));
  l_r = lastbell::binary("*", l_r, l_scale);
- lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(4))})), l_r, lastbell::builtin("Color", {V(int64_t(0)), V(int64_t(0)), V(int64_t(0)), V(0.3)})});
+ lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(5))})), l_r, lastbell::builtin("Color", {lastbell::get(c_UiKit(), "INK"), V(0.9)})});
  V l_ready = lastbell::binary(">=", V(f_fraction), V(0.999));
- lastbell::invoke(V(this), "draw_circle", {l_c, l_r, lastbell::builtin("Color", {V(0.05), V(0.08), V(0.17), V(0.88)})});
+ lastbell::invoke(V(this), "draw_circle", {l_c, l_r, lastbell::get(c_UiKit(), "INK")});
  if (lastbell::truth(l_ready)) {
    lastbell::invoke(V(this), "draw_circle", {l_c, lastbell::binary("*", l_r, V(0.9)), lastbell::builtin("Color", {V(f_tint), V(0.95)})});
  }
@@ -2840,7 +3091,7 @@ Variant LastBellPowerSlot::m__draw() {
  if (lastbell::truth(lastbell::binary(">", V(f_active), V(0.0)))) {
    lastbell::invoke(V(this), "draw_arc", {l_c, lastbell::binary("*", l_r, V(0.97)), V(int64_t(0)), V(Math::TAU), V(int64_t(40)), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(4.0), V(true)});
  }
- lastbell::invoke(V(this), "draw_arc", {l_c, l_r, V(int64_t(0)), V(Math::TAU), V(int64_t(48)), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), (lastbell::truth(l_ready) ? V(0.9) : V(0.35))}), V(3.0), V(true)});
+ lastbell::invoke(V(this), "draw_arc", {l_c, lastbell::binary("*", l_r, V(0.9)), V(int64_t(0)), V(Math::TAU), V(int64_t(48)), lastbell::builtin("Color", {lastbell::get(c_UiKit(), "PAPER"), (lastbell::truth(l_ready) ? V(0.9) : V(0.25))}), V(2.5), V(true)});
  if (lastbell::truth(lastbell::binary(">", V(f__ready_flash), V(0.0)))) {
    lastbell::invoke(V(this), "draw_arc", {l_c, lastbell::binary("*", l_r, lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::binary("-", V(1.0), V(f__ready_flash)), V(0.4)))), V(int64_t(0)), V(Math::TAU), V(int64_t(48)), lastbell::builtin("Color", {V(f_tint), V(f__ready_flash)}), V(4.0), V(true)});
  }
@@ -2848,22 +3099,22 @@ Variant LastBellPowerSlot::m__draw() {
    V l_s = lastbell::binary("*", l_r, V(1.05));
    lastbell::invoke(V(this), "draw_texture_rect", {V(f__icon), lastbell::builtin("Rect2", {lastbell::binary("-", l_c, lastbell::binary("*", lastbell::builtin("Vector2", {l_s, l_s}), V(0.5))), lastbell::builtin("Vector2", {l_s, l_s})}), V(false), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), (lastbell::truth(l_ready) ? V(1.0) : V(0.55))})});
  }
- if (lastbell::truth(lastbell::binary("!=", V(f_key_text), V(String(""))))) {
+ if (lastbell::truth(lastbell::binary("!=", V(f_key_text), V(String::utf8(""))))) {
    V l_font = lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))});
    V l_kp = lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", l_r, V(0.98))}));
-   lastbell::invoke(V(this), "draw_circle", {l_kp, V(int64_t(13)), lastbell::builtin("Color", {V(0.05), V(0.08), V(0.17), V(0.95)})});
-   lastbell::invoke(V(this), "draw_arc", {l_kp, V(int64_t(13)), V(int64_t(0)), V(Math::TAU), V(int64_t(24)), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.6)}), V(2.0), V(true)});
-   lastbell::invoke(V(this), "draw_string", {l_font, lastbell::binary("+", l_kp, lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(13))), V(int64_t(6))})), V(f_key_text), V(int64_t(1)), V(int64_t(26)), V(int64_t(16)), lastbell::get(lastbell::symbol("Color"), "WHITE")});
+   lastbell::invoke(V(this), "draw_circle", {l_kp, V(int64_t(14)), lastbell::get(c_UiKit(), "INK")});
+   lastbell::invoke(V(this), "draw_circle", {l_kp, V(int64_t(11)), (lastbell::truth(l_ready) ? lastbell::get(c_UiKit(), "GOLD") : lastbell::get(c_UiKit(), "PANEL_LIGHT"))});
+   lastbell::invoke(V(this), "draw_string", {l_font, lastbell::binary("+", l_kp, lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(13))), V(int64_t(6))})), V(f_key_text), V(int64_t(1)), V(int64_t(26)), V(int64_t(16)), (lastbell::truth(l_ready) ? lastbell::get(c_UiKit(), "INK") : lastbell::get(c_UiKit(), "TEXT"))});
  }
  return V();
 }
 LastBellPowerSlot::LastBellPowerSlot() {
  register_native(this,this);
- f_power_id = static_cast<String>(V(String("dash")));
- f_key_text = static_cast<String>(V(String("Q")));
+ f_power_id = static_cast<String>(V(String::utf8("dash")));
+ f_key_text = static_cast<String>(V(String::utf8("Q")));
  f_fraction = static_cast<double>(V(1.0));
  f_active = static_cast<double>(V(0.0));
- f_tint = lastbell::builtin("Color", {V(String("#4ee6ff"))});
+ f_tint = lastbell::builtin("Color", {V(String::utf8("#4ee6ff"))});
  f_pressed_flash = static_cast<double>(V(0.0));
  f_denied_flash = static_cast<double>(V(0.0));
  f__ready_flash = static_cast<double>(V(0.0));
@@ -2883,6 +3134,7 @@ void LastBellPowerSlot::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get__was_ready"), &LastBellPowerSlot::get__was_ready); ClassDB::bind_method(D_METHOD("set__was_ready","value"), &LastBellPowerSlot::set__was_ready); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_was_ready",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__was_ready","get__was_ready");
  ClassDB::bind_method(D_METHOD("get__icon"), &LastBellPowerSlot::get__icon); ClassDB::bind_method(D_METHOD("set__icon","value"), &LastBellPowerSlot::set__icon); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_icon",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__icon","get__icon");
  ClassDB::bind_method(D_METHOD("_init"), &LastBellPowerSlot::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellPowerSlot::m__init);
  ClassDB::bind_method(D_METHOD("setup","id","key","color"), &LastBellPowerSlot::m_setup);
  ClassDB::bind_method(D_METHOD("set_state","ready_fraction","active_time"), &LastBellPowerSlot::m_set_state);
 }
@@ -2949,15 +3201,15 @@ Variant LastBellCrosshair::m__draw() {
    lastbell::invoke(V(this), "draw_arc", {l_c, V(int64_t(26)), lastbell::binary("/", lastbell::unary("-", V(Math::PI)), V(2.0)), lastbell::binary("+", lastbell::binary("/", lastbell::unary("-", V(Math::PI)), V(2.0)), lastbell::binary("*", V(Math::TAU), V(f_it_fraction))), V(int64_t(40)), (lastbell::truth(lastbell::binary("<", V(f_it_fraction), V(0.35))) ? lastbell::get(c_UiKit(), "RED") : lastbell::get(c_UiKit(), "GOLD")), V(5.0), V(true)});
  }
  for (V l_chevron : lastbell::iterate(V(f_chevrons))) {
-   V l_a = lastbell::index(l_chevron, V(String("angle")));
-   V l_col = lastbell::index(l_chevron, V(String("color")));
+   V l_a = lastbell::index(l_chevron, V(String::utf8("angle")));
+   V l_col = lastbell::index(l_chevron, V(String::utf8("color")));
    V l_dir = lastbell::builtin("Vector2", {lastbell::builtin("sin", {l_a}), lastbell::unary("-", lastbell::builtin("cos", {l_a}))});
    V l_side = lastbell::builtin("Vector2", {lastbell::unary("-", lastbell::get(l_dir, "y")), lastbell::get(l_dir, "x")});
    V l_radius = V(62.0);
    for (V l_k : lastbell::iterate(V(int64_t(2)))) {
      V l_tip = lastbell::binary("+", l_c, lastbell::binary("*", l_dir, lastbell::binary("+", l_radius, lastbell::binary("*", l_k, V(12.0)))));
      V l_pts = lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", l_tip, lastbell::binary("*", l_dir, V(10.0))), lastbell::binary("+", lastbell::binary("-", l_tip, lastbell::binary("*", l_dir, V(2.0))), lastbell::binary("*", l_side, V(12.0))), lastbell::binary("+", lastbell::binary("-", l_tip, lastbell::binary("*", l_dir, V(6.0))), lastbell::binary("*", l_side, V(12.0))), lastbell::binary("+", l_tip, lastbell::binary("*", l_dir, V(4.0))), lastbell::binary("-", lastbell::binary("-", l_tip, lastbell::binary("*", l_dir, V(6.0))), lastbell::binary("*", l_side, V(12.0))), lastbell::binary("-", lastbell::binary("-", l_tip, lastbell::binary("*", l_dir, V(2.0))), lastbell::binary("*", l_side, V(12.0)))})});
-     lastbell::invoke(V(this), "draw_colored_polygon", {l_pts, lastbell::builtin("Color", {l_col, lastbell::binary("*", lastbell::binary("*", lastbell::get(l_col, "a"), lastbell::binary("-", V(1.0), lastbell::binary("*", l_k, V(0.4)))), lastbell::builtin("float", {lastbell::invoke(l_chevron, "get", {V(String("strength")), V(1.0)})}))})});
+     lastbell::invoke(V(this), "draw_colored_polygon", {l_pts, lastbell::builtin("Color", {l_col, lastbell::binary("*", lastbell::binary("*", lastbell::get(l_col, "a"), lastbell::binary("-", V(1.0), lastbell::binary("*", l_k, V(0.4)))), lastbell::builtin("float", {lastbell::invoke(l_chevron, "get", {V(String::utf8("strength")), V(1.0)})}))})});
    }
  }
  return V();
@@ -2974,6 +3226,7 @@ void LastBellCrosshair::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_it_fraction"), &LastBellCrosshair::get_it_fraction); ClassDB::bind_method(D_METHOD("set_it_fraction","value"), &LastBellCrosshair::set_it_fraction); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"it_fraction",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_it_fraction","get_it_fraction");
  ClassDB::bind_method(D_METHOD("get_chevrons"), &LastBellCrosshair::get_chevrons); ClassDB::bind_method(D_METHOD("set_chevrons","value"), &LastBellCrosshair::set_chevrons); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"chevrons",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_chevrons","get_chevrons");
  ClassDB::bind_method(D_METHOD("_init"), &LastBellCrosshair::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellCrosshair::m__init);
 }
 bool LastBellCrosshair::native_get(const StringName &key,Variant &out) const {
 static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("color").hash(),0},{lastbell::sn("it_fraction").hash(),1},{lastbell::sn("chevrons").hash(),2}};
@@ -3086,6 +3339,7 @@ void LastBellVignette::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get__clock"), &LastBellVignette::get__clock); ClassDB::bind_method(D_METHOD("set__clock","value"), &LastBellVignette::set__clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__clock","get__clock");
  ClassDB::bind_method(D_METHOD("get__had_effect"), &LastBellVignette::get__had_effect); ClassDB::bind_method(D_METHOD("set__had_effect","value"), &LastBellVignette::set__had_effect); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_had_effect",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__had_effect","get__had_effect");
  ClassDB::bind_method(D_METHOD("_init"), &LastBellVignette::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellVignette::m__init);
  ClassDB::bind_method(D_METHOD("_edges","color","width"), &LastBellVignette::m__edges);
 }
 bool LastBellVignette::native_get(const StringName &key,Variant &out) const {
@@ -3144,17 +3398,22 @@ Variant LastBellTouchButton::m__draw() {
  V l_r = lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(0.5));
  V l_c = lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5));
  V l_alpha = (lastbell::truth(V(f_dimmed)) ? V(0.35) : V(1.0));
- lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(4))})), l_r, lastbell::builtin("Color", {V(int64_t(0)), V(int64_t(0)), V(int64_t(0)), lastbell::binary("*", V(0.25), l_alpha)})});
- lastbell::invoke(V(this), "draw_circle", {l_c, lastbell::binary("*", l_r, (lastbell::truth(V(f_down)) ? V(0.92) : V(1.0))), lastbell::builtin("Color", {(lastbell::truth(V(f_down)) ? lastbell::invoke(V(f_tint), "darkened", {V(0.2)}) : V(f_tint)), lastbell::binary("*", V(0.78), l_alpha)})});
- lastbell::invoke(V(this), "draw_arc", {l_c, lastbell::binary("*", l_r, (lastbell::truth(V(f_down)) ? V(0.92) : V(1.0))), V(int64_t(0)), V(Math::TAU), V(int64_t(40)), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), lastbell::binary("*", V(0.8), l_alpha)}), V(3.0), V(true)});
+ V l_ink = lastbell::builtin("Color", {lastbell::get(c_UiKit(), "INK"), lastbell::binary("*", V(0.92), l_alpha)});
+ V l_lift = (lastbell::truth(V(f_down)) ? V(1.0) : V(6.0));
+ V l_face = lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("-", V(5.0), l_lift)}));
+ lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(5))})), l_r, l_ink});
+ lastbell::invoke(V(this), "draw_circle", {l_face, lastbell::binary("-", l_r, V(3.0)), lastbell::builtin("Color", {(lastbell::truth(V(f_down)) ? lastbell::invoke(V(f_tint), "darkened", {V(0.25)}) : V(f_tint)), lastbell::binary("*", V(0.9), l_alpha)})});
+ lastbell::invoke(V(this), "draw_arc", {l_face, lastbell::binary("-", l_r, V(1.5)), V(int64_t(0)), V(Math::TAU), V(int64_t(40)), l_ink, V(3.0), V(true)});
+ lastbell::invoke(V(this), "draw_arc", {lastbell::binary("+", l_face, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", lastbell::unary("-", l_r), V(0.12))})), lastbell::binary("*", l_r, V(0.7)), lastbell::binary("*", V(Math::PI), V(1.15)), lastbell::binary("*", V(Math::PI), V(1.85)), V(int64_t(16)), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), lastbell::binary("*", V(0.35), l_alpha)}), V(3.0), V(true)});
+ l_c = l_face;
  V l_s = lastbell::binary("*", l_r, V(1.0));
  lastbell::invoke(V(this), "draw_texture_rect", {V(f__texture), lastbell::builtin("Rect2", {lastbell::binary("-", l_c, lastbell::binary("*", lastbell::builtin("Vector2", {l_s, l_s}), V(0.5))), lastbell::builtin("Vector2", {l_s, l_s})}), V(false), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), l_alpha})});
  return V();
 }
 LastBellTouchButton::LastBellTouchButton() {
  register_native(this,this);
- f_action = static_cast<String>(V(String("")));
- f_icon_kind = static_cast<String>(V(String("jump")));
+ f_action = static_cast<String>(V(String::utf8("")));
+ f_icon_kind = static_cast<String>(V(String::utf8("jump")));
  f_tint = lastbell::get(lastbell::symbol("Color"), "WHITE");
  f_down = static_cast<bool>(V(false));
  f_dimmed = static_cast<bool>(V(false));
@@ -3231,6 +3490,7 @@ void LastBellStick::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_radius"), &LastBellStick::get_radius); ClassDB::bind_method(D_METHOD("set_radius","value"), &LastBellStick::set_radius); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"radius",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_radius","get_radius");
  ClassDB::bind_method(D_METHOD("get_rest"), &LastBellStick::get_rest); ClassDB::bind_method(D_METHOD("set_rest","value"), &LastBellStick::set_rest); ADD_PROPERTY(PropertyInfo(Variant::VECTOR2,"rest",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_rest","get_rest");
  ClassDB::bind_method(D_METHOD("_init"), &LastBellStick::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellStick::m__init);
 }
 bool LastBellStick::native_get(const StringName &key,Variant &out) const {
 static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("origin").hash(),0},{lastbell::sn("knob").hash(),1},{lastbell::sn("active").hash(),2},{lastbell::sn("radius").hash(),3},{lastbell::sn("rest").hash(),4}};
@@ -3260,6 +3520,6971 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_init").h
  switch(selected->second){
  case 0:if(key!=lastbell::sn("_init"))return false;out=m__init();return true;
  case 1:if(key!=lastbell::sn("_draw"))return false;out=m__draw();return true;
+ } return false;
+}
+Variant LastBellHud::m_build(Variant l_game) {
+ NativeTimer timer("hud.build");
+ f_g = l_game;
+ lastbell::set(V(this), "layer", V(int64_t(5)));
+ f_root = lastbell::invoke(lastbell::symbol("Control"), "new", {});
+ f_root = lastbell::set(V(f_root), "name", V(String::utf8("HUD")));
+ lastbell::invoke(V(f_root), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ f_root = lastbell::set(V(f_root), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ f_root = lastbell::set(V(f_root), "theme", lastbell::invoke(c_UiKit(), "theme", {}));
+ lastbell::invoke(V(this), "add_child", {V(f_root)});
+ f_vignette = lastbell::invoke(lastbell::get(c_Widgets(), "Vignette"), "new", {});
+ lastbell::invoke(V(f_vignette), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ lastbell::invoke(V(f_root), "add_child", {V(f_vignette)});
+ f_crosshair = lastbell::invoke(lastbell::get(c_Widgets(), "Crosshair"), "new", {});
+ lastbell::invoke(V(f_crosshair), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ lastbell::invoke(V(f_root), "add_child", {V(f_crosshair)});
+ m__build_status_card();
+ m__build_clock();
+ m__build_rules_panel();
+ m__build_objective();
+ m__build_right_column();
+ m__build_bottom_left();
+ m__build_bottom_right();
+ m__build_center();
+ m__build_eliminated();
+ m__layout();
+ lastbell::invoke(lastbell::get(lastbell::invoke(V(this), "get_viewport", {}), "size_changed"), "connect", {V(Callable(this, "_layout"))});
+ m_set_game_visible(V(false));
+ return V();
+}
+Variant LastBellHud::m__ink_panel(Variant l_color, Variant l_accent, Variant l_radius, Variant l_padding) {
+ NativeTimer timer("hud._ink_panel");
+ V l_panel = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
+ l_panel = lastbell::set(l_panel, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ V l_fill = (lastbell::truth(lastbell::binary("<", lastbell::get(l_accent, "a"), V(0.3))) ? l_color : lastbell::builtin("Color", {lastbell::invoke(l_color, "lerp", {lastbell::invoke(l_accent, "darkened", {V(0.55)}), V(0.38)}), lastbell::get(l_color, "a")}));
+ lastbell::invoke(l_panel, "add_theme_stylebox_override", {V(String::utf8("panel")), lastbell::invoke(c_UiKit(), "sticker", {l_fill, l_radius, l_padding, V(int64_t(3)), lastbell::get(c_UiKit(), "INK")})});
+ return l_panel;
+ return V();
+}
+Variant LastBellHud::m__place(Variant l_c) {
+ NativeTimer timer("hud._place");
+ l_c = lastbell::set(l_c, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::invoke(V(f_root), "add_child", {l_c});
+ return V();
+}
+Variant LastBellHud::m__build_status_card() {
+ NativeTimer timer("hud._build_status_card");
+ f__status_card = m__ink_panel(c_INK(), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(14)), V(int64_t(10)));
+ V l_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(6))});
+ lastbell::invoke(V(f__status_card), "add_child", {l_col});
+ V l_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(10))});
+ lastbell::invoke(l_col, "add_child", {l_row});
+ f__mode_icon = lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("crown")), V(int64_t(26)), lastbell::get(c_UiKit(), "GOLD")});
+ lastbell::invoke(l_row, "add_child", {V(f__mode_icon)});
+ V l_names = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(0))});
+ lastbell::invoke(l_row, "add_child", {l_names});
+ f__mode_title = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("SURVIVAL RECESS")), V(int64_t(17)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ lastbell::invoke(l_names, "add_child", {V(f__mode_title)});
+ f__mode_sub = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("LAST ONE STANDING")), V(int64_t(12)), lastbell::get(c_UiKit(), "MUTED"), V(int64_t(600))});
+ lastbell::invoke(l_names, "add_child", {V(f__mode_sub)});
+ f__mini_stats = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(12))});
+ lastbell::invoke(l_col, "add_child", {V(f__mini_stats)});
+ lastbell::invoke(V(f__mini_stats), "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("crown")), V(int64_t(18)), lastbell::get(c_UiKit(), "GOLD")})});
+ f__mini_points = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("15")), V(int64_t(20)), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(700))});
+ lastbell::invoke(V(f__mini_stats), "add_child", {V(f__mini_points)});
+ lastbell::invoke(V(f__mini_stats), "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("coin")), V(int64_t(18)), lastbell::get(c_UiKit(), "GOLD")})});
+ f__mini_coins = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("0")), V(int64_t(18)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ lastbell::invoke(V(f__mini_stats), "add_child", {V(f__mini_coins)});
+ f__mini_combo = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(16)), lastbell::get(c_UiKit(), "ORANGE"), V(int64_t(700))});
+ lastbell::invoke(V(f__mini_stats), "add_child", {V(f__mini_combo)});
+ m__place(V(f__status_card));
+ return V();
+}
+Variant LastBellHud::m__build_clock() {
+ NativeTimer timer("hud._build_clock");
+ V l_pill = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(0))});
+ l_pill = lastbell::set(l_pill, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ V l_left = lastbell::invoke(c_UiKit(), "panel", {lastbell::get(c_UiKit(), "BLUE"), V(int64_t(0)), V(int64_t(8)), V(int64_t(0))});
+ lastbell::set(lastbell::invoke(l_left, "get_theme_stylebox", {V(String::utf8("panel"))}), "corner_radius_top_left", V(int64_t(14)));
+ lastbell::set(lastbell::invoke(l_left, "get_theme_stylebox", {V(String::utf8("panel"))}), "corner_radius_bottom_left", V(int64_t(14)));
+ l_left = lastbell::set(l_left, "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(84)), V(int64_t(44))}));
+ V l_lrow = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(6))});
+ l_lrow = lastbell::set(l_lrow, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ lastbell::invoke(l_left, "add_child", {l_lrow});
+ lastbell::invoke(l_lrow, "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("users")), V(int64_t(20)), lastbell::get(lastbell::symbol("Color"), "WHITE")})});
+ f__alive_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("50")), V(int64_t(22)), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(700))});
+ lastbell::invoke(l_lrow, "add_child", {V(f__alive_label)});
+ lastbell::invoke(l_pill, "add_child", {l_left});
+ V l_mid = lastbell::invoke(c_UiKit(), "panel", {lastbell::get(c_UiKit(), "DARK"), V(int64_t(0)), V(int64_t(8)), V(int64_t(0))});
+ l_mid = lastbell::set(l_mid, "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(112)), V(int64_t(44))}));
+ f__time_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("10:00")), V(int64_t(26)), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(700))});
+ f__time_label = lastbell::set(V(f__time_label), "horizontal_alignment", V(int64_t(1)));
+ lastbell::invoke(l_mid, "add_child", {V(f__time_label)});
+ lastbell::invoke(l_pill, "add_child", {l_mid});
+ V l_right = lastbell::invoke(c_UiKit(), "panel", {lastbell::invoke(lastbell::get(c_UiKit(), "GOLD"), "darkened", {V(0.08)}), V(int64_t(0)), V(int64_t(8)), V(int64_t(0))});
+ lastbell::set(lastbell::invoke(l_right, "get_theme_stylebox", {V(String::utf8("panel"))}), "corner_radius_top_right", V(int64_t(14)));
+ lastbell::set(lastbell::invoke(l_right, "get_theme_stylebox", {V(String::utf8("panel"))}), "corner_radius_bottom_right", V(int64_t(14)));
+ l_right = lastbell::set(l_right, "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(84)), V(int64_t(44))}));
+ V l_rrow = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(6))});
+ l_rrow = lastbell::set(l_rrow, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ lastbell::invoke(l_right, "add_child", {l_rrow});
+ f__bell_icon = lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("bell")), V(int64_t(20)), lastbell::builtin("Color", {V(String::utf8("#3a2408"))})});
+ lastbell::invoke(l_rrow, "add_child", {V(f__bell_icon)});
+ f__bell_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("26")), V(int64_t(22)), lastbell::builtin("Color", {V(String::utf8("#3a2408"))}), V(int64_t(700))});
+ lastbell::invoke(l_rrow, "add_child", {V(f__bell_label)});
+ lastbell::invoke(l_pill, "add_child", {l_right});
+ f__clock_panel = l_pill;
+ m__place(l_pill);
+ f__prize_chip = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
+ lastbell::invoke(V(f__prize_chip), "add_theme_stylebox_override", {V(String::utf8("panel")), lastbell::invoke(c_UiKit(), "sticker", {lastbell::builtin("Color", {V(String::utf8("#3a1f05"))}), V(int64_t(99)), V(int64_t(12)), V(int64_t(3)), lastbell::get(c_UiKit(), "INK")})});
+ V l_prow = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
+ l_prow = lastbell::set(l_prow, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ lastbell::invoke(V(f__prize_chip), "add_child", {l_prow});
+ lastbell::invoke(l_prow, "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("coin")), V(int64_t(22)), lastbell::get(c_UiKit(), "GOLD")})});
+ lastbell::invoke(l_prow, "add_child", {lastbell::invoke(c_UiKit(), "label", {V(String::utf8("PRIZE POOL")), V(int64_t(13)), lastbell::get(c_UiKit(), "MUTED"), V(int64_t(700))})});
+ f__prize_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("0")), V(int64_t(22)), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(700))});
+ lastbell::invoke(l_prow, "add_child", {V(f__prize_label)});
+ m__place(V(f__prize_chip));
+ return V();
+}
+Variant LastBellHud::m__build_rules_panel() {
+ NativeTimer timer("hud._build_rules_panel");
+ f__rules_panel = m__ink_panel(c_INK(), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.12)}), V(int64_t(14)), V(int64_t(10)));
+ V l_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(6))});
+ lastbell::invoke(V(f__rules_panel), "add_child", {l_col});
+ V l_header = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(6))});
+ lastbell::invoke(l_col, "add_child", {l_header});
+ lastbell::invoke(l_header, "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("bell")), V(int64_t(14)), lastbell::get(c_UiKit(), "GOLD")})});
+ lastbell::invoke(l_header, "add_child", {lastbell::invoke(c_UiKit(), "label", {V(String::utf8("RULES IN PLAY")), V(int64_t(12)), lastbell::get(c_UiKit(), "MUTED"), V(int64_t(700))})});
+ f__update_box = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
+ f__update_box = lastbell::set(V(f__update_box), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ f__update_style = lastbell::invoke(c_UiKit(), "sticker", {lastbell::builtin("Color", {V(0.1), V(0.12), V(0.2), V(0.95)}), V(int64_t(12)), V(int64_t(9)), V(int64_t(3)), lastbell::get(c_UiKit(), "GOLD")});
+ lastbell::invoke(V(f__update_box), "add_theme_stylebox_override", {V(String::utf8("panel")), V(f__update_style)});
+ V l_ucol = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(2))});
+ lastbell::invoke(V(f__update_box), "add_child", {l_ucol});
+ f__update_kind = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("NEW RULE")), V(int64_t(11)), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(700))});
+ lastbell::invoke(l_ucol, "add_child", {V(f__update_kind)});
+ f__update_title = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(19)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ lastbell::invoke(l_ucol, "add_child", {V(f__update_title)});
+ f__update_desc = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(13)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(500))});
+ f__update_desc = lastbell::set(V(f__update_desc), "autowrap_mode", lastbell::get(lastbell::symbol("TextServer"), "AUTOWRAP_WORD_SMART"));
+ lastbell::invoke(l_ucol, "add_child", {V(f__update_desc)});
+ f__update_box = lastbell::set(V(f__update_box), "visible", V(false));
+ lastbell::invoke(l_col, "add_child", {V(f__update_box)});
+ f__rules_list = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(4))});
+ lastbell::invoke(l_col, "add_child", {V(f__rules_list)});
+ V l_next = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(3))});
+ lastbell::invoke(l_col, "add_child", {l_next});
+ V l_nrow = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(6))});
+ lastbell::invoke(l_next, "add_child", {l_nrow});
+ f__next_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("NEXT BELL")), V(int64_t(12)), lastbell::get(c_UiKit(), "MUTED"), V(int64_t(700))});
+ f__next_label = lastbell::set(V(f__next_label), "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_EXPAND_FILL"));
+ lastbell::invoke(l_nrow, "add_child", {V(f__next_label)});
+ f__next_time = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("26s")), V(int64_t(12)), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(700))});
+ lastbell::invoke(l_nrow, "add_child", {V(f__next_time)});
+ f__next_bar = lastbell::invoke(c_UiKit(), "progress", {lastbell::get(c_UiKit(), "GOLD"), V(int64_t(5)), V(1.0)});
+ lastbell::invoke(l_next, "add_child", {V(f__next_bar)});
+ m__place(V(f__rules_panel));
+ return V();
+}
+Variant LastBellHud::m__rule_row(Variant l_rule) {
+ NativeTimer timer("hud._rule_row");
+ V l_info = lastbell::invoke(c_Rules(), "info", {l_rule});
+ V l_color = lastbell::invoke(c_Rules(), "color", {l_rule});
+ V l_panel = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
+ l_panel = lastbell::set(l_panel, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ V l_sb = lastbell::invoke(c_UiKit(), "sticker", {lastbell::builtin("Color", {lastbell::invoke(l_color, "darkened", {V(0.5)}), V(0.95)}), V(int64_t(10)), V(int64_t(7)), V(int64_t(3)), lastbell::get(c_UiKit(), "INK")});
+ l_sb = lastbell::set(l_sb, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(3))}));
+ lastbell::invoke(l_panel, "add_theme_stylebox_override", {V(String::utf8("panel")), l_sb});
+ V l_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
+ lastbell::invoke(l_panel, "add_child", {l_row});
+ V l_icon = lastbell::invoke(c_UiKit(), "icon", {lastbell::index(l_info, V(String::utf8("icon"))), (lastbell::truth(V(f__touch)) ? V(int64_t(18)) : V(int64_t(20))), lastbell::invoke(l_color, "lightened", {V(0.15)})});
+ l_icon = lastbell::set(l_icon, "size_flags_vertical", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_CENTER"));
+ lastbell::invoke(l_row, "add_child", {l_icon});
+ V l_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(0))});
+ l_col = lastbell::set(l_col, "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_EXPAND_FILL"));
+ lastbell::invoke(l_row, "add_child", {l_col});
+ V l_name_label = lastbell::invoke(c_UiKit(), "label", {lastbell::index(l_info, V(String::utf8("short"))), (lastbell::truth(V(f__touch)) ? V(int64_t(15)) : V(int64_t(16))), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ lastbell::invoke(l_col, "add_child", {l_name_label});
+ V l_sub = lastbell::invoke(c_UiKit(), "label", {lastbell::index(l_info, V(String::utf8("desc"))), (lastbell::truth(V(f__touch)) ? V(int64_t(11)) : V(int64_t(12))), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(500))});
+ l_sub = lastbell::set(l_sub, "autowrap_mode", lastbell::get(lastbell::symbol("TextServer"), "AUTOWRAP_WORD_SMART"));
+ l_sub = lastbell::set(l_sub, "custom_minimum_size", lastbell::set(lastbell::get(l_sub, "custom_minimum_size"), "x", lastbell::binary("-", V(f__panel_width), V(int64_t(70)))));
+ lastbell::invoke(l_col, "add_child", {l_sub});
+ lastbell::invoke(V(f__rules_list), "add_child", {l_panel});
+ return lastbell::dictionary({{V(String::utf8("panel")), l_panel}, {V(String::utf8("style")), l_sb}, {V(String::utf8("sub")), l_sub}, {V(String::utf8("icon")), l_icon}, {V(String::utf8("color")), l_color}});
+ return V();
+}
+Variant LastBellHud::m__build_objective() {
+ NativeTimer timer("hud._build_objective");
+ f__objective = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
+ f__objective = lastbell::set(V(f__objective), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ f__objective_style = lastbell::invoke(c_UiKit(), "sticker", {c_INK_SOLID(), V(int64_t(12)), V(int64_t(9)), V(int64_t(3)), lastbell::get(c_UiKit(), "RED")});
+ lastbell::invoke(V(f__objective), "add_theme_stylebox_override", {V(String::utf8("panel")), V(f__objective_style)});
+ V l_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
+ lastbell::invoke(V(f__objective), "add_child", {l_row});
+ f__objective_icon = lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("tag")), V(int64_t(22)), lastbell::get(c_UiKit(), "RED")});
+ lastbell::invoke(l_row, "add_child", {V(f__objective_icon)});
+ f__objective_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(15)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ f__objective_label = lastbell::set(V(f__objective_label), "autowrap_mode", lastbell::get(lastbell::symbol("TextServer"), "AUTOWRAP_WORD_SMART"));
+ f__objective_label = lastbell::set(V(f__objective_label), "custom_minimum_size", lastbell::set(lastbell::get(V(f__objective_label), "custom_minimum_size"), "x", V(int64_t(200))));
+ lastbell::invoke(l_row, "add_child", {V(f__objective_label)});
+ f__objective = lastbell::set(V(f__objective), "visible", V(false));
+ m__place(V(f__objective));
+ f__fuse = lastbell::invoke(c_UiKit(), "panel", {lastbell::builtin("Color", {V(String::utf8("#3a1606"))}), V(int64_t(12)), V(int64_t(8)), V(int64_t(2)), lastbell::builtin("Color", {V(String::utf8("#f7b32b"))})});
+ V l_frow = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
+ lastbell::invoke(V(f__fuse), "add_child", {l_frow});
+ lastbell::invoke(l_frow, "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("potato")), V(int64_t(22)), lastbell::builtin("Color", {V(String::utf8("#f7b32b"))})})});
+ lastbell::invoke(l_frow, "add_child", {lastbell::invoke(c_UiKit(), "label", {V(String::utf8("PASS IT!")), V(int64_t(15)), lastbell::builtin("Color", {V(String::utf8("#f7b32b"))}), V(int64_t(700))})});
+ f__fuse_bar = lastbell::invoke(c_UiKit(), "progress", {lastbell::builtin("Color", {V(String::utf8("#f7b32b"))}), V(int64_t(10)), V(16.0)});
+ f__fuse_bar = lastbell::set(V(f__fuse_bar), "custom_minimum_size", lastbell::set(lastbell::get(V(f__fuse_bar), "custom_minimum_size"), "x", V(int64_t(150))));
+ f__fuse_bar = lastbell::set(V(f__fuse_bar), "size_flags_vertical", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_CENTER"));
+ lastbell::invoke(l_frow, "add_child", {V(f__fuse_bar)});
+ f__fuse_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("10")), V(int64_t(18)), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(700))});
+ lastbell::invoke(l_frow, "add_child", {V(f__fuse_label)});
+ f__fuse = lastbell::set(V(f__fuse), "visible", V(false));
+ m__place(V(f__fuse));
+ return V();
+}
+Variant LastBellHud::m__build_right_column() {
+ NativeTimer timer("hud._build_right_column");
+ f_minimap = lastbell::invoke(c_Minimap(), "new", {});
+ lastbell::invoke(V(f_minimap), "build", {V(f_g)});
+ m__place(V(f_minimap));
+ f__alerts = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(6))});
+ m__place(V(f__alerts));
+ f__feed = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(4))});
+ f__feed = lastbell::set(V(f__feed), "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_BEGIN"));
+ m__place(V(f__feed));
+ return V();
+}
+Variant LastBellHud::m__build_bottom_left() {
+ NativeTimer timer("hud._build_bottom_left");
+ V l_column = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(8))});
+ V l_chips = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
+ lastbell::invoke(l_column, "add_child", {l_chips});
+ f__coins_chip = lastbell::invoke(c_UiKit(), "chip", {V(String::utf8("0")), c_INK(), V(String::utf8("coin")), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(20))});
+ lastbell::invoke(l_chips, "add_child", {V(f__coins_chip)});
+ f__combo_panel = lastbell::invoke(c_UiKit(), "panel", {lastbell::get(c_UiKit(), "ORANGE"), V(int64_t(99)), V(int64_t(8)), V(int64_t(0))});
+ V l_combo_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(2))});
+ lastbell::invoke(V(f__combo_panel), "add_child", {l_combo_col});
+ f__combo_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("x2 COMBO")), V(int64_t(16)), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(700))});
+ lastbell::invoke(l_combo_col, "add_child", {V(f__combo_label)});
+ f__combo_bar = lastbell::invoke(c_UiKit(), "progress", {lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(4)), V(4.0)});
+ lastbell::invoke(l_combo_col, "add_child", {V(f__combo_bar)});
+ f__combo_panel = lastbell::set(V(f__combo_panel), "visible", V(false));
+ lastbell::invoke(l_chips, "add_child", {V(f__combo_panel)});
+ V l_panel = m__ink_panel(c_INK(), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(14)), V(int64_t(12)));
+ f__points_panel = l_panel;
+ V l_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(12))});
+ lastbell::invoke(l_panel, "add_child", {l_row});
+ lastbell::invoke(l_row, "add_child", {lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("crown")), V(int64_t(26)), lastbell::get(c_UiKit(), "GOLD")})});
+ V l_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(2))});
+ lastbell::invoke(l_row, "add_child", {l_col});
+ V l_top = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(8))});
+ lastbell::invoke(l_col, "add_child", {l_top});
+ f__points_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("15")), V(int64_t(28)), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(700))});
+ lastbell::invoke(l_top, "add_child", {V(f__points_label)});
+ V l_word = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("POINTS")), V(int64_t(13)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ l_word = lastbell::set(l_word, "size_flags_vertical", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_CENTER"));
+ lastbell::invoke(l_top, "add_child", {l_word});
+ f__points_bar = lastbell::invoke(c_UiKit(), "progress", {lastbell::get(c_UiKit(), "GOLD"), V(int64_t(7)), V(30.0)});
+ f__points_bar = lastbell::set(V(f__points_bar), "custom_minimum_size", lastbell::set(lastbell::get(V(f__points_bar), "custom_minimum_size"), "x", V(int64_t(150))));
+ lastbell::invoke(l_col, "add_child", {V(f__points_bar)});
+ lastbell::invoke(l_column, "add_child", {l_panel});
+ f__status_panel = l_column;
+ m__place(l_column);
+ f__fps = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(12)), lastbell::get(c_UiKit(), "GREEN"), V(int64_t(600)), V(int64_t(4))});
+ m__place(V(f__fps));
+ return V();
+}
+Variant LastBellHud::m__build_bottom_right() {
+ NativeTimer timer("hud._build_bottom_right");
+ V l_column = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(10))});
+ l_column = lastbell::set(l_column, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_END"));
+ f__pass_hint = lastbell::invoke(c_UiKit(), "chip", {lastbell::binary("%", V(String::utf8("PASS  [%s]")), lastbell::invoke(lastbell::autoload(this, "Settings"), "binding_name", {V(String::utf8("pass_potato"))})), lastbell::builtin("Color", {V(String::utf8("#c46a12"))}), V(String::utf8("pass")), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(int64_t(16))});
+ f__pass_hint = lastbell::set(V(f__pass_hint), "visible", V(false));
+ f__pass_hint = lastbell::set(V(f__pass_hint), "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_END"));
+ lastbell::invoke(l_column, "add_child", {V(f__pass_hint)});
+ f__power_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(14))});
+ f__power_row = lastbell::set(V(f__power_row), "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_END"));
+ lastbell::invoke(l_column, "add_child", {V(f__power_row)});
+ for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+   V l_slot = lastbell::invoke(lastbell::get(c_Widgets(), "PowerSlot"), "new", {});
+   l_slot = lastbell::set(l_slot, "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(76)), V(int64_t(88))}));
+   lastbell::invoke(V(f__power_row), "add_child", {l_slot});
+   f__power_slots = static_cast<Array>(lastbell::mutate(V(f__power_slots), "append", {l_slot}));
+ }
+ f__actions_panel = l_column;
+ m__place(l_column);
+ return V();
+}
+Variant LastBellHud::m__build_center() {
+ NativeTimer timer("hud._build_center");
+ f__countdown = lastbell::invoke(c_UiKit(), "title_label", {V(String::utf8("3")), V(int64_t(120)), lastbell::get(c_UiKit(), "GOLD")});
+ f__countdown = lastbell::set(V(f__countdown), "horizontal_alignment", V(int64_t(1)));
+ f__countdown = lastbell::set(V(f__countdown), "visible", V(false));
+ m__place(V(f__countdown));
+ return V();
+}
+Variant LastBellHud::m__build_eliminated() {
+ NativeTimer timer("hud._build_eliminated");
+ f__eliminated = lastbell::invoke(c_UiKit(), "panel", {c_INK_SOLID(), V(int64_t(26)), V(int64_t(24)), V(int64_t(3)), lastbell::get(c_UiKit(), "PINK")});
+ V l_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(10))});
+ l_col = lastbell::set(l_col, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ lastbell::invoke(V(f__eliminated), "add_child", {l_col});
+ V l_icon = lastbell::invoke(c_UiKit(), "icon", {V(String::utf8("eliminated")), V(int64_t(56)), lastbell::get(c_UiKit(), "PINK")});
+ l_icon = lastbell::set(l_icon, "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_CENTER"));
+ lastbell::invoke(l_col, "add_child", {l_icon});
+ V l_title = lastbell::invoke(c_UiKit(), "title_label", {V(String::utf8("ELIMINATED")), V(int64_t(40)), lastbell::get(c_UiKit(), "PINK")});
+ l_title = lastbell::set(l_title, "horizontal_alignment", V(int64_t(1)));
+ lastbell::invoke(l_col, "add_child", {l_title});
+ V l_place = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("#23 of 50")), V(int64_t(26)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ l_place = lastbell::set(l_place, "name", V(String::utf8("Place")));
+ l_place = lastbell::set(l_place, "horizontal_alignment", V(int64_t(1)));
+ lastbell::invoke(l_col, "add_child", {l_place});
+ V l_cause = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(18)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(700))});
+ l_cause = lastbell::set(l_cause, "name", V(String::utf8("Cause")));
+ l_cause = lastbell::set(l_cause, "horizontal_alignment", V(int64_t(1)));
+ lastbell::invoke(l_col, "add_child", {l_cause});
+ V l_lost = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(16)), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(600))});
+ l_lost = lastbell::set(l_lost, "name", V(String::utf8("Lost")));
+ l_lost = lastbell::set(l_lost, "horizontal_alignment", V(int64_t(1)));
+ lastbell::invoke(l_col, "add_child", {l_lost});
+ V l_buttons = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(12))});
+ l_buttons = lastbell::set(l_buttons, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ lastbell::invoke(l_col, "add_child", {l_buttons});
+ V l_replay = lastbell::invoke(c_UiKit(), "button", {V(String::utf8("PLAY AGAIN")), lastbell::get(c_UiKit(), "GOLD"), lastbell::builtin("Vector2", {V(int64_t(170)), V(int64_t(56))}), V(String::utf8("play"))});
+ l_replay = lastbell::set(l_replay, "name", V(String::utf8("Replay")));
+ lastbell::invoke(lastbell::get(l_replay, "pressed"), "connect", {lastbell::get(V(f_g), "play_again")});
+ lastbell::invoke(l_buttons, "add_child", {l_replay});
+ V l_spectate = lastbell::invoke(c_UiKit(), "button", {V(String::utf8("SPECTATE")), lastbell::get(c_UiKit(), "PANEL_LIGHT"), lastbell::builtin("Vector2", {V(int64_t(170)), V(int64_t(56))}), V(String::utf8("users"))});
+ lastbell::invoke(lastbell::get(l_spectate, "pressed"), "connect", {V(Callable(this, "_spectate"))});
+ lastbell::invoke(l_buttons, "add_child", {l_spectate});
+ V l_results = lastbell::invoke(c_UiKit(), "button", {V(String::utf8("RESULTS")), lastbell::invoke(lastbell::get(c_UiKit(), "GREEN"), "darkened", {V(0.15)}), lastbell::builtin("Vector2", {V(int64_t(170)), V(int64_t(56))}), V(String::utf8("trophy"))});
+ l_results = lastbell::set(l_results, "name", V(String::utf8("Results")));
+ lastbell::invoke(lastbell::get(l_results, "pressed"), "connect", {lastbell::get(V(f_g), "leave_after_elimination")});
+ lastbell::invoke(l_buttons, "add_child", {l_results});
+ V l_keys = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("SPACE: SPECTATE   \u00b7   ENTER: RESULTS")), V(int64_t(13)), lastbell::get(c_UiKit(), "MUTED"), V(int64_t(600))});
+ l_keys = lastbell::set(l_keys, "name", V(String::utf8("Keys")));
+ l_keys = lastbell::set(l_keys, "horizontal_alignment", V(int64_t(1)));
+ lastbell::invoke(l_col, "add_child", {l_keys});
+ f__eliminated = lastbell::set(V(f__eliminated), "visible", V(false));
+ lastbell::invoke(V(f_root), "add_child", {V(f__eliminated)});
+ f__spectate_label = lastbell::invoke(c_UiKit(), "label", {V(String::utf8("")), V(int64_t(17)), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(600)), V(int64_t(8))});
+ f__spectate_label = lastbell::set(V(f__spectate_label), "horizontal_alignment", V(int64_t(1)));
+ f__spectate_label = lastbell::set(V(f__spectate_label), "visible", V(false));
+ m__place(V(f__spectate_label));
+ return V();
+}
+Variant LastBellHud::m_set_game_visible(Variant l_on) {
+ NativeTimer timer("hud.set_game_visible");
+ f_root = lastbell::set(V(f_root), "visible", l_on);
+ return V();
+}
+Variant LastBellHud::m_blocks_touch() {
+ NativeTimer timer("hud.blocks_touch");
+ return lastbell::get(V(f__eliminated), "visible");
+ return V();
+}
+Variant LastBellHud::m_reset() {
+ NativeTimer timer("hud.reset");
+ V l_mode = lastbell::get(V(f_g), "mode");
+ f__touch = static_cast<bool>(lastbell::invoke(lastbell::autoload(this, "Settings"), "use_touch", {}));
+ f__panel_width = static_cast<double>((lastbell::truth(V(f__touch)) ? V(214.0) : V(262.0)));
+ f__mode_title = lastbell::set(V(f__mode_title), "text", lastbell::index(l_mode, V(String::utf8("name"))));
+ lastbell::invoke(V(f__mode_icon), "set", {V(String::utf8("kind")), lastbell::index(l_mode, V(String::utf8("icon")))});
+ lastbell::invoke(V(f__mode_icon), "set", {V(String::utf8("color")), lastbell::builtin("Color", {lastbell::index(l_mode, V(String::utf8("color")))})});
+ f__eliminated = lastbell::set(V(f__eliminated), "visible", V(false));
+ f__spectate_label = lastbell::set(V(f__spectate_label), "visible", V(false));
+ f__countdown = lastbell::set(V(f__countdown), "visible", V(false));
+ f__update_box = lastbell::set(V(f__update_box), "visible", V(false));
+ f__update_time = static_cast<double>(V(0.0));
+ f__fresh_time = static_cast<double>(V(0.0));
+ for (V l_item : lastbell::iterate(V(f__alert_items))) {
+   lastbell::invoke(lastbell::index(l_item, V(String::utf8("node"))), "queue_free", {});
+ }
+ f__alert_items = static_cast<Array>(lastbell::array({}));
+ f__coins_shown = static_cast<int64_t>(V(int64_t(0)));
+ f__prize_shown = static_cast<int64_t>(V(int64_t(0)));
+ f__prize_value = static_cast<double>(V(0.0));
+ f__prize_label = lastbell::set(V(f__prize_label), "text", V(String::utf8("0")));
+ f__prize_chip = lastbell::set(V(f__prize_chip), "visible", V(!lastbell::truth(lastbell::get(V(f_g), "practice_mode"))));
+ lastbell::invoke(c_UiKit(), "chip_text", {V(f__coins_chip), V(String::utf8("0"))});
+ f__mini_coins = lastbell::set(V(f__mini_coins), "text", V(String::utf8("0")));
+ f__last_points = static_cast<int64_t>(V(int64_t(15)));
+ for (V l_child : lastbell::iterate(lastbell::invoke(V(f__feed), "get_children", {}))) {
+   lastbell::invoke(l_child, "queue_free", {});
+ }
+ f__power_row = lastbell::set(V(f__power_row), "visible", V(!lastbell::truth(V(f__touch))));
+ f__status_panel = lastbell::set(V(f__status_panel), "visible", V(!lastbell::truth(V(f__touch))));
+ f__mini_stats = lastbell::set(V(f__mini_stats), "visible", V(f__touch));
+ f__pass_hint = lastbell::set(V(f__pass_hint), "visible", V(false));
+ for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+   V l_id = lastbell::index(lastbell::get(lastbell::get(V(f_g), "player"), "powers"), l_i);
+   V l_key = lastbell::invoke(lastbell::autoload(this, "Settings"), "binding_name", {lastbell::binary("%", V(String::utf8("power_%d")), lastbell::binary("+", l_i, V(int64_t(1))))});
+   lastbell::invoke(lastbell::index(V(f__power_slots), l_i), "setup", {l_id, l_key, lastbell::builtin("Color", {lastbell::invoke(lastbell::invoke(c_Powers(), "info", {l_id}), "get", {V(String::utf8("color")), V(String::utf8("#ffffff"))})})});
+ }
+ f_vignette = lastbell::set(V(f_vignette), "it", V(0.0));
+ f_vignette = lastbell::set(V(f_vignette), "red", V(0.0));
+ f_vignette = lastbell::set(V(f_vignette), "amber", V(0.0));
+ f__red_state = static_cast<String>(V(String::utf8("green")));
+ m_refresh_rules();
+ m__layout();
+ return V();
+}
+Variant LastBellHud::m_refresh_rules() {
+ NativeTimer timer("hud.refresh_rules");
+ for (V l_child : lastbell::iterate(lastbell::invoke(V(f__rules_list), "get_children", {}))) {
+   lastbell::invoke(V(f__rules_list), "remove_child", {l_child});
+   lastbell::invoke(l_child, "queue_free", {});
+ }
+ f__rule_rows = static_cast<Dictionary>(lastbell::dictionary({}));
+ for (V l_rule : lastbell::iterate(lastbell::get(V(f_g), "rules"))) {
+   f__rule_rows = static_cast<Dictionary>(lastbell::put(V(f__rule_rows), l_rule, m__rule_row(l_rule)));
+ }
+ m__update_rule_rows();
+ return V();
+}
+Variant LastBellHud::m_update(Variant l_delta) {
+ NativeTimer timer("hud.update");
+ f__clock = static_cast<double>(lastbell::binary("+", V(f__clock), l_delta));
+ if (lastbell::truth(lastbell::binary(">", V(f__countdown_time), V(0.0)))) {
+   f__countdown_time = static_cast<double>(lastbell::binary("-", V(f__countdown_time), l_delta));
+   if (lastbell::truth(lastbell::binary("<=", V(f__countdown_time), V(0.0)))) {
+     f__countdown = lastbell::set(V(f__countdown), "visible", V(false));
+   }
+ }
+ f__update_time = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f__update_time), l_delta)}));
+ f__fresh_time = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f__fresh_time), l_delta)}));
+ if (lastbell::truth(V(lastbell::truth(lastbell::get(V(f__update_box), "visible")) && lastbell::truth(lastbell::binary("<=", V(f__update_time), V(0.0)))))) {
+   f__update_box = lastbell::set(V(f__update_box), "visible", V(false));
+   m__layout();
+ }
+ m__update_alerts(l_delta);
+ V l_pot = lastbell::get(V(f_g), "prize_pool");
+ if (lastbell::truth(lastbell::binary("<", V(f__prize_value), l_pot))) {
+   f__prize_value = static_cast<double>(lastbell::builtin("minf", {lastbell::builtin("float", {l_pot}), lastbell::binary("+", V(f__prize_value), lastbell::binary("*", lastbell::builtin("maxf", {V(40.0), lastbell::binary("*", lastbell::binary("-", l_pot, V(f__prize_value)), V(4.0))}), l_delta))}));
+ }
+ else if (lastbell::truth(lastbell::binary(">", V(f__prize_value), l_pot))) {
+   f__prize_value = static_cast<double>(lastbell::builtin("float", {l_pot}));
+ }
+ if (lastbell::truth(lastbell::binary("!=", lastbell::builtin("roundi", {V(f__prize_value)}), V(f__prize_shown)))) {
+   f__prize_shown = static_cast<int64_t>(lastbell::builtin("roundi", {V(f__prize_value)}));
+   f__prize_label = lastbell::set(V(f__prize_label), "text", lastbell::invoke(c_UiKit(), "format_number", {V(f__prize_shown)}));
+ }
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::get(V(f__eliminated), "visible")) && lastbell::truth(V(!lastbell::truth(V(f__touch)))))) && lastbell::truth(lastbell::binary("!=", lastbell::get(lastbell::symbol("Input"), "mouse_mode"), lastbell::get(lastbell::symbol("Input"), "MOUSE_MODE_VISIBLE")))))) {
+   lastbell::set(V(this), "Input", lastbell::set(lastbell::symbol("Input"), "mouse_mode", lastbell::get(lastbell::symbol("Input"), "MOUSE_MODE_VISIBLE")));
+ }
+ if (lastbell::truth(lastbell::binary("!=", V(f__layout_size), lastbell::get(lastbell::invoke(V(f_root), "get_viewport_rect", {}), "size")))) {
+   m__layout();
+ }
+ if (lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_root), "visible"))))) {
+   return V();
+ }
+ V l_player = lastbell::get(V(f_g), "player");
+ V l_alive = lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(l_player, "id")});
+ V l_frozen = lastbell::invoke(V(f_g), "is_frozen", {});
+ V l_red_rule = lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("RED LIGHT"))});
+ V l_amber = V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(l_red_rule) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "red_light")))))) && lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "red_timer"), V(1.0))))) && lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "hazard_recovery"), V(0.0))));
+ if (lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("client"))))) {
+   V l_light = (lastbell::truth(lastbell::invoke(V(f_g), "red_active", {})) ? V(String::utf8("red")) : (lastbell::truth(l_amber) ? V(String::utf8("amber")) : V(String::utf8("green"))));
+   if (lastbell::truth(lastbell::binary("!=", l_light, V(f__red_state)))) {
+     m_light_changed(l_light);
+   }
+ }
+ f_vignette = lastbell::set(V(f_vignette), "it", lastbell::builtin("move_toward", {lastbell::get(V(f_vignette), "it"), (lastbell::truth(V(lastbell::truth(l_alive) && lastbell::truth(lastbell::invoke(V(f_g), "is_it", {lastbell::get(l_player, "id")})))) ? V(1.0) : V(0.0)), lastbell::binary("*", l_delta, V(3.0))}));
+ f_vignette = lastbell::set(V(f_vignette), "red", lastbell::builtin("move_toward", {lastbell::get(V(f_vignette), "red"), (lastbell::truth(lastbell::invoke(V(f_g), "red_active", {})) ? V(1.0) : V(0.0)), lastbell::binary("*", l_delta, V(6.0))}));
+ f_vignette = lastbell::set(V(f_vignette), "amber", lastbell::builtin("move_toward", {lastbell::get(V(f_vignette), "amber"), (lastbell::truth(l_amber) ? V(1.0) : V(0.0)), lastbell::binary("*", l_delta, V(6.0))}));
+ f_vignette = lastbell::set(V(f_vignette), "lava", lastbell::builtin("move_toward", {lastbell::get(V(f_vignette), "lava"), (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_g), "lava_hot", {})) && lastbell::truth(l_alive))) && lastbell::truth(lastbell::binary("<", lastbell::get(lastbell::get(lastbell::get(l_player, "body"), "global_position"), "y"), V(0.9))))) ? V(1.0) : (lastbell::truth(lastbell::invoke(V(f_g), "lava_hot", {})) ? V(0.35) : V(0.0))), lastbell::binary("*", l_delta, V(3.0))}));
+ f_vignette = lastbell::set(V(f_vignette), "ice", lastbell::builtin("move_toward", {lastbell::get(V(f_vignette), "ice"), (lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("ICE FLOOR"))})) ? V(1.0) : V(0.0)), lastbell::binary("*", l_delta, V(2.0))}));
+ m__update_crosshair(l_alive);
+ m__update_combo(l_player);
+ m__update_powers(l_player, l_alive);
+ m__update_fuse(l_player, l_alive);
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", V(f__fresh_time), V(0.0))) && lastbell::truth(lastbell::invoke(V(f__rule_rows), "has", {V(f__fresh_rule)}))))) {
+   V l_fresh = lastbell::index(V(f__rule_rows), V(f__fresh_rule));
+   V l_pulse = lastbell::binary("+", V(0.5), lastbell::binary("*", V(0.5), lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(9.0))})));
+   l_fresh = lastbell::put(l_fresh, V(String::utf8("style")), lastbell::set(lastbell::index(l_fresh, V(String::utf8("style"))), "border_color", lastbell::invoke(lastbell::get(c_UiKit(), "INK"), "lerp", {lastbell::get(c_UiKit(), "PAPER"), l_pulse})));
+   l_fresh = lastbell::put(l_fresh, V(String::utf8("style")), lastbell::set(lastbell::index(l_fresh, V(String::utf8("style"))), "bg_color", lastbell::builtin("Color", {lastbell::invoke(lastbell::index(l_fresh, V(String::utf8("color"))), "darkened", {lastbell::binary("-", V(0.5), lastbell::binary("*", V(0.2), l_pulse))}), V(0.95)})));
+ }
+ f__refresh = static_cast<double>(lastbell::binary("-", V(f__refresh), l_delta));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", V(f__refresh), V(0.0))) && lastbell::truth(lastbell::binary(">", l_delta, V(0.0)))))) {
+   return V();
+ }
+ f__refresh = static_cast<double>(V(0.1));
+ V l_state = lastbell::get(V(f_g), "match_state");
+ f__alive_label = lastbell::set(V(f__alive_label), "text", lastbell::builtin("str", {(lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(l_state, "alive"), "is_empty", {})))) ? lastbell::invoke(l_state, "alive_count", {}) : lastbell::get(V(f_g), "match_count"))}));
+ V l_remaining = lastbell::invoke(l_state, "remaining", {});
+ if (lastbell::truth(lastbell::get(V(f_g), "practice_mode"))) {
+   f__time_label = lastbell::set(V(f__time_label), "text", V(String::utf8("\u221e")));
+ }
+ else if (lastbell::truth(lastbell::get(l_state, "sudden_death"))) {
+   f__time_label = lastbell::set(V(f__time_label), "text", V(String::utf8("SUDDEN")));
+   lastbell::invoke(V(f__time_label), "add_theme_color_override", {V(String::utf8("font_color")), lastbell::get(c_UiKit(), "PINK")});
+ }
+ else {
+   f__time_label = lastbell::set(V(f__time_label), "text", lastbell::invoke(c_UiKit(), "format_time", {l_remaining}));
+   lastbell::invoke(V(f__time_label), "add_theme_color_override", {V(String::utf8("font_color")), (lastbell::truth(lastbell::binary("<", l_remaining, V(30.0))) ? lastbell::get(c_UiKit(), "RED") : lastbell::get(lastbell::symbol("Color"), "WHITE"))});
+ }
+ V l_bell_seconds = lastbell::builtin("ceili", {lastbell::builtin("maxf", {V(0.0), lastbell::get(V(f_g), "bell_timer")})});
+ f__bell_label = lastbell::set(V(f__bell_label), "text", lastbell::builtin("str", {l_bell_seconds}));
+ if (lastbell::truth(lastbell::binary("<=", l_bell_seconds, V(int64_t(5))))) {
+   f__bell_icon = lastbell::set(V(f__bell_icon), "rotation", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(18.0))}), V(0.25)));
+   f__bell_icon = lastbell::set(V(f__bell_icon), "pivot_offset", lastbell::binary("*", lastbell::get(V(f__bell_icon), "size"), lastbell::builtin("Vector2", {V(0.5), V(0.15)})));
+ }
+ else {
+   f__bell_icon = lastbell::set(V(f__bell_icon), "rotation", V(0.0));
+ }
+ m__update_next(l_bell_seconds);
+ m__update_rule_rows();
+ V l_rank = (lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(l_state, "alive"), "is_empty", {})))) ? lastbell::invoke(l_state, "rank", {lastbell::get(l_player, "id")}) : V(int64_t(1)));
+ f__mode_sub = lastbell::set(V(f__mode_sub), "text", (lastbell::truth(l_alive) ? lastbell::binary("%", V(String::utf8("%s  \u00b7  #%d")), lastbell::array({lastbell::invoke(c_Balance(), "stage", {lastbell::invoke(V(f_g), "balance_time", {})}), l_rank})) : lastbell::binary("%", V(String::utf8("SPECTATING  \u00b7  %d LEFT")), lastbell::invoke(l_state, "alive_count", {}))));
+ if (lastbell::truth(lastbell::get(V(f_g), "practice_mode"))) {
+   f__mode_sub = lastbell::set(V(f__mode_sub), "text", lastbell::binary("%", V(String::utf8("PRESS %s TO RING THE BELL")), lastbell::invoke(lastbell::symbol("OS"), "get_keycode_string", {V(int64_t(66))})));
+ }
+ V l_points = (lastbell::truth(lastbell::binary("<", lastbell::get(l_player, "id"), lastbell::invoke(lastbell::get(l_state, "scores"), "size", {}))) ? lastbell::index(lastbell::get(l_state, "scores"), lastbell::get(l_player, "id")) : V(int64_t(15)));
+ f__points_label = lastbell::set(V(f__points_label), "text", lastbell::builtin("str", {l_points}));
+ lastbell::invoke(V(f__points_label), "add_theme_color_override", {V(String::utf8("font_color")), (lastbell::truth(lastbell::binary(">", l_points, V(int64_t(5)))) ? lastbell::get(c_UiKit(), "GOLD") : lastbell::get(c_UiKit(), "RED"))});
+ f__mini_points = lastbell::set(V(f__mini_points), "text", lastbell::builtin("str", {l_points}));
+ lastbell::invoke(V(f__mini_points), "add_theme_color_override", {V(String::utf8("font_color")), (lastbell::truth(lastbell::binary(">", l_points, V(int64_t(5)))) ? lastbell::get(c_UiKit(), "GOLD") : lastbell::get(c_UiKit(), "RED"))});
+ f__points_bar = lastbell::set(V(f__points_bar), "max_value", V(15.0));
+ f__points_bar = lastbell::set(V(f__points_bar), "value", l_points);
+ if (lastbell::truth(lastbell::binary("!=", l_points, V(f__last_points)))) {
+   lastbell::invoke(c_UiKit(), "pop", {(lastbell::truth(V(!lastbell::truth(V(f__touch)))) ? V(f__points_panel) : V(f__mini_points)), (lastbell::truth(lastbell::binary(">", l_points, V(f__last_points))) ? V(1.12) : V(0.9)), V(0.25)});
+   f__last_points = static_cast<int64_t>(l_points);
+ }
+ if (lastbell::truth(lastbell::binary("!=", lastbell::get(l_player, "coins"), V(f__coins_shown)))) {
+   f__coins_shown = static_cast<int64_t>(lastbell::get(l_player, "coins"));
+   lastbell::invoke(c_UiKit(), "chip_text", {V(f__coins_chip), lastbell::builtin("str", {V(f__coins_shown)})});
+   f__mini_coins = lastbell::set(V(f__mini_coins), "text", lastbell::builtin("str", {V(f__coins_shown)}));
+ }
+ m__update_objective(l_player, l_alive, l_frozen);
+ f__spectate_label = lastbell::set(V(f__spectate_label), "visible", V(lastbell::truth(V(!lastbell::truth(l_alive))) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f__eliminated), "visible"))))));
+ if (lastbell::truth(lastbell::get(V(f__spectate_label), "visible"))) {
+   f__spectate_label = lastbell::set(V(f__spectate_label), "text", lastbell::binary("%", V(String::utf8("WATCHING %s   \u00b7   %s / %s SWITCH   \u00b7   CLICK: VIEW   \u00b7   ENTER: RESULTS")), lastbell::array({lastbell::get(lastbell::invoke(V(f_g), "camera_actor", {}), "display_name"), lastbell::invoke(lastbell::autoload(this, "Settings"), "binding_name", {V(String::utf8("power_1"))}), lastbell::invoke(lastbell::autoload(this, "Settings"), "binding_name", {V(String::utf8("power_2"))})})));
+ }
+ f__fps = lastbell::set(V(f__fps), "visible", lastbell::get(lastbell::autoload(this, "Settings"), "show_fps"));
+ if (lastbell::truth(lastbell::get(V(f__fps), "visible"))) {
+   f__fps = lastbell::set(V(f__fps), "text", lastbell::binary("%", V(String::utf8("%d FPS  \u00b7  %d%%")), lastbell::array({lastbell::invoke(lastbell::symbol("Engine"), "get_frames_per_second", {}), lastbell::builtin("roundi", {lastbell::binary("*", lastbell::get(lastbell::invoke(V(f_g), "get_viewport", {}), "scaling_3d_scale"), V(100.0))})})));
+ }
+ m__layout();
+ return V();
+}
+Variant LastBellHud::m__update_next(Variant l_bell_seconds) {
+ NativeTimer timer("hud._update_next");
+ V l_interval = lastbell::invoke(c_Balance(), "bell_interval", {lastbell::invoke(V(f_g), "balance_time", {})});
+ f__next_bar = lastbell::set(V(f__next_bar), "value", lastbell::builtin("clampf", {lastbell::binary("-", V(1.0), lastbell::binary("/", lastbell::get(V(f_g), "bell_timer"), lastbell::builtin("maxf", {l_interval, V(1.0)}))), V(0.0), V(1.0)}));
+ f__next_time = lastbell::set(V(f__next_time), "text", lastbell::binary("%", V(String::utf8("%ds")), l_bell_seconds));
+ V l_soon = lastbell::binary("<=", l_bell_seconds, V(int64_t(5)));
+ if (lastbell::truth(lastbell::get(V(f_g), "practice_mode"))) {
+   f__next_label = lastbell::set(V(f__next_label), "text", lastbell::binary("%", V(String::utf8("PRESS %s: RING THE BELL")), lastbell::invoke(lastbell::symbol("OS"), "get_keycode_string", {V(int64_t(66))})));
+   lastbell::invoke(V(f__next_label), "add_theme_color_override", {V(String::utf8("font_color")), lastbell::get(c_UiKit(), "MUTED")});
+ }
+ else if (lastbell::truth(V(lastbell::truth(l_soon) && lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_g), "pending_rule"), V(String::utf8(""))))))) {
+   f__next_label = lastbell::set(V(f__next_label), "text", lastbell::binary("+", V(String::utf8("NEXT: ")), lastbell::index(lastbell::invoke(c_Rules(), "info", {lastbell::get(V(f_g), "pending_rule")}), V(String::utf8("short")))));
+   lastbell::invoke(V(f__next_label), "add_theme_color_override", {V(String::utf8("font_color")), lastbell::invoke(c_Rules(), "color", {lastbell::get(V(f_g), "pending_rule")})});
+ }
+ else if (lastbell::truth(V(lastbell::truth(l_soon) && lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_g), "pending_remove"), V(String::utf8(""))))))) {
+   f__next_label = lastbell::set(V(f__next_label), "text", lastbell::binary("+", V(String::utf8("LIFTING: ")), lastbell::index(lastbell::invoke(c_Rules(), "info", {lastbell::get(V(f_g), "pending_remove")}), V(String::utf8("short")))));
+   lastbell::invoke(V(f__next_label), "add_theme_color_override", {V(String::utf8("font_color")), lastbell::get(c_UiKit(), "GREEN")});
+ }
+ else {
+   f__next_label = lastbell::set(V(f__next_label), "text", V(String::utf8("NEXT BELL")));
+   lastbell::invoke(V(f__next_label), "add_theme_color_override", {V(String::utf8("font_color")), lastbell::get(c_UiKit(), "MUTED")});
+ }
+ f__next_bar = lastbell::set(V(f__next_bar), "modulate", (lastbell::truth(V(lastbell::truth(l_soon) && lastbell::truth(lastbell::binary("==", lastbell::binary("%", lastbell::builtin("int", {lastbell::binary("*", V(f__clock), V(6.0))}), V(int64_t(2))), V(int64_t(0)))))) ? lastbell::builtin("Color", {V(int64_t(1)), V(0.55), V(0.55)}) : lastbell::get(lastbell::symbol("Color"), "WHITE")));
+ return V();
+}
+Variant LastBellHud::m__update_rule_rows() {
+ NativeTimer timer("hud._update_rule_rows");
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", V(f_g), V())) || lastbell::truth(lastbell::binary("==", lastbell::get(V(f_g), "player"), V()))))) {
+   return V();
+ }
+ for (V l_rule : lastbell::iterate(V(f__rule_rows))) {
+   V l_row = lastbell::index(V(f__rule_rows), l_rule);
+   V l_sub = lastbell::index(l_row, V(String::utf8("sub")));
+   V l_text = lastbell::index(lastbell::invoke(c_Rules(), "info", {l_rule}), V(String::utf8("desc")));
+   V l_color = lastbell::get(c_UiKit(), "TEXT");
+   V l_dynamic = V(false);
+   if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("TAG"))))) {
+     V l_count = lastbell::invoke(lastbell::invoke(V(f_g), "it_actors", {}), "size", {});
+     l_dynamic = V(true);
+     V l_left = lastbell::builtin("ceili", {lastbell::get(V(f_g), "tag_round_timer")});
+     if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("client")))) && lastbell::truth(lastbell::binary(">", l_count, V(int64_t(0))))))) {
+       l_left = lastbell::builtin("ceili", {lastbell::get(lastbell::index(lastbell::invoke(V(f_g), "it_actors", {}), V(int64_t(0))), "tag_timer")});
+     }
+     if (lastbell::truth(lastbell::binary("==", l_count, V(int64_t(0))))) {
+       l_text = lastbell::binary("%", V(String::utf8("NEW IT IN %ds")), lastbell::builtin("ceili", {lastbell::builtin("maxf", {lastbell::get(V(f_g), "tag_break"), V(0.0)})}));
+       l_color = lastbell::get(c_UiKit(), "GOLD");
+     }
+     else if (lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(lastbell::get(V(f_g), "player"), "id")})) && lastbell::truth(lastbell::invoke(V(f_g), "is_it", {lastbell::get(lastbell::get(V(f_g), "player"), "id")}))))) {
+       l_text = lastbell::binary("%", V(String::utf8("YOU'RE IT!  PASS IT  \u00b7  BOOM %ds")), l_left);
+       l_color = lastbell::get(c_UiKit(), "RED");
+     }
+     else {
+       l_text = lastbell::binary("%", V(String::utf8("%d IT  \u00b7  BOOM in %ds")), lastbell::array({l_count, l_left}));
+       l_color = (lastbell::truth(lastbell::binary("<=", l_left, V(int64_t(5)))) ? lastbell::get(c_UiKit(), "RED") : lastbell::get(c_UiKit(), "TEXT"));
+     }
+   }
+   else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("RED LIGHT"))))) {
+     l_dynamic = V(true);
+     if (lastbell::truth(lastbell::get(V(f_g), "red_light"))) {
+       l_text = V(String::utf8("RED  \u00b7  FREEZE!"));
+       l_color = lastbell::get(c_UiKit(), "RED");
+     }
+     else if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "red_timer"), V(1.0))) && lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "hazard_recovery"), V(0.0)))))) {
+       l_text = V(String::utf8("AMBER  \u00b7  STOP SOON"));
+       l_color = lastbell::get(c_UiKit(), "GOLD");
+     }
+     else {
+       l_text = V(String::utf8("GREEN  \u00b7  KEEP MOVING"));
+       l_color = lastbell::get(c_UiKit(), "GREEN");
+     }
+   }
+   else if (lastbell::truth(lastbell::binary("==", l_rule, V(String::utf8("HOT POTATO"))))) {
+     l_dynamic = V(true);
+     if (lastbell::truth(lastbell::binary("==", lastbell::get(V(f_g), "potato_holder"), lastbell::get(lastbell::get(V(f_g), "player"), "id")))) {
+       l_text = lastbell::binary("%", V(String::utf8("YOU HAVE IT!  %.1fs")), lastbell::builtin("maxf", {V(0.0), lastbell::get(V(f_g), "potato_timer")}));
+       l_color = lastbell::builtin("Color", {V(String::utf8("#f7b32b"))});
+     }
+     else if (lastbell::truth(V(lastbell::truth(lastbell::binary(">=", lastbell::get(V(f_g), "potato_holder"), V(int64_t(0)))) && lastbell::truth(lastbell::binary("<", lastbell::get(V(f_g), "potato_holder"), lastbell::invoke(lastbell::get(V(f_g), "actors"), "size", {})))))) {
+       l_text = lastbell::binary("%", V(String::utf8("%s  \u00b7  %.1fs")), lastbell::array({lastbell::get(lastbell::index(lastbell::get(V(f_g), "actors"), lastbell::get(V(f_g), "potato_holder")), "display_name"), lastbell::builtin("maxf", {V(0.0), lastbell::get(V(f_g), "potato_timer")})}));
+     }
+   }
+   l_sub = lastbell::set(l_sub, "text", l_text);
+   lastbell::invoke(l_sub, "add_theme_color_override", {V(String::utf8("font_color")), l_color});
+   l_sub = lastbell::set(l_sub, "visible", V(lastbell::truth(l_dynamic) || lastbell::truth(V(!lastbell::truth(V(f__touch))))));
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_rule, V(f__fresh_rule))) || lastbell::truth(lastbell::binary("<=", V(f__fresh_time), V(0.0)))))) {
+     l_row = lastbell::put(l_row, V(String::utf8("style")), lastbell::set(lastbell::index(l_row, V(String::utf8("style"))), "border_color", lastbell::get(c_UiKit(), "INK")));
+     l_row = lastbell::put(l_row, V(String::utf8("style")), lastbell::set(lastbell::index(l_row, V(String::utf8("style"))), "bg_color", lastbell::builtin("Color", {lastbell::invoke(lastbell::index(l_row, V(String::utf8("color"))), "darkened", {V(0.5)}), V(0.95)})));
+   }
+ }
+ return V();
+}
+Variant LastBellHud::m__update_crosshair(Variant l_alive) {
+ NativeTimer timer("hud._update_crosshair");
+ f_crosshair = lastbell::set(V(f_crosshair), "visible", V(true));
+ V l_player = lastbell::get(V(f_g), "player");
+ f_crosshair = lastbell::set(V(f_crosshair), "it_fraction", lastbell::unary("-", V(1.0)));
+ f_crosshair = lastbell::set(V(f_crosshair), "color", lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.85)}));
+ f_crosshair = lastbell::set(V(f_crosshair), "chevrons", lastbell::array({}));
+ if (lastbell::truth(V(!lastbell::truth(l_alive)))) {
+   return V();
+ }
+ V l_yaw = lastbell::get(lastbell::get(V(f_g), "cam"), "yaw");
+ V l_me = lastbell::get(lastbell::get(l_player, "body"), "global_position");
+ if (lastbell::truth(lastbell::invoke(V(f_g), "is_it", {lastbell::get(l_player, "id")}))) {
+   f_crosshair = lastbell::set(V(f_crosshair), "color", lastbell::get(c_UiKit(), "RED"));
+   f_crosshair = lastbell::set(V(f_crosshair), "it_fraction", lastbell::builtin("clampf", {lastbell::binary("/", lastbell::get(l_player, "tag_timer"), lastbell::invoke(c_Balance(), "tag_timeout", {lastbell::invoke(V(f_g), "balance_time", {})})), V(0.0), V(1.0)}));
+   V l_prey = lastbell::invoke(V(f_g), "nearest_target", {l_player});
+   if (lastbell::truth(lastbell::binary("!=", l_prey, V()))) {
+     V l_d = lastbell::binary("-", lastbell::get(lastbell::get(l_prey, "body"), "global_position"), l_me);
+     f_crosshair = lastbell::set(V(f_crosshair), "chevrons", lastbell::mutate(lastbell::get(V(f_crosshair), "chevrons"), "append", {lastbell::dictionary({{V(String::utf8("angle")), lastbell::builtin("wrapf", {lastbell::binary("+", lastbell::builtin("atan2", {lastbell::get(l_d, "x"), lastbell::unary("-", lastbell::get(l_d, "z"))}), l_yaw), lastbell::unary("-", V(Math::PI)), V(Math::PI)})}, {V(String::utf8("color")), lastbell::get(c_UiKit(), "GOLD")}, {V(String::utf8("strength")), lastbell::builtin("clampf", {lastbell::binary("-", V(1.4), lastbell::binary("/", lastbell::invoke(l_d, "length", {}), V(20.0))), V(0.3), V(1.0)})}})}));
+   }
+ }
+ else {
+   for (V l_it : lastbell::iterate(lastbell::invoke(V(f_g), "it_actors", {}))) {
+     V l_d = lastbell::binary("-", lastbell::get(lastbell::get(l_it, "body"), "global_position"), l_me);
+     V l_distance = lastbell::invoke(l_d, "length", {});
+     if (lastbell::truth(lastbell::binary("<", l_distance, V(16.0)))) {
+       f_crosshair = lastbell::set(V(f_crosshair), "chevrons", lastbell::mutate(lastbell::get(V(f_crosshair), "chevrons"), "append", {lastbell::dictionary({{V(String::utf8("angle")), lastbell::builtin("wrapf", {lastbell::binary("+", lastbell::builtin("atan2", {lastbell::get(l_d, "x"), lastbell::unary("-", lastbell::get(l_d, "z"))}), l_yaw), lastbell::unary("-", V(Math::PI)), V(Math::PI)})}, {V(String::utf8("color")), lastbell::get(c_UiKit(), "RED")}, {V(String::utf8("strength")), lastbell::builtin("clampf", {lastbell::binary("-", V(1.3), lastbell::binary("/", l_distance, V(16.0))), V(0.25), V(1.0)})}})}));
+     }
+   }
+ }
+ return V();
+}
+Variant LastBellHud::m__update_combo(Variant l_player) {
+ NativeTimer timer("hud._update_combo");
+ V l_on = V(lastbell::truth(lastbell::binary(">", lastbell::invoke(l_player, "combo_multiplier", {}), V(int64_t(1)))) && lastbell::truth(lastbell::binary(">", lastbell::get(l_player, "combo_t"), V(0.0))));
+ f__combo_panel = lastbell::set(V(f__combo_panel), "visible", V(lastbell::truth(l_on) && lastbell::truth(V(!lastbell::truth(V(f__touch))))));
+ f__mini_combo = lastbell::set(V(f__mini_combo), "visible", V(lastbell::truth(l_on) && lastbell::truth(V(f__touch))));
+ if (lastbell::truth(l_on)) {
+   f__combo_label = lastbell::set(V(f__combo_label), "text", lastbell::binary("%", V(String::utf8("x%d COMBO")), lastbell::invoke(l_player, "combo_multiplier", {})));
+   f__combo_bar = lastbell::set(V(f__combo_bar), "value", lastbell::get(l_player, "combo_t"));
+   f__mini_combo = lastbell::set(V(f__mini_combo), "text", lastbell::binary("%", V(String::utf8("x%d")), lastbell::invoke(l_player, "combo_multiplier", {})));
+ }
+ return V();
+}
+Variant LastBellHud::m__update_powers(Variant l_player, Variant l_alive) {
+ NativeTimer timer("hud._update_powers");
+ for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+   V l_slot = lastbell::index(V(f__power_slots), l_i);
+   lastbell::invoke(l_slot, "set_state", {(lastbell::truth(l_alive) ? lastbell::invoke(lastbell::get(V(f_g), "powers"), "ready_fraction", {l_player, l_i}) : V(0.0)), (lastbell::truth(lastbell::binary("in", lastbell::index(lastbell::get(l_player, "powers"), l_i), lastbell::array({V(String::utf8("shield")), V(String::utf8("magnet")), V(String::utf8("sneak"))}))) ? lastbell::builtin("maxf", {lastbell::get(l_player, "shield_t"), lastbell::builtin("maxf", {lastbell::get(l_player, "magnet_t"), lastbell::get(l_player, "sneak_t")})}) : V(0.0))});
+ }
+ f__pass_hint = lastbell::set(V(f__pass_hint), "visible", V(lastbell::truth(V(lastbell::truth(l_alive) && lastbell::truth(lastbell::binary("==", lastbell::get(V(f_g), "potato_holder"), lastbell::get(l_player, "id"))))) && lastbell::truth(V(!lastbell::truth(V(f__touch))))));
+ return V();
+}
+Variant LastBellHud::m__update_fuse(Variant l_player, Variant l_alive) {
+ NativeTimer timer("hud._update_fuse");
+ V l_holding = V(lastbell::truth(V(lastbell::truth(l_alive) && lastbell::truth(lastbell::binary("==", lastbell::get(V(f_g), "potato_holder"), lastbell::get(l_player, "id"))))) && lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("HOT POTATO"))})));
+ if (lastbell::truth(lastbell::binary("!=", lastbell::get(V(f__fuse), "visible"), l_holding))) {
+   f__fuse = lastbell::set(V(f__fuse), "visible", l_holding);
+   m__layout();
+ }
+ if (lastbell::truth(l_holding)) {
+   f__fuse_bar = lastbell::set(V(f__fuse_bar), "value", lastbell::get(V(f_g), "potato_timer"));
+   f__fuse_label = lastbell::set(V(f__fuse_label), "text", lastbell::binary("%", V(String::utf8("%.1f")), lastbell::builtin("maxf", {V(0.0), lastbell::get(V(f_g), "potato_timer")})));
+   lastbell::invoke(V(f__fuse_label), "add_theme_color_override", {V(String::utf8("font_color")), (lastbell::truth(lastbell::binary("<", lastbell::get(V(f_g), "potato_timer"), V(4.0))) ? lastbell::get(c_UiKit(), "RED") : lastbell::get(c_UiKit(), "GOLD"))});
+ }
+ return V();
+}
+Variant LastBellHud::m__update_objective(Variant l_player, Variant l_alive, Variant l_frozen) {
+ NativeTimer timer("hud._update_objective");
+ V l_text = V(String::utf8(""));
+ V l_icon = V(String::utf8("tag"));
+ V l_color = lastbell::get(c_UiKit(), "TEXT");
+ if (lastbell::truth(V(!lastbell::truth(l_alive)))) {
+   l_text = V(String::utf8(""));
+ }
+ else if (lastbell::truth(l_frozen)) {
+   l_text = V(String::utf8("FREEZE!  DON'T MOVE"));
+   l_icon = V(String::utf8("red_light"));
+   l_color = lastbell::get(c_UiKit(), "RED");
+ }
+ else if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", lastbell::get(l_player, "protection"), V(0.0))) && lastbell::truth(lastbell::binary(">", lastbell::get(lastbell::get(V(f_g), "match_state"), "elapsed"), V(1.0)))))) {
+   l_text = lastbell::binary("%", V(String::utf8("PROTECTED  %.1fs")), lastbell::get(l_player, "protection"));
+   l_icon = V(String::utf8("shield"));
+   l_color = lastbell::get(c_UiKit(), "GREEN");
+ }
+ else if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("RED LIGHT"))})) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "red_light")))))) && lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "red_timer"), V(1.0))))) && lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "hazard_recovery"), V(0.0)))))) {
+   l_text = V(String::utf8("STOP SOON!  AMBER LIGHT"));
+   l_icon = V(String::utf8("red_light"));
+   l_color = lastbell::get(c_UiKit(), "GOLD");
+ }
+ else if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(V(f_g), "potato_holder"), lastbell::get(l_player, "id"))) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("HOT POTATO"))}))))))) {
+   l_text = V(String::utf8("PASS THE POTATO!"));
+   l_icon = V(String::utf8("potato"));
+   l_color = lastbell::builtin("Color", {V(String::utf8("#f7b32b"))});
+ }
+ else if (lastbell::truth(V(lastbell::truth(lastbell::invoke(V(f_g), "lava_hot", {})) && lastbell::truth(lastbell::binary("<", lastbell::get(lastbell::get(lastbell::get(l_player, "body"), "global_position"), "y"), V(0.9)))))) {
+   l_text = V(String::utf8("GET OFF THE GROUND!"));
+   l_icon = V(String::utf8("lava"));
+   l_color = lastbell::builtin("Color", {V(String::utf8("#ff7b2e"))});
+ }
+ else if (lastbell::truth(lastbell::binary(">", lastbell::get(l_player, "outside_time"), V(0.0)))) {
+   l_text = lastbell::binary("%", V(String::utf8("BACK INSIDE THE RING  %.1fs")), lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", lastbell::invoke(c_Balance(), "outside_grace", {lastbell::get(lastbell::get(V(f_g), "match_state"), "sudden_death")}), lastbell::get(l_player, "outside_time"))}));
+   l_icon = V(String::utf8("eliminated"));
+   l_color = lastbell::get(c_UiKit(), "PINK");
+ }
+ else if (lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("FLOOR IS LAVA"))})) && lastbell::truth(lastbell::binary(">", lastbell::get(V(f_g), "hazard_recovery"), V(0.0)))))) {
+   l_text = lastbell::binary("%", V(String::utf8("LAVA IN %ds  \u00b7  CLIMB NOW")), lastbell::builtin("ceili", {lastbell::get(V(f_g), "hazard_recovery")}));
+   l_icon = V(String::utf8("lava"));
+   l_color = lastbell::builtin("Color", {V(String::utf8("#ff7b2e"))});
+ }
+ else if (lastbell::truth(lastbell::invoke(V(f_g), "is_it", {lastbell::get(l_player, "id")}))) {
+   l_text = lastbell::binary("%", V(String::utf8("PASS IT!  %.1fs")), lastbell::builtin("maxf", {V(0.0), lastbell::get(l_player, "tag_timer")}));
+   l_icon = V(String::utf8("tag"));
+   l_color = lastbell::get(c_UiKit(), "RED");
+ }
+ else {
+   V l_threat = lastbell::invoke(V(f_g), "nearest_it", {l_player, V(7.0)});
+   if (lastbell::truth(lastbell::binary("!=", l_threat, V()))) {
+     l_text = V(String::utf8("IT IS CLOSE!  RUN!"));
+     l_icon = V(String::utf8("dash"));
+     l_color = lastbell::get(c_UiKit(), "RED");
+   }
+   else if (lastbell::truth(lastbell::invoke(V(f_g), "opening_goal_available", {l_player}))) {
+     V l_checkpoint = lastbell::invoke(lastbell::get(V(f_g), "pickups"), "nearest_checkpoint", {lastbell::get(lastbell::get(l_player, "body"), "global_position")});
+     l_text = lastbell::binary("%", V(String::utf8("CYAN CHECKPOINT  \u00b7  +%d BELLS")), lastbell::get(c_Balance(), "OPENING_BELLS"));
+     if (lastbell::truth(lastbell::invoke(l_checkpoint, "is_finite", {}))) {
+       l_text = lastbell::binary("%", V(String::utf8("CHECKPOINT %dm  \u00b7  +%d BELLS")), lastbell::array({lastbell::builtin("roundi", {lastbell::invoke(lastbell::get(lastbell::get(l_player, "body"), "global_position"), "distance_to", {l_checkpoint})}), lastbell::get(c_Balance(), "OPENING_BELLS")}));
+     }
+     l_icon = V(String::utf8("check"));
+     l_color = lastbell::get(c_UiKit(), "CYAN");
+   }
+ }
+ f__objective = lastbell::set(V(f__objective), "visible", lastbell::binary("!=", l_text, V(String::utf8(""))));
+ if (lastbell::truth(lastbell::binary("!=", l_text, V(String::utf8(""))))) {
+   f__objective_label = lastbell::set(V(f__objective_label), "text", l_text);
+   lastbell::invoke(V(f__objective_label), "add_theme_color_override", {V(String::utf8("font_color")), l_color});
+   lastbell::invoke(V(f__objective_icon), "set", {V(String::utf8("kind")), l_icon});
+   lastbell::invoke(V(f__objective_icon), "set", {V(String::utf8("color")), l_color});
+   f__objective_style = lastbell::set(V(f__objective_style), "border_color", l_color);
+ }
+ return V();
+}
+Variant LastBellHud::m_announce(Variant l_title, Variant l_sub, Variant l_color, Variant l_priority, Variant l_icon) {
+ NativeTimer timer("hud.announce");
+ V l_life = (lastbell::truth(lastbell::binary(">=", l_priority, V(int64_t(3)))) ? V(3.2) : V(2.4));
+ for (V l_item : lastbell::iterate(V(f__alert_items))) {
+   if (lastbell::truth(lastbell::binary("==", lastbell::index(l_item, V(String::utf8("title"))), l_title))) {
+     l_item = lastbell::put(l_item, V(String::utf8("time")), l_life);
+     return V();
+   }
+ }
+ if (lastbell::truth(V(f__touch))) {
+   for (V l_item : lastbell::iterate(V(f__alert_items))) {
+     if (lastbell::truth(lastbell::binary(">", lastbell::index(l_item, V(String::utf8("priority"))), l_priority))) {
+       return V();
+     }
+   }
+ }
+ V l_card = m__ink_panel(c_INK_SOLID(), l_color, V(int64_t(12)), V(int64_t(9)));
+ V l_row = lastbell::invoke(c_UiKit(), "hbox", {V(int64_t(10))});
+ lastbell::invoke(l_card, "add_child", {l_row});
+ if (lastbell::truth(lastbell::binary("!=", l_icon, V(String::utf8(""))))) {
+   V l_glyph = lastbell::invoke(c_UiKit(), "icon", {l_icon, V(int64_t(22)), l_color});
+   l_glyph = lastbell::set(l_glyph, "size_flags_vertical", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_CENTER"));
+   lastbell::invoke(l_row, "add_child", {l_glyph});
+ }
+ V l_col = lastbell::invoke(c_UiKit(), "vbox", {V(int64_t(0))});
+ lastbell::invoke(l_row, "add_child", {l_col});
+ lastbell::invoke(l_col, "add_child", {lastbell::invoke(c_UiKit(), "label", {l_title, (lastbell::truth(V(f__touch)) ? V(int64_t(16)) : V(int64_t(18))), l_color, V(int64_t(700))})});
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_sub, V(String::utf8("")))) && lastbell::truth(V(lastbell::truth(V(!lastbell::truth(V(f__touch)))) || lastbell::truth(lastbell::binary(">=", l_priority, V(int64_t(3))))))))) {
+   V l_detail = lastbell::invoke(c_UiKit(), "label", {l_sub, (lastbell::truth(V(f__touch)) ? V(int64_t(12)) : V(int64_t(13))), lastbell::get(c_UiKit(), "TEXT"), V(int64_t(500))});
+   l_detail = lastbell::set(l_detail, "autowrap_mode", lastbell::get(lastbell::symbol("TextServer"), "AUTOWRAP_WORD_SMART"));
+   l_detail = lastbell::set(l_detail, "custom_minimum_size", lastbell::set(lastbell::get(l_detail, "custom_minimum_size"), "x", (lastbell::truth(V(f__touch)) ? V(int64_t(196)) : V(int64_t(232)))));
+   lastbell::invoke(l_col, "add_child", {l_detail});
+ }
+ l_card = lastbell::set(l_card, "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_END"));
+ lastbell::invoke(V(f__alerts), "add_child", {l_card});
+ lastbell::invoke(V(f__alerts), "move_child", {l_card, V(int64_t(0))});
+ lastbell::invoke(V(f__alert_items), "insert", {V(int64_t(0)), lastbell::dictionary({{V(String::utf8("node")), l_card}, {V(String::utf8("time")), l_life}, {V(String::utf8("priority")), l_priority}, {V(String::utf8("title")), l_title}})});
+ V l_limit = (lastbell::truth(V(f__touch)) ? V(int64_t(1)) : V(int64_t(3)));
+ while (lastbell::truth(lastbell::binary(">", lastbell::invoke(V(f__alert_items), "size", {}), l_limit))) {
+   V l_old = lastbell::invoke(V(f__alert_items), "pop_back", {});
+   lastbell::invoke(lastbell::index(l_old, V(String::utf8("node"))), "queue_free", {});
+ }
+ lastbell::invoke(c_UiKit(), "pop", {l_card, V(0.85), V(0.2)});
+ m__layout();
+ return V();
+}
+Variant LastBellHud::m__update_alerts(Variant l_delta) {
+ NativeTimer timer("hud._update_alerts");
+ if (lastbell::truth(lastbell::invoke(V(f__alert_items), "is_empty", {}))) {
+   return V();
+ }
+ V l_keep = lastbell::array({});
+ for (V l_item : lastbell::iterate(V(f__alert_items))) {
+   l_item = lastbell::put(l_item, V(String::utf8("time")), lastbell::binary("-", lastbell::index(l_item, V(String::utf8("time"))), l_delta));
+   V l_node = lastbell::index(l_item, V(String::utf8("node")));
+   if (lastbell::truth(lastbell::binary("<=", lastbell::index(l_item, V(String::utf8("time"))), V(0.0)))) {
+     lastbell::invoke(l_node, "queue_free", {});
+   }
+   else {
+     l_node = lastbell::set(l_node, "modulate", lastbell::set(lastbell::get(l_node, "modulate"), "a", lastbell::builtin("clampf", {lastbell::binary("/", lastbell::index(l_item, V(String::utf8("time"))), V(0.35)), V(0.0), V(1.0)})));
+     l_keep = lastbell::mutate(l_keep, "append", {l_item});
+   }
+ }
+ if (lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_keep, "size", {}), lastbell::invoke(V(f__alert_items), "size", {})))) {
+   f__alert_items = static_cast<Array>(l_keep);
+   m__layout();
+ }
+ return V();
+}
+Variant LastBellHud::m_show_countdown(Variant l_n) {
+ NativeTimer timer("hud.show_countdown");
+ f__countdown = lastbell::set(V(f__countdown), "text", (lastbell::truth(lastbell::binary(">", l_n, V(int64_t(0)))) ? lastbell::builtin("str", {l_n}) : V(String::utf8("GO!"))));
+ lastbell::invoke(V(f__countdown), "add_theme_color_override", {V(String::utf8("font_color")), (lastbell::truth(lastbell::binary(">", l_n, V(int64_t(0)))) ? lastbell::get(c_UiKit(), "GOLD") : lastbell::get(c_UiKit(), "GREEN"))});
+ f__countdown = lastbell::set(V(f__countdown), "visible", V(true));
+ f__countdown_time = static_cast<double>((lastbell::truth(lastbell::binary("<=", l_n, V(int64_t(0)))) ? V(0.7) : V(0.0)));
+ lastbell::invoke(c_UiKit(), "pop", {V(f__countdown), V(1.2), V(0.2)});
+ m__layout();
+ return V();
+}
+Variant LastBellHud::m_bell_rang(Variant l_added, Variant l_removed) {
+ NativeTimer timer("hud.bell_rang");
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_added, V(String::utf8("")))) && lastbell::truth(lastbell::binary("==", l_removed, V(String::utf8(""))))))) {
+   return V();
+ }
+ V l_rule = (lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8("")))) ? l_added : l_removed);
+ V l_info = lastbell::invoke(c_Rules(), "info", {l_rule});
+ V l_color = (lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8("")))) ? lastbell::invoke(c_Rules(), "color", {l_rule}) : lastbell::get(c_UiKit(), "GREEN"));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8("")))) && lastbell::truth(lastbell::binary("!=", l_removed, V(String::utf8(""))))))) {
+   f__update_kind = lastbell::set(V(f__update_kind), "text", lastbell::binary("%", V(String::utf8("BELL  \u00b7  NEW RULE  \u00b7  %s LIFTED")), lastbell::index(lastbell::invoke(c_Rules(), "info", {l_removed}), V(String::utf8("short")))));
+ }
+ else if (lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8(""))))) {
+   f__update_kind = lastbell::set(V(f__update_kind), "text", V(String::utf8("BELL  \u00b7  NEW RULE")));
+ }
+ else {
+   f__update_kind = lastbell::set(V(f__update_kind), "text", V(String::utf8("BELL  \u00b7  RULE LIFTED")));
+ }
+ lastbell::invoke(V(f__update_kind), "add_theme_color_override", {V(String::utf8("font_color")), l_color});
+ f__update_title = lastbell::set(V(f__update_title), "text", l_rule);
+ lastbell::invoke(V(f__update_title), "add_theme_color_override", {V(String::utf8("font_color")), l_color});
+ f__update_desc = lastbell::set(V(f__update_desc), "text", (lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8("")))) ? (lastbell::truth(V(f__touch)) ? lastbell::index(l_info, V(String::utf8("desc"))) : lastbell::index(l_info, V(String::utf8("tip")))) : V(String::utf8("Rule removed. Keep moving!"))));
+ f__update_desc = lastbell::set(V(f__update_desc), "visible", V(true));
+ f__update_desc = lastbell::set(V(f__update_desc), "custom_minimum_size", lastbell::set(lastbell::get(V(f__update_desc), "custom_minimum_size"), "x", lastbell::binary("-", V(f__panel_width), V(int64_t(40)))));
+ f__update_style = lastbell::set(V(f__update_style), "border_color", l_color);
+ f__update_style = lastbell::set(V(f__update_style), "bg_color", lastbell::builtin("Color", {lastbell::invoke(l_color, "darkened", {V(0.78)}), V(0.95)}));
+ f__update_box = lastbell::set(V(f__update_box), "visible", V(true));
+ f__update_time = static_cast<double>(V(6.0));
+ f__fresh_rule = static_cast<String>(l_added);
+ f__fresh_time = static_cast<double>((lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8("")))) ? V(6.0) : V(0.0)));
+ m_refresh_rules();
+ lastbell::invoke(c_UiKit(), "pop", {V(f__update_box), V(1.08), V(0.25)});
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(V(f__touch)))) && lastbell::truth(lastbell::binary("!=", l_removed, V(String::utf8("")))))) && lastbell::truth(lastbell::binary("!=", l_added, V(String::utf8(""))))))) {
+   m_feed(lastbell::binary("+", l_removed, V(String::utf8(" lifted"))), lastbell::get(c_UiKit(), "GREEN"));
+ }
+ m__layout();
+ return V();
+}
+Variant LastBellHud::m_light_changed(Variant l_state) {
+ NativeTimer timer("hud.light_changed");
+ f__red_state = static_cast<String>(l_state);
+ if (lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("amber"))))) {
+   m_announce(V(String::utf8("STOP SOON!")), V(String::utf8("Amber light")), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(1)), V(String::utf8("red_light")));
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("red"))))) {
+   m_announce(V(String::utf8("RED LIGHT!")), V(String::utf8("FREEZE! Moving now costs a point.")), lastbell::get(c_UiKit(), "RED"), V(int64_t(3)), V(String::utf8("red_light")));
+   f_vignette = lastbell::set(V(f_vignette), "flash", V(0.6));
+   f_vignette = lastbell::set(V(f_vignette), "flash_color", lastbell::get(c_UiKit(), "RED"));
+   lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(40))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("green"))))) {
+   m_announce(V(String::utf8("GREEN LIGHT!")), V(String::utf8("GO GO GO!")), lastbell::get(c_UiKit(), "GREEN"), V(int64_t(1)), V(String::utf8("red_light")));
+ }
+ m__update_rule_rows();
+ return V();
+}
+Variant LastBellHud::m_red_caught() {
+ NativeTimer timer("hud.red_caught");
+ f_vignette = lastbell::set(V(f_vignette), "hurt", V(1.0));
+ m_announce(V(String::utf8("YOU MOVED!")), V(String::utf8("-1 point for moving on red.")), lastbell::get(c_UiKit(), "RED"), V(int64_t(4)), V(String::utf8("close")));
+ return V();
+}
+Variant LastBellHud::m_you_are_it(Variant l_by_name) {
+ NativeTimer timer("hud.you_are_it");
+ f_vignette = lastbell::set(V(f_vignette), "flash", V(0.8));
+ f_vignette = lastbell::set(V(f_vignette), "flash_color", lastbell::get(c_UiKit(), "RED"));
+ m_announce(V(String::utf8("YOU'RE IT!")), lastbell::binary("+", (lastbell::truth(lastbell::binary("!=", l_by_name, V(String::utf8("")))) ? lastbell::binary("%", V(String::utf8("%s tagged you! ")), l_by_name) : V(String::utf8(""))), V(String::utf8("Tag someone before your timer runs out."))), lastbell::get(c_UiKit(), "RED"), V(int64_t(3)), V(String::utf8("tag")));
+ return V();
+}
+Variant LastBellHud::m_you_tagged(Variant l_name) {
+ NativeTimer timer("hud.you_tagged");
+ m_announce(lastbell::binary("+", lastbell::binary("+", V(String::utf8("TAGGED ")), l_name), V(String::utf8("!"))), V(String::utf8("+2 Bells. Now get away!")), lastbell::get(c_UiKit(), "GREEN"), V(int64_t(2)), V(String::utf8("check")));
+ return V();
+}
+Variant LastBellHud::m_penalty(Variant l_reason, Variant l_points) {
+ NativeTimer timer("hud.penalty");
+ f_vignette = lastbell::set(V(f_vignette), "hurt", V(1.0));
+ V l_detail = lastbell::binary("%", V(String::utf8("-1 point  \u00b7  %d left. Checkpoints restore +3.")), l_points);
+ if (lastbell::truth(lastbell::binary("==", l_points, V(int64_t(0))))) {
+   l_detail = V(String::utf8("Eliminated. Your earned Bells are kept."));
+ }
+ m_announce(l_reason, l_detail, lastbell::get(c_UiKit(), "PINK"), V(int64_t(3)), V(String::utf8("eliminated")));
+ m_feed(lastbell::binary("%", V(String::utf8("%s  \u00b7  %d POINTS LEFT")), lastbell::array({l_reason, l_points})), lastbell::get(c_UiKit(), "PINK"));
+ return V();
+}
+Variant LastBellHud::m_checkpoint(Variant l_points) {
+ NativeTimer timer("hud.checkpoint");
+ m_announce((lastbell::truth(lastbell::binary("<", l_points, V(int64_t(15)))) ? V(String::utf8("CHECKPOINT")) : V(String::utf8("MAX POINTS"))), lastbell::binary("%", V(String::utf8("%d / 15 points")), l_points), lastbell::get(c_UiKit(), "CYAN"), V(int64_t(1)), V(String::utf8("check")));
+ return V();
+}
+Variant LastBellHud::m_combo_up(Variant l_multiplier) {
+ NativeTimer timer("hud.combo_up");
+ if (lastbell::truth(V(!lastbell::truth(V(f__touch))))) {
+   f__combo_panel = lastbell::set(V(f__combo_panel), "visible", V(true));
+   lastbell::invoke(c_UiKit(), "pop", {V(f__combo_panel), V(1.5), V(0.3)});
+ }
+ m_toast(lastbell::binary("%", V(String::utf8("x%d BELL COMBO!")), l_multiplier), lastbell::get(c_UiKit(), "ORANGE"), V(String::utf8("bolt")));
+ return V();
+}
+Variant LastBellHud::m_milestone(Variant l_n) {
+ NativeTimer timer("hud.milestone");
+ V l_text = (lastbell::truth(lastbell::binary("==", l_n, V(int64_t(2)))) ? V(String::utf8("FINAL TWO!")) : lastbell::binary("%", V(String::utf8("TOP %d!")), l_n));
+ m_announce(l_text, V(String::utf8("You're still standing. Keep it up!")), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(2)), V(String::utf8("trophy")));
+ f_vignette = lastbell::set(V(f_vignette), "flash", V(0.6));
+ f_vignette = lastbell::set(V(f_vignette), "flash_color", lastbell::get(c_UiKit(), "GOLD"));
+ return V();
+}
+Variant LastBellHud::m_power_used(Variant l_slot) {
+ NativeTimer timer("hud.power_used");
+ f__power_slots = static_cast<Array>(lastbell::put(V(f__power_slots), l_slot, lastbell::set(lastbell::index(V(f__power_slots), l_slot), "pressed_flash", V(1.0))));
+ return V();
+}
+Variant LastBellHud::m_power_denied(Variant l_slot, Variant l_reason) {
+ NativeTimer timer("hud.power_denied");
+ f__power_slots = static_cast<Array>(lastbell::put(V(f__power_slots), l_slot, lastbell::set(lastbell::index(V(f__power_slots), l_slot), "denied_flash", V(1.0))));
+ if (lastbell::truth(lastbell::binary("==", l_reason, V(String::utf8("red light"))))) {
+   m_toast(V(String::utf8("Powers are frozen on red!")), lastbell::get(c_UiKit(), "RED"), V(String::utf8("red_light")));
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_reason, V(String::utf8("airborne"))))) {
+   m_toast(V(String::utf8("POGO needs solid ground")), lastbell::get(c_UiKit(), "MUTED"), V(String::utf8("pogo")));
+ }
+ return V();
+}
+Variant LastBellHud::m_show_eliminated(Variant l_place, Variant l_total) {
+ NativeTimer timer("hud.show_eliminated");
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Place")), V(true), V(false)}), "text", lastbell::binary("%", V(String::utf8("#%d of %d")), lastbell::array({l_place, l_total})));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Cause")), V(true), V(false)}), "text", lastbell::get(lastbell::get(V(f_g), "player"), "last_penalty"));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Lost")), V(true), V(false)}), "text", (lastbell::truth(lastbell::get(V(f_g), "practice_mode")) ? V(String::utf8("Training rewards are capped at 30 Bells.")) : lastbell::binary("%", V(String::utf8("YOU KEEP %s COLLECTED BELLS\nThe separate %s Bell pool goes to the winner.")), lastbell::array({lastbell::invoke(c_UiKit(), "format_number", {lastbell::get(lastbell::get(V(f_g), "player"), "coins")}), lastbell::invoke(c_UiKit(), "format_number", {lastbell::get(V(f_g), "prize_pool")})}))));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Lost")), V(true), V(false)}), "autowrap_mode", lastbell::get(lastbell::symbol("TextServer"), "AUTOWRAP_WORD_SMART"));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Lost")), V(true), V(false)}), "custom_minimum_size", lastbell::set(lastbell::get(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Lost")), V(true), V(false)}), "custom_minimum_size"), "x", V(int64_t(360))));
+ f__eliminated = lastbell::set(V(f__eliminated), "visible", V(true));
+ f__eliminated = lastbell::set(V(f__eliminated), "process_mode", lastbell::get(lastbell::symbol("Node"), "PROCESS_MODE_ALWAYS"));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Replay")), V(true), V(false)}), "visible", lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("offline"))));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Results")), V(true), V(false)}), "text", (lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("offline")))) ? V(String::utf8("RESULTS")) : V(String::utf8("LEAVE & RESULTS"))));
+ lastbell::set(lastbell::invoke(V(f__eliminated), "find_child", {V(String::utf8("Keys")), V(true), V(false)}), "text", (lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("offline")))) ? V(String::utf8("SPACE: SPECTATE   \u00b7   ENTER: RESULTS")) : V(String::utf8("SPACE: SPECTATE   \u00b7   ENTER: LEAVE & RESULTS"))));
+ lastbell::invoke(lastbell::invoke(V(f__eliminated), "find_child", {(lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "network"), "mode"), V(String::utf8("offline")))) ? V(String::utf8("Replay")) : V(String::utf8("Results"))), V(true), V(false)}), "grab_focus", {});
+ m__layout();
+ lastbell::invoke(c_UiKit(), "pop", {V(f__eliminated), V(0.6), V(0.35)});
+ f_vignette = lastbell::set(V(f_vignette), "hurt", V(1.0));
+ lastbell::set(V(this), "Input", lastbell::set(lastbell::symbol("Input"), "mouse_mode", lastbell::get(lastbell::symbol("Input"), "MOUSE_MODE_VISIBLE")));
+ return V();
+}
+Variant LastBellHud::m_player_out(Variant l_a, Variant l_place, Variant l_forfeited) {
+ NativeTimer timer("hud.player_out");
+ V l_number = lastbell::invoke(V(f_g), "player_number", {l_a});
+ V l_pot = (lastbell::truth(lastbell::binary(">", l_forfeited, V(int64_t(0)))) ? lastbell::binary("%", V(String::utf8("  \u00b7  +%s TO THE POOL")), lastbell::invoke(c_UiKit(), "format_number", {l_forfeited})) : V(String::utf8("")));
+ if (lastbell::truth(lastbell::get(l_a, "is_player"))) {
+   m_feed(lastbell::binary("%", V(String::utf8("PLAYER %s (YOU) ELIMINATED  \u00b7  #%d%s")), lastbell::array({l_number, l_place, l_pot})), lastbell::get(c_UiKit(), "PINK"));
+ }
+ else {
+   m_feed(lastbell::binary("%", V(String::utf8("PLAYER %s %s ELIMINATED%s")), lastbell::array({l_number, lastbell::get(l_a, "display_name"), l_pot})), lastbell::get(c_UiKit(), "MUTED"));
+ }
+ if (lastbell::truth(lastbell::binary(">", l_forfeited, V(int64_t(0))))) {
+   lastbell::invoke(c_UiKit(), "pop", {V(f__prize_chip), V(1.18), V(0.3)});
+ }
+ V l_left = lastbell::invoke(lastbell::get(V(f_g), "match_state"), "alive_count", {});
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_left, V(int64_t(2)))) && lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(lastbell::get(V(f_g), "player"), "id")})))) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "practice_mode"))))))) {
+   m_announce(V(String::utf8("FINAL TWO")), lastbell::binary("%", V(String::utf8("Winner takes %s Bells!")), lastbell::invoke(c_UiKit(), "format_number", {lastbell::get(V(f_g), "prize_pool")})), lastbell::get(c_UiKit(), "GOLD"), V(int64_t(3)), V(String::utf8("trophy")));
+ }
+ return V();
+}
+Variant LastBellHud::m_feed(Variant l_text, Variant l_color) {
+ NativeTimer timer("hud.feed");
+ if (lastbell::truth(V(f__touch))) {
+   return V();
+ }
+ V l_chip = lastbell::invoke(c_UiKit(), "chip", {l_text, lastbell::builtin("Color", {V(0.03), V(0.05), V(0.11), V(0.7)}), V(String::utf8("")), l_color, V(int64_t(14))});
+ l_chip = lastbell::set(l_chip, "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_SHRINK_END"));
+ l_chip = lastbell::set(l_chip, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::invoke(V(f__feed), "add_child", {l_chip});
+ lastbell::invoke(V(f__feed), "move_child", {l_chip, V(int64_t(0))});
+ lastbell::invoke(c_UiKit(), "fade_in", {l_chip, V(0.2)});
+ while (lastbell::truth(lastbell::binary(">", lastbell::invoke(V(f__feed), "get_child_count", {}), V(int64_t(4))))) {
+   V l_old = lastbell::invoke(V(f__feed), "get_child", {lastbell::binary("-", lastbell::invoke(V(f__feed), "get_child_count", {}), V(int64_t(1)))});
+   lastbell::invoke(V(f__feed), "remove_child", {l_old});
+   lastbell::invoke(l_old, "queue_free", {});
+ }
+ V l_tween = lastbell::invoke(l_chip, "create_tween", {});
+ lastbell::invoke(l_tween, "tween_interval", {V(4.5)});
+ lastbell::invoke(l_tween, "tween_property", {l_chip, V(String::utf8("modulate:a")), V(0.0), V(0.5)});
+ lastbell::invoke(l_tween, "tween_callback", {lastbell::get(l_chip, "queue_free")});
+ m__layout();
+ return V();
+}
+Variant LastBellHud::m_toast(Variant l_text, Variant l_color, Variant l_icon) {
+ NativeTimer timer("hud.toast");
+ if (lastbell::truth(V(f__touch))) {
+   m_announce(l_text, V(String::utf8("")), l_color, V(int64_t(1)), l_icon);
+ }
+ else {
+   m_feed(l_text, l_color);
+ }
+ return V();
+}
+Variant LastBellHud::m_coin_pop(Variant l_world_position, Variant l_amount) {
+ NativeTimer timer("hud.coin_pop");
+ f__coins_shown = static_cast<int64_t>(lastbell::get(lastbell::get(V(f_g), "player"), "coins"));
+ lastbell::invoke(c_UiKit(), "chip_text", {V(f__coins_chip), lastbell::builtin("str", {V(f__coins_shown)})});
+ f__mini_coins = lastbell::set(V(f__mini_coins), "text", lastbell::builtin("str", {V(f__coins_shown)}));
+ lastbell::invoke(c_UiKit(), "pop", {(lastbell::truth(V(!lastbell::truth(V(f__touch)))) ? V(f__coins_chip) : V(f__mini_coins)), V(1.08), V(0.15)});
+ return V();
+}
+Variant LastBellHud::m__spectate() {
+ NativeTimer timer("hud._spectate");
+ f__eliminated = lastbell::set(V(f__eliminated), "visible", V(false));
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::autoload(this, "Settings"), "use_touch", {}))))) {
+   lastbell::set(V(this), "Input", lastbell::set(lastbell::symbol("Input"), "mouse_mode", lastbell::get(lastbell::symbol("Input"), "MOUSE_MODE_CAPTURED")));
+ }
+ return V();
+}
+Variant LastBellHud::m__fit(Variant l_c) {
+ NativeTimer timer("hud._fit");
+ lastbell::invoke(l_c, "reset_size", {});
+ return lastbell::get(l_c, "size");
+ return V();
+}
+Variant LastBellHud::m__layout() {
+ NativeTimer timer("hud._layout");
+ if (lastbell::truth(lastbell::binary("==", V(f_root), V()))) {
+   return V();
+ }
+ V l_view = lastbell::get(lastbell::invoke(V(f_root), "get_viewport_rect", {}), "size");
+ f__layout_size = static_cast<Vector2>(l_view);
+ V l_left = V(16.0);
+ V l_right = V(16.0);
+ if (lastbell::truth(lastbell::invoke(lastbell::autoload(this, "Settings"), "is_mobile", {}))) {
+   V l_safe = lastbell::invoke(lastbell::symbol("DisplayServer"), "get_display_safe_area", {});
+   V l_screen = lastbell::invoke(lastbell::symbol("DisplayServer"), "screen_get_size", {});
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", lastbell::get(l_screen, "x"), V(int64_t(0)))) && lastbell::truth(lastbell::binary(">", lastbell::get(lastbell::get(l_safe, "size"), "x"), V(int64_t(0))))))) {
+     l_left = lastbell::binary("+", l_left, lastbell::binary("/", lastbell::binary("*", lastbell::get(lastbell::get(l_safe, "position"), "x"), lastbell::get(l_view, "x")), lastbell::get(l_screen, "x")));
+     l_right = lastbell::binary("+", l_right, lastbell::binary("/", lastbell::binary("*", lastbell::binary("-", lastbell::get(l_screen, "x"), lastbell::get(lastbell::get(l_safe, "end"), "x")), lastbell::get(l_view, "x")), lastbell::get(l_screen, "x")));
+   }
+ }
+ V l_top = V(14.0);
+ V l_gap = V(8.0);
+ f__status_card = lastbell::set(V(f__status_card), "custom_minimum_size", lastbell::set(lastbell::get(V(f__status_card), "custom_minimum_size"), "x", V(f__panel_width)));
+ f__rules_panel = lastbell::set(V(f__rules_panel), "custom_minimum_size", lastbell::set(lastbell::get(V(f__rules_panel), "custom_minimum_size"), "x", V(f__panel_width)));
+ V l_y = l_top;
+ m__fit(V(f__status_card));
+ f__status_card = lastbell::set(V(f__status_card), "position", lastbell::builtin("Vector2", {l_left, l_y}));
+ l_y = lastbell::binary("+", l_y, lastbell::binary("+", lastbell::get(lastbell::get(V(f__status_card), "size"), "y"), l_gap));
+ m__fit(V(f__rules_panel));
+ f__rules_panel = lastbell::set(V(f__rules_panel), "position", lastbell::builtin("Vector2", {l_left, l_y}));
+ l_y = lastbell::binary("+", l_y, lastbell::binary("+", lastbell::get(lastbell::get(V(f__rules_panel), "size"), "y"), l_gap));
+ V l_limit = lastbell::binary("-", lastbell::get(l_view, "y"), (lastbell::truth(V(f__touch)) ? V(300.0) : V(170.0)));
+ V l_extras = lastbell::array({});
+ if (lastbell::truth(lastbell::get(V(f__objective), "visible"))) {
+   l_extras = lastbell::mutate(l_extras, "append", {V(f__objective)});
+ }
+ if (lastbell::truth(lastbell::get(V(f__fuse), "visible"))) {
+   l_extras = lastbell::mutate(l_extras, "append", {V(f__fuse)});
+ }
+ V l_pill = m__fit(V(f__clock_panel));
+ f__clock_panel = lastbell::set(V(f__clock_panel), "position", lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_pill, "x")), V(0.5)), l_top}));
+ V l_prize = m__fit(V(f__prize_chip));
+ f__prize_chip = lastbell::set(V(f__prize_chip), "position", lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_prize, "x")), V(0.5)), lastbell::binary("+", lastbell::binary("+", l_top, lastbell::get(l_pill, "y")), V(6.0))}));
+ V l_below_pill = lastbell::binary("+", lastbell::get(lastbell::get(V(f__prize_chip), "position"), "y"), (lastbell::truth(lastbell::get(V(f__prize_chip), "visible")) ? lastbell::binary("+", lastbell::get(l_prize, "y"), l_gap) : V(0.0)));
+ for (V l_c : lastbell::iterate(l_extras)) {
+   V l_size = m__fit(l_c);
+   if (lastbell::truth(lastbell::binary("<=", lastbell::binary("+", l_y, lastbell::get(l_size, "y")), l_limit))) {
+     l_c = lastbell::set(l_c, "position", lastbell::builtin("Vector2", {l_left, l_y}));
+     l_y = lastbell::binary("+", l_y, lastbell::binary("+", lastbell::get(l_size, "y"), l_gap));
+   }
+   else {
+     l_c = lastbell::set(l_c, "position", lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_size, "x")), V(0.5)), l_below_pill}));
+     l_below_pill = lastbell::binary("+", l_below_pill, lastbell::binary("+", lastbell::get(l_size, "y"), l_gap));
+   }
+ }
+ V l_map_size = (lastbell::truth(V(f__touch)) ? V(128.0) : V(172.0));
+ f_minimap = lastbell::set(V(f_minimap), "custom_minimum_size", lastbell::builtin("Vector2", {l_map_size, l_map_size}));
+ f_minimap = lastbell::set(V(f_minimap), "size", lastbell::get(V(f_minimap), "custom_minimum_size"));
+ f_minimap = lastbell::set(V(f_minimap), "position", lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "x"), l_right), l_map_size), l_top}));
+ V l_ry = lastbell::binary("+", lastbell::binary("+", l_top, l_map_size), V(26.0));
+ V l_alerts = m__fit(V(f__alerts));
+ f__alerts = lastbell::set(V(f__alerts), "position", lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "x"), l_right), lastbell::get(l_alerts, "x")), l_ry}));
+ l_ry = lastbell::binary("+", l_ry, lastbell::binary("+", lastbell::get(l_alerts, "y"), (lastbell::truth(lastbell::binary(">", lastbell::get(l_alerts, "y"), V(0.0))) ? l_gap : V(0.0))));
+ f__feed = lastbell::set(V(f__feed), "visible", V(!lastbell::truth(V(f__touch))));
+ V l_feed_size = m__fit(V(f__feed));
+ f__feed = lastbell::set(V(f__feed), "position", lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "x"), l_right), lastbell::get(l_feed_size, "x")), l_ry}));
+ V l_status = m__fit(V(f__status_panel));
+ f__status_panel = lastbell::set(V(f__status_panel), "position", lastbell::builtin("Vector2", {l_left, lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "y"), lastbell::get(l_status, "y")), V(16.0))}));
+ V l_actions = m__fit(V(f__actions_panel));
+ f__actions_panel = lastbell::set(V(f__actions_panel), "position", lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "x"), l_right), lastbell::get(l_actions, "x")), lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "y"), lastbell::get(l_actions, "y")), V(18.0))}));
+ V l_fps = m__fit(V(f__fps));
+ f__fps = lastbell::set(V(f__fps), "position", lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_fps, "x")), V(0.5)), lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "y"), lastbell::get(l_fps, "y")), V(4.0))}));
+ f__eliminated = lastbell::set(V(f__eliminated), "position", lastbell::binary("*", lastbell::binary("-", l_view, m__fit(V(f__eliminated))), V(0.5)));
+ f__countdown = lastbell::set(V(f__countdown), "position", lastbell::binary("*", lastbell::binary("-", l_view, m__fit(V(f__countdown))), V(0.5)));
+ V l_spectate = m__fit(V(f__spectate_label));
+ f__spectate_label = lastbell::set(V(f__spectate_label), "position", lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_spectate, "x")), V(0.5)), lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "y"), lastbell::get(l_spectate, "y")), V(28.0))}));
+ return V();
+}
+LastBellHud::LastBellHud() {
+ register_native(this,this);
+ f_g = V();
+ f_root = V();
+ f_vignette = V();
+ f_crosshair = V();
+ f_minimap = V();
+ f__touch = static_cast<bool>(V(false));
+ f__panel_width = static_cast<double>(V(262.0));
+ f__status_card = V();
+ f__mode_title = V();
+ f__mode_sub = V();
+ f__mode_icon = V();
+ f__mini_stats = V();
+ f__mini_points = V();
+ f__mini_coins = V();
+ f__mini_combo = V();
+ f__clock_panel = V();
+ f__prize_chip = V();
+ f__prize_label = V();
+ f__prize_shown = static_cast<int64_t>(V(int64_t(0)));
+ f__prize_value = static_cast<double>(V(0.0));
+ f__alive_label = V();
+ f__time_label = V();
+ f__bell_label = V();
+ f__bell_icon = V();
+ f__rules_panel = V();
+ f__rules_list = V();
+ f__rule_rows = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__update_box = V();
+ f__update_style = V();
+ f__update_kind = V();
+ f__update_title = V();
+ f__update_desc = V();
+ f__update_time = static_cast<double>(V(0.0));
+ f__fresh_rule = static_cast<String>(V(String::utf8("")));
+ f__fresh_time = static_cast<double>(V(0.0));
+ f__next_label = V();
+ f__next_time = V();
+ f__next_bar = V();
+ f__objective = V();
+ f__objective_style = V();
+ f__objective_label = V();
+ f__objective_icon = V();
+ f__fuse = V();
+ f__fuse_bar = V();
+ f__fuse_label = V();
+ f__alerts = V();
+ f__alert_items = static_cast<Array>(lastbell::array({}));
+ f__feed = V();
+ f__status_panel = V();
+ f__points_label = V();
+ f__points_bar = V();
+ f__points_panel = V();
+ f__coins_chip = V();
+ f__combo_panel = V();
+ f__combo_label = V();
+ f__combo_bar = V();
+ f__actions_panel = V();
+ f__power_slots = static_cast<Array>(lastbell::array({}));
+ f__power_row = V();
+ f__pass_hint = V();
+ f__countdown = V();
+ f__countdown_time = static_cast<double>(V(0.0));
+ f__eliminated = V();
+ f__spectate_label = V();
+ f__fps = V();
+ f__refresh = static_cast<double>(V(0.0));
+ f__coins_shown = static_cast<int64_t>(V(int64_t(0)));
+ f__last_points = static_cast<int64_t>(V(int64_t(15)));
+ f__clock = static_cast<double>(V(0.0));
+ f__red_state = static_cast<String>(V(String::utf8("green")));
+ f__layout_size = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+}
+void LastBellHud::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_g"), &LastBellHud::get_g); ClassDB::bind_method(D_METHOD("set_g","value"), &LastBellHud::set_g); ADD_PROPERTY(PropertyInfo(Variant::NIL,"g",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_g","get_g");
+ ClassDB::bind_method(D_METHOD("get_root"), &LastBellHud::get_root); ClassDB::bind_method(D_METHOD("set_root","value"), &LastBellHud::set_root); ADD_PROPERTY(PropertyInfo(Variant::NIL,"root",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_root","get_root");
+ ClassDB::bind_method(D_METHOD("get_vignette"), &LastBellHud::get_vignette); ClassDB::bind_method(D_METHOD("set_vignette","value"), &LastBellHud::set_vignette); ADD_PROPERTY(PropertyInfo(Variant::NIL,"vignette",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_vignette","get_vignette");
+ ClassDB::bind_method(D_METHOD("get_crosshair"), &LastBellHud::get_crosshair); ClassDB::bind_method(D_METHOD("set_crosshair","value"), &LastBellHud::set_crosshair); ADD_PROPERTY(PropertyInfo(Variant::NIL,"crosshair",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_crosshair","get_crosshair");
+ ClassDB::bind_method(D_METHOD("get_minimap"), &LastBellHud::get_minimap); ClassDB::bind_method(D_METHOD("set_minimap","value"), &LastBellHud::set_minimap); ADD_PROPERTY(PropertyInfo(Variant::NIL,"minimap",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_minimap","get_minimap");
+ ClassDB::bind_method(D_METHOD("get__touch"), &LastBellHud::get__touch); ClassDB::bind_method(D_METHOD("set__touch","value"), &LastBellHud::set__touch); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_touch",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__touch","get__touch");
+ ClassDB::bind_method(D_METHOD("get__panel_width"), &LastBellHud::get__panel_width); ClassDB::bind_method(D_METHOD("set__panel_width","value"), &LastBellHud::set__panel_width); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_panel_width",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__panel_width","get__panel_width");
+ ClassDB::bind_method(D_METHOD("get__status_card"), &LastBellHud::get__status_card); ClassDB::bind_method(D_METHOD("set__status_card","value"), &LastBellHud::set__status_card); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_status_card",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__status_card","get__status_card");
+ ClassDB::bind_method(D_METHOD("get__mode_title"), &LastBellHud::get__mode_title); ClassDB::bind_method(D_METHOD("set__mode_title","value"), &LastBellHud::set__mode_title); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mode_title",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mode_title","get__mode_title");
+ ClassDB::bind_method(D_METHOD("get__mode_sub"), &LastBellHud::get__mode_sub); ClassDB::bind_method(D_METHOD("set__mode_sub","value"), &LastBellHud::set__mode_sub); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mode_sub",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mode_sub","get__mode_sub");
+ ClassDB::bind_method(D_METHOD("get__mode_icon"), &LastBellHud::get__mode_icon); ClassDB::bind_method(D_METHOD("set__mode_icon","value"), &LastBellHud::set__mode_icon); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mode_icon",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mode_icon","get__mode_icon");
+ ClassDB::bind_method(D_METHOD("get__mini_stats"), &LastBellHud::get__mini_stats); ClassDB::bind_method(D_METHOD("set__mini_stats","value"), &LastBellHud::set__mini_stats); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mini_stats",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mini_stats","get__mini_stats");
+ ClassDB::bind_method(D_METHOD("get__mini_points"), &LastBellHud::get__mini_points); ClassDB::bind_method(D_METHOD("set__mini_points","value"), &LastBellHud::set__mini_points); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mini_points",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mini_points","get__mini_points");
+ ClassDB::bind_method(D_METHOD("get__mini_coins"), &LastBellHud::get__mini_coins); ClassDB::bind_method(D_METHOD("set__mini_coins","value"), &LastBellHud::set__mini_coins); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mini_coins",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mini_coins","get__mini_coins");
+ ClassDB::bind_method(D_METHOD("get__mini_combo"), &LastBellHud::get__mini_combo); ClassDB::bind_method(D_METHOD("set__mini_combo","value"), &LastBellHud::set__mini_combo); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_mini_combo",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__mini_combo","get__mini_combo");
+ ClassDB::bind_method(D_METHOD("get__clock_panel"), &LastBellHud::get__clock_panel); ClassDB::bind_method(D_METHOD("set__clock_panel","value"), &LastBellHud::set__clock_panel); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_clock_panel",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__clock_panel","get__clock_panel");
+ ClassDB::bind_method(D_METHOD("get__prize_chip"), &LastBellHud::get__prize_chip); ClassDB::bind_method(D_METHOD("set__prize_chip","value"), &LastBellHud::set__prize_chip); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_prize_chip",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_chip","get__prize_chip");
+ ClassDB::bind_method(D_METHOD("get__prize_label"), &LastBellHud::get__prize_label); ClassDB::bind_method(D_METHOD("set__prize_label","value"), &LastBellHud::set__prize_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_prize_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_label","get__prize_label");
+ ClassDB::bind_method(D_METHOD("get__prize_shown"), &LastBellHud::get__prize_shown); ClassDB::bind_method(D_METHOD("set__prize_shown","value"), &LastBellHud::set__prize_shown); ADD_PROPERTY(PropertyInfo(Variant::INT,"_prize_shown",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_shown","get__prize_shown");
+ ClassDB::bind_method(D_METHOD("get__prize_value"), &LastBellHud::get__prize_value); ClassDB::bind_method(D_METHOD("set__prize_value","value"), &LastBellHud::set__prize_value); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_prize_value",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_value","get__prize_value");
+ ClassDB::bind_method(D_METHOD("get__alive_label"), &LastBellHud::get__alive_label); ClassDB::bind_method(D_METHOD("set__alive_label","value"), &LastBellHud::set__alive_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_alive_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__alive_label","get__alive_label");
+ ClassDB::bind_method(D_METHOD("get__time_label"), &LastBellHud::get__time_label); ClassDB::bind_method(D_METHOD("set__time_label","value"), &LastBellHud::set__time_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_time_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__time_label","get__time_label");
+ ClassDB::bind_method(D_METHOD("get__bell_label"), &LastBellHud::get__bell_label); ClassDB::bind_method(D_METHOD("set__bell_label","value"), &LastBellHud::set__bell_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_bell_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__bell_label","get__bell_label");
+ ClassDB::bind_method(D_METHOD("get__bell_icon"), &LastBellHud::get__bell_icon); ClassDB::bind_method(D_METHOD("set__bell_icon","value"), &LastBellHud::set__bell_icon); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_bell_icon",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__bell_icon","get__bell_icon");
+ ClassDB::bind_method(D_METHOD("get__rules_panel"), &LastBellHud::get__rules_panel); ClassDB::bind_method(D_METHOD("set__rules_panel","value"), &LastBellHud::set__rules_panel); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_rules_panel",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__rules_panel","get__rules_panel");
+ ClassDB::bind_method(D_METHOD("get__rules_list"), &LastBellHud::get__rules_list); ClassDB::bind_method(D_METHOD("set__rules_list","value"), &LastBellHud::set__rules_list); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_rules_list",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__rules_list","get__rules_list");
+ ClassDB::bind_method(D_METHOD("get__rule_rows"), &LastBellHud::get__rule_rows); ClassDB::bind_method(D_METHOD("set__rule_rows","value"), &LastBellHud::set__rule_rows); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_rule_rows",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__rule_rows","get__rule_rows");
+ ClassDB::bind_method(D_METHOD("get__update_box"), &LastBellHud::get__update_box); ClassDB::bind_method(D_METHOD("set__update_box","value"), &LastBellHud::set__update_box); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_update_box",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__update_box","get__update_box");
+ ClassDB::bind_method(D_METHOD("get__update_style"), &LastBellHud::get__update_style); ClassDB::bind_method(D_METHOD("set__update_style","value"), &LastBellHud::set__update_style); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_update_style",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__update_style","get__update_style");
+ ClassDB::bind_method(D_METHOD("get__update_kind"), &LastBellHud::get__update_kind); ClassDB::bind_method(D_METHOD("set__update_kind","value"), &LastBellHud::set__update_kind); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_update_kind",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__update_kind","get__update_kind");
+ ClassDB::bind_method(D_METHOD("get__update_title"), &LastBellHud::get__update_title); ClassDB::bind_method(D_METHOD("set__update_title","value"), &LastBellHud::set__update_title); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_update_title",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__update_title","get__update_title");
+ ClassDB::bind_method(D_METHOD("get__update_desc"), &LastBellHud::get__update_desc); ClassDB::bind_method(D_METHOD("set__update_desc","value"), &LastBellHud::set__update_desc); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_update_desc",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__update_desc","get__update_desc");
+ ClassDB::bind_method(D_METHOD("get__update_time"), &LastBellHud::get__update_time); ClassDB::bind_method(D_METHOD("set__update_time","value"), &LastBellHud::set__update_time); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_update_time",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__update_time","get__update_time");
+ ClassDB::bind_method(D_METHOD("get__fresh_rule"), &LastBellHud::get__fresh_rule); ClassDB::bind_method(D_METHOD("set__fresh_rule","value"), &LastBellHud::set__fresh_rule); ADD_PROPERTY(PropertyInfo(Variant::STRING,"_fresh_rule",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__fresh_rule","get__fresh_rule");
+ ClassDB::bind_method(D_METHOD("get__fresh_time"), &LastBellHud::get__fresh_time); ClassDB::bind_method(D_METHOD("set__fresh_time","value"), &LastBellHud::set__fresh_time); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_fresh_time",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__fresh_time","get__fresh_time");
+ ClassDB::bind_method(D_METHOD("get__next_label"), &LastBellHud::get__next_label); ClassDB::bind_method(D_METHOD("set__next_label","value"), &LastBellHud::set__next_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_next_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__next_label","get__next_label");
+ ClassDB::bind_method(D_METHOD("get__next_time"), &LastBellHud::get__next_time); ClassDB::bind_method(D_METHOD("set__next_time","value"), &LastBellHud::set__next_time); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_next_time",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__next_time","get__next_time");
+ ClassDB::bind_method(D_METHOD("get__next_bar"), &LastBellHud::get__next_bar); ClassDB::bind_method(D_METHOD("set__next_bar","value"), &LastBellHud::set__next_bar); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_next_bar",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__next_bar","get__next_bar");
+ ClassDB::bind_method(D_METHOD("get__objective"), &LastBellHud::get__objective); ClassDB::bind_method(D_METHOD("set__objective","value"), &LastBellHud::set__objective); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_objective",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__objective","get__objective");
+ ClassDB::bind_method(D_METHOD("get__objective_style"), &LastBellHud::get__objective_style); ClassDB::bind_method(D_METHOD("set__objective_style","value"), &LastBellHud::set__objective_style); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_objective_style",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__objective_style","get__objective_style");
+ ClassDB::bind_method(D_METHOD("get__objective_label"), &LastBellHud::get__objective_label); ClassDB::bind_method(D_METHOD("set__objective_label","value"), &LastBellHud::set__objective_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_objective_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__objective_label","get__objective_label");
+ ClassDB::bind_method(D_METHOD("get__objective_icon"), &LastBellHud::get__objective_icon); ClassDB::bind_method(D_METHOD("set__objective_icon","value"), &LastBellHud::set__objective_icon); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_objective_icon",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__objective_icon","get__objective_icon");
+ ClassDB::bind_method(D_METHOD("get__fuse"), &LastBellHud::get__fuse); ClassDB::bind_method(D_METHOD("set__fuse","value"), &LastBellHud::set__fuse); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_fuse",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__fuse","get__fuse");
+ ClassDB::bind_method(D_METHOD("get__fuse_bar"), &LastBellHud::get__fuse_bar); ClassDB::bind_method(D_METHOD("set__fuse_bar","value"), &LastBellHud::set__fuse_bar); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_fuse_bar",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__fuse_bar","get__fuse_bar");
+ ClassDB::bind_method(D_METHOD("get__fuse_label"), &LastBellHud::get__fuse_label); ClassDB::bind_method(D_METHOD("set__fuse_label","value"), &LastBellHud::set__fuse_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_fuse_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__fuse_label","get__fuse_label");
+ ClassDB::bind_method(D_METHOD("get__alerts"), &LastBellHud::get__alerts); ClassDB::bind_method(D_METHOD("set__alerts","value"), &LastBellHud::set__alerts); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_alerts",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__alerts","get__alerts");
+ ClassDB::bind_method(D_METHOD("get__alert_items"), &LastBellHud::get__alert_items); ClassDB::bind_method(D_METHOD("set__alert_items","value"), &LastBellHud::set__alert_items); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_alert_items",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__alert_items","get__alert_items");
+ ClassDB::bind_method(D_METHOD("get__feed"), &LastBellHud::get__feed); ClassDB::bind_method(D_METHOD("set__feed","value"), &LastBellHud::set__feed); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_feed",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__feed","get__feed");
+ ClassDB::bind_method(D_METHOD("get__status_panel"), &LastBellHud::get__status_panel); ClassDB::bind_method(D_METHOD("set__status_panel","value"), &LastBellHud::set__status_panel); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_status_panel",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__status_panel","get__status_panel");
+ ClassDB::bind_method(D_METHOD("get__points_label"), &LastBellHud::get__points_label); ClassDB::bind_method(D_METHOD("set__points_label","value"), &LastBellHud::set__points_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_points_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__points_label","get__points_label");
+ ClassDB::bind_method(D_METHOD("get__points_bar"), &LastBellHud::get__points_bar); ClassDB::bind_method(D_METHOD("set__points_bar","value"), &LastBellHud::set__points_bar); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_points_bar",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__points_bar","get__points_bar");
+ ClassDB::bind_method(D_METHOD("get__points_panel"), &LastBellHud::get__points_panel); ClassDB::bind_method(D_METHOD("set__points_panel","value"), &LastBellHud::set__points_panel); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_points_panel",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__points_panel","get__points_panel");
+ ClassDB::bind_method(D_METHOD("get__coins_chip"), &LastBellHud::get__coins_chip); ClassDB::bind_method(D_METHOD("set__coins_chip","value"), &LastBellHud::set__coins_chip); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_coins_chip",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__coins_chip","get__coins_chip");
+ ClassDB::bind_method(D_METHOD("get__combo_panel"), &LastBellHud::get__combo_panel); ClassDB::bind_method(D_METHOD("set__combo_panel","value"), &LastBellHud::set__combo_panel); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_combo_panel",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__combo_panel","get__combo_panel");
+ ClassDB::bind_method(D_METHOD("get__combo_label"), &LastBellHud::get__combo_label); ClassDB::bind_method(D_METHOD("set__combo_label","value"), &LastBellHud::set__combo_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_combo_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__combo_label","get__combo_label");
+ ClassDB::bind_method(D_METHOD("get__combo_bar"), &LastBellHud::get__combo_bar); ClassDB::bind_method(D_METHOD("set__combo_bar","value"), &LastBellHud::set__combo_bar); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_combo_bar",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__combo_bar","get__combo_bar");
+ ClassDB::bind_method(D_METHOD("get__actions_panel"), &LastBellHud::get__actions_panel); ClassDB::bind_method(D_METHOD("set__actions_panel","value"), &LastBellHud::set__actions_panel); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_actions_panel",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__actions_panel","get__actions_panel");
+ ClassDB::bind_method(D_METHOD("get__power_slots"), &LastBellHud::get__power_slots); ClassDB::bind_method(D_METHOD("set__power_slots","value"), &LastBellHud::set__power_slots); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_power_slots",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__power_slots","get__power_slots");
+ ClassDB::bind_method(D_METHOD("get__power_row"), &LastBellHud::get__power_row); ClassDB::bind_method(D_METHOD("set__power_row","value"), &LastBellHud::set__power_row); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_power_row",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__power_row","get__power_row");
+ ClassDB::bind_method(D_METHOD("get__pass_hint"), &LastBellHud::get__pass_hint); ClassDB::bind_method(D_METHOD("set__pass_hint","value"), &LastBellHud::set__pass_hint); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_pass_hint",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__pass_hint","get__pass_hint");
+ ClassDB::bind_method(D_METHOD("get__countdown"), &LastBellHud::get__countdown); ClassDB::bind_method(D_METHOD("set__countdown","value"), &LastBellHud::set__countdown); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_countdown",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__countdown","get__countdown");
+ ClassDB::bind_method(D_METHOD("get__countdown_time"), &LastBellHud::get__countdown_time); ClassDB::bind_method(D_METHOD("set__countdown_time","value"), &LastBellHud::set__countdown_time); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_countdown_time",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__countdown_time","get__countdown_time");
+ ClassDB::bind_method(D_METHOD("get__eliminated"), &LastBellHud::get__eliminated); ClassDB::bind_method(D_METHOD("set__eliminated","value"), &LastBellHud::set__eliminated); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_eliminated",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__eliminated","get__eliminated");
+ ClassDB::bind_method(D_METHOD("get__spectate_label"), &LastBellHud::get__spectate_label); ClassDB::bind_method(D_METHOD("set__spectate_label","value"), &LastBellHud::set__spectate_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_spectate_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__spectate_label","get__spectate_label");
+ ClassDB::bind_method(D_METHOD("get__fps"), &LastBellHud::get__fps); ClassDB::bind_method(D_METHOD("set__fps","value"), &LastBellHud::set__fps); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_fps",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__fps","get__fps");
+ ClassDB::bind_method(D_METHOD("get__refresh"), &LastBellHud::get__refresh); ClassDB::bind_method(D_METHOD("set__refresh","value"), &LastBellHud::set__refresh); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_refresh",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__refresh","get__refresh");
+ ClassDB::bind_method(D_METHOD("get__coins_shown"), &LastBellHud::get__coins_shown); ClassDB::bind_method(D_METHOD("set__coins_shown","value"), &LastBellHud::set__coins_shown); ADD_PROPERTY(PropertyInfo(Variant::INT,"_coins_shown",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__coins_shown","get__coins_shown");
+ ClassDB::bind_method(D_METHOD("get__last_points"), &LastBellHud::get__last_points); ClassDB::bind_method(D_METHOD("set__last_points","value"), &LastBellHud::set__last_points); ADD_PROPERTY(PropertyInfo(Variant::INT,"_last_points",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__last_points","get__last_points");
+ ClassDB::bind_method(D_METHOD("get__clock"), &LastBellHud::get__clock); ClassDB::bind_method(D_METHOD("set__clock","value"), &LastBellHud::set__clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__clock","get__clock");
+ ClassDB::bind_method(D_METHOD("get__red_state"), &LastBellHud::get__red_state); ClassDB::bind_method(D_METHOD("set__red_state","value"), &LastBellHud::set__red_state); ADD_PROPERTY(PropertyInfo(Variant::STRING,"_red_state",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__red_state","get__red_state");
+ ClassDB::bind_method(D_METHOD("get__layout_size"), &LastBellHud::get__layout_size); ClassDB::bind_method(D_METHOD("set__layout_size","value"), &LastBellHud::set__layout_size); ADD_PROPERTY(PropertyInfo(Variant::VECTOR2,"_layout_size",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__layout_size","get__layout_size");
+ ClassDB::bind_method(D_METHOD("build","game"), &LastBellHud::m_build);
+ ClassDB::bind_method(D_METHOD("_ink_panel","color","accent","radius","padding"), &LastBellHud::m__ink_panel);
+ ClassDB::bind_method(D_METHOD("_place","c"), &LastBellHud::m__place);
+ ClassDB::bind_method(D_METHOD("_build_status_card"), &LastBellHud::m__build_status_card);
+ ClassDB::bind_method(D_METHOD("_build_clock"), &LastBellHud::m__build_clock);
+ ClassDB::bind_method(D_METHOD("_build_rules_panel"), &LastBellHud::m__build_rules_panel);
+ ClassDB::bind_method(D_METHOD("_rule_row","rule"), &LastBellHud::m__rule_row);
+ ClassDB::bind_method(D_METHOD("_build_objective"), &LastBellHud::m__build_objective);
+ ClassDB::bind_method(D_METHOD("_build_right_column"), &LastBellHud::m__build_right_column);
+ ClassDB::bind_method(D_METHOD("_build_bottom_left"), &LastBellHud::m__build_bottom_left);
+ ClassDB::bind_method(D_METHOD("_build_bottom_right"), &LastBellHud::m__build_bottom_right);
+ ClassDB::bind_method(D_METHOD("_build_center"), &LastBellHud::m__build_center);
+ ClassDB::bind_method(D_METHOD("_build_eliminated"), &LastBellHud::m__build_eliminated);
+ ClassDB::bind_method(D_METHOD("set_game_visible","on"), &LastBellHud::m_set_game_visible);
+ ClassDB::bind_method(D_METHOD("blocks_touch"), &LastBellHud::m_blocks_touch);
+ ClassDB::bind_method(D_METHOD("reset"), &LastBellHud::m_reset);
+ ClassDB::bind_method(D_METHOD("refresh_rules"), &LastBellHud::m_refresh_rules);
+ ClassDB::bind_method(D_METHOD("update","delta"), &LastBellHud::m_update);
+ ClassDB::bind_method(D_METHOD("_update_next","bell_seconds"), &LastBellHud::m__update_next);
+ ClassDB::bind_method(D_METHOD("_update_rule_rows"), &LastBellHud::m__update_rule_rows);
+ ClassDB::bind_method(D_METHOD("_update_crosshair","alive"), &LastBellHud::m__update_crosshair);
+ ClassDB::bind_method(D_METHOD("_update_combo","player"), &LastBellHud::m__update_combo);
+ ClassDB::bind_method(D_METHOD("_update_powers","player","alive"), &LastBellHud::m__update_powers);
+ ClassDB::bind_method(D_METHOD("_update_fuse","player","alive"), &LastBellHud::m__update_fuse);
+ ClassDB::bind_method(D_METHOD("_update_objective","player","alive","frozen"), &LastBellHud::m__update_objective);
+ ClassDB::bind_method(D_METHOD("announce","title","sub","color","priority","icon"), &LastBellHud::m_announce, DEFVAL(V(int64_t(1))), DEFVAL(V(String::utf8(""))));
+ ClassDB::bind_method(D_METHOD("_update_alerts","delta"), &LastBellHud::m__update_alerts);
+ ClassDB::bind_method(D_METHOD("show_countdown","n"), &LastBellHud::m_show_countdown);
+ ClassDB::bind_method(D_METHOD("bell_rang","added","removed"), &LastBellHud::m_bell_rang);
+ ClassDB::bind_method(D_METHOD("light_changed","state"), &LastBellHud::m_light_changed);
+ ClassDB::bind_method(D_METHOD("red_caught"), &LastBellHud::m_red_caught);
+ ClassDB::bind_method(D_METHOD("you_are_it","by_name"), &LastBellHud::m_you_are_it);
+ ClassDB::bind_method(D_METHOD("you_tagged","name"), &LastBellHud::m_you_tagged);
+ ClassDB::bind_method(D_METHOD("penalty","reason","points"), &LastBellHud::m_penalty);
+ ClassDB::bind_method(D_METHOD("checkpoint","points"), &LastBellHud::m_checkpoint);
+ ClassDB::bind_method(D_METHOD("combo_up","multiplier"), &LastBellHud::m_combo_up);
+ ClassDB::bind_method(D_METHOD("milestone","n"), &LastBellHud::m_milestone);
+ ClassDB::bind_method(D_METHOD("power_used","slot"), &LastBellHud::m_power_used);
+ ClassDB::bind_method(D_METHOD("power_denied","slot","reason"), &LastBellHud::m_power_denied);
+ ClassDB::bind_method(D_METHOD("show_eliminated","place","total"), &LastBellHud::m_show_eliminated);
+ ClassDB::bind_method(D_METHOD("player_out","a","place","forfeited"), &LastBellHud::m_player_out);
+ ClassDB::bind_method(D_METHOD("feed","text","color"), &LastBellHud::m_feed, DEFVAL(lastbell::builtin("Color", {V(String::utf8("#a9b6d3"))})));
+ ClassDB::bind_method(D_METHOD("toast","text","color","icon"), &LastBellHud::m_toast, DEFVAL(V(String::utf8(""))));
+ ClassDB::bind_method(D_METHOD("coin_pop","world_position","amount"), &LastBellHud::m_coin_pop);
+ ClassDB::bind_method(D_METHOD("_spectate"), &LastBellHud::m__spectate);
+ ClassDB::bind_method(D_METHOD("_fit","c"), &LastBellHud::m__fit);
+ ClassDB::bind_method(D_METHOD("_layout"), &LastBellHud::m__layout);
+}
+bool LastBellHud::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("root").hash(),1},{lastbell::sn("vignette").hash(),2},{lastbell::sn("crosshair").hash(),3},{lastbell::sn("minimap").hash(),4},{lastbell::sn("_touch").hash(),5},{lastbell::sn("_panel_width").hash(),6},{lastbell::sn("_status_card").hash(),7},{lastbell::sn("_mode_title").hash(),8},{lastbell::sn("_mode_sub").hash(),9},{lastbell::sn("_mode_icon").hash(),10},{lastbell::sn("_mini_stats").hash(),11},{lastbell::sn("_mini_points").hash(),12},{lastbell::sn("_mini_coins").hash(),13},{lastbell::sn("_mini_combo").hash(),14},{lastbell::sn("_clock_panel").hash(),15},{lastbell::sn("_prize_chip").hash(),16},{lastbell::sn("_prize_label").hash(),17},{lastbell::sn("_prize_shown").hash(),18},{lastbell::sn("_prize_value").hash(),19},{lastbell::sn("_alive_label").hash(),20},{lastbell::sn("_time_label").hash(),21},{lastbell::sn("_bell_label").hash(),22},{lastbell::sn("_bell_icon").hash(),23},{lastbell::sn("_rules_panel").hash(),24},{lastbell::sn("_rules_list").hash(),25},{lastbell::sn("_rule_rows").hash(),26},{lastbell::sn("_update_box").hash(),27},{lastbell::sn("_update_style").hash(),28},{lastbell::sn("_update_kind").hash(),29},{lastbell::sn("_update_title").hash(),30},{lastbell::sn("_update_desc").hash(),31},{lastbell::sn("_update_time").hash(),32},{lastbell::sn("_fresh_rule").hash(),33},{lastbell::sn("_fresh_time").hash(),34},{lastbell::sn("_next_label").hash(),35},{lastbell::sn("_next_time").hash(),36},{lastbell::sn("_next_bar").hash(),37},{lastbell::sn("_objective").hash(),38},{lastbell::sn("_objective_style").hash(),39},{lastbell::sn("_objective_label").hash(),40},{lastbell::sn("_objective_icon").hash(),41},{lastbell::sn("_fuse").hash(),42},{lastbell::sn("_fuse_bar").hash(),43},{lastbell::sn("_fuse_label").hash(),44},{lastbell::sn("_alerts").hash(),45},{lastbell::sn("_alert_items").hash(),46},{lastbell::sn("_feed").hash(),47},{lastbell::sn("_status_panel").hash(),48},{lastbell::sn("_points_label").hash(),49},{lastbell::sn("_points_bar").hash(),50},{lastbell::sn("_points_panel").hash(),51},{lastbell::sn("_coins_chip").hash(),52},{lastbell::sn("_combo_panel").hash(),53},{lastbell::sn("_combo_label").hash(),54},{lastbell::sn("_combo_bar").hash(),55},{lastbell::sn("_actions_panel").hash(),56},{lastbell::sn("_power_slots").hash(),57},{lastbell::sn("_power_row").hash(),58},{lastbell::sn("_pass_hint").hash(),59},{lastbell::sn("_countdown").hash(),60},{lastbell::sn("_countdown_time").hash(),61},{lastbell::sn("_eliminated").hash(),62},{lastbell::sn("_spectate_label").hash(),63},{lastbell::sn("_fps").hash(),64},{lastbell::sn("_refresh").hash(),65},{lastbell::sn("_coins_shown").hash(),66},{lastbell::sn("_last_points").hash(),67},{lastbell::sn("_clock").hash(),68},{lastbell::sn("_red_state").hash(),69},{lastbell::sn("_layout_size").hash(),70}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;out=get_g();return true;
+ case 1:if(key!=lastbell::sn("root"))return false;out=get_root();return true;
+ case 2:if(key!=lastbell::sn("vignette"))return false;out=get_vignette();return true;
+ case 3:if(key!=lastbell::sn("crosshair"))return false;out=get_crosshair();return true;
+ case 4:if(key!=lastbell::sn("minimap"))return false;out=get_minimap();return true;
+ case 5:if(key!=lastbell::sn("_touch"))return false;out=get__touch();return true;
+ case 6:if(key!=lastbell::sn("_panel_width"))return false;out=get__panel_width();return true;
+ case 7:if(key!=lastbell::sn("_status_card"))return false;out=get__status_card();return true;
+ case 8:if(key!=lastbell::sn("_mode_title"))return false;out=get__mode_title();return true;
+ case 9:if(key!=lastbell::sn("_mode_sub"))return false;out=get__mode_sub();return true;
+ case 10:if(key!=lastbell::sn("_mode_icon"))return false;out=get__mode_icon();return true;
+ case 11:if(key!=lastbell::sn("_mini_stats"))return false;out=get__mini_stats();return true;
+ case 12:if(key!=lastbell::sn("_mini_points"))return false;out=get__mini_points();return true;
+ case 13:if(key!=lastbell::sn("_mini_coins"))return false;out=get__mini_coins();return true;
+ case 14:if(key!=lastbell::sn("_mini_combo"))return false;out=get__mini_combo();return true;
+ case 15:if(key!=lastbell::sn("_clock_panel"))return false;out=get__clock_panel();return true;
+ case 16:if(key!=lastbell::sn("_prize_chip"))return false;out=get__prize_chip();return true;
+ case 17:if(key!=lastbell::sn("_prize_label"))return false;out=get__prize_label();return true;
+ case 18:if(key!=lastbell::sn("_prize_shown"))return false;out=get__prize_shown();return true;
+ case 19:if(key!=lastbell::sn("_prize_value"))return false;out=get__prize_value();return true;
+ case 20:if(key!=lastbell::sn("_alive_label"))return false;out=get__alive_label();return true;
+ case 21:if(key!=lastbell::sn("_time_label"))return false;out=get__time_label();return true;
+ case 22:if(key!=lastbell::sn("_bell_label"))return false;out=get__bell_label();return true;
+ case 23:if(key!=lastbell::sn("_bell_icon"))return false;out=get__bell_icon();return true;
+ case 24:if(key!=lastbell::sn("_rules_panel"))return false;out=get__rules_panel();return true;
+ case 25:if(key!=lastbell::sn("_rules_list"))return false;out=get__rules_list();return true;
+ case 26:if(key!=lastbell::sn("_rule_rows"))return false;out=get__rule_rows();return true;
+ case 27:if(key!=lastbell::sn("_update_box"))return false;out=get__update_box();return true;
+ case 28:if(key!=lastbell::sn("_update_style"))return false;out=get__update_style();return true;
+ case 29:if(key!=lastbell::sn("_update_kind"))return false;out=get__update_kind();return true;
+ case 30:if(key!=lastbell::sn("_update_title"))return false;out=get__update_title();return true;
+ case 31:if(key!=lastbell::sn("_update_desc"))return false;out=get__update_desc();return true;
+ case 32:if(key!=lastbell::sn("_update_time"))return false;out=get__update_time();return true;
+ case 33:if(key!=lastbell::sn("_fresh_rule"))return false;out=get__fresh_rule();return true;
+ case 34:if(key!=lastbell::sn("_fresh_time"))return false;out=get__fresh_time();return true;
+ case 35:if(key!=lastbell::sn("_next_label"))return false;out=get__next_label();return true;
+ case 36:if(key!=lastbell::sn("_next_time"))return false;out=get__next_time();return true;
+ case 37:if(key!=lastbell::sn("_next_bar"))return false;out=get__next_bar();return true;
+ case 38:if(key!=lastbell::sn("_objective"))return false;out=get__objective();return true;
+ case 39:if(key!=lastbell::sn("_objective_style"))return false;out=get__objective_style();return true;
+ case 40:if(key!=lastbell::sn("_objective_label"))return false;out=get__objective_label();return true;
+ case 41:if(key!=lastbell::sn("_objective_icon"))return false;out=get__objective_icon();return true;
+ case 42:if(key!=lastbell::sn("_fuse"))return false;out=get__fuse();return true;
+ case 43:if(key!=lastbell::sn("_fuse_bar"))return false;out=get__fuse_bar();return true;
+ case 44:if(key!=lastbell::sn("_fuse_label"))return false;out=get__fuse_label();return true;
+ case 45:if(key!=lastbell::sn("_alerts"))return false;out=get__alerts();return true;
+ case 46:if(key!=lastbell::sn("_alert_items"))return false;out=get__alert_items();return true;
+ case 47:if(key!=lastbell::sn("_feed"))return false;out=get__feed();return true;
+ case 48:if(key!=lastbell::sn("_status_panel"))return false;out=get__status_panel();return true;
+ case 49:if(key!=lastbell::sn("_points_label"))return false;out=get__points_label();return true;
+ case 50:if(key!=lastbell::sn("_points_bar"))return false;out=get__points_bar();return true;
+ case 51:if(key!=lastbell::sn("_points_panel"))return false;out=get__points_panel();return true;
+ case 52:if(key!=lastbell::sn("_coins_chip"))return false;out=get__coins_chip();return true;
+ case 53:if(key!=lastbell::sn("_combo_panel"))return false;out=get__combo_panel();return true;
+ case 54:if(key!=lastbell::sn("_combo_label"))return false;out=get__combo_label();return true;
+ case 55:if(key!=lastbell::sn("_combo_bar"))return false;out=get__combo_bar();return true;
+ case 56:if(key!=lastbell::sn("_actions_panel"))return false;out=get__actions_panel();return true;
+ case 57:if(key!=lastbell::sn("_power_slots"))return false;out=get__power_slots();return true;
+ case 58:if(key!=lastbell::sn("_power_row"))return false;out=get__power_row();return true;
+ case 59:if(key!=lastbell::sn("_pass_hint"))return false;out=get__pass_hint();return true;
+ case 60:if(key!=lastbell::sn("_countdown"))return false;out=get__countdown();return true;
+ case 61:if(key!=lastbell::sn("_countdown_time"))return false;out=get__countdown_time();return true;
+ case 62:if(key!=lastbell::sn("_eliminated"))return false;out=get__eliminated();return true;
+ case 63:if(key!=lastbell::sn("_spectate_label"))return false;out=get__spectate_label();return true;
+ case 64:if(key!=lastbell::sn("_fps"))return false;out=get__fps();return true;
+ case 65:if(key!=lastbell::sn("_refresh"))return false;out=get__refresh();return true;
+ case 66:if(key!=lastbell::sn("_coins_shown"))return false;out=get__coins_shown();return true;
+ case 67:if(key!=lastbell::sn("_last_points"))return false;out=get__last_points();return true;
+ case 68:if(key!=lastbell::sn("_clock"))return false;out=get__clock();return true;
+ case 69:if(key!=lastbell::sn("_red_state"))return false;out=get__red_state();return true;
+ case 70:if(key!=lastbell::sn("_layout_size"))return false;out=get__layout_size();return true;
+ } return false;
+}
+bool LastBellHud::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("root").hash(),1},{lastbell::sn("vignette").hash(),2},{lastbell::sn("crosshair").hash(),3},{lastbell::sn("minimap").hash(),4},{lastbell::sn("_touch").hash(),5},{lastbell::sn("_panel_width").hash(),6},{lastbell::sn("_status_card").hash(),7},{lastbell::sn("_mode_title").hash(),8},{lastbell::sn("_mode_sub").hash(),9},{lastbell::sn("_mode_icon").hash(),10},{lastbell::sn("_mini_stats").hash(),11},{lastbell::sn("_mini_points").hash(),12},{lastbell::sn("_mini_coins").hash(),13},{lastbell::sn("_mini_combo").hash(),14},{lastbell::sn("_clock_panel").hash(),15},{lastbell::sn("_prize_chip").hash(),16},{lastbell::sn("_prize_label").hash(),17},{lastbell::sn("_prize_shown").hash(),18},{lastbell::sn("_prize_value").hash(),19},{lastbell::sn("_alive_label").hash(),20},{lastbell::sn("_time_label").hash(),21},{lastbell::sn("_bell_label").hash(),22},{lastbell::sn("_bell_icon").hash(),23},{lastbell::sn("_rules_panel").hash(),24},{lastbell::sn("_rules_list").hash(),25},{lastbell::sn("_rule_rows").hash(),26},{lastbell::sn("_update_box").hash(),27},{lastbell::sn("_update_style").hash(),28},{lastbell::sn("_update_kind").hash(),29},{lastbell::sn("_update_title").hash(),30},{lastbell::sn("_update_desc").hash(),31},{lastbell::sn("_update_time").hash(),32},{lastbell::sn("_fresh_rule").hash(),33},{lastbell::sn("_fresh_time").hash(),34},{lastbell::sn("_next_label").hash(),35},{lastbell::sn("_next_time").hash(),36},{lastbell::sn("_next_bar").hash(),37},{lastbell::sn("_objective").hash(),38},{lastbell::sn("_objective_style").hash(),39},{lastbell::sn("_objective_label").hash(),40},{lastbell::sn("_objective_icon").hash(),41},{lastbell::sn("_fuse").hash(),42},{lastbell::sn("_fuse_bar").hash(),43},{lastbell::sn("_fuse_label").hash(),44},{lastbell::sn("_alerts").hash(),45},{lastbell::sn("_alert_items").hash(),46},{lastbell::sn("_feed").hash(),47},{lastbell::sn("_status_panel").hash(),48},{lastbell::sn("_points_label").hash(),49},{lastbell::sn("_points_bar").hash(),50},{lastbell::sn("_points_panel").hash(),51},{lastbell::sn("_coins_chip").hash(),52},{lastbell::sn("_combo_panel").hash(),53},{lastbell::sn("_combo_label").hash(),54},{lastbell::sn("_combo_bar").hash(),55},{lastbell::sn("_actions_panel").hash(),56},{lastbell::sn("_power_slots").hash(),57},{lastbell::sn("_power_row").hash(),58},{lastbell::sn("_pass_hint").hash(),59},{lastbell::sn("_countdown").hash(),60},{lastbell::sn("_countdown_time").hash(),61},{lastbell::sn("_eliminated").hash(),62},{lastbell::sn("_spectate_label").hash(),63},{lastbell::sn("_fps").hash(),64},{lastbell::sn("_refresh").hash(),65},{lastbell::sn("_coins_shown").hash(),66},{lastbell::sn("_last_points").hash(),67},{lastbell::sn("_clock").hash(),68},{lastbell::sn("_red_state").hash(),69},{lastbell::sn("_layout_size").hash(),70}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;set_g(value);return true;
+ case 1:if(key!=lastbell::sn("root"))return false;set_root(value);return true;
+ case 2:if(key!=lastbell::sn("vignette"))return false;set_vignette(value);return true;
+ case 3:if(key!=lastbell::sn("crosshair"))return false;set_crosshair(value);return true;
+ case 4:if(key!=lastbell::sn("minimap"))return false;set_minimap(value);return true;
+ case 5:if(key!=lastbell::sn("_touch"))return false;set__touch(value);return true;
+ case 6:if(key!=lastbell::sn("_panel_width"))return false;set__panel_width(value);return true;
+ case 7:if(key!=lastbell::sn("_status_card"))return false;set__status_card(value);return true;
+ case 8:if(key!=lastbell::sn("_mode_title"))return false;set__mode_title(value);return true;
+ case 9:if(key!=lastbell::sn("_mode_sub"))return false;set__mode_sub(value);return true;
+ case 10:if(key!=lastbell::sn("_mode_icon"))return false;set__mode_icon(value);return true;
+ case 11:if(key!=lastbell::sn("_mini_stats"))return false;set__mini_stats(value);return true;
+ case 12:if(key!=lastbell::sn("_mini_points"))return false;set__mini_points(value);return true;
+ case 13:if(key!=lastbell::sn("_mini_coins"))return false;set__mini_coins(value);return true;
+ case 14:if(key!=lastbell::sn("_mini_combo"))return false;set__mini_combo(value);return true;
+ case 15:if(key!=lastbell::sn("_clock_panel"))return false;set__clock_panel(value);return true;
+ case 16:if(key!=lastbell::sn("_prize_chip"))return false;set__prize_chip(value);return true;
+ case 17:if(key!=lastbell::sn("_prize_label"))return false;set__prize_label(value);return true;
+ case 18:if(key!=lastbell::sn("_prize_shown"))return false;set__prize_shown(value);return true;
+ case 19:if(key!=lastbell::sn("_prize_value"))return false;set__prize_value(value);return true;
+ case 20:if(key!=lastbell::sn("_alive_label"))return false;set__alive_label(value);return true;
+ case 21:if(key!=lastbell::sn("_time_label"))return false;set__time_label(value);return true;
+ case 22:if(key!=lastbell::sn("_bell_label"))return false;set__bell_label(value);return true;
+ case 23:if(key!=lastbell::sn("_bell_icon"))return false;set__bell_icon(value);return true;
+ case 24:if(key!=lastbell::sn("_rules_panel"))return false;set__rules_panel(value);return true;
+ case 25:if(key!=lastbell::sn("_rules_list"))return false;set__rules_list(value);return true;
+ case 26:if(key!=lastbell::sn("_rule_rows"))return false;set__rule_rows(value);return true;
+ case 27:if(key!=lastbell::sn("_update_box"))return false;set__update_box(value);return true;
+ case 28:if(key!=lastbell::sn("_update_style"))return false;set__update_style(value);return true;
+ case 29:if(key!=lastbell::sn("_update_kind"))return false;set__update_kind(value);return true;
+ case 30:if(key!=lastbell::sn("_update_title"))return false;set__update_title(value);return true;
+ case 31:if(key!=lastbell::sn("_update_desc"))return false;set__update_desc(value);return true;
+ case 32:if(key!=lastbell::sn("_update_time"))return false;set__update_time(value);return true;
+ case 33:if(key!=lastbell::sn("_fresh_rule"))return false;set__fresh_rule(value);return true;
+ case 34:if(key!=lastbell::sn("_fresh_time"))return false;set__fresh_time(value);return true;
+ case 35:if(key!=lastbell::sn("_next_label"))return false;set__next_label(value);return true;
+ case 36:if(key!=lastbell::sn("_next_time"))return false;set__next_time(value);return true;
+ case 37:if(key!=lastbell::sn("_next_bar"))return false;set__next_bar(value);return true;
+ case 38:if(key!=lastbell::sn("_objective"))return false;set__objective(value);return true;
+ case 39:if(key!=lastbell::sn("_objective_style"))return false;set__objective_style(value);return true;
+ case 40:if(key!=lastbell::sn("_objective_label"))return false;set__objective_label(value);return true;
+ case 41:if(key!=lastbell::sn("_objective_icon"))return false;set__objective_icon(value);return true;
+ case 42:if(key!=lastbell::sn("_fuse"))return false;set__fuse(value);return true;
+ case 43:if(key!=lastbell::sn("_fuse_bar"))return false;set__fuse_bar(value);return true;
+ case 44:if(key!=lastbell::sn("_fuse_label"))return false;set__fuse_label(value);return true;
+ case 45:if(key!=lastbell::sn("_alerts"))return false;set__alerts(value);return true;
+ case 46:if(key!=lastbell::sn("_alert_items"))return false;set__alert_items(value);return true;
+ case 47:if(key!=lastbell::sn("_feed"))return false;set__feed(value);return true;
+ case 48:if(key!=lastbell::sn("_status_panel"))return false;set__status_panel(value);return true;
+ case 49:if(key!=lastbell::sn("_points_label"))return false;set__points_label(value);return true;
+ case 50:if(key!=lastbell::sn("_points_bar"))return false;set__points_bar(value);return true;
+ case 51:if(key!=lastbell::sn("_points_panel"))return false;set__points_panel(value);return true;
+ case 52:if(key!=lastbell::sn("_coins_chip"))return false;set__coins_chip(value);return true;
+ case 53:if(key!=lastbell::sn("_combo_panel"))return false;set__combo_panel(value);return true;
+ case 54:if(key!=lastbell::sn("_combo_label"))return false;set__combo_label(value);return true;
+ case 55:if(key!=lastbell::sn("_combo_bar"))return false;set__combo_bar(value);return true;
+ case 56:if(key!=lastbell::sn("_actions_panel"))return false;set__actions_panel(value);return true;
+ case 57:if(key!=lastbell::sn("_power_slots"))return false;set__power_slots(value);return true;
+ case 58:if(key!=lastbell::sn("_power_row"))return false;set__power_row(value);return true;
+ case 59:if(key!=lastbell::sn("_pass_hint"))return false;set__pass_hint(value);return true;
+ case 60:if(key!=lastbell::sn("_countdown"))return false;set__countdown(value);return true;
+ case 61:if(key!=lastbell::sn("_countdown_time"))return false;set__countdown_time(value);return true;
+ case 62:if(key!=lastbell::sn("_eliminated"))return false;set__eliminated(value);return true;
+ case 63:if(key!=lastbell::sn("_spectate_label"))return false;set__spectate_label(value);return true;
+ case 64:if(key!=lastbell::sn("_fps"))return false;set__fps(value);return true;
+ case 65:if(key!=lastbell::sn("_refresh"))return false;set__refresh(value);return true;
+ case 66:if(key!=lastbell::sn("_coins_shown"))return false;set__coins_shown(value);return true;
+ case 67:if(key!=lastbell::sn("_last_points"))return false;set__last_points(value);return true;
+ case 68:if(key!=lastbell::sn("_clock"))return false;set__clock(value);return true;
+ case 69:if(key!=lastbell::sn("_red_state"))return false;set__red_state(value);return true;
+ case 70:if(key!=lastbell::sn("_layout_size"))return false;set__layout_size(value);return true;
+ } return false;
+}
+bool LastBellHud::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("_ink_panel").hash(),1},{lastbell::sn("_place").hash(),2},{lastbell::sn("_build_status_card").hash(),3},{lastbell::sn("_build_clock").hash(),4},{lastbell::sn("_build_rules_panel").hash(),5},{lastbell::sn("_rule_row").hash(),6},{lastbell::sn("_build_objective").hash(),7},{lastbell::sn("_build_right_column").hash(),8},{lastbell::sn("_build_bottom_left").hash(),9},{lastbell::sn("_build_bottom_right").hash(),10},{lastbell::sn("_build_center").hash(),11},{lastbell::sn("_build_eliminated").hash(),12},{lastbell::sn("set_game_visible").hash(),13},{lastbell::sn("blocks_touch").hash(),14},{lastbell::sn("reset").hash(),15},{lastbell::sn("refresh_rules").hash(),16},{lastbell::sn("update").hash(),17},{lastbell::sn("_update_next").hash(),18},{lastbell::sn("_update_rule_rows").hash(),19},{lastbell::sn("_update_crosshair").hash(),20},{lastbell::sn("_update_combo").hash(),21},{lastbell::sn("_update_powers").hash(),22},{lastbell::sn("_update_fuse").hash(),23},{lastbell::sn("_update_objective").hash(),24},{lastbell::sn("announce").hash(),25},{lastbell::sn("_update_alerts").hash(),26},{lastbell::sn("show_countdown").hash(),27},{lastbell::sn("bell_rang").hash(),28},{lastbell::sn("light_changed").hash(),29},{lastbell::sn("red_caught").hash(),30},{lastbell::sn("you_are_it").hash(),31},{lastbell::sn("you_tagged").hash(),32},{lastbell::sn("penalty").hash(),33},{lastbell::sn("checkpoint").hash(),34},{lastbell::sn("combo_up").hash(),35},{lastbell::sn("milestone").hash(),36},{lastbell::sn("power_used").hash(),37},{lastbell::sn("power_denied").hash(),38},{lastbell::sn("show_eliminated").hash(),39},{lastbell::sn("player_out").hash(),40},{lastbell::sn("feed").hash(),41},{lastbell::sn("toast").hash(),42},{lastbell::sn("coin_pop").hash(),43},{lastbell::sn("_spectate").hash(),44},{lastbell::sn("_fit").hash(),45},{lastbell::sn("_layout").hash(),46}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : V()));return true;
+ case 1:if(key!=lastbell::sn("_ink_panel"))return false;out=m__ink_panel((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 2:if(key!=lastbell::sn("_place"))return false;out=m__place((args.size()>0 ? args[0] : V()));return true;
+ case 3:if(key!=lastbell::sn("_build_status_card"))return false;out=m__build_status_card();return true;
+ case 4:if(key!=lastbell::sn("_build_clock"))return false;out=m__build_clock();return true;
+ case 5:if(key!=lastbell::sn("_build_rules_panel"))return false;out=m__build_rules_panel();return true;
+ case 6:if(key!=lastbell::sn("_rule_row"))return false;out=m__rule_row((args.size()>0 ? args[0] : V()));return true;
+ case 7:if(key!=lastbell::sn("_build_objective"))return false;out=m__build_objective();return true;
+ case 8:if(key!=lastbell::sn("_build_right_column"))return false;out=m__build_right_column();return true;
+ case 9:if(key!=lastbell::sn("_build_bottom_left"))return false;out=m__build_bottom_left();return true;
+ case 10:if(key!=lastbell::sn("_build_bottom_right"))return false;out=m__build_bottom_right();return true;
+ case 11:if(key!=lastbell::sn("_build_center"))return false;out=m__build_center();return true;
+ case 12:if(key!=lastbell::sn("_build_eliminated"))return false;out=m__build_eliminated();return true;
+ case 13:if(key!=lastbell::sn("set_game_visible"))return false;out=m_set_game_visible((args.size()>0 ? args[0] : V()));return true;
+ case 14:if(key!=lastbell::sn("blocks_touch"))return false;out=m_blocks_touch();return true;
+ case 15:if(key!=lastbell::sn("reset"))return false;out=m_reset();return true;
+ case 16:if(key!=lastbell::sn("refresh_rules"))return false;out=m_refresh_rules();return true;
+ case 17:if(key!=lastbell::sn("update"))return false;out=m_update((args.size()>0 ? args[0] : V()));return true;
+ case 18:if(key!=lastbell::sn("_update_next"))return false;out=m__update_next((args.size()>0 ? args[0] : V()));return true;
+ case 19:if(key!=lastbell::sn("_update_rule_rows"))return false;out=m__update_rule_rows();return true;
+ case 20:if(key!=lastbell::sn("_update_crosshair"))return false;out=m__update_crosshair((args.size()>0 ? args[0] : V()));return true;
+ case 21:if(key!=lastbell::sn("_update_combo"))return false;out=m__update_combo((args.size()>0 ? args[0] : V()));return true;
+ case 22:if(key!=lastbell::sn("_update_powers"))return false;out=m__update_powers((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 23:if(key!=lastbell::sn("_update_fuse"))return false;out=m__update_fuse((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 24:if(key!=lastbell::sn("_update_objective"))return false;out=m__update_objective((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 25:if(key!=lastbell::sn("announce"))return false;out=m_announce((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V(int64_t(1))), (args.size()>4 ? args[4] : V(String::utf8(""))));return true;
+ case 26:if(key!=lastbell::sn("_update_alerts"))return false;out=m__update_alerts((args.size()>0 ? args[0] : V()));return true;
+ case 27:if(key!=lastbell::sn("show_countdown"))return false;out=m_show_countdown((args.size()>0 ? args[0] : V()));return true;
+ case 28:if(key!=lastbell::sn("bell_rang"))return false;out=m_bell_rang((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 29:if(key!=lastbell::sn("light_changed"))return false;out=m_light_changed((args.size()>0 ? args[0] : V()));return true;
+ case 30:if(key!=lastbell::sn("red_caught"))return false;out=m_red_caught();return true;
+ case 31:if(key!=lastbell::sn("you_are_it"))return false;out=m_you_are_it((args.size()>0 ? args[0] : V()));return true;
+ case 32:if(key!=lastbell::sn("you_tagged"))return false;out=m_you_tagged((args.size()>0 ? args[0] : V()));return true;
+ case 33:if(key!=lastbell::sn("penalty"))return false;out=m_penalty((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 34:if(key!=lastbell::sn("checkpoint"))return false;out=m_checkpoint((args.size()>0 ? args[0] : V()));return true;
+ case 35:if(key!=lastbell::sn("combo_up"))return false;out=m_combo_up((args.size()>0 ? args[0] : V()));return true;
+ case 36:if(key!=lastbell::sn("milestone"))return false;out=m_milestone((args.size()>0 ? args[0] : V()));return true;
+ case 37:if(key!=lastbell::sn("power_used"))return false;out=m_power_used((args.size()>0 ? args[0] : V()));return true;
+ case 38:if(key!=lastbell::sn("power_denied"))return false;out=m_power_denied((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 39:if(key!=lastbell::sn("show_eliminated"))return false;out=m_show_eliminated((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 40:if(key!=lastbell::sn("player_out"))return false;out=m_player_out((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 41:if(key!=lastbell::sn("feed"))return false;out=m_feed((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : lastbell::builtin("Color", {V(String::utf8("#a9b6d3"))})));return true;
+ case 42:if(key!=lastbell::sn("toast"))return false;out=m_toast((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V(String::utf8(""))));return true;
+ case 43:if(key!=lastbell::sn("coin_pop"))return false;out=m_coin_pop((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 44:if(key!=lastbell::sn("_spectate"))return false;out=m__spectate();return true;
+ case 45:if(key!=lastbell::sn("_fit"))return false;out=m__fit((args.size()>0 ? args[0] : V()));return true;
+ case 46:if(key!=lastbell::sn("_layout"))return false;out=m__layout();return true;
+ } return false;
+}
+Variant LastBellCameraRig::m__init(Variant l_game, Variant l_cam) {
+ NativeTimer timer("camera_rig._init");
+ f_g = l_game;
+ f_camera = l_cam;
+ f__sphere = lastbell::set(V(f__sphere), "radius", V(0.24));
+ f__query = lastbell::set(V(f__query), "shape", V(f__sphere));
+ f__query = lastbell::set(V(f__query), "collision_mask", V(int64_t(1)));
+ f__query = lastbell::set(V(f__query), "margin", V(0.06));
+ return V();
+}
+Variant LastBellCameraRig::m_forward_flat() {
+ NativeTimer timer("camera_rig.forward_flat");
+ return lastbell::builtin("Vector3", {lastbell::unary("-", lastbell::builtin("sin", {V(f_yaw)})), V(0.0), lastbell::unary("-", lastbell::builtin("cos", {V(f_yaw)}))});
+ return V();
+}
+Variant LastBellCameraRig::m_reset_behind(Variant l_a) {
+ NativeTimer timer("camera_rig.reset_behind");
+ f_yaw = static_cast<double>(lastbell::get(lastbell::get(lastbell::get(l_a, "rig"), "rotation"), "y"));
+ f_pitch = static_cast<double>(V(0.32));
+ f_pivot = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
+ return V();
+}
+Variant LastBellCameraRig::m_add_shake(Variant l_amount) {
+ NativeTimer timer("camera_rig.add_shake");
+ if (lastbell::truth(lastbell::get(lastbell::autoload(this, "Settings"), "camera_shake"))) {
+   f__trauma = static_cast<double>(lastbell::builtin("clampf", {lastbell::binary("+", V(f__trauma), l_amount), V(0.0), V(1.0)}));
+ }
+ return V();
+}
+Variant LastBellCameraRig::m_look(Variant l_relative, Variant l_scale) {
+ NativeTimer timer("camera_rig.look");
+ V l_invert = (lastbell::truth(lastbell::get(lastbell::autoload(this, "Settings"), "invert_y")) ? lastbell::unary("-", V(1.0)) : V(1.0));
+ f_yaw = static_cast<double>(lastbell::builtin("wrapf", {lastbell::binary("-", V(f_yaw), lastbell::binary("*", lastbell::binary("*", lastbell::get(l_relative, "x"), c_MOUSE_SENSITIVITY()), l_scale)), lastbell::unary("-", V(Math::PI)), V(Math::PI)}));
+ f_pitch = static_cast<double>(lastbell::builtin("clampf", {lastbell::binary("+", V(f_pitch), lastbell::binary("*", lastbell::binary("*", lastbell::binary("*", lastbell::get(l_relative, "y"), c_MOUSE_SENSITIVITY()), l_scale), l_invert)), c_PITCH_MIN(), c_PITCH_MAX()}));
+ return V();
+}
+Variant LastBellCameraRig::m_zoom(Variant l_step) {
+ NativeTimer timer("camera_rig.zoom");
+ f_distance = static_cast<double>(lastbell::builtin("clampf", {lastbell::binary("+", V(f_distance), l_step), V(2.2), V(12.0)}));
+ return V();
+}
+Variant LastBellCameraRig::m_update(Variant l_delta) {
+ NativeTimer timer("camera_rig.update");
+ if (lastbell::truth(lastbell::binary("==", V(f_mode), V(String::utf8("menu"))))) {
+   m__update_menu(l_delta);
+ }
+ else {
+   m__update_follow(l_delta);
+ }
+ if (lastbell::truth(lastbell::binary(">", V(f__trauma), V(0.0)))) {
+   V l_s = lastbell::binary("*", lastbell::binary("*", V(f__trauma), V(f__trauma)), V(0.35));
+   f_camera = lastbell::set(V(f_camera), "global_position", lastbell::binary("+", lastbell::get(V(f_camera), "global_position"), lastbell::binary("*", lastbell::builtin("Vector3", {lastbell::invoke(V(f__rng), "randf_range", {lastbell::unary("-", V(int64_t(1))), V(int64_t(1))}), lastbell::invoke(V(f__rng), "randf_range", {lastbell::unary("-", V(int64_t(1))), V(int64_t(1))}), lastbell::invoke(V(f__rng), "randf_range", {lastbell::unary("-", V(int64_t(1))), V(int64_t(1))})}), l_s)));
+   f_camera = lastbell::set(V(f_camera), "rotation", lastbell::set(lastbell::get(V(f_camera), "rotation"), "z", lastbell::binary("*", lastbell::binary("*", lastbell::invoke(V(f__rng), "randf_range", {lastbell::unary("-", V(int64_t(1))), V(int64_t(1))}), l_s), V(0.08))));
+   f__trauma = static_cast<double>(lastbell::builtin("maxf", {lastbell::binary("-", V(f__trauma), lastbell::binary("*", l_delta, V(1.8))), V(0.0)}));
+ }
+ else {
+   f_camera = lastbell::set(V(f_camera), "rotation", lastbell::set(lastbell::get(V(f_camera), "rotation"), "z", V(0.0)));
+ }
+ return V();
+}
+Variant LastBellCameraRig::m__update_follow(Variant l_delta) {
+ NativeTimer timer("camera_rig._update_follow");
+ V l_stick = lastbell::builtin("Vector2", {lastbell::invoke(lastbell::symbol("Input"), "get_joy_axis", {V(int64_t(0)), V(int64_t(2))}), lastbell::invoke(lastbell::symbol("Input"), "get_joy_axis", {V(int64_t(0)), V(int64_t(3))})});
+ if (lastbell::truth(lastbell::binary(">", lastbell::invoke(l_stick, "length", {}), V(0.18)))) {
+   m_look(lastbell::binary("*", lastbell::binary("*", l_stick, l_delta), V(900.0)), lastbell::get(lastbell::autoload(this, "Settings"), "look_sensitivity"));
+ }
+ f_camera = lastbell::set(V(f_camera), "h_offset", lastbell::builtin("lerpf", {lastbell::get(V(f_camera), "h_offset"), V(0.0), lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(6.0)), V(0.0), V(1.0)})}));
+ f_camera = lastbell::set(V(f_camera), "fov", lastbell::builtin("lerpf", {lastbell::get(V(f_camera), "fov"), lastbell::binary("+", V(72.0), (lastbell::truth(lastbell::binary(">", lastbell::get(lastbell::get(V(f_g), "player"), "dash_t"), V(0.0))) ? V(6.0) : V(0.0))), lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(8.0)), V(0.0), V(1.0)})}));
+ V l_subject = lastbell::invoke(V(f_g), "camera_actor", {});
+ V l_scale_factor = lastbell::invoke(l_subject, "scale_factor", {});
+ V l_head = lastbell::binary("+", lastbell::get(lastbell::get(l_subject, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("*", V(1.65), l_scale_factor), V(int64_t(0))}));
+ V l_teleported = V(lastbell::truth(lastbell::binary("==", V(f_pivot), lastbell::get(lastbell::symbol("Vector3"), "ZERO"))) || lastbell::truth(lastbell::binary(">", lastbell::invoke(V(f_pivot), "distance_to", {l_head}), V(8.0))));
+ if (lastbell::truth(l_teleported)) {
+   f_pivot = static_cast<Vector3>(l_head);
+ }
+ f_pivot = static_cast<Vector3>(lastbell::invoke(V(f_pivot), "lerp", {l_head, lastbell::builtin("clampf", {lastbell::binary("-", V(1.0), lastbell::builtin("exp", {lastbell::binary("*", lastbell::unary("-", V(22.0)), l_delta)})), V(0.0), V(1.0)})}));
+ V l_spectating = V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(lastbell::get(V(f_g), "player"), "id")})))) && lastbell::truth(V(f_overhead)));
+ V l_basis = lastbell::invoke(lastbell::symbol("Basis"), "from_euler", {lastbell::builtin("Vector3", {(lastbell::truth(l_spectating) ? lastbell::unary("-", V(0.95)) : lastbell::unary("-", V(f_pitch))), V(f_yaw), V(0.0)})});
+ V l_boom = lastbell::binary("*", (lastbell::truth(l_spectating) ? V(14.0) : V(f_distance)), l_scale_factor);
+ V l_wanted = lastbell::binary("+", lastbell::binary("+", V(f_pivot), lastbell::binary("*", lastbell::binary("*", lastbell::get(l_basis, "x"), c_SHOULDER()), l_scale_factor)), lastbell::binary("*", lastbell::get(l_basis, "z"), l_boom));
+ V l_query = V(f__query);
+ l_query = lastbell::set(l_query, "transform", lastbell::builtin("Transform3D", {lastbell::get(lastbell::symbol("Basis"), "IDENTITY"), l_head}));
+ l_query = lastbell::set(l_query, "motion", lastbell::binary("-", l_wanted, l_head));
+ l_query = lastbell::set(l_query, "collision_mask", V(int64_t(1)));
+ l_query = lastbell::set(l_query, "margin", V(0.08));
+ V l_sweep = lastbell::invoke(lastbell::get(lastbell::invoke(V(f_g), "get_world_3d", {}), "direct_space_state"), "cast_motion", {l_query});
+ V l_safe_fraction = lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", lastbell::index(l_sweep, V(int64_t(0))), V(0.015))});
+ f__boom_fraction = static_cast<double>((lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_safe_fraction, V(f__boom_fraction))) || lastbell::truth(l_teleported))) ? l_safe_fraction : lastbell::builtin("lerpf", {V(f__boom_fraction), l_safe_fraction, lastbell::binary("-", V(1.0), lastbell::builtin("exp", {lastbell::binary("*", lastbell::unary("-", V(8.0)), l_delta)}))})));
+ f_camera = lastbell::set(V(f_camera), "global_transform", lastbell::builtin("Transform3D", {l_basis, lastbell::binary("+", l_head, lastbell::binary("*", lastbell::get(l_query, "motion"), V(f__boom_fraction)))}));
+ if (lastbell::truth(l_teleported)) {
+   lastbell::invoke(V(f_camera), "reset_physics_interpolation", {});
+ }
+ for (V l_a : lastbell::iterate(lastbell::get(V(f_g), "actors"))) {
+   if (lastbell::truth(V(!lastbell::truth(lastbell::get(lastbell::get(l_a, "body"), "visible"))))) {
+     continue;
+   }
+   V l_actor_head = lastbell::binary("+", lastbell::get(lastbell::get(l_a, "body"), "global_position"), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("*", V(1.3), lastbell::invoke(l_a, "scale_factor", {})), V(int64_t(0))}));
+   V l_to_camera = lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "distance_to", {l_actor_head});
+   lastbell::invoke(lastbell::get(l_a, "rig"), "set_camera_faded", {lastbell::binary("<", l_to_camera, lastbell::binary("*", V(1.6), lastbell::invoke(l_a, "scale_factor", {})))});
+   lastbell::invoke(lastbell::get(l_a, "rig"), "update_lod", {l_to_camera});
+ }
+ return V();
+}
+Variant LastBellCameraRig::m__update_menu(Variant l_delta) {
+ NativeTimer timer("camera_rig._update_menu");
+ f__menu_clock = static_cast<double>(lastbell::binary("+", V(f__menu_clock), l_delta));
+ V l_frame = lastbell::invoke(c_SHOWCASE(), "get", {V(f_showcase), lastbell::index(c_SHOWCASE(), V(String::utf8("home")))});
+ V l_target = lastbell::binary("+", lastbell::get(V(f_g), "showcase_position"), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::index(l_frame, V(String::utf8("height"))), V(int64_t(0))}));
+ V l_facing = lastbell::binary("+", lastbell::binary("+", lastbell::get(V(f_g), "showcase_yaw"), lastbell::index(l_frame, V(String::utf8("yaw")))), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__menu_clock), V(0.25))}), V(0.08)));
+ V l_boom = lastbell::binary("*", lastbell::invoke(lastbell::builtin("Vector3", {lastbell::unary("-", lastbell::builtin("sin", {l_facing})), V(0.18), lastbell::unary("-", lastbell::builtin("cos", {l_facing}))}), "normalized", {}), lastbell::builtin("float", {lastbell::index(l_frame, V(String::utf8("distance")))}));
+ V l_wanted = lastbell::binary("+", l_target, l_boom);
+ V l_k = lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(3.0)), V(0.0), V(1.0)});
+ V l_current = (lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "distance_to", {l_wanted}), V(30.0))) ? lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "lerp", {l_wanted, l_k}) : l_wanted);
+ f_camera = lastbell::set(V(f_camera), "global_position", l_current);
+ lastbell::invoke(V(f_camera), "look_at", {l_target, lastbell::get(lastbell::symbol("Vector3"), "UP")});
+ f_camera = lastbell::set(V(f_camera), "h_offset", lastbell::builtin("lerpf", {lastbell::get(V(f_camera), "h_offset"), lastbell::index(l_frame, V(String::utf8("offset"))), l_k}));
+ f_camera = lastbell::set(V(f_camera), "fov", lastbell::builtin("lerpf", {lastbell::get(V(f_camera), "fov"), lastbell::index(l_frame, V(String::utf8("fov"))), l_k}));
+ for (V l_a : lastbell::iterate(lastbell::get(V(f_g), "actors"))) {
+   if (lastbell::truth(lastbell::get(lastbell::get(l_a, "body"), "visible"))) {
+     lastbell::invoke(lastbell::get(l_a, "rig"), "update_lod", {lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "distance_to", {lastbell::get(lastbell::get(l_a, "body"), "global_position")})});
+     lastbell::invoke(lastbell::get(l_a, "rig"), "set_camera_faded", {V(false)});
+   }
+ }
+ return V();
+}
+LastBellCameraRig::LastBellCameraRig() {
+ register_native(this,this);
+ f_g = V();
+ f_camera = V();
+ f_yaw = static_cast<double>(V(0.0));
+ f_pitch = static_cast<double>(V(0.32));
+ f_distance = static_cast<double>(V(4.6));
+ f_pivot = static_cast<Vector3>(lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
+ f_mode = static_cast<String>(V(String::utf8("play")));
+ f_showcase = static_cast<String>(V(String::utf8("home")));
+ f_overhead = static_cast<bool>(V(false));
+ f__trauma = static_cast<double>(V(0.0));
+ f__sphere = lastbell::invoke(lastbell::symbol("SphereShape3D"), "new", {});
+ f__menu_clock = static_cast<double>(V(0.0));
+ f__rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
+ f__query = lastbell::invoke(lastbell::symbol("PhysicsShapeQueryParameters3D"), "new", {});
+ f__boom_fraction = static_cast<double>(V(1.0));
+}
+void LastBellCameraRig::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_g"), &LastBellCameraRig::get_g); ClassDB::bind_method(D_METHOD("set_g","value"), &LastBellCameraRig::set_g); ADD_PROPERTY(PropertyInfo(Variant::NIL,"g",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_g","get_g");
+ ClassDB::bind_method(D_METHOD("get_camera"), &LastBellCameraRig::get_camera); ClassDB::bind_method(D_METHOD("set_camera","value"), &LastBellCameraRig::set_camera); ADD_PROPERTY(PropertyInfo(Variant::NIL,"camera",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_camera","get_camera");
+ ClassDB::bind_method(D_METHOD("get_yaw"), &LastBellCameraRig::get_yaw); ClassDB::bind_method(D_METHOD("set_yaw","value"), &LastBellCameraRig::set_yaw); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"yaw",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_yaw","get_yaw");
+ ClassDB::bind_method(D_METHOD("get_pitch"), &LastBellCameraRig::get_pitch); ClassDB::bind_method(D_METHOD("set_pitch","value"), &LastBellCameraRig::set_pitch); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"pitch",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_pitch","get_pitch");
+ ClassDB::bind_method(D_METHOD("get_distance"), &LastBellCameraRig::get_distance); ClassDB::bind_method(D_METHOD("set_distance","value"), &LastBellCameraRig::set_distance); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"distance",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_distance","get_distance");
+ ClassDB::bind_method(D_METHOD("get_pivot"), &LastBellCameraRig::get_pivot); ClassDB::bind_method(D_METHOD("set_pivot","value"), &LastBellCameraRig::set_pivot); ADD_PROPERTY(PropertyInfo(Variant::VECTOR3,"pivot",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_pivot","get_pivot");
+ ClassDB::bind_method(D_METHOD("get_mode"), &LastBellCameraRig::get_mode); ClassDB::bind_method(D_METHOD("set_mode","value"), &LastBellCameraRig::set_mode); ADD_PROPERTY(PropertyInfo(Variant::STRING,"mode",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_mode","get_mode");
+ ClassDB::bind_method(D_METHOD("get_showcase"), &LastBellCameraRig::get_showcase); ClassDB::bind_method(D_METHOD("set_showcase","value"), &LastBellCameraRig::set_showcase); ADD_PROPERTY(PropertyInfo(Variant::STRING,"showcase",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_showcase","get_showcase");
+ ClassDB::bind_method(D_METHOD("get_overhead"), &LastBellCameraRig::get_overhead); ClassDB::bind_method(D_METHOD("set_overhead","value"), &LastBellCameraRig::set_overhead); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"overhead",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_overhead","get_overhead");
+ ClassDB::bind_method(D_METHOD("get__trauma"), &LastBellCameraRig::get__trauma); ClassDB::bind_method(D_METHOD("set__trauma","value"), &LastBellCameraRig::set__trauma); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_trauma",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__trauma","get__trauma");
+ ClassDB::bind_method(D_METHOD("get__sphere"), &LastBellCameraRig::get__sphere); ClassDB::bind_method(D_METHOD("set__sphere","value"), &LastBellCameraRig::set__sphere); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_sphere",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__sphere","get__sphere");
+ ClassDB::bind_method(D_METHOD("get__menu_clock"), &LastBellCameraRig::get__menu_clock); ClassDB::bind_method(D_METHOD("set__menu_clock","value"), &LastBellCameraRig::set__menu_clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_menu_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__menu_clock","get__menu_clock");
+ ClassDB::bind_method(D_METHOD("get__rng"), &LastBellCameraRig::get__rng); ClassDB::bind_method(D_METHOD("set__rng","value"), &LastBellCameraRig::set__rng); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_rng",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__rng","get__rng");
+ ClassDB::bind_method(D_METHOD("get__query"), &LastBellCameraRig::get__query); ClassDB::bind_method(D_METHOD("set__query","value"), &LastBellCameraRig::set__query); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_query",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__query","get__query");
+ ClassDB::bind_method(D_METHOD("get__boom_fraction"), &LastBellCameraRig::get__boom_fraction); ClassDB::bind_method(D_METHOD("set__boom_fraction","value"), &LastBellCameraRig::set__boom_fraction); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_boom_fraction",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__boom_fraction","get__boom_fraction");
+ ClassDB::bind_method(D_METHOD("_init","game","cam"), &LastBellCameraRig::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellCameraRig::m__init);
+ ClassDB::bind_method(D_METHOD("forward_flat"), &LastBellCameraRig::m_forward_flat);
+ ClassDB::bind_method(D_METHOD("reset_behind","a"), &LastBellCameraRig::m_reset_behind);
+ ClassDB::bind_method(D_METHOD("add_shake","amount"), &LastBellCameraRig::m_add_shake);
+ ClassDB::bind_method(D_METHOD("look","relative","scale"), &LastBellCameraRig::m_look, DEFVAL(V(1.0)));
+ ClassDB::bind_method(D_METHOD("zoom","step"), &LastBellCameraRig::m_zoom);
+ ClassDB::bind_method(D_METHOD("update","delta"), &LastBellCameraRig::m_update);
+ ClassDB::bind_method(D_METHOD("_update_follow","delta"), &LastBellCameraRig::m__update_follow);
+ ClassDB::bind_method(D_METHOD("_update_menu","delta"), &LastBellCameraRig::m__update_menu);
+}
+bool LastBellCameraRig::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("camera").hash(),1},{lastbell::sn("yaw").hash(),2},{lastbell::sn("pitch").hash(),3},{lastbell::sn("distance").hash(),4},{lastbell::sn("pivot").hash(),5},{lastbell::sn("mode").hash(),6},{lastbell::sn("showcase").hash(),7},{lastbell::sn("overhead").hash(),8},{lastbell::sn("_trauma").hash(),9},{lastbell::sn("_sphere").hash(),10},{lastbell::sn("_menu_clock").hash(),11},{lastbell::sn("_rng").hash(),12},{lastbell::sn("_query").hash(),13},{lastbell::sn("_boom_fraction").hash(),14}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;out=get_g();return true;
+ case 1:if(key!=lastbell::sn("camera"))return false;out=get_camera();return true;
+ case 2:if(key!=lastbell::sn("yaw"))return false;out=get_yaw();return true;
+ case 3:if(key!=lastbell::sn("pitch"))return false;out=get_pitch();return true;
+ case 4:if(key!=lastbell::sn("distance"))return false;out=get_distance();return true;
+ case 5:if(key!=lastbell::sn("pivot"))return false;out=get_pivot();return true;
+ case 6:if(key!=lastbell::sn("mode"))return false;out=get_mode();return true;
+ case 7:if(key!=lastbell::sn("showcase"))return false;out=get_showcase();return true;
+ case 8:if(key!=lastbell::sn("overhead"))return false;out=get_overhead();return true;
+ case 9:if(key!=lastbell::sn("_trauma"))return false;out=get__trauma();return true;
+ case 10:if(key!=lastbell::sn("_sphere"))return false;out=get__sphere();return true;
+ case 11:if(key!=lastbell::sn("_menu_clock"))return false;out=get__menu_clock();return true;
+ case 12:if(key!=lastbell::sn("_rng"))return false;out=get__rng();return true;
+ case 13:if(key!=lastbell::sn("_query"))return false;out=get__query();return true;
+ case 14:if(key!=lastbell::sn("_boom_fraction"))return false;out=get__boom_fraction();return true;
+ } return false;
+}
+bool LastBellCameraRig::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("camera").hash(),1},{lastbell::sn("yaw").hash(),2},{lastbell::sn("pitch").hash(),3},{lastbell::sn("distance").hash(),4},{lastbell::sn("pivot").hash(),5},{lastbell::sn("mode").hash(),6},{lastbell::sn("showcase").hash(),7},{lastbell::sn("overhead").hash(),8},{lastbell::sn("_trauma").hash(),9},{lastbell::sn("_sphere").hash(),10},{lastbell::sn("_menu_clock").hash(),11},{lastbell::sn("_rng").hash(),12},{lastbell::sn("_query").hash(),13},{lastbell::sn("_boom_fraction").hash(),14}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;set_g(value);return true;
+ case 1:if(key!=lastbell::sn("camera"))return false;set_camera(value);return true;
+ case 2:if(key!=lastbell::sn("yaw"))return false;set_yaw(value);return true;
+ case 3:if(key!=lastbell::sn("pitch"))return false;set_pitch(value);return true;
+ case 4:if(key!=lastbell::sn("distance"))return false;set_distance(value);return true;
+ case 5:if(key!=lastbell::sn("pivot"))return false;set_pivot(value);return true;
+ case 6:if(key!=lastbell::sn("mode"))return false;set_mode(value);return true;
+ case 7:if(key!=lastbell::sn("showcase"))return false;set_showcase(value);return true;
+ case 8:if(key!=lastbell::sn("overhead"))return false;set_overhead(value);return true;
+ case 9:if(key!=lastbell::sn("_trauma"))return false;set__trauma(value);return true;
+ case 10:if(key!=lastbell::sn("_sphere"))return false;set__sphere(value);return true;
+ case 11:if(key!=lastbell::sn("_menu_clock"))return false;set__menu_clock(value);return true;
+ case 12:if(key!=lastbell::sn("_rng"))return false;set__rng(value);return true;
+ case 13:if(key!=lastbell::sn("_query"))return false;set__query(value);return true;
+ case 14:if(key!=lastbell::sn("_boom_fraction"))return false;set__boom_fraction(value);return true;
+ } return false;
+}
+bool LastBellCameraRig::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_init").hash(),0},{lastbell::sn("forward_flat").hash(),1},{lastbell::sn("reset_behind").hash(),2},{lastbell::sn("add_shake").hash(),3},{lastbell::sn("look").hash(),4},{lastbell::sn("zoom").hash(),5},{lastbell::sn("update").hash(),6},{lastbell::sn("_update_follow").hash(),7},{lastbell::sn("_update_menu").hash(),8}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_init"))return false;out=m__init((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 1:if(key!=lastbell::sn("forward_flat"))return false;out=m_forward_flat();return true;
+ case 2:if(key!=lastbell::sn("reset_behind"))return false;out=m_reset_behind((args.size()>0 ? args[0] : V()));return true;
+ case 3:if(key!=lastbell::sn("add_shake"))return false;out=m_add_shake((args.size()>0 ? args[0] : V()));return true;
+ case 4:if(key!=lastbell::sn("look"))return false;out=m_look((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(1.0)));return true;
+ case 5:if(key!=lastbell::sn("zoom"))return false;out=m_zoom((args.size()>0 ? args[0] : V()));return true;
+ case 6:if(key!=lastbell::sn("update"))return false;out=m_update((args.size()>0 ? args[0] : V()));return true;
+ case 7:if(key!=lastbell::sn("_update_follow"))return false;out=m__update_follow((args.size()>0 ? args[0] : V()));return true;
+ case 8:if(key!=lastbell::sn("_update_menu"))return false;out=m__update_menu((args.size()>0 ? args[0] : V()));return true;
+ } return false;
+}
+Variant LastBellAvatar::m_build(Variant l_shirt, Variant l_pants, Variant l_skin, Variant l_hair, Variant l_cloth) {
+ NativeTimer timer("blocky_avatar.build");
+ m_build_look(lastbell::dictionary({{V(String::utf8("shirt")), lastbell::invoke(l_shirt, "to_html", {V(false)})}, {V(String::utf8("pants")), lastbell::invoke(l_pants, "to_html", {V(false)})}, {V(String::utf8("skin")), lastbell::invoke(l_skin, "to_html", {V(false)})}, {V(String::utf8("hair")), lastbell::invoke(l_hair, "to_html", {V(false)})}}), l_cloth);
+ return V();
+}
+Variant LastBellAvatar::m_build_look(Variant l_new_look, Variant l_cloth) {
+ NativeTimer timer("blocky_avatar.build_look");
+ f__cloth = l_cloth;
+ f_look = static_cast<Dictionary>(lastbell::invoke(l_new_look, "duplicate", {}));
+ V l_shirt = lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("shirt")), V(String::utf8("#2fb6a3"))})});
+ V l_pants = lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("pants")), V(String::utf8("#30407a"))})});
+ V l_skin = lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("skin")), V(String::utf8("#f1c27d"))})});
+ V l_hair = lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("hair")), V(String::utf8("#3b2a1a"))})});
+ V l_shoes = lastbell::builtin("Color", {V(String::utf8("#2b2b30"))});
+ f__root = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ f__root = lastbell::set(V(f__root), "name", V(String::utf8("Body")));
+ lastbell::invoke(V(this), "add_child", {V(f__root)});
+ f__hip_l = m__pivot(lastbell::builtin("Vector3", {lastbell::unary("-", V(int64_t(2))), V(int64_t(12)), V(int64_t(0))}));
+ m__box(V(f__hip_l), lastbell::builtin("Vector3", {V(int64_t(4)), V(int64_t(10)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(5))), V(int64_t(0))}), l_pants);
+ m__box(V(f__hip_l), lastbell::builtin("Vector3", {V(4.3), V(int64_t(2)), V(4.6)}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(11))), lastbell::unary("-", V(0.2))}), l_shoes);
+ m__box(V(f__hip_l), lastbell::builtin("Vector3", {V(4.4), V(0.6), V(4.7)}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(11.7)), lastbell::unary("-", V(0.2))}), lastbell::builtin("Color", {V(String::utf8("#f4f1e8"))}));
+ f__hip_r = m__pivot(lastbell::builtin("Vector3", {V(int64_t(2)), V(int64_t(12)), V(int64_t(0))}));
+ m__box(V(f__hip_r), lastbell::builtin("Vector3", {V(int64_t(4)), V(int64_t(10)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(5))), V(int64_t(0))}), l_pants);
+ m__box(V(f__hip_r), lastbell::builtin("Vector3", {V(4.3), V(int64_t(2)), V(4.6)}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(11))), lastbell::unary("-", V(0.2))}), l_shoes);
+ m__box(V(f__hip_r), lastbell::builtin("Vector3", {V(4.4), V(0.6), V(4.7)}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(11.7)), lastbell::unary("-", V(0.2))}), lastbell::builtin("Color", {V(String::utf8("#f4f1e8"))}));
+ m__box(V(f__root), lastbell::builtin("Vector3", {V(int64_t(8)), V(int64_t(12)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(18)), V(int64_t(0))}), l_shirt);
+ m__box(V(f__root), lastbell::builtin("Vector3", {V(8.2), V(int64_t(1)), V(4.2)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(12.6), V(int64_t(0))}), lastbell::invoke(l_pants, "darkened", {V(0.25)}));
+ f__shoulder_l = m__pivot(lastbell::builtin("Vector3", {lastbell::unary("-", V(int64_t(6))), V(int64_t(23)), V(int64_t(0))}));
+ m__box(V(f__shoulder_l), lastbell::builtin("Vector3", {V(int64_t(4)), V(int64_t(4)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(1))), V(int64_t(0))}), lastbell::invoke(l_shirt, "darkened", {V(0.08)}));
+ m__box(V(f__shoulder_l), lastbell::builtin("Vector3", {V(int64_t(4)), V(int64_t(8)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(7))), V(int64_t(0))}), l_skin);
+ f__shoulder_r = m__pivot(lastbell::builtin("Vector3", {V(int64_t(6)), V(int64_t(23)), V(int64_t(0))}));
+ m__box(V(f__shoulder_r), lastbell::builtin("Vector3", {V(int64_t(4)), V(int64_t(4)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(1))), V(int64_t(0))}), lastbell::invoke(l_shirt, "darkened", {V(0.08)}));
+ m__box(V(f__shoulder_r), lastbell::builtin("Vector3", {V(int64_t(4)), V(int64_t(8)), V(int64_t(4))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(7))), V(int64_t(0))}), l_skin);
+ V l_accent = lastbell::invoke(V(f_look), "get", {V(String::utf8("accent")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("!=", l_accent, V(String::utf8(""))))) {
+   for (V l_shoulder : lastbell::iterate(lastbell::array({V(f__shoulder_l), V(f__shoulder_r)}))) {
+     m__box(l_shoulder, lastbell::builtin("Vector3", {V(4.2), V(0.9), V(4.2)}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(3.2)), V(int64_t(0))}), lastbell::builtin("Color", {l_accent}));
+   }
+ }
+ f__head = m__pivot(lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(24)), V(int64_t(0))}));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(int64_t(8)), V(int64_t(8)), V(int64_t(8))}), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(4)), V(int64_t(0))}), l_skin);
+ V l_hat_kind = lastbell::invoke(V(f_look), "get", {V(String::utf8("hat")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("in", l_hat_kind, lastbell::array({V(String::utf8("")), V(String::utf8("headphones")), V(String::utf8("halo")), V(String::utf8("cat")), V(String::utf8("bunny"))})))) {
+   m__box(V(f__head), lastbell::builtin("Vector3", {V(8.6), V(2.2), V(8.6)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(7.3), V(0.1)}), l_hair);
+ }
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(8.6), V(int64_t(5)), V(1.2)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(5.2), V(4.0)}), l_hair);
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(1.2), V(int64_t(3)), V(int64_t(7))}), lastbell::builtin("Vector3", {lastbell::unary("-", V(4.0)), V(int64_t(6)), V(0.6)}), l_hair);
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(1.2), V(int64_t(3)), V(int64_t(7))}), lastbell::builtin("Vector3", {V(4.0), V(int64_t(6)), V(0.6)}), l_hair);
+ V l_ink = lastbell::builtin("Color", {V(String::utf8("#1d1d24"))});
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(1.2), V(2.0), V(0.3)}), lastbell::builtin("Vector3", {lastbell::unary("-", V(1.8)), V(4.6), lastbell::unary("-", V(4.05))}), l_ink, V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(1.2), V(2.0), V(0.3)}), lastbell::builtin("Vector3", {V(1.8), V(4.6), lastbell::unary("-", V(4.05))}), l_ink, V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(0.6), V(0.6), V(0.3)}), lastbell::builtin("Vector3", {lastbell::unary("-", V(1.5)), V(5.2), lastbell::unary("-", V(4.12))}), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(0.6), V(0.6), V(0.3)}), lastbell::builtin("Vector3", {V(2.1), V(5.2), lastbell::unary("-", V(4.12))}), lastbell::get(lastbell::symbol("Color"), "WHITE"), V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(3.0), V(0.7), V(0.3)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(2.0), lastbell::unary("-", V(4.05))}), l_ink, V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(0.8), V(0.8), V(0.3)}), lastbell::builtin("Vector3", {lastbell::unary("-", V(1.8)), V(2.6), lastbell::unary("-", V(4.05))}), l_ink, V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(0.8), V(0.8), V(0.3)}), lastbell::builtin("Vector3", {V(1.8), V(2.6), lastbell::unary("-", V(4.05))}), l_ink, V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(1.6), V(0.8), V(0.3)}), lastbell::builtin("Vector3", {lastbell::unary("-", V(3.0)), V(3.3), lastbell::unary("-", V(4.05))}), lastbell::builtin("Color", {V(String::utf8("#f29a9a"))}), V(true));
+ m__box(V(f__head), lastbell::builtin("Vector3", {V(1.6), V(0.8), V(0.3)}), lastbell::builtin("Vector3", {V(3.0), V(3.3), lastbell::unary("-", V(4.05))}), lastbell::builtin("Color", {V(String::utf8("#f29a9a"))}), V(true));
+ m__batch_parts();
+ m__build_cosmetics();
+ m__build_distant(l_shirt, l_pants, l_skin, l_hair);
+ return V();
+}
+Variant LastBellAvatar::m_apply_look(Variant l_new_look) {
+ NativeTimer timer("blocky_avatar.apply_look");
+ for (V l_child : lastbell::iterate(lastbell::invoke(V(this), "get_children", {}))) {
+   if (lastbell::truth(lastbell::binary("!=", l_child, V(f__bubble)))) {
+     lastbell::invoke(V(this), "remove_child", {l_child});
+     lastbell::invoke(l_child, "queue_free", {});
+   }
+ }
+ f__meshes = static_cast<Array>(lastbell::mutate(V(f__meshes), "clear", {}));
+ f__extra_meshes = static_cast<Array>(lastbell::mutate(V(f__extra_meshes), "clear", {}));
+ f__materials = static_cast<Dictionary>(lastbell::mutate(V(f__materials), "clear", {}));
+ f__spinner = V();
+ f__wings = V();
+ f__trail = V();
+ f__protected = static_cast<bool>(V(false));
+ f__camera_faded = static_cast<bool>(V(false));
+ m_build_look(l_new_look, V(f__cloth));
+ if (lastbell::truth(lastbell::binary(">", V(f__ghost), V(0.0)))) {
+   V l_ghost = V(f__ghost);
+   f__ghost = static_cast<double>(V(0.0));
+   m_set_ghost(l_ghost);
+ }
+ return V();
+}
+Variant LastBellAvatar::m__build_cosmetics() {
+ NativeTimer timer("blocky_avatar._build_cosmetics");
+ V l_body = lastbell::invoke(lastbell::get(c_Cosmetics(), "Mesher"), "new", {});
+ V l_accent = lastbell::invoke(V(f_look), "get", {V(String::utf8("accent")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("!=", l_accent, V(String::utf8(""))))) {
+   lastbell::invoke(c_Cosmetics(), "accent", {l_body, lastbell::builtin("Color", {l_accent})});
+ }
+ V l_emblem = lastbell::invoke(V(f_look), "get", {V(String::utf8("emblem")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("!=", l_emblem, V(String::utf8(""))))) {
+   lastbell::invoke(c_Cosmetics(), "emblem", {l_body, l_emblem, (lastbell::truth(lastbell::binary("!=", l_accent, V(String::utf8("")))) ? lastbell::builtin("Color", {l_accent}) : lastbell::builtin("Color", {V(String::utf8("#ffc93c"))}))});
+ }
+ V l_mover = lastbell::invoke(c_Cosmetics(), "pack", {l_body, lastbell::invoke(V(f_look), "get", {V(String::utf8("pack")), V(String::utf8(""))}), lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("pack_color")), V(String::utf8("#ffffff"))})})});
+ if (lastbell::truth(lastbell::binary("!=", l_mover, V()))) {
+   lastbell::invoke(V(f__root), "add_child", {l_mover});
+   f__wings = l_mover;
+   for (V l_wing : lastbell::iterate(lastbell::invoke(l_mover, "get_children", {}))) {
+     for (V l_mesh : lastbell::iterate(lastbell::invoke(l_wing, "get_children", {}))) {
+       f__extra_meshes = static_cast<Array>(lastbell::mutate(V(f__extra_meshes), "append", {l_mesh}));
+     }
+   }
+ }
+ f__extra_meshes = static_cast<Array>(lastbell::mutate(V(f__extra_meshes), "append_array", {lastbell::invoke(l_body, "build", {V(f__root)})}));
+ V l_hat = lastbell::invoke(lastbell::get(c_Cosmetics(), "Mesher"), "new", {});
+ V l_spinner = lastbell::invoke(c_Cosmetics(), "hat", {l_hat, lastbell::invoke(V(f_look), "get", {V(String::utf8("hat")), V(String::utf8(""))}), lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("hat_color")), V(String::utf8("#ffffff"))})})});
+ if (lastbell::truth(lastbell::binary("!=", l_spinner, V()))) {
+   lastbell::invoke(V(f__head), "add_child", {l_spinner});
+   f__spinner = l_spinner;
+   for (V l_mesh : lastbell::iterate(lastbell::invoke(l_spinner, "get_children", {}))) {
+     f__extra_meshes = static_cast<Array>(lastbell::mutate(V(f__extra_meshes), "append", {l_mesh}));
+   }
+ }
+ f__extra_meshes = static_cast<Array>(lastbell::mutate(V(f__extra_meshes), "append_array", {lastbell::invoke(l_hat, "build", {V(f__head), V(2.6)})}));
+ f__trail = lastbell::invoke(c_Cosmetics(), "trail", {lastbell::invoke(V(f_look), "get", {V(String::utf8("trail")), V(String::utf8(""))}), lastbell::invoke(V(f_look), "get", {V(String::utf8("trail_colors")), lastbell::array({})})});
+ if (lastbell::truth(lastbell::binary("!=", V(f__trail), V()))) {
+   lastbell::invoke(V(this), "add_child", {V(f__trail)});
+ }
+ return V();
+}
+Variant LastBellAvatar::m__pivot(Variant l_pos_px) {
+ NativeTimer timer("blocky_avatar._pivot");
+ V l_n = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ l_n = lastbell::set(l_n, "position", lastbell::binary("*", l_pos_px, c_PX()));
+ lastbell::invoke(V(f__root), "add_child", {l_n});
+ return l_n;
+ return V();
+}
+Variant LastBellAvatar::m__box(Variant l_parent, Variant l_size_px, Variant l_center_px, Variant l_color, Variant l_flat) {
+ NativeTimer timer("blocky_avatar._box");
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f__batches), "has", {l_parent}))))) {
+   f__batches = static_cast<Dictionary>(lastbell::put(V(f__batches), l_parent, lastbell::array({})));
+ }
+ f__batches = static_cast<Dictionary>(lastbell::put(V(f__batches), l_parent, lastbell::mutate(lastbell::index(V(f__batches), l_parent), "append", {lastbell::dictionary({{V(String::utf8("size")), lastbell::binary("*", l_size_px, c_PX())}, {V(String::utf8("center")), lastbell::binary("*", l_center_px, c_PX())}, {V(String::utf8("color")), l_color}, {V(String::utf8("flat")), l_flat}})})));
+ return V();
+}
+Variant LastBellAvatar::m__batch_parts() {
+ NativeTimer timer("blocky_avatar._batch_parts");
+ for (V l_parent : lastbell::iterate(V(f__batches))) {
+   for (V l_flat : lastbell::iterate(lastbell::array({V(false), V(true)}))) {
+     V l_builder = lastbell::invoke(lastbell::symbol("SurfaceTool"), "new", {});
+     lastbell::invoke(l_builder, "begin", {lastbell::get(lastbell::symbol("Mesh"), "PRIMITIVE_TRIANGLES")});
+     V l_vertices = V(int64_t(0));
+     for (V l_piece : lastbell::iterate(lastbell::index(V(f__batches), l_parent))) {
+       if (lastbell::truth(lastbell::binary("!=", lastbell::index(l_piece, V(String::utf8("flat"))), l_flat))) {
+         continue;
+       }
+       V l_box = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+       l_box = lastbell::set(l_box, "size", lastbell::index(l_piece, V(String::utf8("size"))));
+       V l_faces = lastbell::invoke(l_box, "get_faces", {});
+       for (V l_i : lastbell::iterate(lastbell::builtin("range", {V(int64_t(0)), lastbell::invoke(l_faces, "size", {}), V(int64_t(3))}))) {
+         V l_normal = lastbell::unary("-", lastbell::invoke(lastbell::invoke(lastbell::binary("-", lastbell::index(l_faces, lastbell::binary("+", l_i, V(int64_t(1)))), lastbell::index(l_faces, l_i)), "cross", {lastbell::binary("-", lastbell::index(l_faces, lastbell::binary("+", l_i, V(int64_t(2)))), lastbell::index(l_faces, l_i))}), "normalized", {}));
+         for (V l_j : lastbell::iterate(V(int64_t(3)))) {
+           lastbell::invoke(l_builder, "set_color", {lastbell::index(l_piece, V(String::utf8("color")))});
+           lastbell::invoke(l_builder, "set_normal", {l_normal});
+           lastbell::invoke(l_builder, "add_vertex", {lastbell::binary("+", lastbell::index(l_faces, lastbell::binary("+", l_i, l_j)), lastbell::index(l_piece, V(String::utf8("center"))))});
+           l_vertices = lastbell::binary("+", l_vertices, V(int64_t(1)));
+         }
+       }
+     }
+     if (lastbell::truth(lastbell::binary("==", l_vertices, V(int64_t(0))))) {
+       continue;
+     }
+     V l_mesh = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+     l_mesh = lastbell::set(l_mesh, "mesh", lastbell::invoke(l_builder, "commit", {}));
+     l_mesh = lastbell::set(l_mesh, "material_override", m__material(lastbell::get(lastbell::symbol("Color"), "WHITE"), l_flat));
+     lastbell::invoke(l_parent, "add_child", {l_mesh});
+     f__meshes = static_cast<Array>(lastbell::mutate(V(f__meshes), "append", {l_mesh}));
+   }
+ }
+ f__batches = static_cast<Dictionary>(lastbell::mutate(V(f__batches), "clear", {}));
+ return V();
+}
+Variant LastBellAvatar::m__material(Variant l_color, Variant l_flat) {
+ NativeTimer timer("blocky_avatar._material");
+ V l_key = lastbell::binary("%", V(String::utf8("%s_%s")), lastbell::array({lastbell::invoke(l_color, "to_html", {}), l_flat}));
+ if (lastbell::truth(lastbell::invoke(V(f__materials), "has", {l_key}))) {
+   return lastbell::index(V(f__materials), l_key);
+ }
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "albedo_color", l_color);
+ l_m = lastbell::set(l_m, "vertex_color_use_as_albedo", V(true));
+ l_m = lastbell::set(l_m, "roughness", V(0.82));
+ l_m = lastbell::set(l_m, "rim_enabled", V(true));
+ l_m = lastbell::set(l_m, "rim", V(0.25));
+ l_m = lastbell::set(l_m, "rim_tint", V(0.6));
+ if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(l_flat))) && lastbell::truth(lastbell::binary("!=", V(f__cloth), V()))))) {
+   l_m = lastbell::set(l_m, "albedo_texture", V(f__cloth));
+   l_m = lastbell::set(l_m, "texture_filter", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TEXTURE_FILTER_NEAREST_WITH_MIPMAPS"));
+   l_m = lastbell::set(l_m, "uv1_triplanar", V(true));
+   l_m = lastbell::set(l_m, "uv1_scale", lastbell::binary("/", lastbell::get(lastbell::symbol("Vector3"), "ONE"), lastbell::binary("*", V(16.0), c_PX())));
+ }
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), l_key, l_m));
+ return l_m;
+ return V();
+}
+Variant LastBellAvatar::m_swing() {
+ NativeTimer timer("blocky_avatar.swing");
+ f__swing = static_cast<double>(V(1.0));
+ f__windup = static_cast<double>(V(0.0));
+ return V();
+}
+Variant LastBellAvatar::m_prepare_attack(Variant l_duration) {
+ NativeTimer timer("blocky_avatar.prepare_attack");
+ f__windup = static_cast<double>(l_duration);
+ return V();
+}
+Variant LastBellAvatar::m_set_protected(Variant l_enabled) {
+ NativeTimer timer("blocky_avatar.set_protected");
+ if (lastbell::truth(lastbell::binary("==", V(f__protected), l_enabled))) {
+   return V();
+ }
+ f__protected = static_cast<bool>(l_enabled);
+ for (V l_material : lastbell::iterate(lastbell::invoke(V(f__materials), "values", {}))) {
+   l_material = lastbell::set(l_material, "emission_enabled", l_enabled);
+   l_material = lastbell::set(l_material, "emission", lastbell::builtin("Color", {V(String::utf8("#83c9a9"))}));
+   l_material = lastbell::set(l_material, "emission_energy_multiplier", V(0.14));
+ }
+ return V();
+}
+Variant LastBellAvatar::m__all_meshes() {
+ NativeTimer timer("blocky_avatar._all_meshes");
+ V l_all = lastbell::array({});
+ l_all = lastbell::mutate(l_all, "append_array", {V(f__meshes)});
+ l_all = lastbell::mutate(l_all, "append_array", {V(f__extra_meshes)});
+ if (lastbell::truth(lastbell::binary("!=", V(f__distant), V()))) {
+   l_all = lastbell::mutate(l_all, "append", {V(f__distant)});
+ }
+ return l_all;
+ return V();
+}
+Variant LastBellAvatar::m__apply_transparency() {
+ NativeTimer timer("blocky_avatar._apply_transparency");
+ V l_value = lastbell::builtin("maxf", {(lastbell::truth(V(f__camera_faded)) ? V(0.8) : V(0.0)), V(f__ghost)});
+ for (V l_mesh : lastbell::iterate(m__all_meshes())) {
+   if (lastbell::truth(lastbell::builtin("is_instance_valid", {l_mesh}))) {
+     l_mesh = lastbell::set(l_mesh, "transparency", l_value);
+   }
+ }
+ return V();
+}
+Variant LastBellAvatar::m_set_camera_faded(Variant l_enabled) {
+ NativeTimer timer("blocky_avatar.set_camera_faded");
+ if (lastbell::truth(lastbell::binary("==", V(f__camera_faded), l_enabled))) {
+   return V();
+ }
+ f__camera_faded = static_cast<bool>(l_enabled);
+ m__apply_transparency();
+ return V();
+}
+Variant LastBellAvatar::m_set_ghost(Variant l_amount) {
+ NativeTimer timer("blocky_avatar.set_ghost");
+ if (lastbell::truth(lastbell::builtin("is_equal_approx", {V(f__ghost), l_amount}))) {
+   return V();
+ }
+ f__ghost = static_cast<double>(l_amount);
+ m__apply_transparency();
+ return V();
+}
+Variant LastBellAvatar::m_set_bubble(Variant l_enabled) {
+ NativeTimer timer("blocky_avatar.set_bubble");
+ if (lastbell::truth(V(lastbell::truth(l_enabled) && lastbell::truth(lastbell::binary("==", V(f__bubble), V()))))) {
+   if (lastbell::truth(lastbell::binary("==", s__bubble_material(), V()))) {
+     V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+     l_shader = lastbell::set(l_shader, "code", c_BUBBLE_SHADER());
+     s__bubble_material() = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+     s__bubble_material() = lastbell::set(s__bubble_material(), "shader", l_shader);
+   }
+   f__bubble = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+   V l_sphere = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+   l_sphere = lastbell::set(l_sphere, "radius", V(0.95));
+   l_sphere = lastbell::set(l_sphere, "height", V(2.3));
+   f__bubble = lastbell::set(V(f__bubble), "mesh", l_sphere);
+   f__bubble = lastbell::set(V(f__bubble), "position", lastbell::set(lastbell::get(V(f__bubble), "position"), "y", V(1.0)));
+   f__bubble = lastbell::set(V(f__bubble), "material_override", s__bubble_material());
+   f__bubble = lastbell::set(V(f__bubble), "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+   lastbell::invoke(V(this), "add_child", {V(f__bubble)});
+ }
+ if (lastbell::truth(lastbell::binary("!=", V(f__bubble), V()))) {
+   f__bubble = lastbell::set(V(f__bubble), "visible", l_enabled);
+ }
+ return V();
+}
+Variant LastBellAvatar::m__build_distant(Variant l_shirt, Variant l_pants, Variant l_skin, Variant l_hair) {
+ NativeTimer timer("blocky_avatar._build_distant");
+ V l_builder = lastbell::invoke(lastbell::symbol("SurfaceTool"), "new", {});
+ lastbell::invoke(l_builder, "begin", {lastbell::get(lastbell::symbol("Mesh"), "PRIMITIVE_TRIANGLES")});
+ V l_pieces = lastbell::array({lastbell::array({lastbell::builtin("Vector3", {V(0.48), V(0.69), V(0.28)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.37), V(int64_t(0))}), l_pants}), lastbell::array({lastbell::builtin("Vector3", {V(0.79), V(0.72), V(0.28)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.08), V(int64_t(0))}), l_shirt}), lastbell::array({lastbell::builtin("Vector3", {V(0.48), V(0.48), V(0.48)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.68), V(int64_t(0))}), l_skin}), lastbell::array({lastbell::builtin("Vector3", {V(0.51), V(0.14), V(0.51)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(1.87), V(int64_t(0))}), (lastbell::truth(lastbell::binary("!=", lastbell::invoke(V(f_look), "get", {V(String::utf8("hat")), V(String::utf8(""))}), V(String::utf8("")))) ? lastbell::builtin("Color", {lastbell::invoke(V(f_look), "get", {V(String::utf8("hat_color")), l_hair})}) : l_hair)})});
+ for (V l_piece : lastbell::iterate(l_pieces)) {
+   V l_box = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+   l_box = lastbell::set(l_box, "size", lastbell::index(l_piece, V(int64_t(0))));
+   V l_faces = lastbell::invoke(l_box, "get_faces", {});
+   for (V l_i : lastbell::iterate(lastbell::builtin("range", {V(int64_t(0)), lastbell::invoke(l_faces, "size", {}), V(int64_t(3))}))) {
+     V l_normal = lastbell::unary("-", lastbell::invoke(lastbell::invoke(lastbell::binary("-", lastbell::index(l_faces, lastbell::binary("+", l_i, V(int64_t(1)))), lastbell::index(l_faces, l_i)), "cross", {lastbell::binary("-", lastbell::index(l_faces, lastbell::binary("+", l_i, V(int64_t(2)))), lastbell::index(l_faces, l_i))}), "normalized", {}));
+     for (V l_j : lastbell::iterate(V(int64_t(3)))) {
+       lastbell::invoke(l_builder, "set_color", {lastbell::index(l_piece, V(int64_t(2)))});
+       lastbell::invoke(l_builder, "set_normal", {l_normal});
+       lastbell::invoke(l_builder, "add_vertex", {lastbell::binary("+", lastbell::index(l_faces, lastbell::binary("+", l_i, l_j)), lastbell::index(l_piece, V(int64_t(1))))});
+     }
+   }
+ }
+ f__distant = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ f__distant = lastbell::set(V(f__distant), "mesh", lastbell::invoke(l_builder, "commit", {}));
+ V l_material = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_material = lastbell::set(l_material, "vertex_color_use_as_albedo", V(true));
+ l_material = lastbell::set(l_material, "roughness", V(1.0));
+ f__distant = lastbell::set(V(f__distant), "material_override", l_material);
+ f__distant = lastbell::set(V(f__distant), "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ f__distant = lastbell::set(V(f__distant), "visible", V(false));
+ lastbell::invoke(V(this), "add_child", {V(f__distant)});
+ return V();
+}
+Variant LastBellAvatar::m_update_lod(Variant l_distance) {
+ NativeTimer timer("blocky_avatar.update_lod");
+ f__root = lastbell::set(V(f__root), "visible", lastbell::binary("<", l_distance, V(f_detail_distance)));
+ f__distant = lastbell::set(V(f__distant), "visible", lastbell::binary(">=", l_distance, V(f_detail_distance)));
+ return V();
+}
+Variant LastBellAvatar::m_reset_pose() {
+ NativeTimer timer("blocky_avatar.reset_pose");
+ f__phase = static_cast<double>(V(0.0));
+ f__swing = static_cast<double>(V(0.0));
+ f__windup = static_cast<double>(V(0.0));
+ f__hurt = static_cast<double>(V(0.0));
+ f__tracking_look = static_cast<bool>(V(false));
+ f__head = lastbell::set(V(f__head), "rotation", lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
+ f__root = lastbell::set(V(f__root), "position", lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
+ f__root = lastbell::set(V(f__root), "scale", lastbell::get(lastbell::symbol("Vector3"), "ONE"));
+ m_set_ghost(V(0.0));
+ m_set_bubble(V(false));
+ return V();
+}
+Variant LastBellAvatar::m_look_toward(Variant l_yaw, Variant l_pitch) {
+ NativeTimer timer("blocky_avatar.look_toward");
+ f__tracking_look = static_cast<bool>(V(true));
+ f__look_yaw = static_cast<double>(lastbell::builtin("clampf", {lastbell::builtin("wrapf", {lastbell::binary("-", l_yaw, lastbell::get(lastbell::get(V(this), "rotation"), "y")), lastbell::unary("-", V(Math::PI)), V(Math::PI)}), lastbell::binary("*", lastbell::unary("-", V(Math::PI)), V(0.5)), lastbell::binary("*", V(Math::PI), V(0.5))}));
+ f__look_pitch = static_cast<double>(lastbell::builtin("clampf", {l_pitch, lastbell::unary("-", V(0.65)), V(0.8)}));
+ return V();
+}
+Variant LastBellAvatar::m_stop_looking() {
+ NativeTimer timer("blocky_avatar.stop_looking");
+ f__tracking_look = static_cast<bool>(V(false));
+ return V();
+}
+Variant LastBellAvatar::m_hurt() {
+ NativeTimer timer("blocky_avatar.hurt");
+ f__hurt = static_cast<double>(V(1.0));
+ return V();
+}
+Variant LastBellAvatar::m_animate(Variant l_delta, Variant l_speed, Variant l_on_floor, Variant l_frozen) {
+ NativeTimer timer("blocky_avatar.animate");
+ if (lastbell::truth(lastbell::binary("!=", V(f__trail), V()))) {
+   f__trail = lastbell::set(V(f__trail), "emitting", V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(f_trail_enabled)) && lastbell::truth(l_on_floor))) && lastbell::truth(lastbell::binary(">", l_speed, V(2.0))))) && lastbell::truth(lastbell::get(V(this), "visible"))));
+ }
+ if (lastbell::truth(lastbell::binary("!=", V(f__spinner), V()))) {
+   f__spinner = lastbell::set(V(f__spinner), "rotation", lastbell::set(lastbell::get(V(f__spinner), "rotation"), "y", lastbell::binary("+", lastbell::get(lastbell::get(V(f__spinner), "rotation"), "y"), lastbell::binary("*", l_delta, lastbell::binary("+", V(6.0), lastbell::binary("*", l_speed, V(3.0)))))));
+ }
+ if (lastbell::truth(lastbell::binary("!=", V(f__wings), V()))) {
+   V l_flap = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", lastbell::invoke(lastbell::symbol("Time"), "get_ticks_msec", {}), (lastbell::truth(l_on_floor) ? V(0.004) : V(0.02)))}), (lastbell::truth(l_on_floor) ? V(0.15) : V(0.55)));
+   for (V l_wing : lastbell::iterate(lastbell::invoke(V(f__wings), "get_children", {}))) {
+     l_wing = lastbell::set(l_wing, "rotation", lastbell::set(lastbell::get(l_wing, "rotation"), "y", lastbell::binary("*", l_flap, (lastbell::truth(lastbell::binary("==", lastbell::get(l_wing, "name"), V(String::utf8("L")))) ? V(1.0) : lastbell::unary("-", V(1.0))))));
+   }
+ }
+ if (lastbell::truth(V(!lastbell::truth(lastbell::get(V(f__root), "visible"))))) {
+   return V();
+ }
+ V l_moving = lastbell::builtin("clampf", {lastbell::binary("/", l_speed, V(6.5)), V(0.0), V(1.0)});
+ if (lastbell::truth(V(lastbell::truth(l_on_floor) && lastbell::truth(V(!lastbell::truth(l_frozen)))))) {
+   f__phase = static_cast<double>(lastbell::binary("+", V(f__phase), lastbell::binary("*", l_delta, lastbell::binary("+", V(5.0), lastbell::binary("*", l_speed, V(1.5))))));
+ }
+ V l_leg = lastbell::binary("*", lastbell::binary("*", lastbell::builtin("sin", {V(f__phase)}), V(0.95)), l_moving);
+ V l_t_hip_l = l_leg;
+ V l_t_hip_r = lastbell::unary("-", l_leg);
+ V l_t_arm_l = lastbell::binary("*", lastbell::unary("-", l_leg), V(0.85));
+ V l_t_arm_r = lastbell::binary("*", l_leg, V(0.85));
+ V l_t_arm_out = V(0.06);
+ f__windup = static_cast<double>(lastbell::builtin("maxf", {lastbell::binary("-", V(f__windup), l_delta), V(0.0)}));
+ if (lastbell::truth(lastbell::binary(">", V(f__windup), V(0.0)))) {
+   l_t_arm_r = lastbell::unary("-", V(1.25));
+ }
+ if (lastbell::truth(V(!lastbell::truth(l_on_floor)))) {
+   l_t_hip_l = V(0.45);
+   l_t_hip_r = lastbell::unary("-", V(0.25));
+   l_t_arm_l = lastbell::unary("-", V(0.6));
+   l_t_arm_r = lastbell::unary("-", V(0.6));
+   l_t_arm_out = V(0.45);
+ }
+ if (lastbell::truth(l_frozen)) {
+   l_t_hip_l = V(0.0);
+   l_t_hip_r = V(0.0);
+   l_t_arm_l = V(0.0);
+   l_t_arm_r = V(0.0);
+   l_t_arm_out = V(1.35);
+ }
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_moving, V(0.05))) && lastbell::truth(l_on_floor))) && lastbell::truth(V(!lastbell::truth(l_frozen))))) && lastbell::truth(lastbell::binary("<=", V(f__windup), V(0.0)))))) {
+   V l_idle = lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", lastbell::invoke(lastbell::symbol("Time"), "get_ticks_msec", {}), V(0.0021)), lastbell::binary("%", lastbell::invoke(V(this), "get_instance_id", {}), V(int64_t(7))))});
+   l_t_arm_l = lastbell::binary("*", l_idle, V(0.05));
+   l_t_arm_r = lastbell::binary("*", lastbell::unary("-", l_idle), V(0.05));
+ }
+ f__swing = static_cast<double>(lastbell::builtin("maxf", {lastbell::binary("-", V(f__swing), lastbell::binary("*", l_delta, V(4.5))), V(0.0)}));
+ V l_swing_amount = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__swing), V(Math::PI))}), V(2.1));
+ V l_k = lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(14.0)), V(0.0), V(1.0)});
+ f__hip_l = lastbell::set(V(f__hip_l), "rotation", lastbell::set(lastbell::get(V(f__hip_l), "rotation"), "x", lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__hip_l), "rotation"), "x"), l_t_hip_l, l_k})));
+ f__hip_r = lastbell::set(V(f__hip_r), "rotation", lastbell::set(lastbell::get(V(f__hip_r), "rotation"), "x", lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__hip_r), "rotation"), "x"), l_t_hip_r, l_k})));
+ f__shoulder_l = lastbell::set(V(f__shoulder_l), "rotation", lastbell::set(lastbell::get(V(f__shoulder_l), "rotation"), "x", lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__shoulder_l), "rotation"), "x"), l_t_arm_l, l_k})));
+ f__shoulder_r = lastbell::set(V(f__shoulder_r), "rotation", lastbell::set(lastbell::get(V(f__shoulder_r), "rotation"), "x", (lastbell::truth(lastbell::binary("<=", V(f__swing), V(0.0))) ? lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__shoulder_r), "rotation"), "x"), l_t_arm_r, l_k}) : lastbell::binary("+", l_t_arm_r, l_swing_amount))));
+ f__shoulder_l = lastbell::set(V(f__shoulder_l), "rotation", lastbell::set(lastbell::get(V(f__shoulder_l), "rotation"), "z", lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__shoulder_l), "rotation"), "z"), lastbell::unary("-", l_t_arm_out), l_k})));
+ f__shoulder_r = lastbell::set(V(f__shoulder_r), "rotation", lastbell::set(lastbell::get(V(f__shoulder_r), "rotation"), "z", lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__shoulder_r), "rotation"), "z"), l_t_arm_out, l_k})));
+ f__head = lastbell::set(V(f__head), "rotation", lastbell::set(lastbell::get(V(f__head), "rotation"), "x", lastbell::builtin("lerpf", {lastbell::get(lastbell::get(V(f__head), "rotation"), "x"), (lastbell::truth(V(f__tracking_look)) ? V(f__look_pitch) : (lastbell::truth(l_on_floor) ? lastbell::binary("*", lastbell::unary("-", V(0.12)), l_moving) : V(0.15))), l_k})));
+ f__head = lastbell::set(V(f__head), "rotation", lastbell::set(lastbell::get(V(f__head), "rotation"), "y", lastbell::builtin("lerp_angle", {lastbell::get(lastbell::get(V(f__head), "rotation"), "y"), (lastbell::truth(V(f__tracking_look)) ? V(f__look_yaw) : V(0.0)), l_k})));
+ V l_bob = (lastbell::truth(l_on_floor) ? lastbell::binary("*", lastbell::binary("*", lastbell::builtin("absf", {lastbell::builtin("sin", {V(f__phase)})}), V(0.06)), l_moving) : V(0.0));
+ if (lastbell::truth(l_frozen)) {
+   l_bob = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", lastbell::invoke(lastbell::symbol("Time"), "get_ticks_msec", {}), V(0.06))}), V(0.01));
+ }
+ else if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_moving, V(0.05))) && lastbell::truth(l_on_floor)))) {
+   l_bob = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", lastbell::invoke(lastbell::symbol("Time"), "get_ticks_msec", {}), V(0.0042))}), V(0.012));
+ }
+ f__root = lastbell::set(V(f__root), "position", lastbell::set(lastbell::get(V(f__root), "position"), "y", l_bob));
+ f__hurt = static_cast<double>(lastbell::builtin("maxf", {lastbell::binary("-", V(f__hurt), lastbell::binary("*", l_delta, V(4.0))), V(0.0)}));
+ V l_squash = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__hurt), V(Math::PI))}), V(0.22));
+ f__root = lastbell::set(V(f__root), "scale", lastbell::builtin("Vector3", {lastbell::binary("+", V(1.0), l_squash), lastbell::binary("-", V(1.0), l_squash), lastbell::binary("+", V(1.0), l_squash)}));
+ return V();
+}
+LastBellAvatar::LastBellAvatar() {
+ register_native(this,this);
+ f_detail_distance = static_cast<double>(V(22.0));
+ f_look = static_cast<Dictionary>(lastbell::dictionary({}));
+ f_trail_enabled = static_cast<bool>(V(true));
+ f__root = V();
+ f__hip_l = V();
+ f__hip_r = V();
+ f__shoulder_l = V();
+ f__shoulder_r = V();
+ f__head = V();
+ f__phase = static_cast<double>(V(0.0));
+ f__swing = static_cast<double>(V(0.0));
+ f__hurt = static_cast<double>(V(0.0));
+ f__cloth = V();
+ f__materials = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__windup = static_cast<double>(V(0.0));
+ f__protected = static_cast<bool>(V(false));
+ f__camera_faded = static_cast<bool>(V(false));
+ f__ghost = static_cast<double>(V(0.0));
+ f__meshes = static_cast<Array>(lastbell::array({}));
+ f__extra_meshes = static_cast<Array>(lastbell::array({}));
+ f__batches = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__distant = V();
+ f__spinner = V();
+ f__wings = V();
+ f__trail = V();
+ f__bubble = V();
+ f__look_yaw = static_cast<double>(V(0.0));
+ f__look_pitch = static_cast<double>(V(0.0));
+ f__tracking_look = static_cast<bool>(V(false));
+}
+void LastBellAvatar::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_detail_distance"), &LastBellAvatar::get_detail_distance); ClassDB::bind_method(D_METHOD("set_detail_distance","value"), &LastBellAvatar::set_detail_distance); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"detail_distance",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_detail_distance","get_detail_distance");
+ ClassDB::bind_method(D_METHOD("get_look"), &LastBellAvatar::get_look); ClassDB::bind_method(D_METHOD("set_look","value"), &LastBellAvatar::set_look); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"look",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_look","get_look");
+ ClassDB::bind_method(D_METHOD("get_trail_enabled"), &LastBellAvatar::get_trail_enabled); ClassDB::bind_method(D_METHOD("set_trail_enabled","value"), &LastBellAvatar::set_trail_enabled); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"trail_enabled",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_trail_enabled","get_trail_enabled");
+ ClassDB::bind_method(D_METHOD("get__root"), &LastBellAvatar::get__root); ClassDB::bind_method(D_METHOD("set__root","value"), &LastBellAvatar::set__root); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_root",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__root","get__root");
+ ClassDB::bind_method(D_METHOD("get__hip_l"), &LastBellAvatar::get__hip_l); ClassDB::bind_method(D_METHOD("set__hip_l","value"), &LastBellAvatar::set__hip_l); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_hip_l",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__hip_l","get__hip_l");
+ ClassDB::bind_method(D_METHOD("get__hip_r"), &LastBellAvatar::get__hip_r); ClassDB::bind_method(D_METHOD("set__hip_r","value"), &LastBellAvatar::set__hip_r); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_hip_r",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__hip_r","get__hip_r");
+ ClassDB::bind_method(D_METHOD("get__shoulder_l"), &LastBellAvatar::get__shoulder_l); ClassDB::bind_method(D_METHOD("set__shoulder_l","value"), &LastBellAvatar::set__shoulder_l); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_shoulder_l",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__shoulder_l","get__shoulder_l");
+ ClassDB::bind_method(D_METHOD("get__shoulder_r"), &LastBellAvatar::get__shoulder_r); ClassDB::bind_method(D_METHOD("set__shoulder_r","value"), &LastBellAvatar::set__shoulder_r); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_shoulder_r",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__shoulder_r","get__shoulder_r");
+ ClassDB::bind_method(D_METHOD("get__head"), &LastBellAvatar::get__head); ClassDB::bind_method(D_METHOD("set__head","value"), &LastBellAvatar::set__head); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_head",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__head","get__head");
+ ClassDB::bind_method(D_METHOD("get__phase"), &LastBellAvatar::get__phase); ClassDB::bind_method(D_METHOD("set__phase","value"), &LastBellAvatar::set__phase); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_phase",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__phase","get__phase");
+ ClassDB::bind_method(D_METHOD("get__swing"), &LastBellAvatar::get__swing); ClassDB::bind_method(D_METHOD("set__swing","value"), &LastBellAvatar::set__swing); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_swing",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__swing","get__swing");
+ ClassDB::bind_method(D_METHOD("get__hurt"), &LastBellAvatar::get__hurt); ClassDB::bind_method(D_METHOD("set__hurt","value"), &LastBellAvatar::set__hurt); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_hurt",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__hurt","get__hurt");
+ ClassDB::bind_method(D_METHOD("get__cloth"), &LastBellAvatar::get__cloth); ClassDB::bind_method(D_METHOD("set__cloth","value"), &LastBellAvatar::set__cloth); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_cloth",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__cloth","get__cloth");
+ ClassDB::bind_method(D_METHOD("get__materials"), &LastBellAvatar::get__materials); ClassDB::bind_method(D_METHOD("set__materials","value"), &LastBellAvatar::set__materials); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_materials",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__materials","get__materials");
+ ClassDB::bind_method(D_METHOD("get__windup"), &LastBellAvatar::get__windup); ClassDB::bind_method(D_METHOD("set__windup","value"), &LastBellAvatar::set__windup); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_windup",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__windup","get__windup");
+ ClassDB::bind_method(D_METHOD("get__protected"), &LastBellAvatar::get__protected); ClassDB::bind_method(D_METHOD("set__protected","value"), &LastBellAvatar::set__protected); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_protected",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__protected","get__protected");
+ ClassDB::bind_method(D_METHOD("get__camera_faded"), &LastBellAvatar::get__camera_faded); ClassDB::bind_method(D_METHOD("set__camera_faded","value"), &LastBellAvatar::set__camera_faded); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_camera_faded",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__camera_faded","get__camera_faded");
+ ClassDB::bind_method(D_METHOD("get__ghost"), &LastBellAvatar::get__ghost); ClassDB::bind_method(D_METHOD("set__ghost","value"), &LastBellAvatar::set__ghost); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_ghost",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__ghost","get__ghost");
+ ClassDB::bind_method(D_METHOD("get__meshes"), &LastBellAvatar::get__meshes); ClassDB::bind_method(D_METHOD("set__meshes","value"), &LastBellAvatar::set__meshes); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_meshes",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__meshes","get__meshes");
+ ClassDB::bind_method(D_METHOD("get__extra_meshes"), &LastBellAvatar::get__extra_meshes); ClassDB::bind_method(D_METHOD("set__extra_meshes","value"), &LastBellAvatar::set__extra_meshes); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_extra_meshes",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__extra_meshes","get__extra_meshes");
+ ClassDB::bind_method(D_METHOD("get__batches"), &LastBellAvatar::get__batches); ClassDB::bind_method(D_METHOD("set__batches","value"), &LastBellAvatar::set__batches); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_batches",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__batches","get__batches");
+ ClassDB::bind_method(D_METHOD("get__distant"), &LastBellAvatar::get__distant); ClassDB::bind_method(D_METHOD("set__distant","value"), &LastBellAvatar::set__distant); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_distant",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__distant","get__distant");
+ ClassDB::bind_method(D_METHOD("get__spinner"), &LastBellAvatar::get__spinner); ClassDB::bind_method(D_METHOD("set__spinner","value"), &LastBellAvatar::set__spinner); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_spinner",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__spinner","get__spinner");
+ ClassDB::bind_method(D_METHOD("get__wings"), &LastBellAvatar::get__wings); ClassDB::bind_method(D_METHOD("set__wings","value"), &LastBellAvatar::set__wings); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_wings",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__wings","get__wings");
+ ClassDB::bind_method(D_METHOD("get__trail"), &LastBellAvatar::get__trail); ClassDB::bind_method(D_METHOD("set__trail","value"), &LastBellAvatar::set__trail); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_trail",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__trail","get__trail");
+ ClassDB::bind_method(D_METHOD("get__bubble"), &LastBellAvatar::get__bubble); ClassDB::bind_method(D_METHOD("set__bubble","value"), &LastBellAvatar::set__bubble); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_bubble",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__bubble","get__bubble");
+ ClassDB::bind_method(D_METHOD("get__look_yaw"), &LastBellAvatar::get__look_yaw); ClassDB::bind_method(D_METHOD("set__look_yaw","value"), &LastBellAvatar::set__look_yaw); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_look_yaw",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__look_yaw","get__look_yaw");
+ ClassDB::bind_method(D_METHOD("get__look_pitch"), &LastBellAvatar::get__look_pitch); ClassDB::bind_method(D_METHOD("set__look_pitch","value"), &LastBellAvatar::set__look_pitch); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_look_pitch",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__look_pitch","get__look_pitch");
+ ClassDB::bind_method(D_METHOD("get__tracking_look"), &LastBellAvatar::get__tracking_look); ClassDB::bind_method(D_METHOD("set__tracking_look","value"), &LastBellAvatar::set__tracking_look); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_tracking_look",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__tracking_look","get__tracking_look");
+ ClassDB::bind_method(D_METHOD("build","shirt","pants","skin","hair","cloth"), &LastBellAvatar::m_build);
+ ClassDB::bind_method(D_METHOD("build_look","new_look","cloth"), &LastBellAvatar::m_build_look);
+ ClassDB::bind_method(D_METHOD("apply_look","new_look"), &LastBellAvatar::m_apply_look);
+ ClassDB::bind_method(D_METHOD("_build_cosmetics"), &LastBellAvatar::m__build_cosmetics);
+ ClassDB::bind_method(D_METHOD("_pivot","pos_px"), &LastBellAvatar::m__pivot);
+ ClassDB::bind_method(D_METHOD("_box","parent","size_px","center_px","color","flat"), &LastBellAvatar::m__box, DEFVAL(V(false)));
+ ClassDB::bind_method(D_METHOD("_batch_parts"), &LastBellAvatar::m__batch_parts);
+ ClassDB::bind_method(D_METHOD("_material","color","flat"), &LastBellAvatar::m__material);
+ ClassDB::bind_method(D_METHOD("swing"), &LastBellAvatar::m_swing);
+ ClassDB::bind_method(D_METHOD("prepare_attack","duration"), &LastBellAvatar::m_prepare_attack);
+ ClassDB::bind_method(D_METHOD("set_protected","enabled"), &LastBellAvatar::m_set_protected);
+ ClassDB::bind_method(D_METHOD("_all_meshes"), &LastBellAvatar::m__all_meshes);
+ ClassDB::bind_method(D_METHOD("_apply_transparency"), &LastBellAvatar::m__apply_transparency);
+ ClassDB::bind_method(D_METHOD("set_camera_faded","enabled"), &LastBellAvatar::m_set_camera_faded);
+ ClassDB::bind_method(D_METHOD("set_ghost","amount"), &LastBellAvatar::m_set_ghost);
+ ClassDB::bind_method(D_METHOD("set_bubble","enabled"), &LastBellAvatar::m_set_bubble);
+ ClassDB::bind_method(D_METHOD("_build_distant","shirt","pants","skin","hair"), &LastBellAvatar::m__build_distant);
+ ClassDB::bind_method(D_METHOD("update_lod","distance"), &LastBellAvatar::m_update_lod);
+ ClassDB::bind_method(D_METHOD("reset_pose"), &LastBellAvatar::m_reset_pose);
+ ClassDB::bind_method(D_METHOD("look_toward","yaw","pitch"), &LastBellAvatar::m_look_toward);
+ ClassDB::bind_method(D_METHOD("stop_looking"), &LastBellAvatar::m_stop_looking);
+ ClassDB::bind_method(D_METHOD("hurt"), &LastBellAvatar::m_hurt);
+ ClassDB::bind_method(D_METHOD("animate","delta","speed","on_floor","frozen"), &LastBellAvatar::m_animate);
+}
+bool LastBellAvatar::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("detail_distance").hash(),0},{lastbell::sn("look").hash(),1},{lastbell::sn("trail_enabled").hash(),2},{lastbell::sn("_root").hash(),3},{lastbell::sn("_hip_l").hash(),4},{lastbell::sn("_hip_r").hash(),5},{lastbell::sn("_shoulder_l").hash(),6},{lastbell::sn("_shoulder_r").hash(),7},{lastbell::sn("_head").hash(),8},{lastbell::sn("_phase").hash(),9},{lastbell::sn("_swing").hash(),10},{lastbell::sn("_hurt").hash(),11},{lastbell::sn("_cloth").hash(),12},{lastbell::sn("_materials").hash(),13},{lastbell::sn("_windup").hash(),14},{lastbell::sn("_protected").hash(),15},{lastbell::sn("_camera_faded").hash(),16},{lastbell::sn("_ghost").hash(),17},{lastbell::sn("_meshes").hash(),18},{lastbell::sn("_extra_meshes").hash(),19},{lastbell::sn("_batches").hash(),20},{lastbell::sn("_distant").hash(),21},{lastbell::sn("_spinner").hash(),22},{lastbell::sn("_wings").hash(),23},{lastbell::sn("_trail").hash(),24},{lastbell::sn("_bubble").hash(),25},{lastbell::sn("_look_yaw").hash(),26},{lastbell::sn("_look_pitch").hash(),27},{lastbell::sn("_tracking_look").hash(),28}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("detail_distance"))return false;out=get_detail_distance();return true;
+ case 1:if(key!=lastbell::sn("look"))return false;out=get_look();return true;
+ case 2:if(key!=lastbell::sn("trail_enabled"))return false;out=get_trail_enabled();return true;
+ case 3:if(key!=lastbell::sn("_root"))return false;out=get__root();return true;
+ case 4:if(key!=lastbell::sn("_hip_l"))return false;out=get__hip_l();return true;
+ case 5:if(key!=lastbell::sn("_hip_r"))return false;out=get__hip_r();return true;
+ case 6:if(key!=lastbell::sn("_shoulder_l"))return false;out=get__shoulder_l();return true;
+ case 7:if(key!=lastbell::sn("_shoulder_r"))return false;out=get__shoulder_r();return true;
+ case 8:if(key!=lastbell::sn("_head"))return false;out=get__head();return true;
+ case 9:if(key!=lastbell::sn("_phase"))return false;out=get__phase();return true;
+ case 10:if(key!=lastbell::sn("_swing"))return false;out=get__swing();return true;
+ case 11:if(key!=lastbell::sn("_hurt"))return false;out=get__hurt();return true;
+ case 12:if(key!=lastbell::sn("_cloth"))return false;out=get__cloth();return true;
+ case 13:if(key!=lastbell::sn("_materials"))return false;out=get__materials();return true;
+ case 14:if(key!=lastbell::sn("_windup"))return false;out=get__windup();return true;
+ case 15:if(key!=lastbell::sn("_protected"))return false;out=get__protected();return true;
+ case 16:if(key!=lastbell::sn("_camera_faded"))return false;out=get__camera_faded();return true;
+ case 17:if(key!=lastbell::sn("_ghost"))return false;out=get__ghost();return true;
+ case 18:if(key!=lastbell::sn("_meshes"))return false;out=get__meshes();return true;
+ case 19:if(key!=lastbell::sn("_extra_meshes"))return false;out=get__extra_meshes();return true;
+ case 20:if(key!=lastbell::sn("_batches"))return false;out=get__batches();return true;
+ case 21:if(key!=lastbell::sn("_distant"))return false;out=get__distant();return true;
+ case 22:if(key!=lastbell::sn("_spinner"))return false;out=get__spinner();return true;
+ case 23:if(key!=lastbell::sn("_wings"))return false;out=get__wings();return true;
+ case 24:if(key!=lastbell::sn("_trail"))return false;out=get__trail();return true;
+ case 25:if(key!=lastbell::sn("_bubble"))return false;out=get__bubble();return true;
+ case 26:if(key!=lastbell::sn("_look_yaw"))return false;out=get__look_yaw();return true;
+ case 27:if(key!=lastbell::sn("_look_pitch"))return false;out=get__look_pitch();return true;
+ case 28:if(key!=lastbell::sn("_tracking_look"))return false;out=get__tracking_look();return true;
+ } return false;
+}
+bool LastBellAvatar::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("detail_distance").hash(),0},{lastbell::sn("look").hash(),1},{lastbell::sn("trail_enabled").hash(),2},{lastbell::sn("_root").hash(),3},{lastbell::sn("_hip_l").hash(),4},{lastbell::sn("_hip_r").hash(),5},{lastbell::sn("_shoulder_l").hash(),6},{lastbell::sn("_shoulder_r").hash(),7},{lastbell::sn("_head").hash(),8},{lastbell::sn("_phase").hash(),9},{lastbell::sn("_swing").hash(),10},{lastbell::sn("_hurt").hash(),11},{lastbell::sn("_cloth").hash(),12},{lastbell::sn("_materials").hash(),13},{lastbell::sn("_windup").hash(),14},{lastbell::sn("_protected").hash(),15},{lastbell::sn("_camera_faded").hash(),16},{lastbell::sn("_ghost").hash(),17},{lastbell::sn("_meshes").hash(),18},{lastbell::sn("_extra_meshes").hash(),19},{lastbell::sn("_batches").hash(),20},{lastbell::sn("_distant").hash(),21},{lastbell::sn("_spinner").hash(),22},{lastbell::sn("_wings").hash(),23},{lastbell::sn("_trail").hash(),24},{lastbell::sn("_bubble").hash(),25},{lastbell::sn("_look_yaw").hash(),26},{lastbell::sn("_look_pitch").hash(),27},{lastbell::sn("_tracking_look").hash(),28}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("detail_distance"))return false;set_detail_distance(value);return true;
+ case 1:if(key!=lastbell::sn("look"))return false;set_look(value);return true;
+ case 2:if(key!=lastbell::sn("trail_enabled"))return false;set_trail_enabled(value);return true;
+ case 3:if(key!=lastbell::sn("_root"))return false;set__root(value);return true;
+ case 4:if(key!=lastbell::sn("_hip_l"))return false;set__hip_l(value);return true;
+ case 5:if(key!=lastbell::sn("_hip_r"))return false;set__hip_r(value);return true;
+ case 6:if(key!=lastbell::sn("_shoulder_l"))return false;set__shoulder_l(value);return true;
+ case 7:if(key!=lastbell::sn("_shoulder_r"))return false;set__shoulder_r(value);return true;
+ case 8:if(key!=lastbell::sn("_head"))return false;set__head(value);return true;
+ case 9:if(key!=lastbell::sn("_phase"))return false;set__phase(value);return true;
+ case 10:if(key!=lastbell::sn("_swing"))return false;set__swing(value);return true;
+ case 11:if(key!=lastbell::sn("_hurt"))return false;set__hurt(value);return true;
+ case 12:if(key!=lastbell::sn("_cloth"))return false;set__cloth(value);return true;
+ case 13:if(key!=lastbell::sn("_materials"))return false;set__materials(value);return true;
+ case 14:if(key!=lastbell::sn("_windup"))return false;set__windup(value);return true;
+ case 15:if(key!=lastbell::sn("_protected"))return false;set__protected(value);return true;
+ case 16:if(key!=lastbell::sn("_camera_faded"))return false;set__camera_faded(value);return true;
+ case 17:if(key!=lastbell::sn("_ghost"))return false;set__ghost(value);return true;
+ case 18:if(key!=lastbell::sn("_meshes"))return false;set__meshes(value);return true;
+ case 19:if(key!=lastbell::sn("_extra_meshes"))return false;set__extra_meshes(value);return true;
+ case 20:if(key!=lastbell::sn("_batches"))return false;set__batches(value);return true;
+ case 21:if(key!=lastbell::sn("_distant"))return false;set__distant(value);return true;
+ case 22:if(key!=lastbell::sn("_spinner"))return false;set__spinner(value);return true;
+ case 23:if(key!=lastbell::sn("_wings"))return false;set__wings(value);return true;
+ case 24:if(key!=lastbell::sn("_trail"))return false;set__trail(value);return true;
+ case 25:if(key!=lastbell::sn("_bubble"))return false;set__bubble(value);return true;
+ case 26:if(key!=lastbell::sn("_look_yaw"))return false;set__look_yaw(value);return true;
+ case 27:if(key!=lastbell::sn("_look_pitch"))return false;set__look_pitch(value);return true;
+ case 28:if(key!=lastbell::sn("_tracking_look"))return false;set__tracking_look(value);return true;
+ } return false;
+}
+bool LastBellAvatar::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("build_look").hash(),1},{lastbell::sn("apply_look").hash(),2},{lastbell::sn("_build_cosmetics").hash(),3},{lastbell::sn("_pivot").hash(),4},{lastbell::sn("_box").hash(),5},{lastbell::sn("_batch_parts").hash(),6},{lastbell::sn("_material").hash(),7},{lastbell::sn("swing").hash(),8},{lastbell::sn("prepare_attack").hash(),9},{lastbell::sn("set_protected").hash(),10},{lastbell::sn("_all_meshes").hash(),11},{lastbell::sn("_apply_transparency").hash(),12},{lastbell::sn("set_camera_faded").hash(),13},{lastbell::sn("set_ghost").hash(),14},{lastbell::sn("set_bubble").hash(),15},{lastbell::sn("_build_distant").hash(),16},{lastbell::sn("update_lod").hash(),17},{lastbell::sn("reset_pose").hash(),18},{lastbell::sn("look_toward").hash(),19},{lastbell::sn("stop_looking").hash(),20},{lastbell::sn("hurt").hash(),21},{lastbell::sn("animate").hash(),22}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()));return true;
+ case 1:if(key!=lastbell::sn("build_look"))return false;out=m_build_look((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 2:if(key!=lastbell::sn("apply_look"))return false;out=m_apply_look((args.size()>0 ? args[0] : V()));return true;
+ case 3:if(key!=lastbell::sn("_build_cosmetics"))return false;out=m__build_cosmetics();return true;
+ case 4:if(key!=lastbell::sn("_pivot"))return false;out=m__pivot((args.size()>0 ? args[0] : V()));return true;
+ case 5:if(key!=lastbell::sn("_box"))return false;out=m__box((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V(false)));return true;
+ case 6:if(key!=lastbell::sn("_batch_parts"))return false;out=m__batch_parts();return true;
+ case 7:if(key!=lastbell::sn("_material"))return false;out=m__material((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 8:if(key!=lastbell::sn("swing"))return false;out=m_swing();return true;
+ case 9:if(key!=lastbell::sn("prepare_attack"))return false;out=m_prepare_attack((args.size()>0 ? args[0] : V()));return true;
+ case 10:if(key!=lastbell::sn("set_protected"))return false;out=m_set_protected((args.size()>0 ? args[0] : V()));return true;
+ case 11:if(key!=lastbell::sn("_all_meshes"))return false;out=m__all_meshes();return true;
+ case 12:if(key!=lastbell::sn("_apply_transparency"))return false;out=m__apply_transparency();return true;
+ case 13:if(key!=lastbell::sn("set_camera_faded"))return false;out=m_set_camera_faded((args.size()>0 ? args[0] : V()));return true;
+ case 14:if(key!=lastbell::sn("set_ghost"))return false;out=m_set_ghost((args.size()>0 ? args[0] : V()));return true;
+ case 15:if(key!=lastbell::sn("set_bubble"))return false;out=m_set_bubble((args.size()>0 ? args[0] : V()));return true;
+ case 16:if(key!=lastbell::sn("_build_distant"))return false;out=m__build_distant((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 17:if(key!=lastbell::sn("update_lod"))return false;out=m_update_lod((args.size()>0 ? args[0] : V()));return true;
+ case 18:if(key!=lastbell::sn("reset_pose"))return false;out=m_reset_pose();return true;
+ case 19:if(key!=lastbell::sn("look_toward"))return false;out=m_look_toward((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 20:if(key!=lastbell::sn("stop_looking"))return false;out=m_stop_looking();return true;
+ case 21:if(key!=lastbell::sn("hurt"))return false;out=m_hurt();return true;
+ case 22:if(key!=lastbell::sn("animate"))return false;out=m_animate((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ } return false;
+}
+Variant LastBellSky::m_build(Variant l_arena_theme) {
+ NativeTimer timer("sky_environment.build");
+ lastbell::set(V(this), "name", V(String::utf8("SkyEnvironment")));
+ f_world_environment = lastbell::invoke(lastbell::symbol("WorldEnvironment"), "new", {});
+ f_env = lastbell::invoke(lastbell::symbol("Environment"), "new", {});
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", c_SKY_SHADER());
+ f_sky_material = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ f_sky_material = lastbell::set(V(f_sky_material), "shader", l_shader);
+ f_sky = lastbell::invoke(lastbell::symbol("Sky"), "new", {});
+ f_sky = lastbell::set(V(f_sky), "sky_material", V(f_sky_material));
+ f_sky = lastbell::set(V(f_sky), "radiance_size", (lastbell::truth(lastbell::binary("<=", lastbell::invoke(lastbell::autoload(this, "Settings"), "effective_quality", {}), V(int64_t(1)))) ? lastbell::get(lastbell::symbol("Sky"), "RADIANCE_SIZE_64") : lastbell::get(lastbell::symbol("Sky"), "RADIANCE_SIZE_128")));
+ f_sky = lastbell::set(V(f_sky), "process_mode", lastbell::get(lastbell::symbol("Sky"), "PROCESS_MODE_QUALITY"));
+ f_env = lastbell::set(V(f_env), "background_mode", lastbell::get(lastbell::symbol("Environment"), "BG_SKY"));
+ f_env = lastbell::set(V(f_env), "sky", V(f_sky));
+ f_env = lastbell::set(V(f_env), "ambient_light_source", lastbell::get(lastbell::symbol("Environment"), "AMBIENT_SOURCE_SKY"));
+ f_env = lastbell::set(V(f_env), "ambient_light_sky_contribution", V(0.85));
+ f_env = lastbell::set(V(f_env), "ambient_light_color", lastbell::builtin("Color", {V(String::utf8("#ffe8cc"))}));
+ f_env = lastbell::set(V(f_env), "ambient_light_energy", V(0.55));
+ f_env = lastbell::set(V(f_env), "reflected_light_source", lastbell::get(lastbell::symbol("Environment"), "REFLECTION_SOURCE_SKY"));
+ f_env = lastbell::set(V(f_env), "tonemap_mode", lastbell::get(lastbell::symbol("Environment"), "TONE_MAPPER_FILMIC"));
+ f_env = lastbell::set(V(f_env), "tonemap_exposure", V(1.05));
+ f_env = lastbell::set(V(f_env), "tonemap_white", V(6.0));
+ f_env = lastbell::set(V(f_env), "glow_enabled", V(true));
+ f_env = lastbell::set(V(f_env), "glow_intensity", V(0.6));
+ f_env = lastbell::set(V(f_env), "glow_strength", V(0.95));
+ f_env = lastbell::set(V(f_env), "glow_bloom", V(0.05));
+ f_env = lastbell::set(V(f_env), "glow_normalized", V(true));
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(0)), V(0.0)});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(1)), V(0.6)});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(2)), V(1.0)});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(3)), V(0.8)});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(4)), V(0.5)});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(5)), V(0.25)});
+ f_env = lastbell::set(V(f_env), "glow_hdr_threshold", V(1.0));
+ f_env = lastbell::set(V(f_env), "glow_blend_mode", lastbell::get(lastbell::symbol("Environment"), "GLOW_BLEND_MODE_SOFTLIGHT"));
+ f_env = lastbell::set(V(f_env), "ssao_radius", V(1.2));
+ f_env = lastbell::set(V(f_env), "ssao_intensity", V(1.6));
+ f_env = lastbell::set(V(f_env), "ssao_power", V(1.3));
+ f_env = lastbell::set(V(f_env), "ssao_light_affect", V(0.15));
+ f_env = lastbell::set(V(f_env), "ssil_radius", V(4.0));
+ f_env = lastbell::set(V(f_env), "ssil_intensity", V(0.7));
+ f_env = lastbell::set(V(f_env), "ssr_max_steps", V(int64_t(48)));
+ f_env = lastbell::set(V(f_env), "ssr_fade_in", V(0.15));
+ f_env = lastbell::set(V(f_env), "ssr_fade_out", V(2.0));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_density", V(0.006));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_albedo", lastbell::builtin("Color", {V(String::utf8("#fff4e6"))}));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_anisotropy", V(0.55));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_length", V(80.0));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_sky_affect", V(0.0));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_ambient_inject", V(0.15));
+ f_env = lastbell::set(V(f_env), "fog_enabled", V(true));
+ f_env = lastbell::set(V(f_env), "fog_mode", lastbell::get(lastbell::symbol("Environment"), "FOG_MODE_DEPTH"));
+ f_env = lastbell::set(V(f_env), "fog_light_color", V(f__base_fog));
+ f_env = lastbell::set(V(f_env), "fog_light_energy", V(1.0));
+ f_env = lastbell::set(V(f_env), "fog_sun_scatter", V(0.25));
+ f_env = lastbell::set(V(f_env), "fog_depth_begin", V(45.0));
+ f_env = lastbell::set(V(f_env), "fog_depth_end", V(340.0));
+ f_env = lastbell::set(V(f_env), "fog_density", V(0.6));
+ f_env = lastbell::set(V(f_env), "fog_aerial_perspective", V(0.4));
+ f_env = lastbell::set(V(f_env), "fog_sky_affect", V(0.0));
+ f_env = lastbell::set(V(f_env), "adjustment_enabled", V(true));
+ f_env = lastbell::set(V(f_env), "adjustment_saturation", V(1.16));
+ f_env = lastbell::set(V(f_env), "adjustment_contrast", V(1.07));
+ f_env = lastbell::set(V(f_env), "adjustment_brightness", V(1.02));
+ f_world_environment = lastbell::set(V(f_world_environment), "environment", V(f_env));
+ lastbell::invoke(V(this), "add_child", {V(f_world_environment)});
+ f_sun = lastbell::invoke(lastbell::symbol("DirectionalLight3D"), "new", {});
+ f_sun = lastbell::set(V(f_sun), "name", V(String::utf8("Sun")));
+ f_sun = lastbell::set(V(f_sun), "rotation_degrees", lastbell::builtin("Vector3", {lastbell::unary("-", V(int64_t(34))), lastbell::unary("-", V(int64_t(48))), V(int64_t(0))}));
+ f_sun = lastbell::set(V(f_sun), "light_color", lastbell::builtin("Color", {V(String::utf8("#ffd8a6"))}));
+ f_sun = lastbell::set(V(f_sun), "light_energy", V(1.85));
+ f_sun = lastbell::set(V(f_sun), "light_angular_distance", V(1.2));
+ f_sun = lastbell::set(V(f_sun), "shadow_enabled", V(true));
+ f_sun = lastbell::set(V(f_sun), "shadow_blur", V(1.1));
+ f_sun = lastbell::set(V(f_sun), "light_volumetric_fog_energy", V(1.4));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_blend_splits", V(true));
+ f_sun = lastbell::set(V(f_sun), "shadow_bias", V(0.04));
+ f_sun = lastbell::set(V(f_sun), "shadow_normal_bias", V(1.2));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_mode", lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_4_SPLITS"));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_max_distance", V(75.0));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_fade_start", V(0.85));
+ lastbell::invoke(V(this), "add_child", {V(f_sun)});
+ V l_fill = lastbell::invoke(lastbell::symbol("DirectionalLight3D"), "new", {});
+ l_fill = lastbell::set(l_fill, "name", V(String::utf8("SkyFill")));
+ l_fill = lastbell::set(l_fill, "rotation_degrees", lastbell::builtin("Vector3", {lastbell::unary("-", V(int64_t(55))), V(int64_t(135)), V(int64_t(0))}));
+ l_fill = lastbell::set(l_fill, "light_color", lastbell::builtin("Color", {V(String::utf8("#9fc6ff"))}));
+ l_fill = lastbell::set(l_fill, "light_energy", V(0.28));
+ l_fill = lastbell::set(l_fill, "shadow_enabled", V(false));
+ l_fill = lastbell::set(l_fill, "sky_mode", lastbell::get(lastbell::symbol("DirectionalLight3D"), "SKY_MODE_LIGHT_ONLY"));
+ lastbell::invoke(V(this), "add_child", {l_fill});
+ m__build_clouds();
+ m_apply_theme(l_arena_theme);
+ return V();
+}
+Variant LastBellSky::m__build_clouds() {
+ NativeTimer timer("sky_environment._build_clouds");
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", c_CLOUD_SHADER());
+ f_cloud_material = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ f_cloud_material = lastbell::set(V(f_cloud_material), "shader", l_shader);
+ lastbell::invoke(V(f_cloud_material), "set_shader_parameter", {V(String::utf8("sun_dir")), (lastbell::truth(lastbell::invoke(V(f_sun), "is_inside_tree", {})) ? lastbell::unary("-", lastbell::get(lastbell::get(lastbell::get(V(f_sun), "global_transform"), "basis"), "z")) : lastbell::builtin("Vector3", {V(0.45), V(0.55), lastbell::unary("-", V(0.5))}))});
+ V l_puff = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_puff = lastbell::set(l_puff, "radius", V(1.0));
+ l_puff = lastbell::set(l_puff, "height", V(2.0));
+ l_puff = lastbell::set(l_puff, "radial_segments", V(int64_t(14)));
+ l_puff = lastbell::set(l_puff, "rings", V(int64_t(8)));
+ V l_rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
+ l_rng = lastbell::set(l_rng, "seed", V(int64_t(404)));
+ V l_transforms = lastbell::array({});
+ for (V l_cluster : lastbell::iterate(V(int64_t(34)))) {
+   V l_angle = lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(Math::TAU));
+   V l_radius = lastbell::invoke(l_rng, "randf_range", {V(90.0), V(330.0)});
+   V l_center = lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_angle}), l_radius), lastbell::invoke(l_rng, "randf_range", {V(48.0), V(85.0)}), lastbell::binary("*", lastbell::builtin("sin", {l_angle}), l_radius)});
+   V l_size = lastbell::invoke(l_rng, "randf_range", {V(7.0), V(16.0)});
+   V l_puffs = lastbell::invoke(l_rng, "randi_range", {V(int64_t(6)), V(int64_t(11))});
+   for (V l_i : lastbell::iterate(l_puffs)) {
+     V l_offset = lastbell::binary("*", lastbell::builtin("Vector3", {lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(1.6)), V(1.6)}), lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(0.2)), V(0.9)}), lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(1.0)), V(1.0)})}), l_size);
+     V l_s = lastbell::binary("*", l_size, lastbell::invoke(l_rng, "randf_range", {V(0.45), V(0.9)}));
+     l_offset = lastbell::set(l_offset, "y", lastbell::binary("*", lastbell::builtin("absf", {lastbell::get(l_offset, "y")}), V(0.6)));
+     l_transforms = lastbell::mutate(l_transforms, "append", {lastbell::builtin("Transform3D", {lastbell::invoke(lastbell::get(lastbell::symbol("Basis"), "IDENTITY"), "scaled", {lastbell::builtin("Vector3", {l_s, lastbell::binary("*", l_s, V(0.72)), l_s})}), lastbell::binary("+", l_center, l_offset)})});
+   }
+   for (V l_i : lastbell::iterate(V(int64_t(3)))) {
+     V l_flat = lastbell::binary("*", lastbell::builtin("Vector3", {lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(1.2)), V(1.2)}), lastbell::unary("-", V(0.25)), lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(0.7)), V(0.7)})}), l_size);
+     l_transforms = lastbell::mutate(l_transforms, "append", {lastbell::builtin("Transform3D", {lastbell::invoke(lastbell::get(lastbell::symbol("Basis"), "IDENTITY"), "scaled", {lastbell::builtin("Vector3", {lastbell::binary("*", l_size, V(1.1)), lastbell::binary("*", l_size, V(0.32)), lastbell::binary("*", l_size, V(0.8))})}), lastbell::binary("+", l_center, l_flat)})});
+   }
+ }
+ V l_mm = lastbell::invoke(lastbell::symbol("MultiMesh"), "new", {});
+ l_mm = lastbell::set(l_mm, "transform_format", lastbell::get(lastbell::symbol("MultiMesh"), "TRANSFORM_3D"));
+ l_mm = lastbell::set(l_mm, "mesh", l_puff);
+ l_mm = lastbell::set(l_mm, "instance_count", lastbell::invoke(l_transforms, "size", {}));
+ for (V l_i : lastbell::iterate(lastbell::invoke(l_transforms, "size", {}))) {
+   lastbell::invoke(l_mm, "set_instance_transform", {l_i, lastbell::index(l_transforms, l_i)});
+ }
+ f_clouds = lastbell::invoke(lastbell::symbol("MultiMeshInstance3D"), "new", {});
+ f_clouds = lastbell::set(V(f_clouds), "name", V(String::utf8("Clouds")));
+ f_clouds = lastbell::set(V(f_clouds), "multimesh", l_mm);
+ f_clouds = lastbell::set(V(f_clouds), "material_override", V(f_cloud_material));
+ f_clouds = lastbell::set(V(f_clouds), "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(this), "add_child", {V(f_clouds)});
+ return V();
+}
+Variant LastBellSky::m_apply_theme(Variant l_arena_theme) {
+ NativeTimer timer("sky_environment.apply_theme");
+ f_theme = static_cast<Dictionary>(l_arena_theme);
+ lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("zenith")), m__color(V(String::utf8("zenith")), V(String::utf8("#295bb8")))});
+ lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("horizon")), m__color(V(String::utf8("horizon")), V(String::utf8("#b3dbff")))});
+ lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("glow")), m__color(V(String::utf8("glow")), V(String::utf8("#ffbd75")))});
+ lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("ground")), m__color(V(String::utf8("ground")), V(String::utf8("#5c754d")))});
+ lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("cloud_cover")), lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("clouds")), V(0.55)})})});
+ lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("stars")), lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("stars")), V(0.0)})})});
+ f_sun = lastbell::set(V(f_sun), "rotation_degrees", lastbell::invoke(V(f_theme), "get", {V(String::utf8("sun_rot")), lastbell::builtin("Vector3", {lastbell::unary("-", V(int64_t(34))), lastbell::unary("-", V(int64_t(48))), V(int64_t(0))})}));
+ f_sun = lastbell::set(V(f_sun), "light_color", m__color(V(String::utf8("sun_color")), V(String::utf8("#ffd8a6"))));
+ f_sun = lastbell::set(V(f_sun), "light_energy", lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("sun_energy")), V(1.85)})}));
+ f_env = lastbell::set(V(f_env), "ambient_light_color", m__color(V(String::utf8("ambient")), V(String::utf8("#ffe8cc"))));
+ f_env = lastbell::set(V(f_env), "ambient_light_energy", lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("ambient_energy")), V(0.55)})}));
+ f_env = lastbell::set(V(f_env), "tonemap_exposure", lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("exposure")), V(1.05)})}));
+ f__base_fog = m__color(V(String::utf8("fog")), V(String::utf8("#cfe2f5")));
+ f_env = lastbell::set(V(f_env), "fog_light_color", V(f__base_fog));
+ V l_sun_dir = lastbell::get(lastbell::invoke(lastbell::symbol("Basis"), "from_euler", {lastbell::get(V(f_sun), "rotation")}), "z");
+ lastbell::invoke(V(f_cloud_material), "set_shader_parameter", {V(String::utf8("sun_dir")), l_sun_dir});
+ lastbell::invoke(V(f_cloud_material), "set_shader_parameter", {V(String::utf8("rim")), lastbell::invoke(m__color(V(String::utf8("glow")), V(String::utf8("#ffbd75"))), "lerp", {lastbell::get(lastbell::symbol("Color"), "WHITE"), V(0.3)})});
+ if (lastbell::truth(lastbell::binary("!=", V(f_horizon), V()))) {
+   lastbell::invoke(V(f_horizon), "free", {});
+ }
+ m__build_horizon();
+ return V();
+}
+Variant LastBellSky::m__color(Variant l_key, Variant l_fallback) {
+ NativeTimer timer("sky_environment._color");
+ return lastbell::builtin("Color", {lastbell::invoke(V(f_theme), "get", {l_key, l_fallback})});
+ return V();
+}
+Variant LastBellSky::m__build_horizon() {
+ NativeTimer timer("sky_environment._build_horizon");
+ f_horizon = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ f_horizon = lastbell::set(V(f_horizon), "name", V(String::utf8("Horizon")));
+ lastbell::invoke(V(this), "add_child", {V(f_horizon)});
+ V l_ground = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_plane = lastbell::invoke(lastbell::symbol("PlaneMesh"), "new", {});
+ l_plane = lastbell::set(l_plane, "size", lastbell::builtin("Vector2", {V(int64_t(1400)), V(int64_t(1400))}));
+ l_ground = lastbell::set(l_ground, "mesh", l_plane);
+ V l_grass = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_grass = lastbell::set(l_grass, "albedo_color", m__color(V(String::utf8("land")), V(String::utf8("#6f9a45"))));
+ l_grass = lastbell::set(l_grass, "roughness", V(1.0));
+ l_ground = lastbell::set(l_ground, "material_override", l_grass);
+ l_ground = lastbell::set(l_ground, "position", lastbell::set(lastbell::get(l_ground, "position"), "y", lastbell::unary("-", V(0.05))));
+ l_ground = lastbell::set(l_ground, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(f_horizon), "add_child", {l_ground});
+ V l_rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
+ l_rng = lastbell::set(l_rng, "seed", V(int64_t(77)));
+ V l_hill = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_hill = lastbell::set(l_hill, "radius", V(1.0));
+ l_hill = lastbell::set(l_hill, "height", V(2.0));
+ l_hill = lastbell::set(l_hill, "radial_segments", V(int64_t(20)));
+ l_hill = lastbell::set(l_hill, "rings", V(int64_t(10)));
+ V l_hill_mat = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_hill_mat = lastbell::set(l_hill_mat, "vertex_color_use_as_albedo", V(true));
+ l_hill_mat = lastbell::set(l_hill_mat, "roughness", V(1.0));
+ V l_hills = lastbell::invoke(lastbell::symbol("MultiMesh"), "new", {});
+ l_hills = lastbell::set(l_hills, "transform_format", lastbell::get(lastbell::symbol("MultiMesh"), "TRANSFORM_3D"));
+ l_hills = lastbell::set(l_hills, "use_colors", V(true));
+ l_hills = lastbell::set(l_hills, "mesh", l_hill);
+ l_hills = lastbell::set(l_hills, "instance_count", V(int64_t(46)));
+ for (V l_i : lastbell::iterate(lastbell::get(l_hills, "instance_count"))) {
+   V l_a = lastbell::binary("+", lastbell::binary("/", lastbell::binary("*", V(Math::TAU), l_i), lastbell::get(l_hills, "instance_count")), lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(0.05)), V(0.05)}));
+   V l_r = lastbell::invoke(l_rng, "randf_range", {V(250.0), V(420.0)});
+   V l_w = lastbell::invoke(l_rng, "randf_range", {V(60.0), V(130.0)});
+   V l_h = lastbell::invoke(l_rng, "randf_range", {V(14.0), V(42.0)});
+   lastbell::invoke(l_hills, "set_instance_transform", {l_i, lastbell::builtin("Transform3D", {lastbell::invoke(lastbell::builtin("Basis", {lastbell::get(lastbell::symbol("Vector3"), "UP"), lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(Math::TAU))}), "scaled", {lastbell::builtin("Vector3", {l_w, l_h, lastbell::binary("*", l_w, V(0.7))})}), lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_a}), l_r), lastbell::binary("*", lastbell::unary("-", l_h), V(0.25)), lastbell::binary("*", lastbell::builtin("sin", {l_a}), l_r)})})});
+   V l_hill_colors = lastbell::invoke(V(f_theme), "get", {V(String::utf8("hills")), lastbell::array({V(String::utf8("#6a9a4a")), V(String::utf8("#8fb05c"))})});
+   lastbell::invoke(l_hills, "set_instance_color", {l_i, lastbell::invoke(lastbell::invoke(lastbell::builtin("Color", {lastbell::index(l_hill_colors, V(int64_t(0)))}), "lerp", {lastbell::builtin("Color", {lastbell::index(l_hill_colors, V(int64_t(1)))}), lastbell::invoke(l_rng, "randf", {})}), "darkened", {lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(0.15))})});
+ }
+ V l_hills_node = lastbell::invoke(lastbell::symbol("MultiMeshInstance3D"), "new", {});
+ l_hills_node = lastbell::set(l_hills_node, "multimesh", l_hills);
+ l_hills_node = lastbell::set(l_hills_node, "material_override", l_hill_mat);
+ l_hills_node = lastbell::set(l_hills_node, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(f_horizon), "add_child", {l_hills_node});
+ V l_crown = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_crown = lastbell::set(l_crown, "radius", V(1.0));
+ l_crown = lastbell::set(l_crown, "height", V(1.8));
+ l_crown = lastbell::set(l_crown, "radial_segments", V(int64_t(10)));
+ l_crown = lastbell::set(l_crown, "rings", V(int64_t(6)));
+ V l_trees = lastbell::invoke(lastbell::symbol("MultiMesh"), "new", {});
+ l_trees = lastbell::set(l_trees, "transform_format", lastbell::get(lastbell::symbol("MultiMesh"), "TRANSFORM_3D"));
+ l_trees = lastbell::set(l_trees, "use_colors", V(true));
+ l_trees = lastbell::set(l_trees, "mesh", l_crown);
+ V l_tree_colors = lastbell::invoke(V(f_theme), "get", {V(String::utf8("trees")), lastbell::array({})});
+ l_trees = lastbell::set(l_trees, "instance_count", (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_tree_colors, "is_empty", {})))) ? V(int64_t(220)) : V(int64_t(0))));
+ V l_trunks = lastbell::invoke(lastbell::symbol("MultiMesh"), "new", {});
+ l_trunks = lastbell::set(l_trunks, "transform_format", lastbell::get(lastbell::symbol("MultiMesh"), "TRANSFORM_3D"));
+ V l_trunk = lastbell::invoke(lastbell::symbol("CylinderMesh"), "new", {});
+ l_trunk = lastbell::set(l_trunk, "top_radius", V(0.3));
+ l_trunk = lastbell::set(l_trunk, "bottom_radius", V(0.45));
+ l_trunk = lastbell::set(l_trunk, "height", V(1.0));
+ l_trunk = lastbell::set(l_trunk, "radial_segments", V(int64_t(6)));
+ l_trunks = lastbell::set(l_trunks, "mesh", l_trunk);
+ l_trunks = lastbell::set(l_trunks, "instance_count", lastbell::get(l_trees, "instance_count"));
+ for (V l_i : lastbell::iterate(lastbell::get(l_trees, "instance_count"))) {
+   V l_a = lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(Math::TAU));
+   V l_r = lastbell::invoke(l_rng, "randf_range", {V(95.0), V(210.0)});
+   V l_s = lastbell::invoke(l_rng, "randf_range", {V(4.0), V(8.5)});
+   V l_base = lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_a}), l_r), V(0.0), lastbell::binary("*", lastbell::builtin("sin", {l_a}), l_r)});
+   lastbell::invoke(l_trees, "set_instance_transform", {l_i, lastbell::builtin("Transform3D", {lastbell::invoke(lastbell::get(lastbell::symbol("Basis"), "IDENTITY"), "scaled", {lastbell::builtin("Vector3", {l_s, lastbell::binary("*", l_s, lastbell::invoke(l_rng, "randf_range", {V(0.9), V(1.2)})), l_s})}), lastbell::binary("+", l_base, lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("*", l_s, V(1.6)), V(int64_t(0))}))})});
+   lastbell::invoke(l_trees, "set_instance_color", {l_i, lastbell::invoke(lastbell::invoke(lastbell::builtin("Color", {lastbell::index(l_tree_colors, V(int64_t(0)))}), "lerp", {lastbell::builtin("Color", {lastbell::index(l_tree_colors, V(int64_t(1)))}), lastbell::invoke(l_rng, "randf", {})}), "darkened", {lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(0.2))})});
+   lastbell::invoke(l_trunks, "set_instance_transform", {l_i, lastbell::builtin("Transform3D", {lastbell::invoke(lastbell::get(lastbell::symbol("Basis"), "IDENTITY"), "scaled", {lastbell::builtin("Vector3", {lastbell::binary("*", l_s, V(0.4)), lastbell::binary("*", l_s, V(1.4)), lastbell::binary("*", l_s, V(0.4))})}), lastbell::binary("+", l_base, lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("*", l_s, V(0.7)), V(int64_t(0))}))})});
+ }
+ V l_tree_mat = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_tree_mat = lastbell::set(l_tree_mat, "vertex_color_use_as_albedo", V(true));
+ l_tree_mat = lastbell::set(l_tree_mat, "roughness", V(0.95));
+ V l_tree_node = lastbell::invoke(lastbell::symbol("MultiMeshInstance3D"), "new", {});
+ l_tree_node = lastbell::set(l_tree_node, "multimesh", l_trees);
+ l_tree_node = lastbell::set(l_tree_node, "material_override", l_tree_mat);
+ l_tree_node = lastbell::set(l_tree_node, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(f_horizon), "add_child", {l_tree_node});
+ V l_bark = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_bark = lastbell::set(l_bark, "albedo_color", lastbell::builtin("Color", {V(String::utf8("#6b4a2e"))}));
+ V l_trunk_node = lastbell::invoke(lastbell::symbol("MultiMeshInstance3D"), "new", {});
+ l_trunk_node = lastbell::set(l_trunk_node, "multimesh", l_trunks);
+ l_trunk_node = lastbell::set(l_trunk_node, "material_override", l_bark);
+ l_trunk_node = lastbell::set(l_trunk_node, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(f_horizon), "add_child", {l_trunk_node});
+ V l_skyline = lastbell::invoke(V(f_theme), "get", {V(String::utf8("skyline")), lastbell::array({})});
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_skyline, "is_empty", {}))))) {
+   m__build_skyline(lastbell::builtin("Color", {lastbell::index(l_skyline, V(int64_t(0)))}), lastbell::builtin("Color", {lastbell::index(l_skyline, V(int64_t(1)))}));
+ }
+ return V();
+}
+Variant LastBellSky::m__build_skyline(Variant l_dark, Variant l_light) {
+ NativeTimer timer("sky_environment._build_skyline");
+ V l_rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
+ l_rng = lastbell::set(l_rng, "seed", V(int64_t(909)));
+ V l_tower = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+ V l_towers = lastbell::invoke(lastbell::symbol("MultiMesh"), "new", {});
+ l_towers = lastbell::set(l_towers, "transform_format", lastbell::get(lastbell::symbol("MultiMesh"), "TRANSFORM_3D"));
+ l_towers = lastbell::set(l_towers, "use_colors", V(true));
+ l_towers = lastbell::set(l_towers, "mesh", l_tower);
+ l_towers = lastbell::set(l_towers, "instance_count", V(int64_t(90)));
+ for (V l_i : lastbell::iterate(lastbell::get(l_towers, "instance_count"))) {
+   V l_a = lastbell::binary("+", lastbell::binary("/", lastbell::binary("*", V(Math::TAU), l_i), lastbell::get(l_towers, "instance_count")), lastbell::invoke(l_rng, "randf_range", {lastbell::unary("-", V(0.03)), V(0.03)}));
+   V l_r = lastbell::invoke(l_rng, "randf_range", {V(150.0), V(260.0)});
+   V l_size = lastbell::builtin("Vector3", {lastbell::invoke(l_rng, "randf_range", {V(10.0), V(24.0)}), lastbell::invoke(l_rng, "randf_range", {V(24.0), V(90.0)}), lastbell::invoke(l_rng, "randf_range", {V(10.0), V(24.0)})});
+   V l_basis = lastbell::invoke(lastbell::builtin("Basis", {lastbell::get(lastbell::symbol("Vector3"), "UP"), lastbell::unary("-", l_a)}), "scaled", {l_size});
+   lastbell::invoke(l_towers, "set_instance_transform", {l_i, lastbell::builtin("Transform3D", {l_basis, lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_a}), l_r), lastbell::binary("-", lastbell::binary("*", lastbell::get(l_size, "y"), V(0.5)), V(1.0)), lastbell::binary("*", lastbell::builtin("sin", {l_a}), l_r)})})});
+   lastbell::invoke(l_towers, "set_instance_color", {l_i, lastbell::invoke(l_dark, "lerp", {l_light, lastbell::invoke(l_rng, "randf", {})})});
+ }
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", V(String::utf8("shader_type spatial;\nrender_mode cull_back;\nvarying vec3 local;\nvarying vec3 scale;\nvoid vertex() {\n\tlocal = VERTEX;\n\tscale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));\n}\nvoid fragment() {\n\tvec3 p = (local + 0.5) * scale;\n\tfloat side = step(0.5, abs(NORMAL.x) + abs(NORMAL.z));\n\tvec2 cell = vec2(fract((p.x + p.z) / 3.0), fract(p.y / 3.2));\n\tfloat window = step(0.25, cell.x) * step(cell.x, 0.75) * step(0.3, cell.y) * step(cell.y, 0.75) * side;\n\tfloat lit = step(0.55, fract(sin(dot(floor(vec2(p.x + p.z, p.y) / vec2(3.0, 3.2)), vec2(12.9898, 78.233))) * 43758.5453));\n\tALBEDO = mix(COLOR.rgb, vec3(0.85, 0.92, 1.0), window * 0.35);\n\tEMISSION = vec3(1.0, 0.86, 0.55) * window * lit * 0.9;\n\tROUGHNESS = mix(0.8, 0.15, window);\n}\n")));
+ V l_mat = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ l_mat = lastbell::set(l_mat, "shader", l_shader);
+ V l_node = lastbell::invoke(lastbell::symbol("MultiMeshInstance3D"), "new", {});
+ l_node = lastbell::set(l_node, "name", V(String::utf8("Skyline")));
+ l_node = lastbell::set(l_node, "multimesh", l_towers);
+ l_node = lastbell::set(l_node, "material_override", l_mat);
+ l_node = lastbell::set(l_node, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(f_horizon), "add_child", {l_node});
+ return V();
+}
+Variant LastBellSky::m__ready() {
+ NativeTimer timer("sky_environment._ready");
+ if (lastbell::truth(lastbell::binary("!=", V(f_cloud_material), V()))) {
+   lastbell::invoke(V(f_cloud_material), "set_shader_parameter", {V(String::utf8("sun_dir")), lastbell::get(lastbell::get(lastbell::get(V(f_sun), "global_transform"), "basis"), "z")});
+ }
+ return V();
+}
+Variant LastBellSky::m_apply_quality(Variant l_profile, Variant l_forward_plus) {
+ NativeTimer timer("sky_environment.apply_quality");
+ V l_level = lastbell::invoke(lastbell::autoload(this, "Settings"), "effective_quality", {});
+ f_sun = lastbell::set(V(f_sun), "shadow_enabled", lastbell::index(l_profile, V(String::utf8("shadows"))));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_max_distance", lastbell::builtin("maxf", {V(20.0), lastbell::index(l_profile, V(String::utf8("shadow_distance")))}));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_mode", (lastbell::truth(lastbell::binary(">", lastbell::builtin("float", {lastbell::index(l_profile, V(String::utf8("shadow_distance")))}), V(60.0))) ? lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_4_SPLITS") : lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_2_SPLITS")));
+ f_sun = lastbell::set(V(f_sun), "shadow_blur", (lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3)))) ? V(1.4) : V(1.1)));
+ lastbell::invoke(lastbell::symbol("RenderingServer"), "directional_soft_shadow_filter_set_quality", {(lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3)))) ? lastbell::get(lastbell::symbol("RenderingServer"), "SHADOW_QUALITY_SOFT_HIGH") : (lastbell::truth(lastbell::binary("==", l_level, V(int64_t(2)))) ? lastbell::get(lastbell::symbol("RenderingServer"), "SHADOW_QUALITY_SOFT_MEDIUM") : lastbell::get(lastbell::symbol("RenderingServer"), "SHADOW_QUALITY_SOFT_LOW")))});
+ f_env = lastbell::set(V(f_env), "ssao_enabled", V(lastbell::truth(lastbell::index(l_profile, V(String::utf8("ssao")))) && lastbell::truth(l_forward_plus)));
+ f_env = lastbell::set(V(f_env), "glow_enabled", lastbell::index(l_profile, V(String::utf8("glow"))));
+ f_env = lastbell::set(V(f_env), "ssil_enabled", V(lastbell::truth(l_forward_plus) && lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(2))))));
+ f_env = lastbell::set(V(f_env), "ssr_enabled", V(lastbell::truth(l_forward_plus) && lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3))))));
+ f_env = lastbell::set(V(f_env), "volumetric_fog_enabled", V(lastbell::truth(l_forward_plus) && lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3))))));
+ f_sky = lastbell::set(V(f_sky), "radiance_size", (lastbell::truth(lastbell::binary("<=", l_level, V(int64_t(1)))) ? lastbell::get(lastbell::symbol("Sky"), "RADIANCE_SIZE_64") : (lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3)))) ? lastbell::get(lastbell::symbol("Sky"), "RADIANCE_SIZE_256") : lastbell::get(lastbell::symbol("Sky"), "RADIANCE_SIZE_128"))));
+ lastbell::set(lastbell::invoke(V(f_horizon), "get_child", {V(int64_t(2))}), "visible", lastbell::binary(">", lastbell::builtin("float", {lastbell::index(l_profile, V(String::utf8("trees")))}), V(80.0)));
+ return V();
+}
+Variant LastBellSky::m_set_mood(Variant l_darkness, Variant l_lava_heat, Variant l_delta) {
+ NativeTimer timer("sky_environment.set_mood");
+ f__clock = static_cast<double>(lastbell::binary("+", V(f__clock), l_delta));
+ f_clouds = lastbell::set(V(f_clouds), "position", lastbell::set(lastbell::get(V(f_clouds), "position"), "x", lastbell::builtin("fmod", {lastbell::binary("*", V(f__clock), V(0.8)), V(120.0)})));
+ f_sun = lastbell::set(V(f_sun), "light_energy", lastbell::builtin("lerpf", {lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("sun_energy")), V(1.85)})}), V(0.16), l_darkness}));
+ f_env = lastbell::set(V(f_env), "ambient_light_energy", lastbell::builtin("lerpf", {lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("ambient_energy")), V(0.55)})}), V(0.2), l_darkness}));
+ f_env = lastbell::set(V(f_env), "background_energy_multiplier", lastbell::builtin("lerpf", {V(1.0), V(0.12), l_darkness}));
+ lastbell::invoke(V(f_cloud_material), "set_shader_parameter", {V(String::utf8("dim")), lastbell::builtin("lerpf", {V(1.0), V(0.18), l_darkness})});
+ V l_fog = lastbell::invoke(lastbell::invoke(V(f__base_fog), "lerp", {lastbell::builtin("Color", {V(String::utf8("#ff9a5a"))}), lastbell::binary("*", l_lava_heat, V(0.7))}), "darkened", {lastbell::binary("*", l_darkness, V(0.85))});
+ f_env = lastbell::set(V(f_env), "fog_light_color", lastbell::invoke(lastbell::get(V(f_env), "fog_light_color"), "lerp", {l_fog, lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(2.0)), V(0.0), V(1.0)})}));
+ f_env = lastbell::set(V(f_env), "adjustment_saturation", lastbell::builtin("lerpf", {V(1.14), V(0.85), l_darkness}));
+ return V();
+}
+LastBellSky::LastBellSky() {
+ register_native(this,this);
+ f_env = V();
+ f_sun = V();
+ f_world_environment = V();
+ f_clouds = V();
+ f_cloud_material = V();
+ f_horizon = V();
+ f_sky_material = V();
+ f_sky = V();
+ f_theme = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__base_fog = lastbell::builtin("Color", {V(String::utf8("#cfe2f5"))});
+ f__clock = static_cast<double>(V(0.0));
+}
+void LastBellSky::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_env"), &LastBellSky::get_env); ClassDB::bind_method(D_METHOD("set_env","value"), &LastBellSky::set_env); ADD_PROPERTY(PropertyInfo(Variant::NIL,"env",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_env","get_env");
+ ClassDB::bind_method(D_METHOD("get_sun"), &LastBellSky::get_sun); ClassDB::bind_method(D_METHOD("set_sun","value"), &LastBellSky::set_sun); ADD_PROPERTY(PropertyInfo(Variant::NIL,"sun",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_sun","get_sun");
+ ClassDB::bind_method(D_METHOD("get_world_environment"), &LastBellSky::get_world_environment); ClassDB::bind_method(D_METHOD("set_world_environment","value"), &LastBellSky::set_world_environment); ADD_PROPERTY(PropertyInfo(Variant::NIL,"world_environment",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_world_environment","get_world_environment");
+ ClassDB::bind_method(D_METHOD("get_clouds"), &LastBellSky::get_clouds); ClassDB::bind_method(D_METHOD("set_clouds","value"), &LastBellSky::set_clouds); ADD_PROPERTY(PropertyInfo(Variant::NIL,"clouds",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_clouds","get_clouds");
+ ClassDB::bind_method(D_METHOD("get_cloud_material"), &LastBellSky::get_cloud_material); ClassDB::bind_method(D_METHOD("set_cloud_material","value"), &LastBellSky::set_cloud_material); ADD_PROPERTY(PropertyInfo(Variant::NIL,"cloud_material",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_cloud_material","get_cloud_material");
+ ClassDB::bind_method(D_METHOD("get_horizon"), &LastBellSky::get_horizon); ClassDB::bind_method(D_METHOD("set_horizon","value"), &LastBellSky::set_horizon); ADD_PROPERTY(PropertyInfo(Variant::NIL,"horizon",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_horizon","get_horizon");
+ ClassDB::bind_method(D_METHOD("get_sky_material"), &LastBellSky::get_sky_material); ClassDB::bind_method(D_METHOD("set_sky_material","value"), &LastBellSky::set_sky_material); ADD_PROPERTY(PropertyInfo(Variant::NIL,"sky_material",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_sky_material","get_sky_material");
+ ClassDB::bind_method(D_METHOD("get_sky"), &LastBellSky::get_sky); ClassDB::bind_method(D_METHOD("set_sky","value"), &LastBellSky::set_sky); ADD_PROPERTY(PropertyInfo(Variant::NIL,"sky",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_sky","get_sky");
+ ClassDB::bind_method(D_METHOD("get_theme"), &LastBellSky::get_theme); ClassDB::bind_method(D_METHOD("set_theme","value"), &LastBellSky::set_theme); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"theme",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_theme","get_theme");
+ ClassDB::bind_method(D_METHOD("get__base_fog"), &LastBellSky::get__base_fog); ClassDB::bind_method(D_METHOD("set__base_fog","value"), &LastBellSky::set__base_fog); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_base_fog",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__base_fog","get__base_fog");
+ ClassDB::bind_method(D_METHOD("get__clock"), &LastBellSky::get__clock); ClassDB::bind_method(D_METHOD("set__clock","value"), &LastBellSky::set__clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__clock","get__clock");
+ ClassDB::bind_method(D_METHOD("build","arena_theme"), &LastBellSky::m_build, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_method(D_METHOD("_build_clouds"), &LastBellSky::m__build_clouds);
+ ClassDB::bind_method(D_METHOD("apply_theme","arena_theme"), &LastBellSky::m_apply_theme);
+ ClassDB::bind_method(D_METHOD("_color","key","fallback"), &LastBellSky::m__color);
+ ClassDB::bind_method(D_METHOD("_build_horizon"), &LastBellSky::m__build_horizon);
+ ClassDB::bind_method(D_METHOD("_build_skyline","dark","light"), &LastBellSky::m__build_skyline);
+ ClassDB::bind_method(D_METHOD("apply_quality","profile","forward_plus"), &LastBellSky::m_apply_quality);
+ ClassDB::bind_method(D_METHOD("set_mood","darkness","lava_heat","delta"), &LastBellSky::m_set_mood);
+}
+bool LastBellSky::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("env").hash(),0},{lastbell::sn("sun").hash(),1},{lastbell::sn("world_environment").hash(),2},{lastbell::sn("clouds").hash(),3},{lastbell::sn("cloud_material").hash(),4},{lastbell::sn("horizon").hash(),5},{lastbell::sn("sky_material").hash(),6},{lastbell::sn("sky").hash(),7},{lastbell::sn("theme").hash(),8},{lastbell::sn("_base_fog").hash(),9},{lastbell::sn("_clock").hash(),10}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("env"))return false;out=get_env();return true;
+ case 1:if(key!=lastbell::sn("sun"))return false;out=get_sun();return true;
+ case 2:if(key!=lastbell::sn("world_environment"))return false;out=get_world_environment();return true;
+ case 3:if(key!=lastbell::sn("clouds"))return false;out=get_clouds();return true;
+ case 4:if(key!=lastbell::sn("cloud_material"))return false;out=get_cloud_material();return true;
+ case 5:if(key!=lastbell::sn("horizon"))return false;out=get_horizon();return true;
+ case 6:if(key!=lastbell::sn("sky_material"))return false;out=get_sky_material();return true;
+ case 7:if(key!=lastbell::sn("sky"))return false;out=get_sky();return true;
+ case 8:if(key!=lastbell::sn("theme"))return false;out=get_theme();return true;
+ case 9:if(key!=lastbell::sn("_base_fog"))return false;out=get__base_fog();return true;
+ case 10:if(key!=lastbell::sn("_clock"))return false;out=get__clock();return true;
+ } return false;
+}
+bool LastBellSky::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("env").hash(),0},{lastbell::sn("sun").hash(),1},{lastbell::sn("world_environment").hash(),2},{lastbell::sn("clouds").hash(),3},{lastbell::sn("cloud_material").hash(),4},{lastbell::sn("horizon").hash(),5},{lastbell::sn("sky_material").hash(),6},{lastbell::sn("sky").hash(),7},{lastbell::sn("theme").hash(),8},{lastbell::sn("_base_fog").hash(),9},{lastbell::sn("_clock").hash(),10}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("env"))return false;set_env(value);return true;
+ case 1:if(key!=lastbell::sn("sun"))return false;set_sun(value);return true;
+ case 2:if(key!=lastbell::sn("world_environment"))return false;set_world_environment(value);return true;
+ case 3:if(key!=lastbell::sn("clouds"))return false;set_clouds(value);return true;
+ case 4:if(key!=lastbell::sn("cloud_material"))return false;set_cloud_material(value);return true;
+ case 5:if(key!=lastbell::sn("horizon"))return false;set_horizon(value);return true;
+ case 6:if(key!=lastbell::sn("sky_material"))return false;set_sky_material(value);return true;
+ case 7:if(key!=lastbell::sn("sky"))return false;set_sky(value);return true;
+ case 8:if(key!=lastbell::sn("theme"))return false;set_theme(value);return true;
+ case 9:if(key!=lastbell::sn("_base_fog"))return false;set__base_fog(value);return true;
+ case 10:if(key!=lastbell::sn("_clock"))return false;set__clock(value);return true;
+ } return false;
+}
+bool LastBellSky::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("_build_clouds").hash(),1},{lastbell::sn("apply_theme").hash(),2},{lastbell::sn("_color").hash(),3},{lastbell::sn("_build_horizon").hash(),4},{lastbell::sn("_build_skyline").hash(),5},{lastbell::sn("_ready").hash(),6},{lastbell::sn("apply_quality").hash(),7},{lastbell::sn("set_mood").hash(),8}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : lastbell::dictionary({})));return true;
+ case 1:if(key!=lastbell::sn("_build_clouds"))return false;out=m__build_clouds();return true;
+ case 2:if(key!=lastbell::sn("apply_theme"))return false;out=m_apply_theme((args.size()>0 ? args[0] : V()));return true;
+ case 3:if(key!=lastbell::sn("_color"))return false;out=m__color((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 4:if(key!=lastbell::sn("_build_horizon"))return false;out=m__build_horizon();return true;
+ case 5:if(key!=lastbell::sn("_build_skyline"))return false;out=m__build_skyline((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 6:if(key!=lastbell::sn("_ready"))return false;out=m__ready();return true;
+ case 7:if(key!=lastbell::sn("apply_quality"))return false;out=m_apply_quality((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 8:if(key!=lastbell::sn("set_mood"))return false;out=m_set_mood((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ } return false;
+}
+Variant LastBellFx::m__ready() {
+ NativeTimer timer("fx._ready");
+ lastbell::set(V(this), "name", V(String::utf8("Fx")));
+ f__box_mesh = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+ f__box_mesh = lastbell::set(V(f__box_mesh), "size", lastbell::builtin("Vector3", {V(0.16), V(0.16), V(0.16)}));
+ f__ring_mesh = lastbell::invoke(lastbell::symbol("TorusMesh"), "new", {});
+ f__ring_mesh = lastbell::set(V(f__ring_mesh), "inner_radius", V(0.92));
+ f__ring_mesh = lastbell::set(V(f__ring_mesh), "outer_radius", V(1.0));
+ f__ring_mesh = lastbell::set(V(f__ring_mesh), "rings", V(int64_t(32)));
+ f__ring_mesh = lastbell::set(V(f__ring_mesh), "ring_segments", V(int64_t(4)));
+ return V();
+}
+Variant LastBellFx::m__visible_from_camera(Variant l_pos, Variant l_limit) {
+ NativeTimer timer("fx._visible_from_camera");
+ return V(lastbell::truth(lastbell::binary("==", V(f_camera), V())) || lastbell::truth(lastbell::binary("<=", lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "distance_to", {l_pos}), l_limit)));
+ return V();
+}
+Variant LastBellFx::m_poof(Variant l_pos, Variant l_color, Variant l_amount) {
+ NativeTimer timer("fx.poof");
+ if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(m__visible_from_camera(l_pos)))) || lastbell::truth(lastbell::binary("<=", V(f_budget), V(0.0)))))) {
+   return V();
+ }
+ V l_p = lastbell::invoke(lastbell::symbol("CPUParticles3D"), "new", {});
+ l_p = lastbell::set(l_p, "position", l_pos);
+ l_p = lastbell::set(l_p, "one_shot", V(true));
+ l_p = lastbell::set(l_p, "explosiveness", V(1.0));
+ l_p = lastbell::set(l_p, "amount", lastbell::builtin("maxi", {V(int64_t(4)), lastbell::builtin("int", {lastbell::binary("*", l_amount, V(f_budget))})}));
+ l_p = lastbell::set(l_p, "lifetime", V(0.6));
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "albedo_color", l_color);
+ l_m = lastbell::set(l_m, "emission_enabled", V(true));
+ l_m = lastbell::set(l_m, "emission", l_color);
+ l_m = lastbell::set(l_m, "emission_energy_multiplier", V(0.8));
+ V l_mesh = lastbell::invoke(V(f__box_mesh), "duplicate", {});
+ l_mesh = lastbell::set(l_mesh, "material", l_m);
+ l_p = lastbell::set(l_p, "mesh", l_mesh);
+ l_p = lastbell::set(l_p, "direction", lastbell::get(lastbell::symbol("Vector3"), "UP"));
+ l_p = lastbell::set(l_p, "spread", V(180.0));
+ l_p = lastbell::set(l_p, "initial_velocity_min", V(2.5));
+ l_p = lastbell::set(l_p, "initial_velocity_max", V(5.5));
+ l_p = lastbell::set(l_p, "gravity", lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(12))), V(int64_t(0))}));
+ V l_curve = lastbell::invoke(lastbell::symbol("Curve"), "new", {});
+ lastbell::invoke(l_curve, "add_point", {lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(1))})});
+ lastbell::invoke(l_curve, "add_point", {lastbell::builtin("Vector2", {V(int64_t(1)), V(int64_t(0))})});
+ l_p = lastbell::set(l_p, "scale_amount_curve", l_curve);
+ lastbell::invoke(V(this), "add_child", {l_p});
+ l_p = lastbell::set(l_p, "emitting", V(true));
+ lastbell::invoke(lastbell::get(lastbell::invoke(lastbell::invoke(V(this), "get_tree", {}), "create_timer", {V(1.2)}), "timeout"), "connect", {lastbell::get(l_p, "queue_free")});
+ return V();
+}
+Variant LastBellFx::m_confetti(Variant l_pos, Variant l_amount) {
+ NativeTimer timer("fx.confetti");
+ if (lastbell::truth(V(!lastbell::truth(m__visible_from_camera(l_pos, V(40.0)))))) {
+   return V();
+ }
+ V l_p = lastbell::invoke(lastbell::symbol("CPUParticles3D"), "new", {});
+ l_p = lastbell::set(l_p, "position", l_pos);
+ l_p = lastbell::set(l_p, "one_shot", V(true));
+ l_p = lastbell::set(l_p, "explosiveness", V(0.9));
+ l_p = lastbell::set(l_p, "amount", lastbell::builtin("maxi", {V(int64_t(10)), lastbell::builtin("int", {lastbell::binary("*", l_amount, V(f_budget))})}));
+ l_p = lastbell::set(l_p, "lifetime", V(2.2));
+ V l_quad = lastbell::invoke(lastbell::symbol("QuadMesh"), "new", {});
+ l_quad = lastbell::set(l_quad, "size", lastbell::builtin("Vector2", {V(0.12), V(0.18)}));
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "vertex_color_use_as_albedo", V(true));
+ l_m = lastbell::set(l_m, "shading_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "SHADING_MODE_UNSHADED"));
+ l_m = lastbell::set(l_m, "cull_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "CULL_DISABLED"));
+ l_quad = lastbell::set(l_quad, "material", l_m);
+ l_p = lastbell::set(l_p, "mesh", l_quad);
+ l_p = lastbell::set(l_p, "direction", lastbell::get(lastbell::symbol("Vector3"), "UP"));
+ l_p = lastbell::set(l_p, "spread", V(70.0));
+ l_p = lastbell::set(l_p, "initial_velocity_min", V(5.0));
+ l_p = lastbell::set(l_p, "initial_velocity_max", V(9.0));
+ l_p = lastbell::set(l_p, "gravity", lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(6))), V(int64_t(0))}));
+ l_p = lastbell::set(l_p, "damping_min", V(1.5));
+ l_p = lastbell::set(l_p, "damping_max", V(3.0));
+ l_p = lastbell::set(l_p, "angular_velocity_min", lastbell::unary("-", V(400.0)));
+ l_p = lastbell::set(l_p, "angular_velocity_max", V(400.0));
+ V l_ramp = lastbell::invoke(lastbell::symbol("Gradient"), "new", {});
+ l_ramp = lastbell::set(l_ramp, "colors", lastbell::builtin("PackedColorArray", {lastbell::array({lastbell::get(c_UiKit(), "GOLD"), lastbell::get(c_UiKit(), "RED"), lastbell::get(c_UiKit(), "CYAN"), lastbell::get(c_UiKit(), "GREEN"), lastbell::get(c_UiKit(), "PURPLE"), lastbell::get(c_UiKit(), "PINK")})}));
+ l_p = lastbell::set(l_p, "color_initial_ramp", l_ramp);
+ lastbell::invoke(V(this), "add_child", {l_p});
+ l_p = lastbell::set(l_p, "emitting", V(true));
+ lastbell::invoke(lastbell::get(lastbell::invoke(lastbell::invoke(V(this), "get_tree", {}), "create_timer", {V(2.6)}), "timeout"), "connect", {lastbell::get(l_p, "queue_free")});
+ return V();
+}
+Variant LastBellFx::m_pop_text(Variant l_text, Variant l_pos, Variant l_color, Variant l_pixel, Variant l_rise) {
+ NativeTimer timer("fx.pop_text");
+ if (lastbell::truth(V(!lastbell::truth(m__visible_from_camera(l_pos))))) {
+   return V();
+ }
+ V l_l = lastbell::invoke(lastbell::symbol("Label3D"), "new", {});
+ l_l = lastbell::set(l_l, "text", l_text);
+ l_l = lastbell::set(l_l, "font", lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))}));
+ l_l = lastbell::set(l_l, "font_size", V(int64_t(64)));
+ l_l = lastbell::set(l_l, "pixel_size", l_pixel);
+ l_l = lastbell::set(l_l, "outline_size", V(int64_t(16)));
+ l_l = lastbell::set(l_l, "outline_modulate", lastbell::builtin("Color", {V(0.05), V(0.05), V(0.12)}));
+ l_l = lastbell::set(l_l, "modulate", l_color);
+ l_l = lastbell::set(l_l, "position", l_pos);
+ l_l = lastbell::set(l_l, "billboard", lastbell::get(lastbell::symbol("BaseMaterial3D"), "BILLBOARD_ENABLED"));
+ l_l = lastbell::set(l_l, "no_depth_test", V(true));
+ l_l = lastbell::set(l_l, "render_priority", V(int64_t(5)));
+ l_l = lastbell::set(l_l, "physics_interpolation_mode", lastbell::get(lastbell::symbol("Node"), "PHYSICS_INTERPOLATION_MODE_OFF"));
+ l_l = lastbell::set(l_l, "scale", lastbell::binary("*", lastbell::get(lastbell::symbol("Vector3"), "ONE"), V(0.3)));
+ lastbell::invoke(V(this), "add_child", {l_l});
+ V l_tw = lastbell::invoke(l_l, "create_tween", {});
+ lastbell::invoke(l_tw, "set_parallel", {V(true)});
+ lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tw, "tween_property", {l_l, V(String::utf8("scale")), lastbell::get(lastbell::symbol("Vector3"), "ONE"), V(0.2)}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_BACK")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
+ lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tw, "tween_property", {l_l, V(String::utf8("position:y")), lastbell::binary("+", lastbell::get(l_pos, "y"), l_rise), V(1.1)}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_CUBIC")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
+ lastbell::invoke(lastbell::invoke(l_tw, "tween_property", {l_l, V(String::utf8("modulate:a")), V(0.0), V(0.45)}), "set_delay", {V(0.7)});
+ lastbell::invoke(lastbell::invoke(l_tw, "chain", {}), "tween_callback", {lastbell::get(l_l, "queue_free")});
+ return V();
+}
+Variant LastBellFx::m_ring_wave(Variant l_pos, Variant l_color, Variant l_radius, Variant l_duration) {
+ NativeTimer timer("fx.ring_wave");
+ if (lastbell::truth(V(!lastbell::truth(m__visible_from_camera(l_pos, V(40.0)))))) {
+   return V();
+ }
+ V l_ring = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ l_ring = lastbell::set(l_ring, "mesh", V(f__ring_mesh));
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "shading_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "SHADING_MODE_UNSHADED"));
+ l_m = lastbell::set(l_m, "transparency", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TRANSPARENCY_ALPHA"));
+ l_m = lastbell::set(l_m, "albedo_color", l_color);
+ l_m = lastbell::set(l_m, "emission_enabled", V(true));
+ l_m = lastbell::set(l_m, "emission", l_color);
+ l_m = lastbell::set(l_m, "emission_energy_multiplier", V(1.5));
+ l_ring = lastbell::set(l_ring, "material_override", l_m);
+ l_ring = lastbell::set(l_ring, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ l_ring = lastbell::set(l_ring, "position", l_pos);
+ l_ring = lastbell::set(l_ring, "scale", lastbell::builtin("Vector3", {V(0.2), V(0.3), V(0.2)}));
+ lastbell::invoke(V(this), "add_child", {l_ring});
+ V l_tw = lastbell::invoke(lastbell::invoke(l_ring, "create_tween", {}), "set_parallel", {V(true)});
+ lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tw, "tween_property", {l_ring, V(String::utf8("scale")), lastbell::builtin("Vector3", {l_radius, V(0.6), l_radius}), l_duration}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_CUBIC")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
+ lastbell::invoke(l_tw, "tween_property", {l_m, V(String::utf8("albedo_color:a")), V(0.0), l_duration});
+ lastbell::invoke(lastbell::invoke(l_tw, "chain", {}), "tween_callback", {lastbell::get(l_ring, "queue_free")});
+ return V();
+}
+LastBellFx::LastBellFx() {
+ register_native(this,this);
+ f_camera = V();
+ f_budget = static_cast<double>(V(1.0));
+ f__box_mesh = V();
+ f__ring_mesh = V();
+}
+void LastBellFx::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_camera"), &LastBellFx::get_camera); ClassDB::bind_method(D_METHOD("set_camera","value"), &LastBellFx::set_camera); ADD_PROPERTY(PropertyInfo(Variant::NIL,"camera",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_camera","get_camera");
+ ClassDB::bind_method(D_METHOD("get_budget"), &LastBellFx::get_budget); ClassDB::bind_method(D_METHOD("set_budget","value"), &LastBellFx::set_budget); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"budget",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_budget","get_budget");
+ ClassDB::bind_method(D_METHOD("get__box_mesh"), &LastBellFx::get__box_mesh); ClassDB::bind_method(D_METHOD("set__box_mesh","value"), &LastBellFx::set__box_mesh); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_box_mesh",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__box_mesh","get__box_mesh");
+ ClassDB::bind_method(D_METHOD("get__ring_mesh"), &LastBellFx::get__ring_mesh); ClassDB::bind_method(D_METHOD("set__ring_mesh","value"), &LastBellFx::set__ring_mesh); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_ring_mesh",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__ring_mesh","get__ring_mesh");
+ ClassDB::bind_method(D_METHOD("_visible_from_camera","pos","limit"), &LastBellFx::m__visible_from_camera, DEFVAL(V(30.0)));
+ ClassDB::bind_method(D_METHOD("poof","pos","color","amount"), &LastBellFx::m_poof);
+ ClassDB::bind_method(D_METHOD("confetti","pos","amount"), &LastBellFx::m_confetti, DEFVAL(V(int64_t(60))));
+ ClassDB::bind_method(D_METHOD("pop_text","text","pos","color","pixel","rise"), &LastBellFx::m_pop_text, DEFVAL(V(0.012)), DEFVAL(V(1.0)));
+ ClassDB::bind_method(D_METHOD("ring_wave","pos","color","radius","duration"), &LastBellFx::m_ring_wave);
+}
+bool LastBellFx::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("camera").hash(),0},{lastbell::sn("budget").hash(),1},{lastbell::sn("_box_mesh").hash(),2},{lastbell::sn("_ring_mesh").hash(),3}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("camera"))return false;out=get_camera();return true;
+ case 1:if(key!=lastbell::sn("budget"))return false;out=get_budget();return true;
+ case 2:if(key!=lastbell::sn("_box_mesh"))return false;out=get__box_mesh();return true;
+ case 3:if(key!=lastbell::sn("_ring_mesh"))return false;out=get__ring_mesh();return true;
+ } return false;
+}
+bool LastBellFx::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("camera").hash(),0},{lastbell::sn("budget").hash(),1},{lastbell::sn("_box_mesh").hash(),2},{lastbell::sn("_ring_mesh").hash(),3}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("camera"))return false;set_camera(value);return true;
+ case 1:if(key!=lastbell::sn("budget"))return false;set_budget(value);return true;
+ case 2:if(key!=lastbell::sn("_box_mesh"))return false;set__box_mesh(value);return true;
+ case 3:if(key!=lastbell::sn("_ring_mesh"))return false;set__ring_mesh(value);return true;
+ } return false;
+}
+bool LastBellFx::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_ready").hash(),0},{lastbell::sn("_visible_from_camera").hash(),1},{lastbell::sn("poof").hash(),2},{lastbell::sn("confetti").hash(),3},{lastbell::sn("pop_text").hash(),4},{lastbell::sn("ring_wave").hash(),5}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_ready"))return false;out=m__ready();return true;
+ case 1:if(key!=lastbell::sn("_visible_from_camera"))return false;out=m__visible_from_camera((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(30.0)));return true;
+ case 2:if(key!=lastbell::sn("poof"))return false;out=m_poof((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 3:if(key!=lastbell::sn("confetti"))return false;out=m_confetti((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(60))));return true;
+ case 4:if(key!=lastbell::sn("pop_text"))return false;out=m_pop_text((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V(0.012)), (args.size()>4 ? args[4] : V(1.0)));return true;
+ case 5:if(key!=lastbell::sn("ring_wave"))return false;out=m_ring_wave((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ } return false;
+}
+Variant LastBellMinimap::m_build(Variant l_source) {
+ NativeTimer timer("minimap.build");
+ f_game = l_source;
+ lastbell::set(V(this), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::set(V(this), "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(176)), V(int64_t(176))}));
+ m_refresh_terrain();
+ V l_mask = lastbell::invoke(lastbell::symbol("Panel"), "new", {});
+ lastbell::invoke(l_mask, "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ l_mask = lastbell::set(l_mask, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ l_mask = lastbell::set(l_mask, "clip_children", lastbell::get(lastbell::symbol("CanvasItem"), "CLIP_CHILDREN_AND_DRAW"));
+ V l_circle = lastbell::invoke(lastbell::symbol("StyleBoxFlat"), "new", {});
+ l_circle = lastbell::set(l_circle, "bg_color", lastbell::builtin("Color", {V(String::utf8("#22324f"))}));
+ lastbell::invoke(l_circle, "set_corner_radius_all", {V(int64_t(200))});
+ l_circle = lastbell::set(l_circle, "anti_aliasing", V(true));
+ lastbell::invoke(l_mask, "add_theme_stylebox_override", {V(String::utf8("panel")), l_circle});
+ lastbell::invoke(V(this), "add_child", {l_mask});
+ f__map = lastbell::invoke(lastbell::symbol("Control"), "new", {});
+ lastbell::invoke(V(f__map), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ f__map = lastbell::set(V(f__map), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::invoke(lastbell::get(V(f__map), "draw"), "connect", {V(Callable(this, "_draw_map"))});
+ lastbell::invoke(l_mask, "add_child", {V(f__map)});
+ f__overlay = lastbell::invoke(lastbell::symbol("Control"), "new", {});
+ lastbell::invoke(V(f__overlay), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ f__overlay = lastbell::set(V(f__overlay), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::invoke(lastbell::get(V(f__overlay), "draw"), "connect", {V(Callable(this, "_draw_overlay"))});
+ lastbell::invoke(V(this), "add_child", {V(f__overlay)});
+ lastbell::set(V(this), "texture_filter", lastbell::get(lastbell::symbol("CanvasItem"), "TEXTURE_FILTER_NEAREST"));
+ return V();
+}
+Variant LastBellMinimap::m_refresh_terrain() {
+ NativeTimer timer("minimap.refresh_terrain");
+ V l_image = m_terrain_image(lastbell::get(V(f_game), "world"), m__palette());
+ f_terrain = lastbell::invoke(lastbell::symbol("ImageTexture"), "create_from_image", {l_image});
+ if (lastbell::truth(lastbell::binary("!=", V(f__map), V()))) {
+   lastbell::invoke(V(f__map), "queue_redraw", {});
+ }
+ return V();
+}
+Variant LastBellMinimap::m_terrain_image(Variant l_world, Variant l_palette) {
+ NativeTimer timer("minimap.terrain_image");
+return fast_minimap_terrain_image(this, l_world, l_palette);
+}
+Variant LastBellMinimap::m__palette() {
+ NativeTimer timer("minimap._palette");
+ V l_p = lastbell::dictionary({});
+ for (V l_b : lastbell::iterate(lastbell::array({lastbell::get(c_VW(), "STONE"), lastbell::get(c_VW(), "COBBLE"), lastbell::get(c_VW(), "STONE_BRICK"), lastbell::get(c_VW(), "DARK_STONE"), lastbell::get(c_VW(), "GRAVEL")}))) {
+   l_p = lastbell::put(l_p, l_b, lastbell::builtin("Color", {V(String::utf8("#9aa3a8"))}));
+ }
+ for (V l_b : lastbell::iterate(lastbell::array({lastbell::get(c_VW(), "PLANKS"), lastbell::get(c_VW(), "LOG"), lastbell::get(c_VW(), "CRATE")}))) {
+   l_p = lastbell::put(l_p, l_b, lastbell::builtin("Color", {V(String::utf8("#a57a4c"))}));
+ }
+ for (V l_b : lastbell::iterate(lastbell::builtin("range", {lastbell::get(c_VW(), "WOOL_ORANGE"), lastbell::binary("+", lastbell::get(c_VW(), "WOOL_PINK"), V(int64_t(1)))}))) {
+   l_p = lastbell::put(l_p, l_b, lastbell::builtin("Color", {V(String::utf8("#e0a050"))}));
+ }
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "SAND"), lastbell::builtin("Color", {V(String::utf8("#d9c27e"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "BRICK"), lastbell::builtin("Color", {V(String::utf8("#b4583e"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "LEAVES"), lastbell::builtin("Color", {V(String::utf8("#3f7a33"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "CONCRETE_BLUE"), lastbell::builtin("Color", {V(String::utf8("#3f86c8"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "CONCRETE_WHITE"), lastbell::builtin("Color", {V(String::utf8("#e8eef2"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "PATH"), lastbell::builtin("Color", {V(String::utf8("#cbbf93"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "ASPHALT"), lastbell::builtin("Color", {V(String::utf8("#4a4d55"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "LINE_YELLOW"), lastbell::builtin("Color", {V(String::utf8("#d9b23a"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "CARPET"), lastbell::builtin("Color", {V(String::utf8("#56658a"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "DRYWALL"), lastbell::builtin("Color", {V(String::utf8("#e2dccf"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "MARBLE"), lastbell::builtin("Color", {V(String::utf8("#eeeae2"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "STEEL"), lastbell::builtin("Color", {V(String::utf8("#8a9198"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "BARS"), lastbell::builtin("Color", {V(String::utf8("#5a6069"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "FENCE"), lastbell::builtin("Color", {V(String::utf8("#a9b0b6"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "CONCRETE_GREY"), lastbell::builtin("Color", {V(String::utf8("#9fa1a3"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "TURF_LIGHT"), lastbell::builtin("Color", {V(String::utf8("#5fae3c"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "TURF_DARK"), lastbell::builtin("Color", {V(String::utf8("#3f8a30"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "TRACK"), lastbell::builtin("Color", {V(String::utf8("#b4472f"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "SEAT_RED"), lastbell::builtin("Color", {V(String::utf8("#d63a32"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "SEAT_BLUE"), lastbell::builtin("Color", {V(String::utf8("#2f66c8"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "LINOLEUM"), lastbell::builtin("Color", {V(String::utf8("#a8c2bc"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "HAZARD"), lastbell::builtin("Color", {V(String::utf8("#f4c21b"))}));
+ l_p = lastbell::put(l_p, lastbell::get(c_VW(), "GLASS"), lastbell::builtin("Color", {V(String::utf8("#bfe6ff"))}));
+ return l_p;
+ return V();
+}
+Variant LastBellMinimap::m__process(Variant l_delta) {
+ NativeTimer timer("minimap._process");
+ f__refresh = static_cast<double>(lastbell::binary("-", V(f__refresh), l_delta));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", V(f__refresh), V(0.0))) && lastbell::truth(lastbell::invoke(V(this), "is_visible_in_tree", {}))))) {
+   f__refresh = static_cast<double>(V(0.05));
+   lastbell::invoke(V(f__map), "queue_redraw", {});
+   lastbell::invoke(V(f__overlay), "queue_redraw", {});
+ }
+ return V();
+}
+Variant LastBellMinimap::m__center() {
+ NativeTimer timer("minimap._center");
+ V l_subject = lastbell::invoke(V(f_game), "camera_actor", {});
+ return (lastbell::truth(lastbell::binary("!=", l_subject, V())) ? lastbell::get(lastbell::get(l_subject, "body"), "global_position") : lastbell::get(lastbell::symbol("Vector3"), "ZERO"));
+ return V();
+}
+Variant LastBellMinimap::m__to_map(Variant l_world_position, Variant l_center) {
+ NativeTimer timer("minimap._to_map");
+ return lastbell::binary("+", lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5)), lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::get(l_world_position, "x"), lastbell::get(l_center, "x")), lastbell::binary("-", lastbell::get(l_world_position, "z"), lastbell::get(l_center, "z"))}), lastbell::binary("/", lastbell::get(lastbell::get(V(this), "size"), "x"), c_VIEW())));
+ return V();
+}
+Variant LastBellMinimap::m__draw_map() {
+ NativeTimer timer("minimap._draw_map");
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", V(f_game), V())) || lastbell::truth(lastbell::binary("==", V(f_terrain), V()))))) {
+   return V();
+ }
+ V l_center = m__center();
+ V l_origin = lastbell::get(lastbell::get(V(f_game), "world"), "ORIGIN");
+ V l_region = lastbell::builtin("Rect2", {lastbell::binary("-", lastbell::binary("-", lastbell::get(l_center, "x"), lastbell::get(l_origin, "x")), lastbell::binary("*", c_VIEW(), V(0.5))), lastbell::binary("-", lastbell::binary("-", lastbell::get(l_center, "z"), lastbell::get(l_origin, "z")), lastbell::binary("*", c_VIEW(), V(0.5))), c_VIEW(), c_VIEW()});
+ lastbell::invoke(V(f__map), "draw_texture_rect_region", {V(f_terrain), lastbell::builtin("Rect2", {lastbell::get(lastbell::symbol("Vector2"), "ZERO"), lastbell::get(V(this), "size")}), l_region});
+ V l_px_per_m = lastbell::binary("/", lastbell::get(lastbell::get(V(this), "size"), "x"), c_VIEW());
+ if (lastbell::truth(m__zone_active())) {
+   V l_ring_center = m__to_map(lastbell::builtin("Vector3", {lastbell::get(lastbell::get(c_Balance(), "CENTER"), "x"), V(int64_t(0)), lastbell::get(lastbell::get(c_Balance(), "CENTER"), "y")}), l_center);
+   V l_r = lastbell::binary("*", lastbell::get(V(f_game), "ring_radius"), l_px_per_m);
+   if (lastbell::truth(lastbell::binary("<", l_r, lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(3.0))))) {
+     lastbell::invoke(V(f__map), "draw_arc", {l_ring_center, lastbell::binary("+", l_r, lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(1.5))), V(int64_t(0)), V(Math::TAU), V(int64_t(96)), lastbell::builtin("Color", {V(0.75), V(0.05), V(0.2), V(0.38)}), lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(3.0)), V(true)});
+     lastbell::invoke(V(f__map), "draw_arc", {l_ring_center, l_r, V(int64_t(0)), V(Math::TAU), V(int64_t(128)), lastbell::get(c_UiKit(), "INK"), V(5.0), V(true)});
+     lastbell::invoke(V(f__map), "draw_arc", {l_ring_center, l_r, V(int64_t(0)), V(Math::TAU), V(int64_t(128)), lastbell::builtin("Color", {V(String::utf8("#ff7ac3"))}), V(3.0), V(true)});
+   }
+ }
+ if (lastbell::truth(lastbell::invoke(V(f_game), "lava_hot", {}))) {
+   for (V l_spot : lastbell::iterate(lastbell::invoke(lastbell::get(V(f_game), "map_info"), "get", {V(String::utf8("safe_spots")), lastbell::array({})}))) {
+     V l_sp = m__to_map(l_spot, l_center);
+     lastbell::invoke(V(f__map), "draw_circle", {l_sp, V(4.5), lastbell::get(c_UiKit(), "INK")});
+     lastbell::invoke(V(f__map), "draw_circle", {l_sp, V(3.2), lastbell::get(c_UiKit(), "GREEN")});
+   }
+ }
+ for (V l_coin : lastbell::iterate(lastbell::invoke(lastbell::get(V(f_game), "pickups"), "active_coins", {}))) {
+   lastbell::invoke(V(f__map), "draw_circle", {m__to_map(l_coin, l_center), V(2.0), lastbell::get(c_UiKit(), "GOLD")});
+ }
+ for (V l_pickup : lastbell::iterate(lastbell::get(lastbell::get(V(f_game), "pickups"), "checkpoints"))) {
+   if (lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active"))))) {
+     V l_p = m__to_map(lastbell::index(l_pickup, V(String::utf8("position"))), l_center);
+     lastbell::invoke(V(f__map), "draw_rect", {lastbell::builtin("Rect2", {lastbell::binary("-", l_p, lastbell::builtin("Vector2", {V(int64_t(5)), V(int64_t(5))})), lastbell::builtin("Vector2", {V(int64_t(10)), V(int64_t(10))})}), lastbell::get(c_UiKit(), "INK")});
+     lastbell::invoke(V(f__map), "draw_rect", {lastbell::builtin("Rect2", {lastbell::binary("-", l_p, lastbell::builtin("Vector2", {V(3.5), V(3.5)})), lastbell::builtin("Vector2", {V(int64_t(7)), V(int64_t(7))})}), lastbell::get(c_UiKit(), "CYAN")});
+   }
+ }
+ if (lastbell::truth(lastbell::binary("!=", lastbell::get(lastbell::get(V(f_game), "props"), "prize_bank"), V()))) {
+   V l_bank = m__to_map(lastbell::get(lastbell::get(lastbell::get(V(f_game), "props"), "prize_bank"), "global_position"), l_center);
+   lastbell::invoke(V(f__map), "draw_circle", {l_bank, V(6.0), lastbell::get(c_UiKit(), "INK")});
+   lastbell::invoke(V(f__map), "draw_circle", {l_bank, V(4.5), lastbell::get(c_UiKit(), "GOLD")});
+ }
+ V l_watched = lastbell::invoke(V(f_game), "camera_actor", {});
+ for (V l_a : lastbell::iterate(lastbell::get(V(f_game), "actors"))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_a, l_watched)) || lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(V(f_game), "match_state"), "is_alive", {lastbell::get(l_a, "id")}))))))) {
+     continue;
+   }
+   V l_p = m__to_map(lastbell::get(lastbell::get(l_a, "body"), "global_position"), l_center);
+   if (lastbell::truth(lastbell::invoke(V(f_game), "is_it", {lastbell::get(l_a, "id")}))) {
+     V l_beat = lastbell::binary("+", V(1.0), lastbell::binary("*", V(0.25), lastbell::builtin("sin", {lastbell::binary("*", lastbell::invoke(lastbell::symbol("Time"), "get_ticks_msec", {}), V(0.012))})));
+     lastbell::invoke(V(f__map), "draw_circle", {l_p, lastbell::binary("*", V(6.0), l_beat), lastbell::get(c_UiKit(), "INK")});
+     lastbell::invoke(V(f__map), "draw_circle", {l_p, lastbell::binary("*", V(4.5), l_beat), lastbell::get(c_UiKit(), "RED")});
+   }
+   else {
+     lastbell::invoke(V(f__map), "draw_circle", {l_p, V(3.4), lastbell::get(c_UiKit(), "INK")});
+     lastbell::invoke(V(f__map), "draw_circle", {l_p, V(2.3), lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.9)})});
+   }
+ }
+ return V();
+}
+Variant LastBellMinimap::m__zone_active() {
+ NativeTimer timer("minimap._zone_active");
+ return V(lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_game), "match_state"), "phase"), lastbell::get(lastbell::get(lastbell::get(V(f_game), "MatchState"), "Phase"), "PLAYING"))) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_game), "practice_mode")))))) && lastbell::truth(lastbell::binary("<", lastbell::get(V(f_game), "ring_radius"), V(100.0))));
+ return V();
+}
+Variant LastBellMinimap::m__pin(Variant l_target, Variant l_center, Variant l_color, Variant l_kind) {
+ NativeTimer timer("minimap._pin");
+ V l_c = lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5));
+ V l_offset = lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::get(l_target, "x"), lastbell::get(l_center, "x")), lastbell::binary("-", lastbell::get(l_target, "z"), lastbell::get(l_center, "z"))});
+ if (lastbell::truth(lastbell::binary("<", lastbell::binary("*", lastbell::invoke(l_offset, "length", {}), lastbell::binary("/", lastbell::get(lastbell::get(V(this), "size"), "x"), c_VIEW())), lastbell::binary("-", lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(0.5)), V(10.0))))) {
+   return V();
+ }
+ V l_dir = lastbell::invoke(l_offset, "normalized", {});
+ V l_p = lastbell::binary("+", l_c, lastbell::binary("*", l_dir, lastbell::binary("-", lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(0.5)), V(9.0))));
+ V l_side = lastbell::builtin("Vector2", {lastbell::unary("-", lastbell::get(l_dir, "y")), lastbell::get(l_dir, "x")});
+ V l_tri = lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", l_p, lastbell::binary("*", l_dir, V(7.0))), lastbell::binary("+", lastbell::binary("-", l_p, lastbell::binary("*", l_dir, V(5.0))), lastbell::binary("*", l_side, V(6.0))), lastbell::binary("-", lastbell::binary("-", l_p, lastbell::binary("*", l_dir, V(5.0))), lastbell::binary("*", l_side, V(6.0)))})});
+ lastbell::invoke(V(f__overlay), "draw_colored_polygon", {l_tri, lastbell::get(c_UiKit(), "INK")});
+ V l_inner = lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", l_p, lastbell::binary("*", l_dir, V(4.5))), lastbell::binary("+", lastbell::binary("-", l_p, lastbell::binary("*", l_dir, V(3.0))), lastbell::binary("*", l_side, V(3.8))), lastbell::binary("-", lastbell::binary("-", l_p, lastbell::binary("*", l_dir, V(3.0))), lastbell::binary("*", l_side, V(3.8)))})});
+ lastbell::invoke(V(f__overlay), "draw_colored_polygon", {l_inner, l_color});
+ if (lastbell::truth(lastbell::binary("==", l_kind, V(int64_t(1))))) {
+   lastbell::invoke(V(f__overlay), "draw_arc", {l_p, V(9.0), V(int64_t(0)), V(Math::TAU), V(int64_t(16)), l_color, V(1.5), V(true)});
+ }
+ return V();
+}
+Variant LastBellMinimap::m__draw_overlay() {
+ NativeTimer timer("minimap._draw_overlay");
+ if (lastbell::truth(lastbell::binary("==", V(f_game), V()))) {
+   return V();
+ }
+ V l_c = lastbell::binary("*", lastbell::get(V(this), "size"), V(0.5));
+ V l_r = lastbell::binary("*", lastbell::get(lastbell::get(V(this), "size"), "x"), V(0.5));
+ V l_center = m__center();
+ for (V l_pickup : lastbell::iterate(lastbell::get(lastbell::get(V(f_game), "pickups"), "checkpoints"))) {
+   if (lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active"))))) {
+     m__pin(lastbell::index(l_pickup, V(String::utf8("position"))), l_center, lastbell::get(c_UiKit(), "CYAN"), V(int64_t(0)));
+   }
+ }
+ for (V l_it : lastbell::iterate(lastbell::invoke(V(f_game), "it_actors", {}))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_it, lastbell::invoke(V(f_game), "camera_actor", {}))) && lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(lastbell::get(l_it, "body"), "global_position"), "distance_to", {l_center}), V(45.0)))))) {
+     m__pin(lastbell::get(lastbell::get(l_it, "body"), "global_position"), l_center, lastbell::get(c_UiKit(), "RED"), V(int64_t(0)));
+   }
+ }
+ V l_outside = V(false);
+ if (lastbell::truth(m__zone_active())) {
+   V l_zone = lastbell::builtin("Vector3", {lastbell::get(lastbell::get(c_Balance(), "CENTER"), "x"), V(int64_t(0)), lastbell::get(lastbell::get(c_Balance(), "CENTER"), "y")});
+   V l_gap = lastbell::binary("-", lastbell::get(V(f_game), "ring_radius"), lastbell::invoke(lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::get(l_center, "x"), lastbell::get(l_zone, "x")), lastbell::binary("-", lastbell::get(l_center, "z"), lastbell::get(l_zone, "z"))}), "length", {}));
+   l_outside = lastbell::binary("<", l_gap, V(0.0));
+   m__pin(l_zone, l_center, lastbell::get(c_UiKit(), "PINK"), V(int64_t(1)));
+   V l_text = (lastbell::truth(l_outside) ? lastbell::binary("%", V(String::utf8("OUTSIDE ZONE  %dm")), lastbell::builtin("ceili", {lastbell::unary("-", l_gap)})) : lastbell::binary("%", V(String::utf8("ZONE  %dm")), lastbell::builtin("floori", {l_gap})));
+   V l_font = lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))});
+   V l_w = lastbell::binary("+", lastbell::get(lastbell::invoke(l_font, "get_string_size", {l_text, V(int64_t(0)), lastbell::unary("-", V(int64_t(1))), V(int64_t(13))}), "x"), V(16.0));
+   V l_box = lastbell::builtin("Rect2", {lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::get(l_c, "x"), lastbell::binary("*", l_w, V(0.5))), lastbell::binary("-", lastbell::get(lastbell::get(V(this), "size"), "y"), V(6.0))}), lastbell::builtin("Vector2", {l_w, V(int64_t(20))})});
+   lastbell::invoke(V(f__overlay), "draw_style_box", {lastbell::invoke(c_UiKit(), "sticker", {(lastbell::truth(l_outside) ? lastbell::get(c_UiKit(), "RED") : lastbell::get(c_UiKit(), "DARK")), V(int64_t(10)), V(int64_t(0)), V(int64_t(2)), lastbell::get(c_UiKit(), "INK")}), l_box});
+   lastbell::invoke(V(f__overlay), "draw_string", {l_font, lastbell::binary("+", lastbell::get(l_box, "position"), lastbell::builtin("Vector2", {V(int64_t(8)), V(int64_t(15))})), l_text, V(int64_t(0)), lastbell::unary("-", V(int64_t(1))), V(int64_t(13)), lastbell::get(c_UiKit(), "TEXT")});
+ }
+ V l_yaw = lastbell::get(lastbell::get(V(f_game), "cam"), "yaw");
+ V l_forward = lastbell::builtin("Vector2", {lastbell::unary("-", lastbell::builtin("sin", {l_yaw})), lastbell::unary("-", lastbell::builtin("cos", {l_yaw}))});
+ V l_cone = lastbell::builtin("PackedVector2Array", {lastbell::array({l_c})});
+ for (V l_i : lastbell::iterate(V(int64_t(9)))) {
+   V l_a = lastbell::builtin("lerpf", {lastbell::unary("-", V(0.6)), V(0.6), lastbell::binary("/", l_i, V(8.0))});
+   l_cone = lastbell::mutate(l_cone, "append", {lastbell::binary("+", l_c, lastbell::binary("*", lastbell::binary("*", lastbell::invoke(l_forward, "rotated", {l_a}), l_r), V(0.6)))});
+ }
+ lastbell::invoke(V(f__overlay), "draw_colored_polygon", {l_cone, lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.16)})});
+ V l_side = lastbell::builtin("Vector2", {lastbell::unary("-", lastbell::get(l_forward, "y")), lastbell::get(l_forward, "x")});
+ V l_body = lastbell::array({lastbell::binary("+", l_c, lastbell::binary("*", l_forward, V(int64_t(13)))), lastbell::binary("+", lastbell::binary("-", l_c, lastbell::binary("*", l_forward, V(int64_t(8)))), lastbell::binary("*", l_side, V(int64_t(9)))), lastbell::binary("-", l_c, lastbell::binary("*", l_forward, V(int64_t(3)))), lastbell::binary("-", lastbell::binary("-", l_c, lastbell::binary("*", l_forward, V(int64_t(8)))), lastbell::binary("*", l_side, V(int64_t(9))))});
+ lastbell::invoke(V(f__overlay), "draw_colored_polygon", {lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", lastbell::index(l_body, V(int64_t(0))), lastbell::binary("*", l_forward, V(int64_t(3)))), lastbell::binary("+", lastbell::index(l_body, V(int64_t(1))), lastbell::binary("*", lastbell::binary("-", l_side, l_forward), V(int64_t(3)))), lastbell::binary("-", lastbell::index(l_body, V(int64_t(2))), lastbell::binary("*", l_forward, V(int64_t(3)))), lastbell::binary("-", lastbell::index(l_body, V(int64_t(3))), lastbell::binary("*", lastbell::binary("+", l_side, l_forward), V(int64_t(3))))})}), lastbell::get(c_UiKit(), "INK")});
+ lastbell::invoke(V(f__overlay), "draw_colored_polygon", {lastbell::builtin("PackedVector2Array", {l_body}), (lastbell::truth(l_outside) ? lastbell::get(c_UiKit(), "RED") : lastbell::get(c_UiKit(), "GOLD"))});
+ lastbell::invoke(V(f__overlay), "draw_arc", {l_c, lastbell::binary("-", l_r, V(2.0)), V(int64_t(0)), V(Math::TAU), V(int64_t(64)), lastbell::get(c_UiKit(), "INK"), V(5.0), V(true)});
+ lastbell::invoke(V(f__overlay), "draw_arc", {l_c, lastbell::binary("-", l_r, V(3.5)), V(int64_t(0)), V(Math::TAU), V(int64_t(64)), lastbell::builtin("Color", {lastbell::get(c_UiKit(), "PAPER"), V(0.85)}), V(2.0), V(true)});
+ V l_npos = lastbell::binary("+", l_c, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("+", lastbell::unary("-", l_r), V(2.0))}));
+ lastbell::invoke(V(f__overlay), "draw_circle", {l_npos, V(int64_t(11)), lastbell::get(c_UiKit(), "INK")});
+ lastbell::invoke(V(f__overlay), "draw_string", {lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))}), lastbell::binary("+", l_npos, lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(11))), V(int64_t(6))})), V(String::utf8("N")), V(int64_t(1)), V(int64_t(22)), V(int64_t(14)), lastbell::get(c_UiKit(), "TEXT")});
+ return V();
+}
+LastBellMinimap::LastBellMinimap() {
+ register_native(this,this);
+ f_game = V();
+ f_terrain = V();
+ f__map = V();
+ f__overlay = V();
+ f__refresh = static_cast<double>(V(0.0));
+}
+void LastBellMinimap::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_game"), &LastBellMinimap::get_game); ClassDB::bind_method(D_METHOD("set_game","value"), &LastBellMinimap::set_game); ADD_PROPERTY(PropertyInfo(Variant::NIL,"game",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_game","get_game");
+ ClassDB::bind_method(D_METHOD("get_terrain"), &LastBellMinimap::get_terrain); ClassDB::bind_method(D_METHOD("set_terrain","value"), &LastBellMinimap::set_terrain); ADD_PROPERTY(PropertyInfo(Variant::NIL,"terrain",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_terrain","get_terrain");
+ ClassDB::bind_method(D_METHOD("get__map"), &LastBellMinimap::get__map); ClassDB::bind_method(D_METHOD("set__map","value"), &LastBellMinimap::set__map); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_map",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__map","get__map");
+ ClassDB::bind_method(D_METHOD("get__overlay"), &LastBellMinimap::get__overlay); ClassDB::bind_method(D_METHOD("set__overlay","value"), &LastBellMinimap::set__overlay); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_overlay",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__overlay","get__overlay");
+ ClassDB::bind_method(D_METHOD("get__refresh"), &LastBellMinimap::get__refresh); ClassDB::bind_method(D_METHOD("set__refresh","value"), &LastBellMinimap::set__refresh); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_refresh",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__refresh","get__refresh");
+ ClassDB::bind_method(D_METHOD("build","source"), &LastBellMinimap::m_build);
+ ClassDB::bind_method(D_METHOD("refresh_terrain"), &LastBellMinimap::m_refresh_terrain);
+ ClassDB::bind_method(D_METHOD("terrain_image","world","palette"), &LastBellMinimap::m_terrain_image);
+ ClassDB::bind_static_method("LastBellMinimap", D_METHOD("_palette"), &LastBellMinimap::m__palette);
+ ClassDB::bind_method(D_METHOD("_center"), &LastBellMinimap::m__center);
+ ClassDB::bind_method(D_METHOD("_to_map","world_position","center"), &LastBellMinimap::m__to_map);
+ ClassDB::bind_method(D_METHOD("_draw_map"), &LastBellMinimap::m__draw_map);
+ ClassDB::bind_method(D_METHOD("_zone_active"), &LastBellMinimap::m__zone_active);
+ ClassDB::bind_method(D_METHOD("_pin","target","center","color","kind"), &LastBellMinimap::m__pin);
+ ClassDB::bind_method(D_METHOD("_draw_overlay"), &LastBellMinimap::m__draw_overlay);
+}
+bool LastBellMinimap::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("game").hash(),0},{lastbell::sn("terrain").hash(),1},{lastbell::sn("_map").hash(),2},{lastbell::sn("_overlay").hash(),3},{lastbell::sn("_refresh").hash(),4}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("game"))return false;out=get_game();return true;
+ case 1:if(key!=lastbell::sn("terrain"))return false;out=get_terrain();return true;
+ case 2:if(key!=lastbell::sn("_map"))return false;out=get__map();return true;
+ case 3:if(key!=lastbell::sn("_overlay"))return false;out=get__overlay();return true;
+ case 4:if(key!=lastbell::sn("_refresh"))return false;out=get__refresh();return true;
+ } return false;
+}
+bool LastBellMinimap::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("game").hash(),0},{lastbell::sn("terrain").hash(),1},{lastbell::sn("_map").hash(),2},{lastbell::sn("_overlay").hash(),3},{lastbell::sn("_refresh").hash(),4}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("game"))return false;set_game(value);return true;
+ case 1:if(key!=lastbell::sn("terrain"))return false;set_terrain(value);return true;
+ case 2:if(key!=lastbell::sn("_map"))return false;set__map(value);return true;
+ case 3:if(key!=lastbell::sn("_overlay"))return false;set__overlay(value);return true;
+ case 4:if(key!=lastbell::sn("_refresh"))return false;set__refresh(value);return true;
+ } return false;
+}
+bool LastBellMinimap::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("refresh_terrain").hash(),1},{lastbell::sn("terrain_image").hash(),2},{lastbell::sn("_palette").hash(),3},{lastbell::sn("_process").hash(),4},{lastbell::sn("_center").hash(),5},{lastbell::sn("_to_map").hash(),6},{lastbell::sn("_draw_map").hash(),7},{lastbell::sn("_zone_active").hash(),8},{lastbell::sn("_pin").hash(),9},{lastbell::sn("_draw_overlay").hash(),10}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : V()));return true;
+ case 1:if(key!=lastbell::sn("refresh_terrain"))return false;out=m_refresh_terrain();return true;
+ case 2:if(key!=lastbell::sn("terrain_image"))return false;out=m_terrain_image((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 3:if(key!=lastbell::sn("_palette"))return false;out=m__palette();return true;
+ case 4:if(key!=lastbell::sn("_process"))return false;out=m__process((args.size()>0 ? args[0] : V()));return true;
+ case 5:if(key!=lastbell::sn("_center"))return false;out=m__center();return true;
+ case 6:if(key!=lastbell::sn("_to_map"))return false;out=m__to_map((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 7:if(key!=lastbell::sn("_draw_map"))return false;out=m__draw_map();return true;
+ case 8:if(key!=lastbell::sn("_zone_active"))return false;out=m__zone_active();return true;
+ case 9:if(key!=lastbell::sn("_pin"))return false;out=m__pin((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 10:if(key!=lastbell::sn("_draw_overlay"))return false;out=m__draw_overlay();return true;
+ } return false;
+}
+Variant LastBellTouchControls::m_build(Variant l_game) {
+ NativeTimer timer("touch_controls.build");
+ f_g = l_game;
+ lastbell::set(V(this), "layer", V(int64_t(6)));
+ f_root = lastbell::invoke(lastbell::symbol("Control"), "new", {});
+ lastbell::invoke(V(f_root), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ f_root = lastbell::set(V(f_root), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::invoke(V(this), "add_child", {V(f_root)});
+ f__stick = lastbell::invoke(c_Stick(), "new", {});
+ lastbell::invoke(V(f__stick), "set_anchors_and_offsets_preset", {lastbell::get(lastbell::symbol("Control"), "PRESET_FULL_RECT")});
+ lastbell::invoke(V(f_root), "add_child", {V(f__stick)});
+ for (V l_spec : lastbell::iterate(lastbell::array({lastbell::array({V(String::utf8("jump")), V(String::utf8("jump")), lastbell::get(c_UiKit(), "GREEN")}), lastbell::array({V(String::utf8("hit")), V(String::utf8("tag")), lastbell::get(c_UiKit(), "RED")}), lastbell::array({V(String::utf8("pass_potato")), V(String::utf8("pass")), lastbell::builtin("Color", {V(String::utf8("#f7b32b"))})})}))) {
+   V l_b = lastbell::invoke(c_TouchButton(), "new", {});
+   lastbell::invoke(l_b, "setup", {lastbell::index(l_spec, V(int64_t(0))), lastbell::index(l_spec, V(int64_t(1))), lastbell::index(l_spec, V(int64_t(2)))});
+   lastbell::invoke(V(f_root), "add_child", {l_b});
+   f__buttons = static_cast<Array>(lastbell::mutate(V(f__buttons), "append", {l_b}));
+ }
+ f__pass = lastbell::index(V(f__buttons), V(int64_t(2)));
+ f__run = lastbell::invoke(c_TouchButton(), "new", {});
+ lastbell::invoke(V(f__run), "setup", {V(String::utf8("")), V(String::utf8("run")), lastbell::get(c_UiKit(), "CYAN")});
+ lastbell::invoke(V(f_root), "add_child", {V(f__run)});
+ f__pause = lastbell::invoke(c_TouchButton(), "new", {});
+ lastbell::invoke(V(f__pause), "setup", {V(String::utf8("")), V(String::utf8("pause")), lastbell::get(c_UiKit(), "PANEL_LIGHT")});
+ lastbell::invoke(V(f_root), "add_child", {V(f__pause)});
+ for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+   V l_slot = lastbell::invoke(lastbell::get(c_Widgets(), "PowerSlot"), "new", {});
+   lastbell::invoke(V(f_root), "add_child", {l_slot});
+   f__power_slots = static_cast<Array>(lastbell::mutate(V(f__power_slots), "append", {l_slot}));
+ }
+ lastbell::invoke(lastbell::get(lastbell::invoke(V(this), "get_viewport", {}), "size_changed"), "connect", {V(Callable(this, "_layout"))});
+ m__layout();
+ m_set_active(V(false));
+ return V();
+}
+Variant LastBellTouchControls::m__layout() {
+ NativeTimer timer("touch_controls._layout");
+ m__release_all();
+ V l_view = lastbell::get(lastbell::invoke(V(f_root), "get_viewport_rect", {}), "size");
+ f__scale = static_cast<double>(lastbell::builtin("clampf", {lastbell::binary("/", lastbell::get(l_view, "y"), V(720.0)), V(0.8), V(1.6)}));
+ V l_insets = m__safe_insets(l_view);
+ V l_br = lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_insets, "y")), lastbell::get(l_view, "y")});
+ m__place(lastbell::index(V(f__buttons), V(int64_t(0))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(120))), lastbell::unary("-", V(int64_t(120)))}), V(f__scale))), V(int64_t(62)));
+ m__place(lastbell::index(V(f__buttons), V(int64_t(1))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(262))), lastbell::unary("-", V(int64_t(92)))}), V(f__scale))), V(int64_t(50)));
+ m__place(lastbell::index(V(f__buttons), V(int64_t(2))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(380))), lastbell::unary("-", V(int64_t(108)))}), V(f__scale))), V(int64_t(42)));
+ f__buttons = static_cast<Array>(lastbell::put(V(f__buttons), V(int64_t(2)), lastbell::set(lastbell::index(V(f__buttons), V(int64_t(2))), "visible", V(false))));
+ m__place(lastbell::index(V(f__power_slots), V(int64_t(0))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(252))), lastbell::unary("-", V(int64_t(220)))}), V(f__scale))), V(int64_t(44)));
+ m__place(lastbell::index(V(f__power_slots), V(int64_t(1))), lastbell::binary("+", l_br, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", V(int64_t(132))), lastbell::unary("-", V(int64_t(270)))}), V(f__scale))), V(int64_t(44)));
+ m__place(V(f__pause), lastbell::builtin("Vector2", {lastbell::binary("-", lastbell::binary("-", lastbell::binary("-", lastbell::get(l_view, "x"), lastbell::get(l_insets, "y")), V(158.0)), lastbell::binary("*", V(26.0), V(f__scale))), lastbell::binary("+", V(14.0), lastbell::binary("*", V(26.0), V(f__scale)))}), V(int64_t(26)));
+ f__stick = lastbell::set(V(f__stick), "radius", lastbell::binary("*", V(70.0), V(f__scale)));
+ f__stick = lastbell::set(V(f__stick), "rest", lastbell::builtin("Vector2", {lastbell::binary("+", lastbell::get(l_insets, "x"), lastbell::binary("*", V(int64_t(170)), V(f__scale))), lastbell::binary("-", lastbell::get(l_view, "y"), lastbell::binary("*", V(int64_t(170)), V(f__scale)))}));
+ f__stick = lastbell::set(V(f__stick), "origin", lastbell::get(V(f__stick), "rest"));
+ f__stick = lastbell::set(V(f__stick), "knob", lastbell::get(V(f__stick), "rest"));
+ m__place(V(f__run), lastbell::binary("+", lastbell::get(V(f__stick), "rest"), lastbell::binary("*", lastbell::builtin("Vector2", {V(int64_t(150)), V(int64_t(48))}), V(f__scale))), V(int64_t(34)));
+ lastbell::invoke(V(f__stick), "queue_redraw", {});
+ return V();
+}
+Variant LastBellTouchControls::m__safe_insets(Variant l_view) {
+ NativeTimer timer("touch_controls._safe_insets");
+ V l_safe = lastbell::invoke(lastbell::symbol("DisplayServer"), "get_display_safe_area", {});
+ V l_screen = lastbell::invoke(lastbell::symbol("DisplayServer"), "screen_get_size", {});
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", lastbell::get(lastbell::get(l_safe, "size"), "x"), V(int64_t(0)))) || lastbell::truth(lastbell::binary("<=", lastbell::get(l_screen, "x"), V(int64_t(0))))))) {
+   return lastbell::get(lastbell::symbol("Vector2"), "ZERO");
+ }
+ V l_ratio = lastbell::binary("/", lastbell::get(l_view, "x"), lastbell::builtin("float", {lastbell::get(l_screen, "x")}));
+ return lastbell::builtin("Vector2", {lastbell::binary("*", lastbell::get(lastbell::get(l_safe, "position"), "x"), l_ratio), lastbell::binary("*", lastbell::binary("-", lastbell::get(l_screen, "x"), lastbell::get(lastbell::get(l_safe, "end"), "x")), l_ratio)});
+ return V();
+}
+Variant LastBellTouchControls::m__place(Variant l_c, Variant l_center, Variant l_radius) {
+ NativeTimer timer("touch_controls._place");
+ V l_r = lastbell::binary("*", l_radius, V(f__scale));
+ l_c = lastbell::set(l_c, "size", lastbell::binary("*", lastbell::builtin("Vector2", {l_r, l_r}), V(2.0)));
+ l_c = lastbell::set(l_c, "custom_minimum_size", lastbell::get(l_c, "size"));
+ l_c = lastbell::set(l_c, "position", lastbell::binary("-", l_center, lastbell::builtin("Vector2", {l_r, l_r})));
+ return V();
+}
+Variant LastBellTouchControls::m_set_active(Variant l_on) {
+ NativeTimer timer("touch_controls.set_active");
+ lastbell::set(V(this), "visible", l_on);
+ m__release_all();
+ if (lastbell::truth(V(lastbell::truth(l_on) && lastbell::truth(lastbell::binary("!=", lastbell::get(V(f_g), "player"), V()))))) {
+   for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+     V l_id = lastbell::index(lastbell::get(lastbell::get(V(f_g), "player"), "powers"), l_i);
+     lastbell::invoke(lastbell::index(V(f__power_slots), l_i), "setup", {l_id, V(String::utf8("")), lastbell::builtin("Color", {lastbell::invoke(lastbell::invoke(c_Powers(), "info", {l_id}), "get", {V(String::utf8("color")), V(String::utf8("#ffffff"))})})});
+   }
+ }
+ return V();
+}
+Variant LastBellTouchControls::m_consume_look() {
+ NativeTimer timer("touch_controls.consume_look");
+ V l_out = V(f__look);
+ f__look = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ return l_out;
+ return V();
+}
+Variant LastBellTouchControls::m_movement_input() {
+ NativeTimer timer("touch_controls.movement_input");
+ V l_keyboard = lastbell::invoke(lastbell::symbol("Input"), "get_vector", {V(String::utf8("move_left")), V(String::utf8("move_right")), V(String::utf8("move_forward")), V(String::utf8("move_back"))});
+ V l_movement = lastbell::invoke(lastbell::binary("+", l_keyboard, V(f_move_vector)), "limit_length", {V(1.0)});
+ V l_boost = (lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::symbol("Input"), "is_action_pressed", {V(String::utf8("sprint"))})) || lastbell::truth(V(f__run_latched)))) ? V(1.45) : lastbell::binary("+", V(1.0), lastbell::binary("*", V(0.45), lastbell::builtin("smoothstep", {V(0.7), V(1.0), lastbell::invoke(V(f_move_vector), "length", {})}))));
+ return lastbell::binary("*", l_movement, l_boost);
+ return V();
+}
+Variant LastBellTouchControls::m__process(Variant l__delta) {
+ NativeTimer timer("touch_controls._process");
+ if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::get(V(this), "visible")))) || lastbell::truth(lastbell::binary("==", lastbell::get(V(f_g), "player"), V()))))) {
+   return V();
+ }
+ V l_player = lastbell::get(V(f_g), "player");
+ V l_alive = lastbell::invoke(lastbell::get(V(f_g), "match_state"), "is_alive", {lastbell::get(l_player, "id")});
+ for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+   lastbell::invoke(lastbell::index(V(f__power_slots), l_i), "set_state", {(lastbell::truth(l_alive) ? lastbell::invoke(lastbell::get(V(f_g), "powers"), "ready_fraction", {l_player, l_i}) : V(0.0)), V(0.0)});
+ }
+ V l_dimmed = lastbell::binary("!=", lastbell::get(V(f_g), "potato_holder"), lastbell::get(l_player, "id"));
+ if (lastbell::truth(lastbell::binary("!=", lastbell::get(V(f__pass), "dimmed"), l_dimmed))) {
+   f__pass = lastbell::set(V(f__pass), "dimmed", l_dimmed);
+   lastbell::invoke(V(f__pass), "queue_redraw", {});
+ }
+ return V();
+}
+Variant LastBellTouchControls::m__hit_button(Variant l_pos) {
+ NativeTimer timer("touch_controls._hit_button");
+ if (lastbell::truth(lastbell::binary("<=", lastbell::invoke(l_pos, "distance_to", {lastbell::binary("+", lastbell::get(V(f__run), "position"), lastbell::binary("*", lastbell::get(V(f__run), "size"), V(0.5)))}), lastbell::binary("*", lastbell::get(lastbell::get(V(f__run), "size"), "x"), V(0.62))))) {
+   return V(f__run);
+ }
+ for (V l_b : lastbell::iterate(V(f__buttons))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::get(l_b, "visible")) && lastbell::truth(lastbell::binary("<=", lastbell::invoke(l_pos, "distance_to", {lastbell::binary("+", lastbell::get(l_b, "position"), lastbell::binary("*", lastbell::get(l_b, "size"), V(0.5)))}), lastbell::binary("*", lastbell::get(lastbell::get(l_b, "size"), "x"), V(0.62))))))) {
+     return l_b;
+   }
+ }
+ for (V l_i : lastbell::iterate(V(int64_t(2)))) {
+   V l_slot = lastbell::index(V(f__power_slots), l_i);
+   if (lastbell::truth(lastbell::binary("<=", lastbell::invoke(l_pos, "distance_to", {lastbell::binary("+", lastbell::get(l_slot, "position"), lastbell::binary("*", lastbell::get(l_slot, "size"), V(0.5)))}), lastbell::binary("*", lastbell::get(lastbell::get(l_slot, "size"), "x"), V(0.62))))) {
+     return l_i;
+   }
+ }
+ if (lastbell::truth(lastbell::binary("<=", lastbell::invoke(l_pos, "distance_to", {lastbell::binary("+", lastbell::get(V(f__pause), "position"), lastbell::binary("*", lastbell::get(V(f__pause), "size"), V(0.5)))}), lastbell::binary("*", lastbell::get(lastbell::get(V(f__pause), "size"), "x"), V(0.8))))) {
+   return V(f__pause);
+ }
+ return V();
+ return V();
+}
+Variant LastBellTouchControls::m__input(Variant l_event) {
+ NativeTimer timer("touch_controls._input");
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("is", l_event, lastbell::symbol("InputEventScreenTouch"))) && lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::get(l_event, "pressed")))) || lastbell::truth(lastbell::get(l_event, "canceled"))))))) {
+   m__release(lastbell::get(l_event, "index"));
+   return V();
+ }
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::get(V(this), "visible")))) || lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "menu"), "is_blocking", {})))) || lastbell::truth(lastbell::invoke(lastbell::get(V(f_g), "hud"), "blocks_touch", {}))))) {
+   return V();
+ }
+ V l_view = lastbell::get(lastbell::invoke(V(f_root), "get_viewport_rect", {}), "size");
+ if (lastbell::truth(lastbell::binary("is", l_event, lastbell::symbol("InputEventScreenTouch")))) {
+   if (lastbell::truth(lastbell::get(l_event, "pressed"))) {
+     V l_hit = m__hit_button(lastbell::get(l_event, "position"));
+     if (lastbell::truth(lastbell::binary("is", l_hit, c_TouchButton()))) {
+       if (lastbell::truth(lastbell::binary("==", l_hit, V(f__run)))) {
+         if (lastbell::truth(lastbell::binary(">=", V(f__run_index), V(int64_t(0))))) {
+           return V();
+         }
+         f__run_index = static_cast<int64_t>(lastbell::get(l_event, "index"));
+         f__run_latched = static_cast<bool>(V(!lastbell::truth(V(f__run_latched))));
+         f__run = lastbell::set(V(f__run), "down", V(f__run_latched));
+         lastbell::invoke(V(f__run), "queue_redraw", {});
+         lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(10))});
+       }
+       else if (lastbell::truth(lastbell::binary("==", l_hit, V(f__pause)))) {
+         lastbell::invoke(V(f_g), "pause_match", {});
+       }
+       else {
+         if (lastbell::truth(lastbell::get(l_hit, "down"))) {
+           return V();
+         }
+         l_hit = lastbell::set(l_hit, "down", V(true));
+         lastbell::invoke(l_hit, "queue_redraw", {});
+         lastbell::invoke(lastbell::symbol("Input"), "action_press", {lastbell::get(l_hit, "action")});
+         f__pressed = static_cast<Dictionary>(lastbell::put(V(f__pressed), lastbell::get(l_event, "index"), l_hit));
+       }
+       lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(10))});
+     }
+     else if (lastbell::truth(lastbell::binary("is", l_hit, lastbell::symbol("int")))) {
+       if (lastbell::truth(lastbell::invoke(lastbell::invoke(V(f__pressed), "values", {}), "has", {l_hit}))) {
+         return V();
+       }
+       f__power_slots = static_cast<Array>(lastbell::put(V(f__power_slots), l_hit, lastbell::set(lastbell::index(V(f__power_slots), l_hit), "pressed_flash", V(1.0))));
+       lastbell::invoke(lastbell::symbol("Input"), "action_press", {lastbell::binary("%", V(String::utf8("power_%d")), lastbell::binary("+", l_hit, V(int64_t(1))))});
+       f__pressed = static_cast<Dictionary>(lastbell::put(V(f__pressed), lastbell::get(l_event, "index"), l_hit));
+       lastbell::invoke(lastbell::autoload(this, "Settings"), "vibrate", {V(int64_t(15))});
+     }
+     else if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", lastbell::invoke(lastbell::get(l_event, "position"), "distance_to", {lastbell::get(V(f__stick), "rest")}), lastbell::binary("*", lastbell::get(V(f__stick), "radius"), V(1.5)))) && lastbell::truth(lastbell::binary("<", V(f__stick_index), V(int64_t(0))))))) {
+       f__stick_index = static_cast<int64_t>(lastbell::get(l_event, "index"));
+       f__stick = lastbell::set(V(f__stick), "active", V(true));
+       f__stick = lastbell::set(V(f__stick), "origin", lastbell::get(V(f__stick), "rest"));
+       m__update_stick(lastbell::get(l_event, "position"));
+     }
+     else if (lastbell::truth(V(lastbell::truth(lastbell::binary(">=", lastbell::get(lastbell::get(l_event, "position"), "x"), lastbell::binary("*", lastbell::get(l_view, "x"), V(0.42)))) && lastbell::truth(lastbell::binary("<", V(f__look_index), V(int64_t(0))))))) {
+       f__look_index = static_cast<int64_t>(lastbell::get(l_event, "index"));
+     }
+     lastbell::invoke(lastbell::invoke(V(this), "get_viewport", {}), "set_input_as_handled", {});
+   }
+   else {
+     m__release(lastbell::get(l_event, "index"));
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("is", l_event, lastbell::symbol("InputEventScreenDrag")))) {
+   if (lastbell::truth(lastbell::binary("==", lastbell::get(l_event, "index"), V(f__stick_index)))) {
+     m__update_stick(lastbell::get(l_event, "position"));
+     lastbell::invoke(lastbell::invoke(V(this), "get_viewport", {}), "set_input_as_handled", {});
+   }
+   else if (lastbell::truth(lastbell::binary("==", lastbell::get(l_event, "index"), V(f__look_index)))) {
+     f__look = static_cast<Vector2>(lastbell::binary("+", V(f__look), lastbell::get(l_event, "relative")));
+     lastbell::invoke(lastbell::invoke(V(this), "get_viewport", {}), "set_input_as_handled", {});
+   }
+ }
+ return V();
+}
+Variant LastBellTouchControls::m__update_stick(Variant l_position) {
+ NativeTimer timer("touch_controls._update_stick");
+ V l_offset = lastbell::invoke(lastbell::binary("-", l_position, lastbell::get(V(f__stick), "rest")), "limit_length", {lastbell::get(V(f__stick), "radius")});
+ f__stick = lastbell::set(V(f__stick), "knob", lastbell::binary("+", lastbell::get(V(f__stick), "rest"), l_offset));
+ f_move_vector = static_cast<Vector2>(lastbell::binary("/", l_offset, lastbell::get(V(f__stick), "radius")));
+ if (lastbell::truth(lastbell::binary("<", lastbell::invoke(V(f_move_vector), "length", {}), V(0.12)))) {
+   f_move_vector = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ }
+ lastbell::invoke(V(f__stick), "queue_redraw", {});
+ return V();
+}
+Variant LastBellTouchControls::m__notification(Variant l_what) {
+ NativeTimer timer("touch_controls._notification");
+ if (lastbell::truth(lastbell::binary("in", l_what, lastbell::array({lastbell::get(lastbell::symbol("CanvasLayer"), "NOTIFICATION_APPLICATION_FOCUS_OUT"), lastbell::get(lastbell::symbol("CanvasLayer"), "NOTIFICATION_APPLICATION_PAUSED")})))) {
+   m__release_all();
+ }
+ return V();
+}
+Variant LastBellTouchControls::m__release(Variant l_index) {
+ NativeTimer timer("touch_controls._release");
+ if (lastbell::truth(lastbell::binary("==", l_index, V(f__run_index)))) {
+   f__run_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ }
+ if (lastbell::truth(lastbell::binary("==", l_index, V(f__stick_index)))) {
+   f__stick_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+   f__stick = lastbell::set(V(f__stick), "active", V(false));
+   f__stick = lastbell::set(V(f__stick), "knob", lastbell::get(V(f__stick), "rest"));
+   lastbell::invoke(V(f__stick), "queue_redraw", {});
+   f_move_vector = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ }
+ if (lastbell::truth(lastbell::binary("==", l_index, V(f__look_index)))) {
+   f__look_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ }
+ if (lastbell::truth(lastbell::invoke(V(f__pressed), "has", {l_index}))) {
+   V l_what = lastbell::index(V(f__pressed), l_index);
+   if (lastbell::truth(lastbell::binary("is", l_what, c_TouchButton()))) {
+     l_what = lastbell::set(l_what, "down", V(false));
+     lastbell::invoke(l_what, "queue_redraw", {});
+     lastbell::invoke(lastbell::symbol("Input"), "action_release", {lastbell::get(l_what, "action")});
+   }
+   else if (lastbell::truth(lastbell::binary("is", l_what, lastbell::symbol("int")))) {
+     lastbell::invoke(lastbell::symbol("Input"), "action_release", {lastbell::binary("%", V(String::utf8("power_%d")), lastbell::binary("+", l_what, V(int64_t(1))))});
+   }
+   lastbell::invoke(V(f__pressed), "erase", {l_index});
+ }
+ return V();
+}
+Variant LastBellTouchControls::m__release_all() {
+ NativeTimer timer("touch_controls._release_all");
+ f__run_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ f__run_latched = static_cast<bool>(V(false));
+ if (lastbell::truth(lastbell::binary("!=", V(f__run), V()))) {
+   f__run = lastbell::set(V(f__run), "down", V(false));
+   lastbell::invoke(V(f__run), "queue_redraw", {});
+ }
+ for (V l_index : lastbell::iterate(lastbell::invoke(V(f__pressed), "keys", {}))) {
+   m__release(l_index);
+ }
+ m__release(V(f__stick_index));
+ m__release(V(f__look_index));
+ f_move_vector = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ f__look = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ return V();
+}
+LastBellTouchControls::LastBellTouchControls() {
+ register_native(this,this);
+ f_g = V();
+ f_move_vector = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ f_root = V();
+ f__stick = V();
+ f__stick_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ f__look_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ f__look = static_cast<Vector2>(lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+ f__buttons = static_cast<Array>(lastbell::array({}));
+ f__power_slots = static_cast<Array>(lastbell::array({}));
+ f__pass = V();
+ f__pause = V();
+ f__run = V();
+ f__run_latched = static_cast<bool>(V(false));
+ f__run_index = static_cast<int64_t>(lastbell::unary("-", V(int64_t(1))));
+ f__pressed = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__scale = static_cast<double>(V(1.0));
+}
+void LastBellTouchControls::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_g"), &LastBellTouchControls::get_g); ClassDB::bind_method(D_METHOD("set_g","value"), &LastBellTouchControls::set_g); ADD_PROPERTY(PropertyInfo(Variant::NIL,"g",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_g","get_g");
+ ClassDB::bind_method(D_METHOD("get_move_vector"), &LastBellTouchControls::get_move_vector); ClassDB::bind_method(D_METHOD("set_move_vector","value"), &LastBellTouchControls::set_move_vector); ADD_PROPERTY(PropertyInfo(Variant::VECTOR2,"move_vector",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_move_vector","get_move_vector");
+ ClassDB::bind_method(D_METHOD("get_root"), &LastBellTouchControls::get_root); ClassDB::bind_method(D_METHOD("set_root","value"), &LastBellTouchControls::set_root); ADD_PROPERTY(PropertyInfo(Variant::NIL,"root",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_root","get_root");
+ ClassDB::bind_method(D_METHOD("get__stick"), &LastBellTouchControls::get__stick); ClassDB::bind_method(D_METHOD("set__stick","value"), &LastBellTouchControls::set__stick); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_stick",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__stick","get__stick");
+ ClassDB::bind_method(D_METHOD("get__stick_index"), &LastBellTouchControls::get__stick_index); ClassDB::bind_method(D_METHOD("set__stick_index","value"), &LastBellTouchControls::set__stick_index); ADD_PROPERTY(PropertyInfo(Variant::INT,"_stick_index",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__stick_index","get__stick_index");
+ ClassDB::bind_method(D_METHOD("get__look_index"), &LastBellTouchControls::get__look_index); ClassDB::bind_method(D_METHOD("set__look_index","value"), &LastBellTouchControls::set__look_index); ADD_PROPERTY(PropertyInfo(Variant::INT,"_look_index",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__look_index","get__look_index");
+ ClassDB::bind_method(D_METHOD("get__look"), &LastBellTouchControls::get__look); ClassDB::bind_method(D_METHOD("set__look","value"), &LastBellTouchControls::set__look); ADD_PROPERTY(PropertyInfo(Variant::VECTOR2,"_look",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__look","get__look");
+ ClassDB::bind_method(D_METHOD("get__buttons"), &LastBellTouchControls::get__buttons); ClassDB::bind_method(D_METHOD("set__buttons","value"), &LastBellTouchControls::set__buttons); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_buttons",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__buttons","get__buttons");
+ ClassDB::bind_method(D_METHOD("get__power_slots"), &LastBellTouchControls::get__power_slots); ClassDB::bind_method(D_METHOD("set__power_slots","value"), &LastBellTouchControls::set__power_slots); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_power_slots",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__power_slots","get__power_slots");
+ ClassDB::bind_method(D_METHOD("get__pass"), &LastBellTouchControls::get__pass); ClassDB::bind_method(D_METHOD("set__pass","value"), &LastBellTouchControls::set__pass); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_pass",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__pass","get__pass");
+ ClassDB::bind_method(D_METHOD("get__pause"), &LastBellTouchControls::get__pause); ClassDB::bind_method(D_METHOD("set__pause","value"), &LastBellTouchControls::set__pause); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_pause",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__pause","get__pause");
+ ClassDB::bind_method(D_METHOD("get__run"), &LastBellTouchControls::get__run); ClassDB::bind_method(D_METHOD("set__run","value"), &LastBellTouchControls::set__run); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_run",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__run","get__run");
+ ClassDB::bind_method(D_METHOD("get__run_latched"), &LastBellTouchControls::get__run_latched); ClassDB::bind_method(D_METHOD("set__run_latched","value"), &LastBellTouchControls::set__run_latched); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_run_latched",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__run_latched","get__run_latched");
+ ClassDB::bind_method(D_METHOD("get__run_index"), &LastBellTouchControls::get__run_index); ClassDB::bind_method(D_METHOD("set__run_index","value"), &LastBellTouchControls::set__run_index); ADD_PROPERTY(PropertyInfo(Variant::INT,"_run_index",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__run_index","get__run_index");
+ ClassDB::bind_method(D_METHOD("get__pressed"), &LastBellTouchControls::get__pressed); ClassDB::bind_method(D_METHOD("set__pressed","value"), &LastBellTouchControls::set__pressed); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_pressed",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__pressed","get__pressed");
+ ClassDB::bind_method(D_METHOD("get__scale"), &LastBellTouchControls::get__scale); ClassDB::bind_method(D_METHOD("set__scale","value"), &LastBellTouchControls::set__scale); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_scale",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__scale","get__scale");
+ ClassDB::bind_method(D_METHOD("build","game"), &LastBellTouchControls::m_build);
+ ClassDB::bind_method(D_METHOD("_layout"), &LastBellTouchControls::m__layout);
+ ClassDB::bind_method(D_METHOD("_safe_insets","view"), &LastBellTouchControls::m__safe_insets);
+ ClassDB::bind_method(D_METHOD("_place","c","center","radius"), &LastBellTouchControls::m__place);
+ ClassDB::bind_method(D_METHOD("set_active","on"), &LastBellTouchControls::m_set_active);
+ ClassDB::bind_method(D_METHOD("consume_look"), &LastBellTouchControls::m_consume_look);
+ ClassDB::bind_method(D_METHOD("movement_input"), &LastBellTouchControls::m_movement_input);
+ ClassDB::bind_method(D_METHOD("_hit_button","pos"), &LastBellTouchControls::m__hit_button);
+ ClassDB::bind_method(D_METHOD("_update_stick","position"), &LastBellTouchControls::m__update_stick);
+ ClassDB::bind_method(D_METHOD("_notification","what"), &LastBellTouchControls::m__notification);
+ ClassDB::bind_method(D_METHOD("_release","index"), &LastBellTouchControls::m__release);
+ ClassDB::bind_method(D_METHOD("_release_all"), &LastBellTouchControls::m__release_all);
+}
+bool LastBellTouchControls::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("move_vector").hash(),1},{lastbell::sn("root").hash(),2},{lastbell::sn("_stick").hash(),3},{lastbell::sn("_stick_index").hash(),4},{lastbell::sn("_look_index").hash(),5},{lastbell::sn("_look").hash(),6},{lastbell::sn("_buttons").hash(),7},{lastbell::sn("_power_slots").hash(),8},{lastbell::sn("_pass").hash(),9},{lastbell::sn("_pause").hash(),10},{lastbell::sn("_run").hash(),11},{lastbell::sn("_run_latched").hash(),12},{lastbell::sn("_run_index").hash(),13},{lastbell::sn("_pressed").hash(),14},{lastbell::sn("_scale").hash(),15}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;out=get_g();return true;
+ case 1:if(key!=lastbell::sn("move_vector"))return false;out=get_move_vector();return true;
+ case 2:if(key!=lastbell::sn("root"))return false;out=get_root();return true;
+ case 3:if(key!=lastbell::sn("_stick"))return false;out=get__stick();return true;
+ case 4:if(key!=lastbell::sn("_stick_index"))return false;out=get__stick_index();return true;
+ case 5:if(key!=lastbell::sn("_look_index"))return false;out=get__look_index();return true;
+ case 6:if(key!=lastbell::sn("_look"))return false;out=get__look();return true;
+ case 7:if(key!=lastbell::sn("_buttons"))return false;out=get__buttons();return true;
+ case 8:if(key!=lastbell::sn("_power_slots"))return false;out=get__power_slots();return true;
+ case 9:if(key!=lastbell::sn("_pass"))return false;out=get__pass();return true;
+ case 10:if(key!=lastbell::sn("_pause"))return false;out=get__pause();return true;
+ case 11:if(key!=lastbell::sn("_run"))return false;out=get__run();return true;
+ case 12:if(key!=lastbell::sn("_run_latched"))return false;out=get__run_latched();return true;
+ case 13:if(key!=lastbell::sn("_run_index"))return false;out=get__run_index();return true;
+ case 14:if(key!=lastbell::sn("_pressed"))return false;out=get__pressed();return true;
+ case 15:if(key!=lastbell::sn("_scale"))return false;out=get__scale();return true;
+ } return false;
+}
+bool LastBellTouchControls::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("move_vector").hash(),1},{lastbell::sn("root").hash(),2},{lastbell::sn("_stick").hash(),3},{lastbell::sn("_stick_index").hash(),4},{lastbell::sn("_look_index").hash(),5},{lastbell::sn("_look").hash(),6},{lastbell::sn("_buttons").hash(),7},{lastbell::sn("_power_slots").hash(),8},{lastbell::sn("_pass").hash(),9},{lastbell::sn("_pause").hash(),10},{lastbell::sn("_run").hash(),11},{lastbell::sn("_run_latched").hash(),12},{lastbell::sn("_run_index").hash(),13},{lastbell::sn("_pressed").hash(),14},{lastbell::sn("_scale").hash(),15}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;set_g(value);return true;
+ case 1:if(key!=lastbell::sn("move_vector"))return false;set_move_vector(value);return true;
+ case 2:if(key!=lastbell::sn("root"))return false;set_root(value);return true;
+ case 3:if(key!=lastbell::sn("_stick"))return false;set__stick(value);return true;
+ case 4:if(key!=lastbell::sn("_stick_index"))return false;set__stick_index(value);return true;
+ case 5:if(key!=lastbell::sn("_look_index"))return false;set__look_index(value);return true;
+ case 6:if(key!=lastbell::sn("_look"))return false;set__look(value);return true;
+ case 7:if(key!=lastbell::sn("_buttons"))return false;set__buttons(value);return true;
+ case 8:if(key!=lastbell::sn("_power_slots"))return false;set__power_slots(value);return true;
+ case 9:if(key!=lastbell::sn("_pass"))return false;set__pass(value);return true;
+ case 10:if(key!=lastbell::sn("_pause"))return false;set__pause(value);return true;
+ case 11:if(key!=lastbell::sn("_run"))return false;set__run(value);return true;
+ case 12:if(key!=lastbell::sn("_run_latched"))return false;set__run_latched(value);return true;
+ case 13:if(key!=lastbell::sn("_run_index"))return false;set__run_index(value);return true;
+ case 14:if(key!=lastbell::sn("_pressed"))return false;set__pressed(value);return true;
+ case 15:if(key!=lastbell::sn("_scale"))return false;set__scale(value);return true;
+ } return false;
+}
+bool LastBellTouchControls::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("_layout").hash(),1},{lastbell::sn("_safe_insets").hash(),2},{lastbell::sn("_place").hash(),3},{lastbell::sn("set_active").hash(),4},{lastbell::sn("consume_look").hash(),5},{lastbell::sn("movement_input").hash(),6},{lastbell::sn("_process").hash(),7},{lastbell::sn("_hit_button").hash(),8},{lastbell::sn("_input").hash(),9},{lastbell::sn("_update_stick").hash(),10},{lastbell::sn("_notification").hash(),11},{lastbell::sn("_release").hash(),12},{lastbell::sn("_release_all").hash(),13}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : V()));return true;
+ case 1:if(key!=lastbell::sn("_layout"))return false;out=m__layout();return true;
+ case 2:if(key!=lastbell::sn("_safe_insets"))return false;out=m__safe_insets((args.size()>0 ? args[0] : V()));return true;
+ case 3:if(key!=lastbell::sn("_place"))return false;out=m__place((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 4:if(key!=lastbell::sn("set_active"))return false;out=m_set_active((args.size()>0 ? args[0] : V()));return true;
+ case 5:if(key!=lastbell::sn("consume_look"))return false;out=m_consume_look();return true;
+ case 6:if(key!=lastbell::sn("movement_input"))return false;out=m_movement_input();return true;
+ case 7:if(key!=lastbell::sn("_process"))return false;out=m__process((args.size()>0 ? args[0] : V()));return true;
+ case 8:if(key!=lastbell::sn("_hit_button"))return false;out=m__hit_button((args.size()>0 ? args[0] : V()));return true;
+ case 9:if(key!=lastbell::sn("_input"))return false;out=m__input((args.size()>0 ? args[0] : V()));return true;
+ case 10:if(key!=lastbell::sn("_update_stick"))return false;out=m__update_stick((args.size()>0 ? args[0] : V()));return true;
+ case 11:if(key!=lastbell::sn("_notification"))return false;out=m__notification((args.size()>0 ? args[0] : V()));return true;
+ case 12:if(key!=lastbell::sn("_release"))return false;out=m__release((args.size()>0 ? args[0] : V()));return true;
+ case 13:if(key!=lastbell::sn("_release_all"))return false;out=m__release_all();return true;
+ } return false;
+}
+Variant LastBellArenaArt::m_build(Variant l_world, Variant l_info) {
+ NativeTimer timer("arena_art.build");
+return fast_arena_art_build(this, l_world, l_info);
+}
+Variant LastBellArenaArt::m__build_resources() {
+ NativeTimer timer("arena_art._build_resources");
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", V(String::utf8("shader_type spatial;\nrender_mode cull_disabled;\nvarying vec3 world_position;\nvoid vertex() {\n    world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n    float wave = sin(TIME * 1.3 + world_position.x * 0.45 + world_position.z * 0.32);\n    VERTEX.x += wave * 0.045 * clamp(VERTEX.y + 0.2, 0.0, 1.0);\n}\nvoid fragment() {\n    ALBEDO = COLOR.rgb;\n    ROUGHNESS = 0.94;\n    BACKLIGHT = COLOR.rgb * 0.1;\n}\n")));
+ V l_foliage = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ l_foliage = lastbell::set(l_foliage, "shader", l_shader);
+ f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), V(String::utf8("leaf")), m__leaf_mesh()));
+ f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), V(String::utf8("grass")), m__grass_mesh()));
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), V(String::utf8("leaf")), l_foliage));
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), V(String::utf8("grass")), l_foliage));
+ for (V l_kind : lastbell::iterate(lastbell::array({V(String::utf8("white_flower")), V(String::utf8("gold_flower")), V(String::utf8("red_flower"))}))) {
+   V l_color = (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("white_flower")))) ? lastbell::builtin("Color", {V(String::utf8("#fff3da"))}) : (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("gold_flower")))) ? lastbell::builtin("Color", {V(String::utf8("#e9bd37"))}) : lastbell::builtin("Color", {V(String::utf8("#db5a4b"))})));
+   f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), l_kind, m__flower_mesh(l_color)));
+   f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), l_kind, l_foliage));
+ }
+ V l_pebble = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_pebble = lastbell::set(l_pebble, "radius", V(0.5));
+ l_pebble = lastbell::set(l_pebble, "height", V(1.0));
+ l_pebble = lastbell::set(l_pebble, "radial_segments", V(int64_t(6)));
+ l_pebble = lastbell::set(l_pebble, "rings", V(int64_t(3)));
+ f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), V(String::utf8("pebble")), l_pebble));
+ V l_stone = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_stone = lastbell::set(l_stone, "vertex_color_use_as_albedo", V(true));
+ l_stone = lastbell::set(l_stone, "roughness", V(0.95));
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), V(String::utf8("pebble")), l_stone));
+ V l_trunk = lastbell::invoke(lastbell::symbol("CylinderMesh"), "new", {});
+ l_trunk = lastbell::set(l_trunk, "top_radius", V(0.36));
+ l_trunk = lastbell::set(l_trunk, "bottom_radius", V(0.5));
+ l_trunk = lastbell::set(l_trunk, "height", V(1.0));
+ l_trunk = lastbell::set(l_trunk, "radial_segments", V(int64_t(10)));
+ f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), V(String::utf8("trunk")), l_trunk));
+ V l_bark = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_bark = lastbell::set(l_bark, "albedo_texture", lastbell::invoke(lastbell::builtin("preload", {V(String::utf8("res://src/world/material_library.gd"))}), "tile", {V(int64_t(7))}));
+ l_bark = lastbell::set(l_bark, "normal_enabled", V(true));
+ l_bark = lastbell::set(l_bark, "normal_texture", lastbell::invoke(lastbell::builtin("preload", {V(String::utf8("res://src/world/material_library.gd"))}), "tile", {V(int64_t(7)), V(String::utf8("normal"))}));
+ l_bark = lastbell::set(l_bark, "normal_scale", V(0.5));
+ l_bark = lastbell::set(l_bark, "uv1_triplanar", V(true));
+ l_bark = lastbell::set(l_bark, "vertex_color_use_as_albedo", V(true));
+ l_bark = lastbell::set(l_bark, "texture_filter", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC"));
+ l_bark = lastbell::set(l_bark, "roughness", V(0.86));
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), V(String::utf8("trunk")), l_bark));
+ V l_rope = lastbell::invoke(lastbell::symbol("CylinderMesh"), "new", {});
+ l_rope = lastbell::set(l_rope, "top_radius", V(0.5));
+ l_rope = lastbell::set(l_rope, "bottom_radius", V(0.5));
+ l_rope = lastbell::set(l_rope, "height", V(1.0));
+ l_rope = lastbell::set(l_rope, "radial_segments", V(int64_t(6)));
+ f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), V(String::utf8("rope")), l_rope));
+ V l_metal = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_metal = lastbell::set(l_metal, "vertex_color_use_as_albedo", V(true));
+ l_metal = lastbell::set(l_metal, "roughness", V(0.48));
+ l_metal = lastbell::set(l_metal, "metallic", V(0.15));
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), V(String::utf8("rope")), l_metal));
+ V l_flag = lastbell::invoke(lastbell::symbol("SurfaceTool"), "new", {});
+ lastbell::invoke(l_flag, "begin", {lastbell::get(lastbell::symbol("Mesh"), "PRIMITIVE_TRIANGLES")});
+ m__triangle(l_flag, lastbell::builtin("Vector3", {lastbell::unary("-", V(0.34)), V(int64_t(0)), V(int64_t(0))}), lastbell::builtin("Vector3", {V(0.34), V(int64_t(0)), V(int64_t(0))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(0.55)), V(int64_t(0))}), lastbell::get(lastbell::symbol("Color"), "WHITE"));
+ lastbell::invoke(l_flag, "generate_normals", {});
+ f__meshes = static_cast<Dictionary>(lastbell::put(V(f__meshes), V(String::utf8("flag")), lastbell::invoke(l_flag, "commit", {})));
+ f__materials = static_cast<Dictionary>(lastbell::put(V(f__materials), V(String::utf8("flag")), l_foliage));
+ return V();
+}
+Variant LastBellArenaArt::m__leaf_mesh() {
+ NativeTimer timer("arena_art._leaf_mesh");
+ V l_builder = lastbell::invoke(lastbell::symbol("SurfaceTool"), "new", {});
+ lastbell::invoke(l_builder, "begin", {lastbell::get(lastbell::symbol("Mesh"), "PRIMITIVE_TRIANGLES")});
+ V l_tip = lastbell::builtin("Vector3", {V(int64_t(0)), V(0.3), V(int64_t(0))});
+ V l_base = lastbell::get(lastbell::symbol("Vector3"), "ZERO");
+ V l_fold = lastbell::builtin("Vector3", {V(int64_t(0)), V(0.15), V(0.04)});
+ V l_left = lastbell::builtin("Vector3", {lastbell::unary("-", V(0.1)), V(0.15), V(int64_t(0))});
+ V l_right = lastbell::builtin("Vector3", {V(0.1), V(0.15), V(int64_t(0))});
+ for (V l_points : lastbell::iterate(lastbell::array({lastbell::array({l_base, l_left, l_fold}), lastbell::array({l_fold, l_left, l_tip}), lastbell::array({l_base, l_fold, l_right}), lastbell::array({l_fold, l_tip, l_right})}))) {
+   m__triangle(l_builder, lastbell::index(l_points, V(int64_t(0))), lastbell::index(l_points, V(int64_t(1))), lastbell::index(l_points, V(int64_t(2))), lastbell::get(lastbell::symbol("Color"), "WHITE"));
+ }
+ lastbell::invoke(l_builder, "generate_normals", {});
+ return lastbell::invoke(l_builder, "commit", {});
+ return V();
+}
+Variant LastBellArenaArt::m__grass_mesh() {
+ NativeTimer timer("arena_art._grass_mesh");
+ V l_builder = lastbell::invoke(lastbell::symbol("SurfaceTool"), "new", {});
+ lastbell::invoke(l_builder, "begin", {lastbell::get(lastbell::symbol("Mesh"), "PRIMITIVE_TRIANGLES")});
+ for (V l_i : lastbell::iterate(V(int64_t(6)))) {
+   V l_angle = lastbell::binary("*", l_i, V(2.4));
+   V l_start = lastbell::binary("*", lastbell::builtin("Vector3", {lastbell::builtin("cos", {l_angle}), V(int64_t(0)), lastbell::builtin("sin", {l_angle})}), V(0.13));
+   V l_side = lastbell::binary("*", lastbell::builtin("Vector3", {lastbell::builtin("cos", {lastbell::binary("+", l_angle, lastbell::binary("/", V(Math::PI), V(int64_t(2))))}), V(int64_t(0)), lastbell::builtin("sin", {lastbell::binary("+", l_angle, lastbell::binary("/", V(Math::PI), V(int64_t(2))))})}), V(0.027));
+   V l_bend = lastbell::binary("*", lastbell::builtin("Vector3", {lastbell::builtin("cos", {l_angle}), V(int64_t(0)), lastbell::builtin("sin", {l_angle})}), V(0.14));
+   V l_mid = lastbell::binary("+", lastbell::binary("+", l_start, lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("+", V(0.23), lastbell::binary("*", l_i, V(0.025))), V(int64_t(0))})), lastbell::binary("*", l_bend, V(0.35)));
+   V l_tip = lastbell::binary("+", lastbell::binary("+", l_start, lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("+", V(0.42), lastbell::binary("*", l_i, V(0.02))), V(int64_t(0))})), l_bend);
+   m__triangle(l_builder, lastbell::binary("-", l_start, l_side), lastbell::binary("-", l_mid, lastbell::binary("*", l_side, V(0.6))), lastbell::binary("+", l_mid, lastbell::binary("*", l_side, V(0.6))), lastbell::builtin("Color", {V(String::utf8("#b3c379"))}));
+   m__triangle(l_builder, lastbell::binary("-", l_start, l_side), lastbell::binary("+", l_mid, lastbell::binary("*", l_side, V(0.6))), lastbell::binary("+", l_start, l_side), lastbell::builtin("Color", {V(String::utf8("#6c8b3d"))}));
+   m__triangle(l_builder, lastbell::binary("-", l_mid, lastbell::binary("*", l_side, V(0.6))), l_tip, lastbell::binary("+", l_mid, lastbell::binary("*", l_side, V(0.6))), lastbell::builtin("Color", {V(String::utf8("#c6ce8b"))}));
+ }
+ lastbell::invoke(l_builder, "generate_normals", {});
+ return lastbell::invoke(l_builder, "commit", {});
+ return V();
+}
+Variant LastBellArenaArt::m__flower_mesh(Variant l_color) {
+ NativeTimer timer("arena_art._flower_mesh");
+ V l_builder = lastbell::invoke(lastbell::symbol("SurfaceTool"), "new", {});
+ lastbell::invoke(l_builder, "begin", {lastbell::get(lastbell::symbol("Mesh"), "PRIMITIVE_TRIANGLES")});
+ m__triangle(l_builder, lastbell::builtin("Vector3", {lastbell::unary("-", V(0.012)), V(int64_t(0)), V(int64_t(0))}), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.3), V(int64_t(0))}), lastbell::builtin("Vector3", {V(0.012), V(int64_t(0)), V(int64_t(0))}), lastbell::builtin("Color", {V(String::utf8("#547d34"))}));
+ for (V l_i : lastbell::iterate(V(int64_t(6)))) {
+   V l_angle = lastbell::binary("/", lastbell::binary("*", l_i, V(Math::TAU)), V(int64_t(6)));
+   V l_point = lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_angle}), V(0.15)), V(0.55), lastbell::binary("*", lastbell::builtin("sin", {l_angle}), V(0.15))});
+   V l_side = lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {lastbell::binary("+", l_angle, lastbell::binary("/", V(Math::PI), V(int64_t(2))))}), V(0.055)), V(int64_t(0)), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", l_angle, lastbell::binary("/", V(Math::PI), V(int64_t(2))))}), V(0.055))});
+   m__triangle(l_builder, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.57), V(int64_t(0))}), lastbell::binary("-", l_point, l_side), lastbell::binary("+", l_point, l_side), l_color);
+   m__triangle(l_builder, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.57), V(int64_t(0))}), lastbell::binary("+", l_point, l_side), lastbell::binary("+", l_point, lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(0.03)), V(int64_t(0))})), lastbell::invoke(l_color, "darkened", {V(0.08)}));
+ }
+ m__triangle(l_builder, lastbell::builtin("Vector3", {lastbell::unary("-", V(0.035)), V(0.58), lastbell::unary("-", V(0.025))}), lastbell::builtin("Vector3", {V(0.035), V(0.58), lastbell::unary("-", V(0.025))}), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.58), V(0.04)}), lastbell::builtin("Color", {V(String::utf8("#e0aa32"))}));
+ lastbell::invoke(l_builder, "generate_normals", {});
+ return lastbell::invoke(l_builder, "commit", {});
+ return V();
+}
+Variant LastBellArenaArt::m__triangle(Variant l_builder, Variant l_a, Variant l_b, Variant l_c, Variant l_color) {
+ NativeTimer timer("arena_art._triangle");
+ for (V l_point : lastbell::iterate(lastbell::array({l_a, l_b, l_c}))) {
+   lastbell::invoke(l_builder, "set_color", {l_color});
+   lastbell::invoke(l_builder, "add_vertex", {l_point});
+ }
+ return V();
+}
+Variant LastBellArenaArt::m__instance(Variant l_kind, Variant l_position, Variant l_scale, Variant l_rotation, Variant l_color) {
+ NativeTimer timer("arena_art._instance");
+return fast_arena_art__instance(this, l_kind, l_position, l_scale, l_rotation, l_color);
+}
+Variant LastBellArenaArt::m__beam(Variant l_a, Variant l_b, Variant l_thickness, Variant l_color) {
+ NativeTimer timer("arena_art._beam");
+ V l_direction = lastbell::binary("-", l_b, l_a);
+ V l_basis = lastbell::builtin("Basis", {lastbell::builtin("Quaternion", {lastbell::get(lastbell::symbol("Vector3"), "UP"), lastbell::invoke(l_direction, "normalized", {})})});
+ m__instance(V(String::utf8("rope")), lastbell::binary("*", lastbell::binary("+", l_a, l_b), V(0.5)), lastbell::builtin("Vector3", {l_thickness, lastbell::invoke(l_direction, "length", {}), l_thickness}), lastbell::invoke(l_basis, "get_euler", {}), l_color);
+ return V();
+}
+Variant LastBellArenaArt::m__bunting(Variant l_a, Variant l_b) {
+ NativeTimer timer("arena_art._bunting");
+ for (V l_i : lastbell::iterate(V(int64_t(16)))) {
+   V l_p = lastbell::invoke(l_a, "lerp", {l_b, lastbell::binary("/", lastbell::binary("+", l_i, V(0.5)), V(16.0))});
+   l_p = lastbell::set(l_p, "y", lastbell::binary("-", lastbell::get(l_p, "y"), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", lastbell::binary("/", lastbell::binary("+", l_i, V(0.5)), V(16.0)), V(Math::PI))}), V(0.45))));
+   m__instance(V(String::utf8("flag")), l_p, lastbell::get(lastbell::symbol("Vector3"), "ONE"), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), lastbell::index(lastbell::array({lastbell::builtin("Color", {V(String::utf8("#efab44"))}), lastbell::builtin("Color", {V(String::utf8("#ac76bc"))}), lastbell::builtin("Color", {V(String::utf8("#9abc5e"))}), lastbell::builtin("Color", {V(String::utf8("#64b8cc"))})}), lastbell::binary("%", l_i, V(int64_t(4)))));
+ }
+ m__beam(l_a, lastbell::binary("-", lastbell::invoke(l_a, "lerp", {l_b, V(0.5)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.45), V(int64_t(0))})), V(0.018), lastbell::builtin("Color", {V(String::utf8("#5e4f3d"))}));
+ m__beam(lastbell::binary("-", lastbell::invoke(l_a, "lerp", {l_b, V(0.5)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.45), V(int64_t(0))})), l_b, V(0.018), lastbell::builtin("Color", {V(String::utf8("#5e4f3d"))}));
+ return V();
+}
+Variant LastBellArenaArt::m__net(Variant l_center) {
+ NativeTimer timer("arena_art._net");
+ for (V l_i : lastbell::iterate(V(int64_t(12)))) {
+   V l_a = lastbell::binary("/", lastbell::binary("*", l_i, V(Math::TAU)), V(int64_t(12)));
+   V l_b = lastbell::binary("/", lastbell::binary("*", lastbell::binary("+", l_i, V(int64_t(1))), V(Math::TAU)), V(int64_t(12)));
+   V l_p = lastbell::binary("+", l_center, lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_a}), V(0.33)), lastbell::unary("-", V(0.04)), lastbell::binary("*", lastbell::builtin("sin", {l_a}), V(0.33))}));
+   V l_q = lastbell::binary("+", l_center, lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_b}), V(0.19)), lastbell::unary("-", V(0.58)), lastbell::binary("*", lastbell::builtin("sin", {l_b}), V(0.19))}));
+   m__beam(l_p, l_q, V(0.017), lastbell::builtin("Color", {V(String::utf8("#245eaa"))}));
+   for (V l_level : lastbell::iterate(lastbell::builtin("range", {V(int64_t(1)), V(int64_t(4))}))) {
+     V l_radius = lastbell::builtin("lerpf", {V(0.33), V(0.19), lastbell::binary("/", l_level, V(3.0))});
+     m__beam(lastbell::binary("+", l_center, lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_a}), l_radius), lastbell::binary("*", lastbell::unary("-", l_level), V(0.18)), lastbell::binary("*", lastbell::builtin("sin", {l_a}), l_radius)})), lastbell::binary("+", l_center, lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_b}), l_radius), lastbell::binary("*", lastbell::unary("-", l_level), V(0.18)), lastbell::binary("*", lastbell::builtin("sin", {l_b}), l_radius)})), V(0.012), lastbell::builtin("Color", {V(String::utf8("#245eaa"))}));
+   }
+ }
+ return V();
+}
+Variant LastBellArenaArt::m__flush() {
+ NativeTimer timer("arena_art._flush");
+return fast_arena_art__flush(this);
+}
+LastBellArenaArt::LastBellArenaArt() {
+ register_native(this,this);
+ f__groups = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__meshes = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__materials = static_cast<Dictionary>(lastbell::dictionary({}));
+ f_instance_count = static_cast<int64_t>(V(int64_t(0)));
+ f_draw_batches = static_cast<int64_t>(V(int64_t(0)));
+}
+void LastBellArenaArt::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get__groups"), &LastBellArenaArt::get__groups); ClassDB::bind_method(D_METHOD("set__groups","value"), &LastBellArenaArt::set__groups); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_groups",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__groups","get__groups");
+ ClassDB::bind_method(D_METHOD("get__meshes"), &LastBellArenaArt::get__meshes); ClassDB::bind_method(D_METHOD("set__meshes","value"), &LastBellArenaArt::set__meshes); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_meshes",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__meshes","get__meshes");
+ ClassDB::bind_method(D_METHOD("get__materials"), &LastBellArenaArt::get__materials); ClassDB::bind_method(D_METHOD("set__materials","value"), &LastBellArenaArt::set__materials); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_materials",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__materials","get__materials");
+ ClassDB::bind_method(D_METHOD("get_instance_count"), &LastBellArenaArt::get_instance_count); ClassDB::bind_method(D_METHOD("set_instance_count","value"), &LastBellArenaArt::set_instance_count); ADD_PROPERTY(PropertyInfo(Variant::INT,"instance_count",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_instance_count","get_instance_count");
+ ClassDB::bind_method(D_METHOD("get_draw_batches"), &LastBellArenaArt::get_draw_batches); ClassDB::bind_method(D_METHOD("set_draw_batches","value"), &LastBellArenaArt::set_draw_batches); ADD_PROPERTY(PropertyInfo(Variant::INT,"draw_batches",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_draw_batches","get_draw_batches");
+ ClassDB::bind_method(D_METHOD("build","world","info"), &LastBellArenaArt::m_build, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_method(D_METHOD("_build_resources"), &LastBellArenaArt::m__build_resources);
+ ClassDB::bind_method(D_METHOD("_leaf_mesh"), &LastBellArenaArt::m__leaf_mesh);
+ ClassDB::bind_method(D_METHOD("_grass_mesh"), &LastBellArenaArt::m__grass_mesh);
+ ClassDB::bind_method(D_METHOD("_flower_mesh","color"), &LastBellArenaArt::m__flower_mesh);
+ ClassDB::bind_method(D_METHOD("_triangle","builder","a","b","c","color"), &LastBellArenaArt::m__triangle);
+ ClassDB::bind_method(D_METHOD("_instance","kind","position","scale","rotation","color"), &LastBellArenaArt::m__instance);
+ ClassDB::bind_method(D_METHOD("_beam","a","b","thickness","color"), &LastBellArenaArt::m__beam);
+ ClassDB::bind_method(D_METHOD("_bunting","a","b"), &LastBellArenaArt::m__bunting);
+ ClassDB::bind_method(D_METHOD("_net","center"), &LastBellArenaArt::m__net);
+ ClassDB::bind_method(D_METHOD("_flush"), &LastBellArenaArt::m__flush);
+}
+bool LastBellArenaArt::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_groups").hash(),0},{lastbell::sn("_meshes").hash(),1},{lastbell::sn("_materials").hash(),2},{lastbell::sn("instance_count").hash(),3},{lastbell::sn("draw_batches").hash(),4}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_groups"))return false;out=get__groups();return true;
+ case 1:if(key!=lastbell::sn("_meshes"))return false;out=get__meshes();return true;
+ case 2:if(key!=lastbell::sn("_materials"))return false;out=get__materials();return true;
+ case 3:if(key!=lastbell::sn("instance_count"))return false;out=get_instance_count();return true;
+ case 4:if(key!=lastbell::sn("draw_batches"))return false;out=get_draw_batches();return true;
+ } return false;
+}
+bool LastBellArenaArt::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_groups").hash(),0},{lastbell::sn("_meshes").hash(),1},{lastbell::sn("_materials").hash(),2},{lastbell::sn("instance_count").hash(),3},{lastbell::sn("draw_batches").hash(),4}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_groups"))return false;set__groups(value);return true;
+ case 1:if(key!=lastbell::sn("_meshes"))return false;set__meshes(value);return true;
+ case 2:if(key!=lastbell::sn("_materials"))return false;set__materials(value);return true;
+ case 3:if(key!=lastbell::sn("instance_count"))return false;set_instance_count(value);return true;
+ case 4:if(key!=lastbell::sn("draw_batches"))return false;set_draw_batches(value);return true;
+ } return false;
+}
+bool LastBellArenaArt::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("_build_resources").hash(),1},{lastbell::sn("_leaf_mesh").hash(),2},{lastbell::sn("_grass_mesh").hash(),3},{lastbell::sn("_flower_mesh").hash(),4},{lastbell::sn("_triangle").hash(),5},{lastbell::sn("_instance").hash(),6},{lastbell::sn("_beam").hash(),7},{lastbell::sn("_bunting").hash(),8},{lastbell::sn("_net").hash(),9},{lastbell::sn("_flush").hash(),10}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : lastbell::dictionary({})));return true;
+ case 1:if(key!=lastbell::sn("_build_resources"))return false;out=m__build_resources();return true;
+ case 2:if(key!=lastbell::sn("_leaf_mesh"))return false;out=m__leaf_mesh();return true;
+ case 3:if(key!=lastbell::sn("_grass_mesh"))return false;out=m__grass_mesh();return true;
+ case 4:if(key!=lastbell::sn("_flower_mesh"))return false;out=m__flower_mesh((args.size()>0 ? args[0] : V()));return true;
+ case 5:if(key!=lastbell::sn("_triangle"))return false;out=m__triangle((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()));return true;
+ case 6:if(key!=lastbell::sn("_instance"))return false;out=m__instance((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()));return true;
+ case 7:if(key!=lastbell::sn("_beam"))return false;out=m__beam((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 8:if(key!=lastbell::sn("_bunting"))return false;out=m__bunting((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 9:if(key!=lastbell::sn("_net"))return false;out=m__net((args.size()>0 ? args[0] : V()));return true;
+ case 10:if(key!=lastbell::sn("_flush"))return false;out=m__flush();return true;
+ } return false;
+}
+Variant LastBellArenaProps::m_build(Variant l_game) {
+ NativeTimer timer("arena_props.build");
+ f_g = l_game;
+ lastbell::set(V(this), "name", V(String::utf8("ArenaProps")));
+ f__flag_texture = lastbell::invoke(lastbell::symbol("ImageTexture"), "create_from_image", {m_paint_banner(lastbell::builtin("Color", {V(String::utf8("#e04848"))}), lastbell::builtin("Color", {V(String::utf8("#ffc93c"))}))});
+ m__build_shared();
+ lastbell::invoke(lastbell::get(V(f_g), "arena_map"), "dress", {V(this)});
+ m__build_hazards();
+ m__build_potato();
+ m__build_prize_bank();
+ m__build_zone_wall();
+ for (V l_i : lastbell::iterate(V(int64_t(6)))) {
+   f__it_markers = static_cast<Array>(lastbell::mutate(V(f__it_markers), "append", {m__build_it_marker()}));
+ }
+ return V();
+}
+Variant LastBellArenaProps::m_tile_mat(Variant l_t, Variant l_scale, Variant l_emission) {
+ NativeTimer timer("arena_props.tile_mat");
+ V l_key = lastbell::binary("%", V(String::utf8("%d_%s_%s")), lastbell::array({l_t, l_scale, l_emission}));
+ if (lastbell::truth(lastbell::invoke(V(f__tile_mats), "has", {l_key}))) {
+   return lastbell::index(V(f__tile_mats), l_key);
+ }
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "albedo_texture", lastbell::invoke(c_Materials(), "tile", {l_t}));
+ l_m = lastbell::set(l_m, "texture_filter", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC"));
+ l_m = lastbell::set(l_m, "uv1_triplanar", V(true));
+ l_m = lastbell::set(l_m, "uv1_scale", lastbell::builtin("Vector3", {l_scale, l_scale, l_scale}));
+ l_m = lastbell::set(l_m, "uv1_offset", lastbell::builtin("Vector3", {V(0.5), V(0.5), V(0.5)}));
+ l_m = lastbell::set(l_m, "roughness", V(1.0));
+ l_m = lastbell::set(l_m, "roughness_texture", lastbell::invoke(c_Materials(), "tile", {l_t, V(String::utf8("orm"))}));
+ l_m = lastbell::set(l_m, "roughness_texture_channel", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TEXTURE_CHANNEL_GREEN"));
+ l_m = lastbell::set(l_m, "metallic", V(1.0));
+ l_m = lastbell::set(l_m, "metallic_texture", lastbell::invoke(c_Materials(), "tile", {l_t, V(String::utf8("orm"))}));
+ l_m = lastbell::set(l_m, "metallic_texture_channel", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TEXTURE_CHANNEL_BLUE"));
+ l_m = lastbell::set(l_m, "normal_enabled", V(true));
+ l_m = lastbell::set(l_m, "normal_texture", lastbell::invoke(c_Materials(), "tile", {l_t, V(String::utf8("normal"))}));
+ l_m = lastbell::set(l_m, "normal_scale", V(0.45));
+ if (lastbell::truth(lastbell::binary(">", l_emission, V(0.0)))) {
+   l_m = lastbell::set(l_m, "emission_enabled", V(true));
+   l_m = lastbell::set(l_m, "emission_texture", lastbell::invoke(c_Materials(), "tile", {l_t}));
+   l_m = lastbell::set(l_m, "emission_energy_multiplier", l_emission);
+   l_m = lastbell::set(l_m, "emission_operator", lastbell::get(lastbell::symbol("BaseMaterial3D"), "EMISSION_OP_MULTIPLY"));
+   l_m = lastbell::set(l_m, "emission", lastbell::get(lastbell::symbol("Color"), "WHITE"));
+ }
+ f__tile_mats = static_cast<Dictionary>(lastbell::put(V(f__tile_mats), l_key, l_m));
+ return l_m;
+ return V();
+}
+Variant LastBellArenaProps::m_flat_mat(Variant l_color, Variant l_emission, Variant l_roughness) {
+ NativeTimer timer("arena_props.flat_mat");
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "albedo_color", l_color);
+ l_m = lastbell::set(l_m, "roughness", l_roughness);
+ if (lastbell::truth(lastbell::binary(">", l_emission, V(0.0)))) {
+   l_m = lastbell::set(l_m, "emission_enabled", V(true));
+   l_m = lastbell::set(l_m, "emission", l_color);
+   l_m = lastbell::set(l_m, "emission_energy_multiplier", l_emission);
+ }
+ return l_m;
+ return V();
+}
+Variant LastBellArenaProps::m_box(Variant l_size, Variant l_pos, Variant l_mat, Variant l_rot_deg, Variant l_collide, Variant l_parent) {
+ NativeTimer timer("arena_props.box");
+ V l_mi = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_mesh = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+ l_mesh = lastbell::set(l_mesh, "size", l_size);
+ l_mi = lastbell::set(l_mi, "mesh", l_mesh);
+ l_mi = lastbell::set(l_mi, "material_override", l_mat);
+ l_mi = lastbell::set(l_mi, "position", l_pos);
+ l_mi = lastbell::set(l_mi, "rotation_degrees", l_rot_deg);
+ lastbell::invoke((lastbell::truth(lastbell::binary("!=", l_parent, V())) ? l_parent : V(this)), "add_child", {l_mi});
+ if (lastbell::truth(l_collide)) {
+   V l_body = lastbell::invoke(lastbell::symbol("StaticBody3D"), "new", {});
+   l_body = lastbell::set(l_body, "position", l_pos);
+   l_body = lastbell::set(l_body, "rotation_degrees", l_rot_deg);
+   lastbell::invoke(V(this), "add_child", {l_body});
+   V l_cs = lastbell::invoke(lastbell::symbol("CollisionShape3D"), "new", {});
+   V l_shape = lastbell::invoke(lastbell::symbol("BoxShape3D"), "new", {});
+   l_shape = lastbell::set(l_shape, "size", l_size);
+   l_cs = lastbell::set(l_cs, "shape", l_shape);
+   lastbell::invoke(l_body, "add_child", {l_cs});
+ }
+ return l_mi;
+ return V();
+}
+Variant LastBellArenaProps::m_label3d(Variant l_text, Variant l_pos, Variant l_color, Variant l_pixel, Variant l_billboard, Variant l_size, Variant l_parent) {
+ NativeTimer timer("arena_props.label3d");
+ V l_l = lastbell::invoke(lastbell::symbol("Label3D"), "new", {});
+ l_l = lastbell::set(l_l, "text", l_text);
+ l_l = lastbell::set(l_l, "font", lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))}));
+ l_l = lastbell::set(l_l, "font_size", l_size);
+ l_l = lastbell::set(l_l, "pixel_size", l_pixel);
+ l_l = lastbell::set(l_l, "outline_size", V(int64_t(12)));
+ l_l = lastbell::set(l_l, "outline_modulate", lastbell::builtin("Color", {V(0.05), V(0.05), V(0.1)}));
+ l_l = lastbell::set(l_l, "modulate", l_color);
+ l_l = lastbell::set(l_l, "position", l_pos);
+ l_l = lastbell::set(l_l, "billboard", (lastbell::truth(l_billboard) ? lastbell::get(lastbell::symbol("BaseMaterial3D"), "BILLBOARD_ENABLED") : lastbell::get(lastbell::symbol("BaseMaterial3D"), "BILLBOARD_DISABLED")));
+ lastbell::invoke((lastbell::truth(lastbell::binary("!=", l_parent, V())) ? l_parent : V(this)), "add_child", {l_l});
+ return l_l;
+ return V();
+}
+Variant LastBellArenaProps::m_paint_banner(Variant l_field, Variant l_crown) {
+ NativeTimer timer("arena_props.paint_banner");
+ return lastbell::invoke(lastbell::symbol("LastBellTextures"), "paint_banner", {l_field, l_crown});
+ return V();
+}
+Variant LastBellArenaProps::m__build_shared() {
+ NativeTimer timer("arena_props._build_shared");
+ V l_info = lastbell::get(V(f_g), "map_info");
+ if (lastbell::truth(lastbell::invoke(l_info, "has", {V(String::utf8("sign"))}))) {
+   V l_sign_info = lastbell::index(l_info, V(String::utf8("sign")));
+   V l_holder = m_facing_node(lastbell::index(l_sign_info, V(String::utf8("position"))), lastbell::builtin("float", {lastbell::invoke(l_sign_info, "get", {V(String::utf8("yaw")), V(0.0)})}));
+   V l_size = lastbell::invoke(l_sign_info, "get", {V(String::utf8("size")), lastbell::builtin("Vector2", {V(11.5), V(1.7)})});
+   V l_board_mat = lastbell::invoke(l_sign_info, "get", {V(String::utf8("material")), m_tile_mat(lastbell::get(lastbell::get(c_Tex(), "T"), "PLANKS"), V(1.0))});
+   m_box(lastbell::builtin("Vector3", {lastbell::get(l_size, "x"), lastbell::get(l_size, "y"), V(0.25)}), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), l_board_mat, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_holder);
+   V l_sign = m_label3d(lastbell::index(l_sign_info, V(String::utf8("text"))), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.03), V(0.17)}), lastbell::builtin("Color", {lastbell::invoke(l_sign_info, "get", {V(String::utf8("color")), V(String::utf8("#fff3d6"))})}), V(0.012), V(false), V(int64_t(96)), l_holder);
+   l_sign = lastbell::set(l_sign, "outline_size", V(int64_t(22)));
+   l_sign = lastbell::set(l_sign, "outline_modulate", lastbell::builtin("Color", {lastbell::invoke(l_sign_info, "get", {V(String::utf8("outline")), V(String::utf8("#3a2410"))})}));
+ }
+ V l_board_info = lastbell::index(l_info, V(String::utf8("board")));
+ V l_board = m_facing_node(lastbell::index(l_board_info, V(String::utf8("position"))), lastbell::builtin("float", {lastbell::invoke(l_board_info, "get", {V(String::utf8("yaw")), V(0.0)})}));
+ m_box(lastbell::builtin("Vector3", {V(5.6), V(2.8), V(0.18)}), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), m_flat_mat(lastbell::builtin("Color", {lastbell::invoke(l_board_info, "get", {V(String::utf8("frame")), V(String::utf8("#7a5230"))})})), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_board);
+ m_box(lastbell::builtin("Vector3", {V(5.2), V(2.4), V(0.08)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(0)), V(0.12)}), m_flat_mat(lastbell::builtin("Color", {lastbell::invoke(l_board_info, "get", {V(String::utf8("slate")), V(String::utf8("#1f3a2c"))})}), V(0.0), V(0.95)), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_board);
+ f_chalkboard = m_label3d(V(String::utf8("TODAY: TAG")), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.05), V(0.18)}), lastbell::builtin("Color", {V(String::utf8("#f4f1de"))}), V(0.006), V(false), V(int64_t(64)), l_board);
+ f_chalkboard = lastbell::set(V(f_chalkboard), "outline_size", V(int64_t(0)));
+ f_chalkboard = lastbell::set(V(f_chalkboard), "horizontal_alignment", V(int64_t(1)));
+ f_chalkboard = lastbell::set(V(f_chalkboard), "font", lastbell::invoke(c_UiKit(), "font", {V(int64_t(500))}));
+ m__build_bell(lastbell::index(l_info, V(String::utf8("bell_pos"))));
+ if (lastbell::truth(lastbell::invoke(l_info, "has", {V(String::utf8("flag"))}))) {
+   m_flag(lastbell::index(l_info, V(String::utf8("flag"))), V(6.0), lastbell::builtin("Vector2", {V(2.2), V(2.8)}));
+ }
+ m__build_stoplight(lastbell::index(l_info, V(String::utf8("stoplight"))));
+ V l_rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
+ l_rng = lastbell::set(l_rng, "seed", V(int64_t(2026)));
+ for (V l_p : lastbell::iterate(lastbell::invoke(l_info, "get", {V(String::utf8("cones")), lastbell::array({})}))) {
+   m_cone(lastbell::builtin("Vector3", {lastbell::get(l_p, "x"), lastbell::builtin("float", {lastbell::invoke(lastbell::get(V(f_g), "world"), "top_surface", {lastbell::builtin("floori", {lastbell::get(l_p, "x")}), lastbell::builtin("floori", {lastbell::get(l_p, "y")})})}), lastbell::get(l_p, "y")}), lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(Math::TAU)));
+ }
+ for (V l_p : lastbell::iterate(lastbell::invoke(l_info, "get", {V(String::utf8("puddles")), lastbell::array({})}))) {
+   m_puddle(l_p, l_rng);
+ }
+ for (V l_f : lastbell::iterate(lastbell::get(lastbell::get(V(f_g), "world"), "fires"))) {
+   m_add_fire(l_f);
+ }
+ for (V l_p : lastbell::iterate(lastbell::invoke(l_info, "get", {V(String::utf8("safe_spots")), lastbell::array({})}))) {
+   V l_l = m_label3d(V(String::utf8("SAFE!")), lastbell::binary("+", l_p, lastbell::builtin("Vector3", {V(int64_t(0)), V(1.4), V(int64_t(0))})), lastbell::builtin("Color", {V(String::utf8("#7dff9a"))}), V(0.012), V(true));
+   l_l = lastbell::set(l_l, "visible", V(false));
+   f_safe_labels = static_cast<Array>(lastbell::mutate(V(f_safe_labels), "append", {l_l}));
+ }
+ return V();
+}
+Variant LastBellArenaProps::m__build_bell(Variant l_at) {
+ NativeTimer timer("arena_props._build_bell");
+ f_bell_pivot = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ f_bell_pivot = lastbell::set(V(f_bell_pivot), "position", l_at);
+ lastbell::invoke(V(this), "add_child", {V(f_bell_pivot)});
+ V l_gold = m_tile_mat(lastbell::get(lastbell::get(c_Tex(), "T"), "GOLD"), V(3.0), V(0.5));
+ for (V l_part : lastbell::iterate(lastbell::array({lastbell::array({V(0.25), lastbell::unary("-", V(0.12))}), lastbell::array({V(0.5), lastbell::unary("-", V(0.4))}), lastbell::array({V(0.7), lastbell::unary("-", V(0.7))}), lastbell::array({V(0.85), lastbell::unary("-", V(1.0))}), lastbell::array({V(0.95), lastbell::unary("-", V(1.2))})}))) {
+   m_box(lastbell::builtin("Vector3", {lastbell::index(l_part, V(int64_t(0))), V(0.3), lastbell::index(l_part, V(int64_t(0)))}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::index(l_part, V(int64_t(1))), V(int64_t(0))}), l_gold, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), V(f_bell_pivot));
+ }
+ m_box(lastbell::builtin("Vector3", {V(0.18), V(0.18), V(0.18)}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(1.35)), V(int64_t(0))}), m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#5a4a2a"))})), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), V(f_bell_pivot));
+ V l_bell_light = lastbell::invoke(lastbell::symbol("OmniLight3D"), "new", {});
+ l_bell_light = lastbell::set(l_bell_light, "light_color", lastbell::builtin("Color", {V(String::utf8("#ffd27a"))}));
+ l_bell_light = lastbell::set(l_bell_light, "light_energy", V(0.8));
+ l_bell_light = lastbell::set(l_bell_light, "omni_range", V(4.0));
+ l_bell_light = lastbell::set(l_bell_light, "position", lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(0.8)), V(int64_t(0))}));
+ lastbell::invoke(V(f_bell_pivot), "add_child", {l_bell_light});
+ return V();
+}
+Variant LastBellArenaProps::m__build_stoplight(Variant l_info) {
+ NativeTimer timer("arena_props._build_stoplight");
+ V l_face = lastbell::index(l_info, V(String::utf8("face")));
+ V l_base = lastbell::builtin("float", {lastbell::index(l_info, V(String::utf8("base")))});
+ V l_holder = m_facing_node(lastbell::builtin("Vector3", {lastbell::binary("+", lastbell::binary("+", lastbell::index(l_info, V(String::utf8("x"))), V(0.5)), lastbell::binary("*", lastbell::get(l_face, "x"), V(0.58))), l_base, lastbell::binary("+", lastbell::binary("+", lastbell::index(l_info, V(String::utf8("z"))), V(0.5)), lastbell::binary("*", lastbell::get(l_face, "y"), V(0.58)))}), lastbell::builtin("atan2", {lastbell::get(l_face, "x"), lastbell::get(l_face, "y")}));
+ f_red_lamp_mat = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#ff2d3d"))}), V(0.2));
+ f_amber_lamp_mat = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#ffb52e"))}), V(0.2));
+ f_green_lamp_mat = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#2dff6a"))}), V(0.2));
+ m_box(lastbell::builtin("Vector3", {V(1.4), V(1.4), V(0.12)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(7.6), V(int64_t(0))}), V(f_red_lamp_mat), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_holder);
+ m_box(lastbell::builtin("Vector3", {V(1.4), V(1.0), V(0.12)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(6.4), V(int64_t(0))}), V(f_amber_lamp_mat), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_holder);
+ m_box(lastbell::builtin("Vector3", {V(1.4), V(1.4), V(0.12)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(5.2), V(int64_t(0))}), V(f_green_lamp_mat), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_holder);
+ return V();
+}
+Variant LastBellArenaProps::m_facing_node(Variant l_pos, Variant l_yaw) {
+ NativeTimer timer("arena_props.facing_node");
+ V l_node = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ l_node = lastbell::set(l_node, "position", l_pos);
+ l_node = lastbell::set(l_node, "rotation", lastbell::set(lastbell::get(l_node, "rotation"), "y", l_yaw));
+ lastbell::invoke(V(this), "add_child", {l_node});
+ return l_node;
+ return V();
+}
+Variant LastBellArenaProps::m_facing_label(Variant l_text, Variant l_pos, Variant l_yaw, Variant l_color, Variant l_pixel, Variant l_size) {
+ NativeTimer timer("arena_props.facing_label");
+ V l_l = m_label3d(l_text, l_pos, l_color, l_pixel, V(false), l_size);
+ l_l = lastbell::set(l_l, "rotation", lastbell::set(lastbell::get(l_l, "rotation"), "y", l_yaw));
+ return l_l;
+ return V();
+}
+Variant LastBellArenaProps::m_animate(Variant l_fn) {
+ NativeTimer timer("arena_props.animate");
+ f__animators = static_cast<Array>(lastbell::mutate(V(f__animators), "append", {l_fn}));
+ return V();
+}
+Variant LastBellArenaProps::m_cone(Variant l_pos, Variant l_yaw) {
+ NativeTimer timer("arena_props.cone");
+ if (lastbell::truth(lastbell::binary("==", V(f__cone_mat), V()))) {
+   f__cone_mat = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#ff7a1a"))}), V(0.0), V(0.5));
+   f__band_mat = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#f6f6f0"))}), V(0.0), V(0.5));
+ }
+ V l_node = m_facing_node(l_pos, l_yaw);
+ m_box(lastbell::builtin("Vector3", {V(0.62), V(0.08), V(0.62)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.04), V(int64_t(0))}), V(f__cone_mat), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_node);
+ for (V l_k : lastbell::iterate(V(int64_t(4)))) {
+   V l_w = lastbell::binary("-", V(0.4), lastbell::binary("*", l_k, V(0.08)));
+   m_box(lastbell::builtin("Vector3", {l_w, V(0.2), l_w}), lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("+", V(0.18), lastbell::binary("*", l_k, V(0.2))), V(int64_t(0))}), (lastbell::truth(lastbell::binary("==", l_k, V(int64_t(2)))) ? V(f__band_mat) : V(f__cone_mat)), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_node);
+ }
+ return V();
+}
+Variant LastBellArenaProps::m_puddle(Variant l_p, Variant l_rng) {
+ NativeTimer timer("arena_props.puddle");
+ V l_y = lastbell::builtin("float", {lastbell::invoke(lastbell::get(V(f_g), "world"), "top_surface", {lastbell::builtin("floori", {lastbell::get(l_p, "x")}), lastbell::builtin("floori", {lastbell::get(l_p, "z")})})});
+ if (lastbell::truth(lastbell::binary(">", l_y, V(1.0)))) {
+   return V();
+ }
+ if (lastbell::truth(lastbell::binary("==", V(f__puddle_mat), V()))) {
+   V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+   l_shader = lastbell::set(l_shader, "code", c_PUDDLE_SHADER());
+   f__puddle_mat = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+   f__puddle_mat = lastbell::set(V(f__puddle_mat), "shader", l_shader);
+ }
+ V l_mi = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_plane = lastbell::invoke(lastbell::symbol("PlaneMesh"), "new", {});
+ l_plane = lastbell::set(l_plane, "size", lastbell::builtin("Vector2", {lastbell::invoke(l_rng, "randf_range", {V(2.2), V(3.6)}), lastbell::invoke(l_rng, "randf_range", {V(1.6), V(2.6)})}));
+ l_mi = lastbell::set(l_mi, "mesh", l_plane);
+ l_mi = lastbell::set(l_mi, "material_override", V(f__puddle_mat));
+ l_mi = lastbell::set(l_mi, "position", lastbell::builtin("Vector3", {lastbell::get(l_p, "x"), lastbell::binary("+", l_y, V(0.025)), lastbell::get(l_p, "z")}));
+ l_mi = lastbell::set(l_mi, "rotation", lastbell::set(lastbell::get(l_mi, "rotation"), "y", lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(Math::TAU))));
+ l_mi = lastbell::set(l_mi, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(this), "add_child", {l_mi});
+ return V();
+}
+Variant LastBellArenaProps::m_banner(Variant l_base, Variant l_field, Variant l_crown, Variant l_facing) {
+ NativeTimer timer("arena_props.banner");
+ V l_pole_mat = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#2b2f3a"))}), V(0.0), V(0.35));
+ m_box(lastbell::builtin("Vector3", {V(0.12), V(4.2), V(0.12)}), lastbell::binary("+", l_base, lastbell::builtin("Vector3", {V(int64_t(0)), V(2.1), V(int64_t(0))})), l_pole_mat, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(true));
+ m_box(lastbell::builtin("Vector3", {V(1.3), V(0.08), V(0.08)}), lastbell::binary("+", l_base, lastbell::builtin("Vector3", {lastbell::binary("*", V(0.6), l_facing), V(4.05), V(int64_t(0))})), l_pole_mat);
+ V l_mi = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_quad = lastbell::invoke(lastbell::symbol("QuadMesh"), "new", {});
+ l_quad = lastbell::set(l_quad, "size", lastbell::builtin("Vector2", {V(1.1), V(1.5)}));
+ l_quad = lastbell::set(l_quad, "subdivide_width", V(int64_t(6)));
+ l_quad = lastbell::set(l_quad, "subdivide_depth", V(int64_t(6)));
+ l_mi = lastbell::set(l_mi, "mesh", l_quad);
+ V l_material = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_material = lastbell::set(l_material, "albedo_texture", lastbell::invoke(lastbell::symbol("ImageTexture"), "create_from_image", {m_paint_banner(l_field, l_crown)}));
+ l_material = lastbell::set(l_material, "transparency", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TRANSPARENCY_ALPHA_SCISSOR"));
+ l_material = lastbell::set(l_material, "cull_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "CULL_DISABLED"));
+ l_material = lastbell::set(l_material, "roughness", V(0.85));
+ l_mi = lastbell::set(l_mi, "material_override", l_material);
+ l_mi = lastbell::set(l_mi, "position", lastbell::binary("+", l_base, lastbell::builtin("Vector3", {lastbell::binary("*", V(0.62), l_facing), V(3.25), V(int64_t(0))})));
+ l_mi = lastbell::set(l_mi, "rotation_degrees", lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(90)), V(int64_t(0))}));
+ lastbell::invoke(V(this), "add_child", {l_mi});
+ return V();
+}
+Variant LastBellArenaProps::m_flag(Variant l_base, Variant l_height, Variant l_flag_size) {
+ NativeTimer timer("arena_props.flag");
+ m_box(lastbell::builtin("Vector3", {V(0.14), l_height, V(0.14)}), lastbell::binary("+", l_base, lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::binary("*", l_height, V(0.5)), V(int64_t(0))})), m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#d9dde3"))}), V(0.0), V(0.3)));
+ V l_mi = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_quad = lastbell::invoke(lastbell::symbol("QuadMesh"), "new", {});
+ l_quad = lastbell::set(l_quad, "size", l_flag_size);
+ l_quad = lastbell::set(l_quad, "subdivide_width", V(int64_t(10)));
+ l_quad = lastbell::set(l_quad, "subdivide_depth", V(int64_t(4)));
+ l_mi = lastbell::set(l_mi, "mesh", l_quad);
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", c_FLAG_SHADER());
+ V l_material = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ l_material = lastbell::set(l_material, "shader", l_shader);
+ lastbell::invoke(l_material, "set_shader_parameter", {V(String::utf8("art")), V(f__flag_texture)});
+ l_mi = lastbell::set(l_mi, "material_override", l_material);
+ l_mi = lastbell::set(l_mi, "position", lastbell::binary("+", l_base, lastbell::builtin("Vector3", {lastbell::binary("+", lastbell::binary("*", lastbell::get(l_flag_size, "x"), V(0.5)), V(0.08)), lastbell::binary("-", l_height, lastbell::binary("*", lastbell::get(l_flag_size, "y"), V(0.5))), V(int64_t(0))})));
+ lastbell::invoke(V(this), "add_child", {l_mi});
+ return V();
+}
+Variant LastBellArenaProps::m_light_panel(Variant l_size, Variant l_pos, Variant l_color, Variant l_energy, Variant l_parent) {
+ NativeTimer timer("arena_props.light_panel");
+ return m_box(l_size, l_pos, m_flat_mat(l_color, l_energy, V(0.3)), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_parent);
+ return V();
+}
+Variant LastBellArenaProps::m_add_fire(Variant l_p) {
+ NativeTimer timer("arena_props.add_fire");
+ V l_light = lastbell::invoke(lastbell::symbol("OmniLight3D"), "new", {});
+ l_light = lastbell::set(l_light, "position", lastbell::binary("+", l_p, lastbell::builtin("Vector3", {V(0.5), V(0.9), V(0.5)})));
+ l_light = lastbell::set(l_light, "light_color", lastbell::builtin("Color", {V(String::utf8("#ff8a2a"))}));
+ l_light = lastbell::set(l_light, "light_energy", V(1.4));
+ l_light = lastbell::set(l_light, "omni_range", V(6.0));
+ lastbell::invoke(V(this), "add_child", {l_light});
+ f_fire_lights = static_cast<Array>(lastbell::mutate(V(f_fire_lights), "append", {l_light}));
+ V l_parts = lastbell::invoke(lastbell::symbol("CPUParticles3D"), "new", {});
+ l_parts = lastbell::set(l_parts, "position", lastbell::binary("+", l_p, lastbell::builtin("Vector3", {V(0.5), V(0.3), V(0.5)})));
+ l_parts = lastbell::set(l_parts, "amount", V(int64_t(14)));
+ l_parts = lastbell::set(l_parts, "lifetime", V(0.9));
+ V l_cube = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+ l_cube = lastbell::set(l_cube, "size", lastbell::builtin("Vector3", {V(0.12), V(0.12), V(0.12)}));
+ V l_pm = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_pm = lastbell::set(l_pm, "vertex_color_use_as_albedo", V(true));
+ l_pm = lastbell::set(l_pm, "shading_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "SHADING_MODE_UNSHADED"));
+ l_cube = lastbell::set(l_cube, "material", l_pm);
+ l_parts = lastbell::set(l_parts, "mesh", l_cube);
+ l_parts = lastbell::set(l_parts, "emission_shape", lastbell::get(lastbell::symbol("CPUParticles3D"), "EMISSION_SHAPE_BOX"));
+ l_parts = lastbell::set(l_parts, "emission_box_extents", lastbell::builtin("Vector3", {V(0.35), V(0.1), V(0.35)}));
+ l_parts = lastbell::set(l_parts, "direction", lastbell::get(lastbell::symbol("Vector3"), "UP"));
+ l_parts = lastbell::set(l_parts, "spread", V(15.0));
+ l_parts = lastbell::set(l_parts, "gravity", lastbell::builtin("Vector3", {V(int64_t(0)), V(1.5), V(int64_t(0))}));
+ l_parts = lastbell::set(l_parts, "initial_velocity_min", V(0.6));
+ l_parts = lastbell::set(l_parts, "initial_velocity_max", V(1.5));
+ V l_curve = lastbell::invoke(lastbell::symbol("Curve"), "new", {});
+ lastbell::invoke(l_curve, "add_point", {lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(1))})});
+ lastbell::invoke(l_curve, "add_point", {lastbell::builtin("Vector2", {V(int64_t(1)), V(int64_t(0))})});
+ l_parts = lastbell::set(l_parts, "scale_amount_curve", l_curve);
+ V l_ramp = lastbell::invoke(lastbell::symbol("Gradient"), "new", {});
+ lastbell::invoke(l_ramp, "set_color", {V(int64_t(0)), lastbell::builtin("Color", {V(String::utf8("#fff2a0"))})});
+ lastbell::invoke(l_ramp, "set_color", {V(int64_t(1)), lastbell::builtin("Color", {V(String::utf8("#d8381a"))})});
+ l_parts = lastbell::set(l_parts, "color_ramp", l_ramp);
+ lastbell::invoke(V(this), "add_child", {l_parts});
+ return V();
+}
+Variant LastBellArenaProps::m_chalk_decal(Variant l_kind, Variant l_pos, Variant l_size, Variant l_color, Variant l_rot_y) {
+ NativeTimer timer("arena_props.chalk_decal");
+ V l_mi = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_plane = lastbell::invoke(lastbell::symbol("PlaneMesh"), "new", {});
+ l_plane = lastbell::set(l_plane, "size", lastbell::builtin("Vector2", {l_size, l_size}));
+ l_mi = lastbell::set(l_mi, "mesh", l_plane);
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "albedo_texture", lastbell::invoke(lastbell::symbol("ImageTexture"), "create_from_image", {lastbell::invoke(c_Tex(), "paint_chalk", {l_kind})}));
+ l_m = lastbell::set(l_m, "albedo_color", l_color);
+ l_m = lastbell::set(l_m, "transparency", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TRANSPARENCY_ALPHA"));
+ l_m = lastbell::set(l_m, "roughness", V(1.0));
+ l_mi = lastbell::set(l_mi, "material_override", l_m);
+ l_mi = lastbell::set(l_mi, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ l_mi = lastbell::set(l_mi, "position", lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.03), V(int64_t(0))})));
+ l_mi = lastbell::set(l_mi, "rotation", lastbell::set(lastbell::get(l_mi, "rotation"), "y", l_rot_y));
+ lastbell::invoke(V(this), "add_child", {l_mi});
+ return l_mi;
+ return V();
+}
+Variant LastBellArenaProps::m_chalk_text(Variant l_text, Variant l_pos, Variant l_color, Variant l_size, Variant l_rot_y) {
+ NativeTimer timer("arena_props.chalk_text");
+ V l_l = m_label3d(l_text, lastbell::binary("+", l_pos, lastbell::builtin("Vector3", {V(int64_t(0)), V(0.04), V(int64_t(0))})), l_color, l_size, V(false));
+ l_l = lastbell::set(l_l, "rotation", lastbell::builtin("Vector3", {lastbell::binary("/", lastbell::unary("-", V(Math::PI)), V(2.0)), l_rot_y, V(int64_t(0))}));
+ l_l = lastbell::set(l_l, "outline_size", V(int64_t(0)));
+ l_l = lastbell::set(l_l, "modulate", lastbell::set(lastbell::get(l_l, "modulate"), "a", V(0.9)));
+ return l_l;
+ return V();
+}
+Variant LastBellArenaProps::m__build_prize_bank() {
+ NativeTimer timer("arena_props._build_prize_bank");
+ f_prize_bank = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ f_prize_bank = lastbell::set(V(f_prize_bank), "name", V(String::utf8("PrizeBank")));
+ V l_anchor = lastbell::invoke(lastbell::get(V(f_g), "map_info"), "get", {V(String::utf8("bell_pos")), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(11)), V(int64_t(0))})});
+ f_prize_bank = lastbell::set(V(f_prize_bank), "position", lastbell::builtin("Vector3", {lastbell::get(l_anchor, "x"), lastbell::builtin("maxf", {lastbell::binary("+", lastbell::get(l_anchor, "y"), V(9.0)), V(18.0)}), lastbell::get(l_anchor, "z")}));
+ lastbell::invoke(V(this), "add_child", {V(f_prize_bank)});
+ V l_rope = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_rope_mesh = lastbell::invoke(lastbell::symbol("CylinderMesh"), "new", {});
+ l_rope_mesh = lastbell::set(l_rope_mesh, "top_radius", V(0.06));
+ l_rope_mesh = lastbell::set(l_rope_mesh, "bottom_radius", V(0.06));
+ l_rope_mesh = lastbell::set(l_rope_mesh, "height", V(12.0));
+ l_rope = lastbell::set(l_rope, "mesh", l_rope_mesh);
+ l_rope = lastbell::set(l_rope, "position", lastbell::set(lastbell::get(l_rope, "position"), "y", V(8.2)));
+ V l_rope_mat = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_rope_mat = lastbell::set(l_rope_mat, "albedo_color", lastbell::builtin("Color", {V(String::utf8("#2a2140"))}));
+ l_rope = lastbell::set(l_rope, "material_override", l_rope_mat);
+ lastbell::invoke(V(f_prize_bank), "add_child", {l_rope});
+ V l_gold = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_gold_mesh = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_gold_mesh = lastbell::set(l_gold_mesh, "radius", V(2.05));
+ l_gold_mesh = lastbell::set(l_gold_mesh, "height", V(4.1));
+ l_gold = lastbell::set(l_gold, "mesh", l_gold_mesh);
+ V l_gold_mat = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_gold_mat = lastbell::set(l_gold_mat, "albedo_color", lastbell::builtin("Color", {V(String::utf8("#ffcf3a"))}));
+ l_gold_mat = lastbell::set(l_gold_mat, "metallic", V(0.85));
+ l_gold_mat = lastbell::set(l_gold_mat, "roughness", V(0.28));
+ l_gold_mat = lastbell::set(l_gold_mat, "emission_enabled", V(true));
+ l_gold_mat = lastbell::set(l_gold_mat, "emission", lastbell::builtin("Color", {V(String::utf8("#ffb21a"))}));
+ l_gold_mat = lastbell::set(l_gold_mat, "emission_energy_multiplier", V(0.7));
+ l_gold = lastbell::set(l_gold, "material_override", l_gold_mat);
+ lastbell::invoke(V(f_prize_bank), "add_child", {l_gold});
+ f_prize_gold = l_gold;
+ V l_glass = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_glass_mesh = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_glass_mesh = lastbell::set(l_glass_mesh, "radius", V(2.3));
+ l_glass_mesh = lastbell::set(l_glass_mesh, "height", V(4.6));
+ l_glass = lastbell::set(l_glass, "mesh", l_glass_mesh);
+ V l_glass_mat = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_glass_mat = lastbell::set(l_glass_mat, "transparency", lastbell::get(lastbell::symbol("BaseMaterial3D"), "TRANSPARENCY_ALPHA"));
+ l_glass_mat = lastbell::set(l_glass_mat, "albedo_color", lastbell::builtin("Color", {V(0.75), V(0.9), V(1.0), V(0.18)}));
+ l_glass_mat = lastbell::set(l_glass_mat, "roughness", V(0.04));
+ l_glass_mat = lastbell::set(l_glass_mat, "metallic_specular", V(1.0));
+ l_glass_mat = lastbell::set(l_glass_mat, "rim_enabled", V(true));
+ l_glass_mat = lastbell::set(l_glass_mat, "rim", V(0.8));
+ l_glass_mat = lastbell::set(l_glass_mat, "cull_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "CULL_DISABLED"));
+ l_glass = lastbell::set(l_glass, "material_override", l_glass_mat);
+ l_glass = lastbell::set(l_glass, "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ lastbell::invoke(V(f_prize_bank), "add_child", {l_glass});
+ V l_band = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_band_mesh = lastbell::invoke(lastbell::symbol("TorusMesh"), "new", {});
+ l_band_mesh = lastbell::set(l_band_mesh, "inner_radius", V(2.25));
+ l_band_mesh = lastbell::set(l_band_mesh, "outer_radius", V(2.55));
+ l_band = lastbell::set(l_band, "mesh", l_band_mesh);
+ V l_band_mat = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_band_mat = lastbell::set(l_band_mat, "albedo_color", lastbell::builtin("Color", {V(String::utf8("#ff4a6b"))}));
+ l_band_mat = lastbell::set(l_band_mat, "emission_enabled", V(true));
+ l_band_mat = lastbell::set(l_band_mat, "emission", lastbell::builtin("Color", {V(String::utf8("#ff4a6b"))}));
+ l_band_mat = lastbell::set(l_band_mat, "emission_energy_multiplier", V(1.2));
+ l_band = lastbell::set(l_band, "material_override", l_band_mat);
+ lastbell::invoke(V(f_prize_bank), "add_child", {l_band});
+ f_prize_label = m_label3d(V(String::utf8("PRIZE POOL\n0")), lastbell::builtin("Vector3", {V(int64_t(0)), V(4.1), V(int64_t(0))}), lastbell::builtin("Color", {V(String::utf8("#ffcf3a"))}), V(0.014), V(true), V(int64_t(96)), V(f_prize_bank));
+ f_prize_label = lastbell::set(V(f_prize_label), "outline_size", V(int64_t(22)));
+ f_prize_label = lastbell::set(V(f_prize_label), "outline_modulate", lastbell::get(c_UiKit(), "INK"));
+ f__prize_fill = static_cast<double>(V(0.0));
+ f__prize_target = static_cast<double>(V(0.0));
+ m__update_prize_visual(V(0.0));
+ return V();
+}
+Variant LastBellArenaProps::m_add_prize(Variant l_amount, Variant l_fraction) {
+ NativeTimer timer("arena_props.add_prize");
+ if (lastbell::truth(lastbell::binary("==", V(f_prize_bank), V()))) {
+   return V();
+ }
+ f__prize_target = static_cast<double>(lastbell::builtin("clampf", {l_fraction, V(0.0), V(1.0)}));
+ if (lastbell::truth(lastbell::binary("<=", l_amount, V(int64_t(0))))) {
+   f__prize_fill = static_cast<double>(V(0.0));
+   f__prize_target = static_cast<double>(V(0.0));
+ }
+ else {
+   f__prize_pop = static_cast<double>(V(1.0));
+ }
+ f_prize_label = lastbell::set(V(f_prize_label), "text", lastbell::binary("+", V(String::utf8("PRIZE POOL\n")), lastbell::invoke(c_UiKit(), "format_number", {l_amount})));
+ m__update_prize_visual(V(0.0));
+ return V();
+}
+Variant LastBellArenaProps::m__update_prize_visual(Variant l_delta) {
+ NativeTimer timer("arena_props._update_prize_visual");
+ f__prize_fill = static_cast<double>(lastbell::builtin("move_toward", {V(f__prize_fill), V(f__prize_target), lastbell::binary("*", l_delta, V(0.4))}));
+ V l_f = lastbell::binary("+", V(0.14), lastbell::binary("*", V(f__prize_fill), V(0.86)));
+ f_prize_gold = lastbell::set(V(f_prize_gold), "scale", lastbell::builtin("Vector3", {lastbell::binary("+", V(0.35), lastbell::binary("*", V(0.65), lastbell::builtin("sqrt", {l_f}))), l_f, lastbell::binary("+", V(0.35), lastbell::binary("*", V(0.65), lastbell::builtin("sqrt", {l_f})))}));
+ f_prize_gold = lastbell::set(V(f_prize_gold), "position", lastbell::set(lastbell::get(V(f_prize_gold), "position"), "y", lastbell::binary("*", lastbell::unary("-", V(2.05)), lastbell::binary("-", V(1.0), l_f))));
+ f__prize_pop = static_cast<double>(lastbell::builtin("maxf", {V(0.0), lastbell::binary("-", V(f__prize_pop), lastbell::binary("*", l_delta, V(1.8)))}));
+ f_prize_bank = lastbell::set(V(f_prize_bank), "scale", lastbell::binary("*", lastbell::binary("*", lastbell::get(lastbell::symbol("Vector3"), "ONE"), V(1.7)), lastbell::binary("+", V(1.0), lastbell::binary("*", V(0.12), V(f__prize_pop)))));
+ f_prize_bank = lastbell::set(V(f_prize_bank), "rotation", lastbell::set(lastbell::get(V(f_prize_bank), "rotation"), "z", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(0.9))}), V(0.05))));
+ f_prize_bank = lastbell::set(V(f_prize_bank), "rotation", lastbell::set(lastbell::get(V(f_prize_bank), "rotation"), "y", lastbell::binary("+", lastbell::get(lastbell::get(V(f_prize_bank), "rotation"), "y"), lastbell::binary("*", l_delta, V(0.3)))));
+ return V();
+}
+Variant LastBellArenaProps::m__build_zone_wall() {
+ NativeTimer timer("arena_props._build_zone_wall");
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", c_ZONE_SHADER());
+ f__zone_mat = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ f__zone_mat = lastbell::set(V(f__zone_mat), "shader", l_shader);
+ f__zone_mat = lastbell::set(V(f__zone_mat), "render_priority", V(int64_t(10)));
+ V l_mesh = lastbell::invoke(lastbell::symbol("CylinderMesh"), "new", {});
+ l_mesh = lastbell::set(l_mesh, "top_radius", V(1.0));
+ l_mesh = lastbell::set(l_mesh, "bottom_radius", V(1.0));
+ l_mesh = lastbell::set(l_mesh, "height", V(1.0));
+ l_mesh = lastbell::set(l_mesh, "radial_segments", V(int64_t(160)));
+ l_mesh = lastbell::set(l_mesh, "rings", V(int64_t(1)));
+ l_mesh = lastbell::set(l_mesh, "cap_top", V(false));
+ l_mesh = lastbell::set(l_mesh, "cap_bottom", V(false));
+ f_zone_wall = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ f_zone_wall = lastbell::set(V(f_zone_wall), "name", V(String::utf8("ZoneWall")));
+ f_zone_wall = lastbell::set(V(f_zone_wall), "mesh", l_mesh);
+ f_zone_wall = lastbell::set(V(f_zone_wall), "material_override", V(f__zone_mat));
+ f_zone_wall = lastbell::set(V(f_zone_wall), "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ f_zone_wall = lastbell::set(V(f_zone_wall), "extra_cull_margin", V(400.0));
+ f_zone_wall = lastbell::set(V(f_zone_wall), "visible", V(false));
+ lastbell::invoke(V(this), "add_child", {V(f_zone_wall)});
+ return V();
+}
+Variant LastBellArenaProps::m__update_zone_wall(Variant l_delta) {
+ NativeTimer timer("arena_props._update_zone_wall");
+ V l_playing = V(lastbell::truth(lastbell::binary("==", lastbell::get(lastbell::get(V(f_g), "match_state"), "phase"), lastbell::get(lastbell::get(lastbell::get(V(f_g), "MatchState"), "Phase"), "PLAYING"))) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "practice_mode")))));
+ V l_r = lastbell::get(V(f_g), "ring_radius");
+ f_zone_wall = lastbell::set(V(f_zone_wall), "visible", V(lastbell::truth(V(lastbell::truth(l_playing) && lastbell::truth(lastbell::binary("<", l_r, V(100.0))))) && lastbell::truth(lastbell::binary(">", l_r, V(0.2)))));
+ if (lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_zone_wall), "visible"))))) {
+   return V();
+ }
+ V l_height = V(46.0);
+ f_zone_wall = lastbell::set(V(f_zone_wall), "scale", lastbell::builtin("Vector3", {l_r, l_height, l_r}));
+ f_zone_wall = lastbell::set(V(f_zone_wall), "position", lastbell::builtin("Vector3", {lastbell::get(lastbell::get(c_Balance(), "CENTER"), "x"), lastbell::binary("-", lastbell::binary("*", l_height, V(0.5)), V(2.0)), lastbell::get(lastbell::get(c_Balance(), "CENTER"), "y")}));
+ lastbell::invoke(V(f__zone_mat), "set_shader_parameter", {V(String::utf8("radius")), l_r});
+ lastbell::invoke(V(f__zone_mat), "set_shader_parameter", {V(String::utf8("closing")), lastbell::builtin("clampf", {lastbell::binary("/", lastbell::binary("-", V(100.0), l_r), V(10.0)), V(0.0), V(1.0)})});
+ lastbell::invoke(V(f__zone_mat), "set_shader_parameter", {V(String::utf8("tint")), (lastbell::truth(lastbell::get(lastbell::get(V(f_g), "match_state"), "sudden_death")) ? lastbell::builtin("Color", {V(1.0), V(0.18), V(0.3), V(1.0)}) : lastbell::builtin("Color", {V(1.0), V(0.3), V(0.62), V(1.0)}))});
+ return V();
+}
+Variant LastBellArenaProps::m__build_hazards() {
+ NativeTimer timer("arena_props._build_hazards");
+ V l_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_shader = lastbell::set(l_shader, "code", c_LAVA_SHADER());
+ V l_lava_mat = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ l_lava_mat = lastbell::set(l_lava_mat, "shader", l_shader);
+ V l_plane = lastbell::invoke(lastbell::symbol("PlaneMesh"), "new", {});
+ l_plane = lastbell::set(l_plane, "size", lastbell::builtin("Vector2", {V(int64_t(160)), V(int64_t(160))}));
+ f_lava_plane = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ f_lava_plane = lastbell::set(V(f_lava_plane), "name", V(String::utf8("LavaFloor")));
+ f_lava_plane = lastbell::set(V(f_lava_plane), "mesh", l_plane);
+ f_lava_plane = lastbell::set(V(f_lava_plane), "material_override", l_lava_mat);
+ f_lava_plane = lastbell::set(V(f_lava_plane), "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ f_lava_plane = lastbell::set(V(f_lava_plane), "position", lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(0.6)), V(int64_t(0))}));
+ f_lava_plane = lastbell::set(V(f_lava_plane), "visible", V(false));
+ lastbell::invoke(V(this), "add_child", {V(f_lava_plane)});
+ V l_ice_shader = lastbell::invoke(lastbell::symbol("Shader"), "new", {});
+ l_ice_shader = lastbell::set(l_ice_shader, "code", c_ICE_SHADER());
+ V l_ice_mat = lastbell::invoke(lastbell::symbol("ShaderMaterial"), "new", {});
+ l_ice_mat = lastbell::set(l_ice_mat, "shader", l_ice_shader);
+ f_ice_plane = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ f_ice_plane = lastbell::set(V(f_ice_plane), "name", V(String::utf8("IceFloor")));
+ f_ice_plane = lastbell::set(V(f_ice_plane), "mesh", l_plane);
+ f_ice_plane = lastbell::set(V(f_ice_plane), "material_override", l_ice_mat);
+ f_ice_plane = lastbell::set(V(f_ice_plane), "cast_shadow", lastbell::get(lastbell::symbol("GeometryInstance3D"), "SHADOW_CASTING_SETTING_OFF"));
+ f_ice_plane = lastbell::set(V(f_ice_plane), "position", lastbell::builtin("Vector3", {V(int64_t(0)), V(0.04), V(int64_t(0))}));
+ f_ice_plane = lastbell::set(V(f_ice_plane), "visible", V(false));
+ lastbell::invoke(V(this), "add_child", {V(f_ice_plane)});
+ return V();
+}
+Variant LastBellArenaProps::m__build_potato() {
+ NativeTimer timer("arena_props._build_potato");
+ f_potato = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ f_potato = lastbell::set(V(f_potato), "name", V(String::utf8("HotPotato")));
+ f_potato = lastbell::set(V(f_potato), "visible", V(false));
+ lastbell::invoke(V(this), "add_child", {V(f_potato)});
+ f_potato_mesh = lastbell::invoke(lastbell::symbol("MeshInstance3D"), "new", {});
+ V l_sphere = lastbell::invoke(lastbell::symbol("SphereMesh"), "new", {});
+ l_sphere = lastbell::set(l_sphere, "radius", V(0.3));
+ l_sphere = lastbell::set(l_sphere, "height", V(0.5));
+ l_sphere = lastbell::set(l_sphere, "radial_segments", V(int64_t(12)));
+ l_sphere = lastbell::set(l_sphere, "rings", V(int64_t(6)));
+ f_potato_mesh = lastbell::set(V(f_potato_mesh), "mesh", l_sphere);
+ V l_m = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_m = lastbell::set(l_m, "albedo_color", lastbell::builtin("Color", {V(String::utf8("#c27a35"))}));
+ l_m = lastbell::set(l_m, "roughness", V(0.7));
+ l_m = lastbell::set(l_m, "emission_enabled", V(true));
+ l_m = lastbell::set(l_m, "emission", lastbell::builtin("Color", {V(String::utf8("#ff6a1a"))}));
+ l_m = lastbell::set(l_m, "emission_energy_multiplier", V(1.2));
+ f_potato_mesh = lastbell::set(V(f_potato_mesh), "material_override", l_m);
+ f_potato_mesh = lastbell::set(V(f_potato_mesh), "scale", lastbell::builtin("Vector3", {V(1.25), V(1.0), V(1.0)}));
+ lastbell::invoke(V(f_potato), "add_child", {V(f_potato_mesh)});
+ V l_spark = lastbell::invoke(lastbell::symbol("CPUParticles3D"), "new", {});
+ l_spark = lastbell::set(l_spark, "amount", V(int64_t(10)));
+ l_spark = lastbell::set(l_spark, "lifetime", V(0.4));
+ l_spark = lastbell::set(l_spark, "position", lastbell::builtin("Vector3", {V(0.18), V(0.3), V(int64_t(0))}));
+ V l_dot = lastbell::invoke(lastbell::symbol("BoxMesh"), "new", {});
+ l_dot = lastbell::set(l_dot, "size", lastbell::binary("*", lastbell::get(lastbell::symbol("Vector3"), "ONE"), V(0.06)));
+ V l_sm = lastbell::invoke(lastbell::symbol("StandardMaterial3D"), "new", {});
+ l_sm = lastbell::set(l_sm, "shading_mode", lastbell::get(lastbell::symbol("BaseMaterial3D"), "SHADING_MODE_UNSHADED"));
+ l_sm = lastbell::set(l_sm, "albedo_color", lastbell::builtin("Color", {V(String::utf8("#fff3a0"))}));
+ l_dot = lastbell::set(l_dot, "material", l_sm);
+ l_spark = lastbell::set(l_spark, "mesh", l_dot);
+ l_spark = lastbell::set(l_spark, "direction", lastbell::get(lastbell::symbol("Vector3"), "UP"));
+ l_spark = lastbell::set(l_spark, "spread", V(60.0));
+ l_spark = lastbell::set(l_spark, "initial_velocity_min", V(1.0));
+ l_spark = lastbell::set(l_spark, "initial_velocity_max", V(2.0));
+ l_spark = lastbell::set(l_spark, "gravity", lastbell::builtin("Vector3", {V(int64_t(0)), lastbell::unary("-", V(int64_t(3))), V(int64_t(0))}));
+ lastbell::invoke(V(f_potato), "add_child", {l_spark});
+ f_potato_light = lastbell::invoke(lastbell::symbol("OmniLight3D"), "new", {});
+ f_potato_light = lastbell::set(V(f_potato_light), "light_color", lastbell::builtin("Color", {V(String::utf8("#ff8a1a"))}));
+ f_potato_light = lastbell::set(V(f_potato_light), "light_energy", V(2.0));
+ f_potato_light = lastbell::set(V(f_potato_light), "omni_range", V(5.0));
+ lastbell::invoke(V(f_potato), "add_child", {V(f_potato_light)});
+ f_potato_label = m_label3d(V(String::utf8("10")), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.62), V(int64_t(0))}), lastbell::builtin("Color", {V(String::utf8("#ffd166"))}), V(0.008), V(true));
+ f_potato_label = lastbell::set(V(f_potato_label), "no_depth_test", V(true));
+ lastbell::invoke(V(f_potato_label), "reparent", {V(f_potato), V(false)});
+ return V();
+}
+Variant LastBellArenaProps::m__build_it_marker() {
+ NativeTimer timer("arena_props._build_it_marker");
+ V l_root = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ l_root = lastbell::set(l_root, "name", V(String::utf8("ITMarker")));
+ l_root = lastbell::set(l_root, "visible", V(false));
+ lastbell::invoke(V(this), "add_child", {l_root});
+ V l_crown = lastbell::invoke(lastbell::symbol("Node3D"), "new", {});
+ l_crown = lastbell::set(l_crown, "name", V(String::utf8("Crown")));
+ lastbell::invoke(l_root, "add_child", {l_crown});
+ V l_gold = m_tile_mat(lastbell::get(lastbell::get(c_Tex(), "T"), "GOLD"), V(6.0), V(0.8));
+ V l_ruby = m_flat_mat(lastbell::builtin("Color", {V(String::utf8("#ff2d55"))}), V(2.0));
+ for (V l_s : lastbell::iterate(lastbell::array({lastbell::unary("-", V(1.0)), V(1.0)}))) {
+   m_box(lastbell::builtin("Vector3", {V(0.56), V(0.14), V(0.08)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(0)), lastbell::binary("*", l_s, V(0.24))}), l_gold, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_crown);
+   m_box(lastbell::builtin("Vector3", {V(0.08), V(0.14), V(0.56)}), lastbell::builtin("Vector3", {lastbell::binary("*", l_s, V(0.24)), V(int64_t(0)), V(int64_t(0))}), l_gold, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_crown);
+   m_box(lastbell::builtin("Vector3", {V(0.09), V(0.09), V(0.03)}), lastbell::builtin("Vector3", {V(int64_t(0)), V(int64_t(0)), lastbell::binary("*", l_s, V(0.29))}), l_ruby, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_crown);
+ }
+ for (V l_cx : lastbell::iterate(lastbell::array({lastbell::unary("-", V(0.24)), V(0.24)}))) {
+   for (V l_cz : lastbell::iterate(lastbell::array({lastbell::unary("-", V(0.24)), V(0.24)}))) {
+     m_box(lastbell::builtin("Vector3", {V(0.1), V(0.2), V(0.1)}), lastbell::builtin("Vector3", {l_cx, V(0.15), l_cz}), l_gold, lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(false), l_crown);
+   }
+ }
+ V l_tag = lastbell::invoke(lastbell::symbol("Label3D"), "new", {});
+ l_tag = lastbell::set(l_tag, "name", V(String::utf8("Tag")));
+ l_tag = lastbell::set(l_tag, "text", V(String::utf8("IT")));
+ l_tag = lastbell::set(l_tag, "font", lastbell::invoke(c_UiKit(), "font", {V(int64_t(700))}));
+ l_tag = lastbell::set(l_tag, "font_size", V(int64_t(48)));
+ l_tag = lastbell::set(l_tag, "pixel_size", V(0.0018));
+ l_tag = lastbell::set(l_tag, "fixed_size", V(true));
+ l_tag = lastbell::set(l_tag, "no_depth_test", V(true));
+ l_tag = lastbell::set(l_tag, "billboard", lastbell::get(lastbell::symbol("BaseMaterial3D"), "BILLBOARD_ENABLED"));
+ l_tag = lastbell::set(l_tag, "modulate", lastbell::builtin("Color", {V(String::utf8("#ff4d5e"))}));
+ l_tag = lastbell::set(l_tag, "outline_size", V(int64_t(14)));
+ l_tag = lastbell::set(l_tag, "outline_modulate", lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1))}));
+ l_tag = lastbell::set(l_tag, "position", lastbell::builtin("Vector3", {V(int64_t(0)), V(0.75), V(int64_t(0))}));
+ l_tag = lastbell::set(l_tag, "render_priority", V(int64_t(10)));
+ lastbell::invoke(l_root, "add_child", {l_tag});
+ V l_ring = m_chalk_decal(V(String::utf8("circle")), lastbell::get(lastbell::symbol("Vector3"), "ZERO"), V(2.2), lastbell::builtin("Color", {V(String::utf8("#ff5c71"))}));
+ l_ring = lastbell::set(l_ring, "name", V(String::utf8("Ring")));
+ lastbell::invoke(l_ring, "reparent", {l_root, V(false)});
+ return l_root;
+ return V();
+}
+Variant LastBellArenaProps::m_set_chalkboard(Variant l_rules, Variant l_pending) {
+ NativeTimer timer("arena_props.set_chalkboard");
+ V l_lines = lastbell::builtin("PackedStringArray", {lastbell::array({V(String::utf8("TODAY'S RULES"))})});
+ for (V l_rule : lastbell::iterate(l_rules)) {
+   l_lines = lastbell::mutate(l_lines, "append", {lastbell::binary("+", V(String::utf8("- ")), l_rule)});
+ }
+ if (lastbell::truth(lastbell::binary("!=", l_pending, V(String::utf8(""))))) {
+   l_lines = lastbell::mutate(l_lines, "append", {V(String::utf8("NEXT BELL: ???"))});
+ }
+ V l_text = lastbell::invoke(V(String::utf8("\n")), "join", {l_lines});
+ if (lastbell::truth(lastbell::binary("!=", l_text, V(f__board_text)))) {
+   f__board_text = static_cast<String>(l_text);
+   f_chalkboard = lastbell::set(V(f_chalkboard), "text", l_text);
+ }
+ return V();
+}
+Variant LastBellArenaProps::m_ring_bell() {
+ NativeTimer timer("arena_props.ring_bell");
+ f_bell_swing = static_cast<double>(V(1.0));
+ return V();
+}
+Variant LastBellArenaProps::m_update(Variant l_delta) {
+ NativeTimer timer("arena_props.update");
+ f__clock = static_cast<double>(lastbell::binary("+", V(f__clock), l_delta));
+ for (V l_i : lastbell::iterate(lastbell::invoke(V(f_swings), "size", {}))) {
+   f_swings = static_cast<Array>(lastbell::put(V(f_swings), l_i, lastbell::set(lastbell::index(V(f_swings), l_i), "rotation", lastbell::set(lastbell::get(lastbell::index(V(f_swings), l_i), "rotation"), "x", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(1.6)), lastbell::binary("*", l_i, V(1.3)))}), V(0.45))))));
+ }
+ f_bell_swing = static_cast<double>(lastbell::builtin("maxf", {lastbell::binary("-", V(f_bell_swing), lastbell::binary("*", l_delta, V(0.6))), V(0.0)}));
+ f_bell_pivot = lastbell::set(V(f_bell_pivot), "rotation", lastbell::set(lastbell::get(V(f_bell_pivot), "rotation"), "x", lastbell::binary("*", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(9.0))}), V(0.6)), V(f_bell_swing))));
+ V l_darkness = lastbell::get(V(f_g), "darkness");
+ for (V l_i : lastbell::iterate(lastbell::invoke(V(f_fire_lights), "size", {}))) {
+   f_fire_lights = static_cast<Array>(lastbell::put(V(f_fire_lights), l_i, lastbell::set(lastbell::index(V(f_fire_lights), l_i), "light_energy", lastbell::binary("*", lastbell::binary("+", V(1.3), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(11.0)), lastbell::binary("*", l_i, V(2.1)))}), V(0.3))), lastbell::binary("+", V(1.0), lastbell::binary("*", l_darkness, V(1.2)))))));
+ }
+ V l_has_light = lastbell::invoke(lastbell::get(V(f_g), "rules"), "has", {V(String::utf8("RED LIGHT"))});
+ V l_red_on = V(lastbell::truth(l_has_light) && lastbell::truth(lastbell::get(V(f_g), "red_light")));
+ V l_amber_on = V(lastbell::truth(V(lastbell::truth(l_has_light) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "red_light")))))) && lastbell::truth(lastbell::binary("<=", lastbell::get(V(f_g), "red_timer"), V(1.0))));
+ V l_green_on = V(lastbell::truth(V(lastbell::truth(l_has_light) && lastbell::truth(V(!lastbell::truth(lastbell::get(V(f_g), "red_light")))))) && lastbell::truth(V(!lastbell::truth(l_amber_on))));
+ V l_k = lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(10.0)), V(0.0), V(1.0)});
+ f_red_lamp_mat = lastbell::set(V(f_red_lamp_mat), "emission_energy_multiplier", lastbell::builtin("lerpf", {lastbell::get(V(f_red_lamp_mat), "emission_energy_multiplier"), (lastbell::truth(l_red_on) ? V(6.0) : V(0.15)), l_k}));
+ f_amber_lamp_mat = lastbell::set(V(f_amber_lamp_mat), "emission_energy_multiplier", lastbell::builtin("lerpf", {lastbell::get(V(f_amber_lamp_mat), "emission_energy_multiplier"), (lastbell::truth(l_amber_on) ? (lastbell::truth(lastbell::binary("<", lastbell::builtin("fmod", {V(f__clock), V(0.4)}), V(0.25))) ? V(5.0) : V(1.0)) : V(0.15)), l_k}));
+ f_green_lamp_mat = lastbell::set(V(f_green_lamp_mat), "emission_energy_multiplier", lastbell::builtin("lerpf", {lastbell::get(V(f_green_lamp_mat), "emission_energy_multiplier"), (lastbell::truth(l_green_on) ? V(4.5) : V(0.15)), l_k}));
+ for (V l_i : lastbell::iterate(lastbell::invoke(V(f_safe_labels), "size", {}))) {
+   f_safe_labels = static_cast<Array>(lastbell::put(V(f_safe_labels), l_i, lastbell::set(lastbell::index(V(f_safe_labels), l_i), "position", lastbell::set(lastbell::get(lastbell::index(V(f_safe_labels), l_i), "position"), "y", lastbell::binary("+", lastbell::get(lastbell::get(lastbell::index(V(f_safe_labels), l_i), "position"), "y"), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(3.0)), l_i)}), V(0.004)))))));
+ }
+ for (V l_fn : lastbell::iterate(V(f__animators))) {
+   lastbell::invoke(l_fn, "call", {V(f__clock), l_delta});
+ }
+ m__update_it_markers(l_delta);
+ if (lastbell::truth(lastbell::binary("!=", V(f_prize_bank), V()))) {
+   m__update_prize_visual(l_delta);
+ }
+ if (lastbell::truth(lastbell::binary("!=", V(f_zone_wall), V()))) {
+   m__update_zone_wall(l_delta);
+ }
+ return V();
+}
+Variant LastBellArenaProps::m__update_it_markers(Variant l_delta) {
+ NativeTimer timer("arena_props._update_it_markers");
+ V l_its = lastbell::invoke(V(f_g), "it_actors", {});
+ for (V l_i : lastbell::iterate(lastbell::invoke(V(f__it_markers), "size", {}))) {
+   V l_marker = lastbell::index(V(f__it_markers), l_i);
+   if (lastbell::truth(lastbell::binary(">=", l_i, lastbell::invoke(l_its, "size", {})))) {
+     l_marker = lastbell::set(l_marker, "visible", V(false));
+     continue;
+   }
+   V l_a = lastbell::index(l_its, l_i);
+   V l_s = (lastbell::truth(lastbell::get(l_a, "giant")) ? V(1.6) : V(1.0));
+   l_marker = lastbell::set(l_marker, "visible", lastbell::get(lastbell::get(l_a, "body"), "visible"));
+   l_marker = lastbell::set(l_marker, "global_position", lastbell::get(lastbell::get(l_a, "body"), "global_position"));
+   V l_crown = lastbell::invoke(l_marker, "get_node", {V(String::utf8("Crown"))});
+   l_crown = lastbell::set(l_crown, "position", lastbell::set(lastbell::get(l_crown, "position"), "y", lastbell::binary("+", lastbell::binary("+", lastbell::binary("*", V(2.18), l_s), lastbell::binary("*", V(0.08), lastbell::builtin("sin", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(4.0)), l_i)}))), (lastbell::truth(lastbell::binary("!=", lastbell::invoke(lastbell::get(lastbell::get(l_a, "rig"), "look"), "get", {V(String::utf8("hat")), V(String::utf8(""))}), V(String::utf8("")))) ? V(0.5) : V(0.0)))));
+   l_crown = lastbell::set(l_crown, "scale", lastbell::binary("*", lastbell::get(lastbell::symbol("Vector3"), "ONE"), l_s));
+   l_crown = lastbell::set(l_crown, "rotation", lastbell::set(lastbell::get(l_crown, "rotation"), "y", lastbell::binary("+", lastbell::get(lastbell::get(l_crown, "rotation"), "y"), lastbell::binary("*", l_delta, V(1.8)))));
+   V l_tag = lastbell::invoke(l_marker, "get_node", {V(String::utf8("Tag"))});
+   l_tag = lastbell::set(l_tag, "position", lastbell::set(lastbell::get(l_tag, "position"), "y", lastbell::binary("+", lastbell::get(lastbell::get(l_crown, "position"), "y"), lastbell::binary("*", V(0.75), l_s))));
+   l_tag = lastbell::set(l_tag, "visible", V(!lastbell::truth(lastbell::get(l_a, "is_player"))));
+   V l_ring = lastbell::invoke(l_marker, "get_node", {V(String::utf8("Ring"))});
+   l_ring = lastbell::set(l_ring, "position", lastbell::set(lastbell::get(l_ring, "position"), "y", V(0.05)));
+   l_ring = lastbell::set(l_ring, "rotation", lastbell::set(lastbell::get(l_ring, "rotation"), "y", lastbell::binary("-", lastbell::get(lastbell::get(l_ring, "rotation"), "y"), lastbell::binary("*", l_delta, V(1.2)))));
+ }
+ return V();
+}
+Variant LastBellArenaProps::m_set_lava_level(Variant l_level, Variant l_visible_now) {
+ NativeTimer timer("arena_props.set_lava_level");
+ f_lava_plane = lastbell::set(V(f_lava_plane), "visible", l_visible_now);
+ f_lava_plane = lastbell::set(V(f_lava_plane), "position", lastbell::set(lastbell::get(V(f_lava_plane), "position"), "y", l_level));
+ for (V l_l : lastbell::iterate(V(f_safe_labels))) {
+   l_l = lastbell::set(l_l, "visible", l_visible_now);
+ }
+ return V();
+}
+LastBellArenaProps::LastBellArenaProps() {
+ register_native(this,this);
+ f_g = V();
+ f_bell_pivot = V();
+ f_bell_swing = static_cast<double>(V(0.0));
+ f_red_lamp_mat = V();
+ f_amber_lamp_mat = V();
+ f_green_lamp_mat = V();
+ f_swings = static_cast<Array>(lastbell::array({}));
+ f_fire_lights = static_cast<Array>(lastbell::array({}));
+ f_safe_labels = static_cast<Array>(lastbell::array({}));
+ f_lava_plane = V();
+ f_ice_plane = V();
+ f_potato = V();
+ f_potato_light = V();
+ f_potato_label = V();
+ f_potato_mesh = V();
+ f_chalkboard = V();
+ f_prize_bank = V();
+ f_zone_wall = V();
+ f__zone_mat = V();
+ f_prize_gold = V();
+ f_prize_label = V();
+ f__prize_fill = static_cast<double>(V(0.0));
+ f__prize_target = static_cast<double>(V(0.0));
+ f__prize_pop = static_cast<double>(V(0.0));
+ f__it_markers = static_cast<Array>(lastbell::array({}));
+ f__tile_mats = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__flag_texture = V();
+ f__clock = static_cast<double>(V(0.0));
+ f__board_text = static_cast<String>(V(String::utf8("")));
+ f__animators = static_cast<Array>(lastbell::array({}));
+ f__cone_mat = V();
+ f__band_mat = V();
+ f__puddle_mat = V();
+}
+void LastBellArenaProps::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_g"), &LastBellArenaProps::get_g); ClassDB::bind_method(D_METHOD("set_g","value"), &LastBellArenaProps::set_g); ADD_PROPERTY(PropertyInfo(Variant::NIL,"g",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_g","get_g");
+ ClassDB::bind_method(D_METHOD("get_bell_pivot"), &LastBellArenaProps::get_bell_pivot); ClassDB::bind_method(D_METHOD("set_bell_pivot","value"), &LastBellArenaProps::set_bell_pivot); ADD_PROPERTY(PropertyInfo(Variant::NIL,"bell_pivot",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_bell_pivot","get_bell_pivot");
+ ClassDB::bind_method(D_METHOD("get_bell_swing"), &LastBellArenaProps::get_bell_swing); ClassDB::bind_method(D_METHOD("set_bell_swing","value"), &LastBellArenaProps::set_bell_swing); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"bell_swing",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_bell_swing","get_bell_swing");
+ ClassDB::bind_method(D_METHOD("get_red_lamp_mat"), &LastBellArenaProps::get_red_lamp_mat); ClassDB::bind_method(D_METHOD("set_red_lamp_mat","value"), &LastBellArenaProps::set_red_lamp_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"red_lamp_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_red_lamp_mat","get_red_lamp_mat");
+ ClassDB::bind_method(D_METHOD("get_amber_lamp_mat"), &LastBellArenaProps::get_amber_lamp_mat); ClassDB::bind_method(D_METHOD("set_amber_lamp_mat","value"), &LastBellArenaProps::set_amber_lamp_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"amber_lamp_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_amber_lamp_mat","get_amber_lamp_mat");
+ ClassDB::bind_method(D_METHOD("get_green_lamp_mat"), &LastBellArenaProps::get_green_lamp_mat); ClassDB::bind_method(D_METHOD("set_green_lamp_mat","value"), &LastBellArenaProps::set_green_lamp_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"green_lamp_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_green_lamp_mat","get_green_lamp_mat");
+ ClassDB::bind_method(D_METHOD("get_swings"), &LastBellArenaProps::get_swings); ClassDB::bind_method(D_METHOD("set_swings","value"), &LastBellArenaProps::set_swings); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"swings",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_swings","get_swings");
+ ClassDB::bind_method(D_METHOD("get_fire_lights"), &LastBellArenaProps::get_fire_lights); ClassDB::bind_method(D_METHOD("set_fire_lights","value"), &LastBellArenaProps::set_fire_lights); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"fire_lights",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_fire_lights","get_fire_lights");
+ ClassDB::bind_method(D_METHOD("get_safe_labels"), &LastBellArenaProps::get_safe_labels); ClassDB::bind_method(D_METHOD("set_safe_labels","value"), &LastBellArenaProps::set_safe_labels); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"safe_labels",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_safe_labels","get_safe_labels");
+ ClassDB::bind_method(D_METHOD("get_lava_plane"), &LastBellArenaProps::get_lava_plane); ClassDB::bind_method(D_METHOD("set_lava_plane","value"), &LastBellArenaProps::set_lava_plane); ADD_PROPERTY(PropertyInfo(Variant::NIL,"lava_plane",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_lava_plane","get_lava_plane");
+ ClassDB::bind_method(D_METHOD("get_ice_plane"), &LastBellArenaProps::get_ice_plane); ClassDB::bind_method(D_METHOD("set_ice_plane","value"), &LastBellArenaProps::set_ice_plane); ADD_PROPERTY(PropertyInfo(Variant::NIL,"ice_plane",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_ice_plane","get_ice_plane");
+ ClassDB::bind_method(D_METHOD("get_potato"), &LastBellArenaProps::get_potato); ClassDB::bind_method(D_METHOD("set_potato","value"), &LastBellArenaProps::set_potato); ADD_PROPERTY(PropertyInfo(Variant::NIL,"potato",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_potato","get_potato");
+ ClassDB::bind_method(D_METHOD("get_potato_light"), &LastBellArenaProps::get_potato_light); ClassDB::bind_method(D_METHOD("set_potato_light","value"), &LastBellArenaProps::set_potato_light); ADD_PROPERTY(PropertyInfo(Variant::NIL,"potato_light",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_potato_light","get_potato_light");
+ ClassDB::bind_method(D_METHOD("get_potato_label"), &LastBellArenaProps::get_potato_label); ClassDB::bind_method(D_METHOD("set_potato_label","value"), &LastBellArenaProps::set_potato_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"potato_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_potato_label","get_potato_label");
+ ClassDB::bind_method(D_METHOD("get_potato_mesh"), &LastBellArenaProps::get_potato_mesh); ClassDB::bind_method(D_METHOD("set_potato_mesh","value"), &LastBellArenaProps::set_potato_mesh); ADD_PROPERTY(PropertyInfo(Variant::NIL,"potato_mesh",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_potato_mesh","get_potato_mesh");
+ ClassDB::bind_method(D_METHOD("_property_get_chalkboard"), &LastBellArenaProps::get_chalkboard); ClassDB::bind_method(D_METHOD("_property_set_chalkboard","value"), &LastBellArenaProps::set_chalkboard); ADD_PROPERTY(PropertyInfo(Variant::NIL,"chalkboard",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"_property_set_chalkboard","_property_get_chalkboard");
+ ClassDB::bind_method(D_METHOD("get_prize_bank"), &LastBellArenaProps::get_prize_bank); ClassDB::bind_method(D_METHOD("set_prize_bank","value"), &LastBellArenaProps::set_prize_bank); ADD_PROPERTY(PropertyInfo(Variant::NIL,"prize_bank",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_prize_bank","get_prize_bank");
+ ClassDB::bind_method(D_METHOD("get_zone_wall"), &LastBellArenaProps::get_zone_wall); ClassDB::bind_method(D_METHOD("set_zone_wall","value"), &LastBellArenaProps::set_zone_wall); ADD_PROPERTY(PropertyInfo(Variant::NIL,"zone_wall",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_zone_wall","get_zone_wall");
+ ClassDB::bind_method(D_METHOD("get__zone_mat"), &LastBellArenaProps::get__zone_mat); ClassDB::bind_method(D_METHOD("set__zone_mat","value"), &LastBellArenaProps::set__zone_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_zone_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__zone_mat","get__zone_mat");
+ ClassDB::bind_method(D_METHOD("get_prize_gold"), &LastBellArenaProps::get_prize_gold); ClassDB::bind_method(D_METHOD("set_prize_gold","value"), &LastBellArenaProps::set_prize_gold); ADD_PROPERTY(PropertyInfo(Variant::NIL,"prize_gold",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_prize_gold","get_prize_gold");
+ ClassDB::bind_method(D_METHOD("get_prize_label"), &LastBellArenaProps::get_prize_label); ClassDB::bind_method(D_METHOD("set_prize_label","value"), &LastBellArenaProps::set_prize_label); ADD_PROPERTY(PropertyInfo(Variant::NIL,"prize_label",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_prize_label","get_prize_label");
+ ClassDB::bind_method(D_METHOD("get__prize_fill"), &LastBellArenaProps::get__prize_fill); ClassDB::bind_method(D_METHOD("set__prize_fill","value"), &LastBellArenaProps::set__prize_fill); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_prize_fill",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_fill","get__prize_fill");
+ ClassDB::bind_method(D_METHOD("get__prize_target"), &LastBellArenaProps::get__prize_target); ClassDB::bind_method(D_METHOD("set__prize_target","value"), &LastBellArenaProps::set__prize_target); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_prize_target",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_target","get__prize_target");
+ ClassDB::bind_method(D_METHOD("get__prize_pop"), &LastBellArenaProps::get__prize_pop); ClassDB::bind_method(D_METHOD("set__prize_pop","value"), &LastBellArenaProps::set__prize_pop); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_prize_pop",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__prize_pop","get__prize_pop");
+ ClassDB::bind_method(D_METHOD("get__it_markers"), &LastBellArenaProps::get__it_markers); ClassDB::bind_method(D_METHOD("set__it_markers","value"), &LastBellArenaProps::set__it_markers); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_it_markers",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__it_markers","get__it_markers");
+ ClassDB::bind_method(D_METHOD("get__tile_mats"), &LastBellArenaProps::get__tile_mats); ClassDB::bind_method(D_METHOD("set__tile_mats","value"), &LastBellArenaProps::set__tile_mats); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"_tile_mats",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__tile_mats","get__tile_mats");
+ ClassDB::bind_method(D_METHOD("get__flag_texture"), &LastBellArenaProps::get__flag_texture); ClassDB::bind_method(D_METHOD("set__flag_texture","value"), &LastBellArenaProps::set__flag_texture); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_flag_texture",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__flag_texture","get__flag_texture");
+ ClassDB::bind_method(D_METHOD("get__clock"), &LastBellArenaProps::get__clock); ClassDB::bind_method(D_METHOD("set__clock","value"), &LastBellArenaProps::set__clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__clock","get__clock");
+ ClassDB::bind_method(D_METHOD("get__board_text"), &LastBellArenaProps::get__board_text); ClassDB::bind_method(D_METHOD("set__board_text","value"), &LastBellArenaProps::set__board_text); ADD_PROPERTY(PropertyInfo(Variant::STRING,"_board_text",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__board_text","get__board_text");
+ ClassDB::bind_method(D_METHOD("get__animators"), &LastBellArenaProps::get__animators); ClassDB::bind_method(D_METHOD("set__animators","value"), &LastBellArenaProps::set__animators); ADD_PROPERTY(PropertyInfo(Variant::ARRAY,"_animators",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__animators","get__animators");
+ ClassDB::bind_method(D_METHOD("get__cone_mat"), &LastBellArenaProps::get__cone_mat); ClassDB::bind_method(D_METHOD("set__cone_mat","value"), &LastBellArenaProps::set__cone_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_cone_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__cone_mat","get__cone_mat");
+ ClassDB::bind_method(D_METHOD("get__band_mat"), &LastBellArenaProps::get__band_mat); ClassDB::bind_method(D_METHOD("set__band_mat","value"), &LastBellArenaProps::set__band_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_band_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__band_mat","get__band_mat");
+ ClassDB::bind_method(D_METHOD("get__puddle_mat"), &LastBellArenaProps::get__puddle_mat); ClassDB::bind_method(D_METHOD("set__puddle_mat","value"), &LastBellArenaProps::set__puddle_mat); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_puddle_mat",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__puddle_mat","get__puddle_mat");
+ ClassDB::bind_method(D_METHOD("build","game"), &LastBellArenaProps::m_build);
+ ClassDB::bind_method(D_METHOD("tile_mat","t","scale","emission"), &LastBellArenaProps::m_tile_mat, DEFVAL(V(1.0)), DEFVAL(V(0.0)));
+ ClassDB::bind_static_method("LastBellArenaProps", D_METHOD("flat_mat","color","emission","roughness"), &LastBellArenaProps::m_flat_mat, DEFVAL(V(0.0)), DEFVAL(V(0.6)));
+ ClassDB::bind_method(D_METHOD("box","size","pos","mat","rot_deg","collide","parent"), &LastBellArenaProps::m_box, DEFVAL(lastbell::get(lastbell::symbol("Vector3"), "ZERO")), DEFVAL(V(false)), DEFVAL(V()));
+ ClassDB::bind_method(D_METHOD("label3d","text","pos","color","pixel","billboard","size","parent"), &LastBellArenaProps::m_label3d, DEFVAL(V(0.01)), DEFVAL(V(true)), DEFVAL(V(int64_t(64))), DEFVAL(V()));
+ ClassDB::bind_static_method("LastBellArenaProps", D_METHOD("paint_banner","field","crown"), &LastBellArenaProps::m_paint_banner);
+ ClassDB::bind_method(D_METHOD("_build_shared"), &LastBellArenaProps::m__build_shared);
+ ClassDB::bind_method(D_METHOD("_build_bell","at"), &LastBellArenaProps::m__build_bell);
+ ClassDB::bind_method(D_METHOD("_build_stoplight","info"), &LastBellArenaProps::m__build_stoplight);
+ ClassDB::bind_method(D_METHOD("facing_node","pos","yaw"), &LastBellArenaProps::m_facing_node);
+ ClassDB::bind_method(D_METHOD("facing_label","text","pos","yaw","color","pixel","size"), &LastBellArenaProps::m_facing_label, DEFVAL(V(0.012)), DEFVAL(V(int64_t(96))));
+ ClassDB::bind_method(D_METHOD("animate","fn"), &LastBellArenaProps::m_animate);
+ ClassDB::bind_method(D_METHOD("cone","pos","yaw"), &LastBellArenaProps::m_cone);
+ ClassDB::bind_method(D_METHOD("puddle","p","rng"), &LastBellArenaProps::m_puddle);
+ ClassDB::bind_method(D_METHOD("banner","base","field","crown","facing"), &LastBellArenaProps::m_banner);
+ ClassDB::bind_method(D_METHOD("flag","base","height","flag_size"), &LastBellArenaProps::m_flag);
+ ClassDB::bind_method(D_METHOD("light_panel","size","pos","color","energy","parent"), &LastBellArenaProps::m_light_panel, DEFVAL(V()));
+ ClassDB::bind_method(D_METHOD("add_fire","p"), &LastBellArenaProps::m_add_fire);
+ ClassDB::bind_method(D_METHOD("chalk_decal","kind","pos","size","color","rot_y"), &LastBellArenaProps::m_chalk_decal, DEFVAL(V(0.0)));
+ ClassDB::bind_method(D_METHOD("chalk_text","text","pos","color","size","rot_y"), &LastBellArenaProps::m_chalk_text, DEFVAL(V(0.03)), DEFVAL(V(0.0)));
+ ClassDB::bind_method(D_METHOD("_build_prize_bank"), &LastBellArenaProps::m__build_prize_bank);
+ ClassDB::bind_method(D_METHOD("add_prize","amount","fraction"), &LastBellArenaProps::m_add_prize);
+ ClassDB::bind_method(D_METHOD("_update_prize_visual","delta"), &LastBellArenaProps::m__update_prize_visual);
+ ClassDB::bind_method(D_METHOD("_build_zone_wall"), &LastBellArenaProps::m__build_zone_wall);
+ ClassDB::bind_method(D_METHOD("_update_zone_wall","delta"), &LastBellArenaProps::m__update_zone_wall);
+ ClassDB::bind_method(D_METHOD("_build_hazards"), &LastBellArenaProps::m__build_hazards);
+ ClassDB::bind_method(D_METHOD("_build_potato"), &LastBellArenaProps::m__build_potato);
+ ClassDB::bind_method(D_METHOD("_build_it_marker"), &LastBellArenaProps::m__build_it_marker);
+ ClassDB::bind_method(D_METHOD("set_chalkboard","rules","pending"), &LastBellArenaProps::m_set_chalkboard);
+ ClassDB::bind_method(D_METHOD("ring_bell"), &LastBellArenaProps::m_ring_bell);
+ ClassDB::bind_method(D_METHOD("update","delta"), &LastBellArenaProps::m_update);
+ ClassDB::bind_method(D_METHOD("_update_it_markers","delta"), &LastBellArenaProps::m__update_it_markers);
+ ClassDB::bind_method(D_METHOD("set_lava_level","level","visible_now"), &LastBellArenaProps::m_set_lava_level);
+}
+bool LastBellArenaProps::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("bell_pivot").hash(),1},{lastbell::sn("bell_swing").hash(),2},{lastbell::sn("red_lamp_mat").hash(),3},{lastbell::sn("amber_lamp_mat").hash(),4},{lastbell::sn("green_lamp_mat").hash(),5},{lastbell::sn("swings").hash(),6},{lastbell::sn("fire_lights").hash(),7},{lastbell::sn("safe_labels").hash(),8},{lastbell::sn("lava_plane").hash(),9},{lastbell::sn("ice_plane").hash(),10},{lastbell::sn("potato").hash(),11},{lastbell::sn("potato_light").hash(),12},{lastbell::sn("potato_label").hash(),13},{lastbell::sn("potato_mesh").hash(),14},{lastbell::sn("chalkboard").hash(),15},{lastbell::sn("prize_bank").hash(),16},{lastbell::sn("zone_wall").hash(),17},{lastbell::sn("_zone_mat").hash(),18},{lastbell::sn("prize_gold").hash(),19},{lastbell::sn("prize_label").hash(),20},{lastbell::sn("_prize_fill").hash(),21},{lastbell::sn("_prize_target").hash(),22},{lastbell::sn("_prize_pop").hash(),23},{lastbell::sn("_it_markers").hash(),24},{lastbell::sn("_tile_mats").hash(),25},{lastbell::sn("_flag_texture").hash(),26},{lastbell::sn("_clock").hash(),27},{lastbell::sn("_board_text").hash(),28},{lastbell::sn("_animators").hash(),29},{lastbell::sn("_cone_mat").hash(),30},{lastbell::sn("_band_mat").hash(),31},{lastbell::sn("_puddle_mat").hash(),32}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;out=get_g();return true;
+ case 1:if(key!=lastbell::sn("bell_pivot"))return false;out=get_bell_pivot();return true;
+ case 2:if(key!=lastbell::sn("bell_swing"))return false;out=get_bell_swing();return true;
+ case 3:if(key!=lastbell::sn("red_lamp_mat"))return false;out=get_red_lamp_mat();return true;
+ case 4:if(key!=lastbell::sn("amber_lamp_mat"))return false;out=get_amber_lamp_mat();return true;
+ case 5:if(key!=lastbell::sn("green_lamp_mat"))return false;out=get_green_lamp_mat();return true;
+ case 6:if(key!=lastbell::sn("swings"))return false;out=get_swings();return true;
+ case 7:if(key!=lastbell::sn("fire_lights"))return false;out=get_fire_lights();return true;
+ case 8:if(key!=lastbell::sn("safe_labels"))return false;out=get_safe_labels();return true;
+ case 9:if(key!=lastbell::sn("lava_plane"))return false;out=get_lava_plane();return true;
+ case 10:if(key!=lastbell::sn("ice_plane"))return false;out=get_ice_plane();return true;
+ case 11:if(key!=lastbell::sn("potato"))return false;out=get_potato();return true;
+ case 12:if(key!=lastbell::sn("potato_light"))return false;out=get_potato_light();return true;
+ case 13:if(key!=lastbell::sn("potato_label"))return false;out=get_potato_label();return true;
+ case 14:if(key!=lastbell::sn("potato_mesh"))return false;out=get_potato_mesh();return true;
+ case 15:if(key!=lastbell::sn("chalkboard"))return false;out=get_chalkboard();return true;
+ case 16:if(key!=lastbell::sn("prize_bank"))return false;out=get_prize_bank();return true;
+ case 17:if(key!=lastbell::sn("zone_wall"))return false;out=get_zone_wall();return true;
+ case 18:if(key!=lastbell::sn("_zone_mat"))return false;out=get__zone_mat();return true;
+ case 19:if(key!=lastbell::sn("prize_gold"))return false;out=get_prize_gold();return true;
+ case 20:if(key!=lastbell::sn("prize_label"))return false;out=get_prize_label();return true;
+ case 21:if(key!=lastbell::sn("_prize_fill"))return false;out=get__prize_fill();return true;
+ case 22:if(key!=lastbell::sn("_prize_target"))return false;out=get__prize_target();return true;
+ case 23:if(key!=lastbell::sn("_prize_pop"))return false;out=get__prize_pop();return true;
+ case 24:if(key!=lastbell::sn("_it_markers"))return false;out=get__it_markers();return true;
+ case 25:if(key!=lastbell::sn("_tile_mats"))return false;out=get__tile_mats();return true;
+ case 26:if(key!=lastbell::sn("_flag_texture"))return false;out=get__flag_texture();return true;
+ case 27:if(key!=lastbell::sn("_clock"))return false;out=get__clock();return true;
+ case 28:if(key!=lastbell::sn("_board_text"))return false;out=get__board_text();return true;
+ case 29:if(key!=lastbell::sn("_animators"))return false;out=get__animators();return true;
+ case 30:if(key!=lastbell::sn("_cone_mat"))return false;out=get__cone_mat();return true;
+ case 31:if(key!=lastbell::sn("_band_mat"))return false;out=get__band_mat();return true;
+ case 32:if(key!=lastbell::sn("_puddle_mat"))return false;out=get__puddle_mat();return true;
+ } return false;
+}
+bool LastBellArenaProps::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("bell_pivot").hash(),1},{lastbell::sn("bell_swing").hash(),2},{lastbell::sn("red_lamp_mat").hash(),3},{lastbell::sn("amber_lamp_mat").hash(),4},{lastbell::sn("green_lamp_mat").hash(),5},{lastbell::sn("swings").hash(),6},{lastbell::sn("fire_lights").hash(),7},{lastbell::sn("safe_labels").hash(),8},{lastbell::sn("lava_plane").hash(),9},{lastbell::sn("ice_plane").hash(),10},{lastbell::sn("potato").hash(),11},{lastbell::sn("potato_light").hash(),12},{lastbell::sn("potato_label").hash(),13},{lastbell::sn("potato_mesh").hash(),14},{lastbell::sn("chalkboard").hash(),15},{lastbell::sn("prize_bank").hash(),16},{lastbell::sn("zone_wall").hash(),17},{lastbell::sn("_zone_mat").hash(),18},{lastbell::sn("prize_gold").hash(),19},{lastbell::sn("prize_label").hash(),20},{lastbell::sn("_prize_fill").hash(),21},{lastbell::sn("_prize_target").hash(),22},{lastbell::sn("_prize_pop").hash(),23},{lastbell::sn("_it_markers").hash(),24},{lastbell::sn("_tile_mats").hash(),25},{lastbell::sn("_flag_texture").hash(),26},{lastbell::sn("_clock").hash(),27},{lastbell::sn("_board_text").hash(),28},{lastbell::sn("_animators").hash(),29},{lastbell::sn("_cone_mat").hash(),30},{lastbell::sn("_band_mat").hash(),31},{lastbell::sn("_puddle_mat").hash(),32}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("g"))return false;set_g(value);return true;
+ case 1:if(key!=lastbell::sn("bell_pivot"))return false;set_bell_pivot(value);return true;
+ case 2:if(key!=lastbell::sn("bell_swing"))return false;set_bell_swing(value);return true;
+ case 3:if(key!=lastbell::sn("red_lamp_mat"))return false;set_red_lamp_mat(value);return true;
+ case 4:if(key!=lastbell::sn("amber_lamp_mat"))return false;set_amber_lamp_mat(value);return true;
+ case 5:if(key!=lastbell::sn("green_lamp_mat"))return false;set_green_lamp_mat(value);return true;
+ case 6:if(key!=lastbell::sn("swings"))return false;set_swings(value);return true;
+ case 7:if(key!=lastbell::sn("fire_lights"))return false;set_fire_lights(value);return true;
+ case 8:if(key!=lastbell::sn("safe_labels"))return false;set_safe_labels(value);return true;
+ case 9:if(key!=lastbell::sn("lava_plane"))return false;set_lava_plane(value);return true;
+ case 10:if(key!=lastbell::sn("ice_plane"))return false;set_ice_plane(value);return true;
+ case 11:if(key!=lastbell::sn("potato"))return false;set_potato(value);return true;
+ case 12:if(key!=lastbell::sn("potato_light"))return false;set_potato_light(value);return true;
+ case 13:if(key!=lastbell::sn("potato_label"))return false;set_potato_label(value);return true;
+ case 14:if(key!=lastbell::sn("potato_mesh"))return false;set_potato_mesh(value);return true;
+ case 15:if(key!=lastbell::sn("chalkboard"))return false;set_chalkboard(value);return true;
+ case 16:if(key!=lastbell::sn("prize_bank"))return false;set_prize_bank(value);return true;
+ case 17:if(key!=lastbell::sn("zone_wall"))return false;set_zone_wall(value);return true;
+ case 18:if(key!=lastbell::sn("_zone_mat"))return false;set__zone_mat(value);return true;
+ case 19:if(key!=lastbell::sn("prize_gold"))return false;set_prize_gold(value);return true;
+ case 20:if(key!=lastbell::sn("prize_label"))return false;set_prize_label(value);return true;
+ case 21:if(key!=lastbell::sn("_prize_fill"))return false;set__prize_fill(value);return true;
+ case 22:if(key!=lastbell::sn("_prize_target"))return false;set__prize_target(value);return true;
+ case 23:if(key!=lastbell::sn("_prize_pop"))return false;set__prize_pop(value);return true;
+ case 24:if(key!=lastbell::sn("_it_markers"))return false;set__it_markers(value);return true;
+ case 25:if(key!=lastbell::sn("_tile_mats"))return false;set__tile_mats(value);return true;
+ case 26:if(key!=lastbell::sn("_flag_texture"))return false;set__flag_texture(value);return true;
+ case 27:if(key!=lastbell::sn("_clock"))return false;set__clock(value);return true;
+ case 28:if(key!=lastbell::sn("_board_text"))return false;set__board_text(value);return true;
+ case 29:if(key!=lastbell::sn("_animators"))return false;set__animators(value);return true;
+ case 30:if(key!=lastbell::sn("_cone_mat"))return false;set__cone_mat(value);return true;
+ case 31:if(key!=lastbell::sn("_band_mat"))return false;set__band_mat(value);return true;
+ case 32:if(key!=lastbell::sn("_puddle_mat"))return false;set__puddle_mat(value);return true;
+ } return false;
+}
+bool LastBellArenaProps::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("build").hash(),0},{lastbell::sn("tile_mat").hash(),1},{lastbell::sn("flat_mat").hash(),2},{lastbell::sn("box").hash(),3},{lastbell::sn("label3d").hash(),4},{lastbell::sn("paint_banner").hash(),5},{lastbell::sn("_build_shared").hash(),6},{lastbell::sn("_build_bell").hash(),7},{lastbell::sn("_build_stoplight").hash(),8},{lastbell::sn("facing_node").hash(),9},{lastbell::sn("facing_label").hash(),10},{lastbell::sn("animate").hash(),11},{lastbell::sn("cone").hash(),12},{lastbell::sn("puddle").hash(),13},{lastbell::sn("banner").hash(),14},{lastbell::sn("flag").hash(),15},{lastbell::sn("light_panel").hash(),16},{lastbell::sn("add_fire").hash(),17},{lastbell::sn("chalk_decal").hash(),18},{lastbell::sn("chalk_text").hash(),19},{lastbell::sn("_build_prize_bank").hash(),20},{lastbell::sn("add_prize").hash(),21},{lastbell::sn("_update_prize_visual").hash(),22},{lastbell::sn("_build_zone_wall").hash(),23},{lastbell::sn("_update_zone_wall").hash(),24},{lastbell::sn("_build_hazards").hash(),25},{lastbell::sn("_build_potato").hash(),26},{lastbell::sn("_build_it_marker").hash(),27},{lastbell::sn("set_chalkboard").hash(),28},{lastbell::sn("ring_bell").hash(),29},{lastbell::sn("update").hash(),30},{lastbell::sn("_update_it_markers").hash(),31},{lastbell::sn("set_lava_level").hash(),32}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("build"))return false;out=m_build((args.size()>0 ? args[0] : V()));return true;
+ case 1:if(key!=lastbell::sn("tile_mat"))return false;out=m_tile_mat((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(1.0)), (args.size()>2 ? args[2] : V(0.0)));return true;
+ case 2:if(key!=lastbell::sn("flat_mat"))return false;out=m_flat_mat((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(0.0)), (args.size()>2 ? args[2] : V(0.6)));return true;
+ case 3:if(key!=lastbell::sn("box"))return false;out=m_box((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : lastbell::get(lastbell::symbol("Vector3"), "ZERO")), (args.size()>4 ? args[4] : V(false)), (args.size()>5 ? args[5] : V()));return true;
+ case 4:if(key!=lastbell::sn("label3d"))return false;out=m_label3d((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V(0.01)), (args.size()>4 ? args[4] : V(true)), (args.size()>5 ? args[5] : V(int64_t(64))), (args.size()>6 ? args[6] : V()));return true;
+ case 5:if(key!=lastbell::sn("paint_banner"))return false;out=m_paint_banner((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 6:if(key!=lastbell::sn("_build_shared"))return false;out=m__build_shared();return true;
+ case 7:if(key!=lastbell::sn("_build_bell"))return false;out=m__build_bell((args.size()>0 ? args[0] : V()));return true;
+ case 8:if(key!=lastbell::sn("_build_stoplight"))return false;out=m__build_stoplight((args.size()>0 ? args[0] : V()));return true;
+ case 9:if(key!=lastbell::sn("facing_node"))return false;out=m_facing_node((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 10:if(key!=lastbell::sn("facing_label"))return false;out=m_facing_label((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V(0.012)), (args.size()>5 ? args[5] : V(int64_t(96))));return true;
+ case 11:if(key!=lastbell::sn("animate"))return false;out=m_animate((args.size()>0 ? args[0] : V()));return true;
+ case 12:if(key!=lastbell::sn("cone"))return false;out=m_cone((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 13:if(key!=lastbell::sn("puddle"))return false;out=m_puddle((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 14:if(key!=lastbell::sn("banner"))return false;out=m_banner((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 15:if(key!=lastbell::sn("flag"))return false;out=m_flag((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 16:if(key!=lastbell::sn("light_panel"))return false;out=m_light_panel((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()));return true;
+ case 17:if(key!=lastbell::sn("add_fire"))return false;out=m_add_fire((args.size()>0 ? args[0] : V()));return true;
+ case 18:if(key!=lastbell::sn("chalk_decal"))return false;out=m_chalk_decal((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V(0.0)));return true;
+ case 19:if(key!=lastbell::sn("chalk_text"))return false;out=m_chalk_text((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V(0.03)), (args.size()>4 ? args[4] : V(0.0)));return true;
+ case 20:if(key!=lastbell::sn("_build_prize_bank"))return false;out=m__build_prize_bank();return true;
+ case 21:if(key!=lastbell::sn("add_prize"))return false;out=m_add_prize((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 22:if(key!=lastbell::sn("_update_prize_visual"))return false;out=m__update_prize_visual((args.size()>0 ? args[0] : V()));return true;
+ case 23:if(key!=lastbell::sn("_build_zone_wall"))return false;out=m__build_zone_wall();return true;
+ case 24:if(key!=lastbell::sn("_update_zone_wall"))return false;out=m__update_zone_wall((args.size()>0 ? args[0] : V()));return true;
+ case 25:if(key!=lastbell::sn("_build_hazards"))return false;out=m__build_hazards();return true;
+ case 26:if(key!=lastbell::sn("_build_potato"))return false;out=m__build_potato();return true;
+ case 27:if(key!=lastbell::sn("_build_it_marker"))return false;out=m__build_it_marker();return true;
+ case 28:if(key!=lastbell::sn("set_chalkboard"))return false;out=m_set_chalkboard((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 29:if(key!=lastbell::sn("ring_bell"))return false;out=m_ring_bell();return true;
+ case 30:if(key!=lastbell::sn("update"))return false;out=m_update((args.size()>0 ? args[0] : V()));return true;
+ case 31:if(key!=lastbell::sn("_update_it_markers"))return false;out=m__update_it_markers((args.size()>0 ? args[0] : V()));return true;
+ case 32:if(key!=lastbell::sn("set_lava_level"))return false;out=m_set_lava_level((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ } return false;
+}
+Variant LastBellProfileModel::m__init() {
+ NativeTimer timer("profile_model._init");
+ f_data = static_cast<Dictionary>(m_default_data());
+ return V();
+}
+Variant LastBellProfileModel::m_default_data() {
+ NativeTimer timer("profile_model.default_data");
+ return lastbell::dictionary({{V(String::utf8("version")), c_VERSION()}, {V(String::utf8("name")), V(String::utf8("YOU"))}, {V(String::utf8("coins")), c_START_COINS()}, {V(String::utf8("xp")), V(int64_t(0))}, {V(String::utf8("level")), V(int64_t(1))}, {V(String::utf8("rp")), V(int64_t(0))}, {V(String::utf8("best_rp")), V(int64_t(0))}, {V(String::utf8("skin")), V(int64_t(0))}, {V(String::utf8("hair")), V(int64_t(0))}, {V(String::utf8("owned")), lastbell::array({V(String::utf8("outfit_teal")), V(String::utf8("hat_none")), V(String::utf8("pack_none")), V(String::utf8("trail_none"))})}, {V(String::utf8("equipped")), lastbell::invoke(lastbell::get(c_Catalog(), "DEFAULT_EQUIPPED"), "duplicate", {})}, {V(String::utf8("loadout")), lastbell::array({V(String::utf8("dash")), V(String::utf8("pogo"))})}, {V(String::utf8("power_levels")), lastbell::dictionary({})}, {V(String::utf8("stats")), lastbell::dictionary({{V(String::utf8("matches")), V(int64_t(0))}, {V(String::utf8("wins")), V(int64_t(0))}, {V(String::utf8("top3")), V(int64_t(0))}, {V(String::utf8("top10")), V(int64_t(0))}, {V(String::utf8("tags")), V(int64_t(0))}, {V(String::utf8("coins")), V(int64_t(0))}, {V(String::utf8("checkpoints")), V(int64_t(0))}, {V(String::utf8("best_place")), V(int64_t(0))}, {V(String::utf8("boxes")), V(int64_t(0))}, {V(String::utf8("time")), V(0.0)}})}, {V(String::utf8("missions")), lastbell::dictionary({{V(String::utf8("date")), V(String::utf8(""))}, {V(String::utf8("list")), lastbell::array({})}})}, {V(String::utf8("daily")), lastbell::dictionary({{V(String::utf8("last")), V(String::utf8(""))}, {V(String::utf8("streak")), V(int64_t(0))}})}, {V(String::utf8("history")), lastbell::array({})}, {V(String::utf8("arena")), V(String::utf8("schoolyard"))}});
+ return V();
+}
+Variant LastBellProfileModel::m_load_from(Variant l_saved) {
+ NativeTimer timer("profile_model.load_from");
+ V l_fresh = m_default_data();
+ for (V l_key : lastbell::iterate(l_fresh)) {
+   if (lastbell::truth(lastbell::invoke(l_saved, "has", {l_key}))) {
+     l_fresh = lastbell::put(l_fresh, l_key, m__coerce(lastbell::index(l_fresh, l_key), lastbell::index(l_saved, l_key)));
+   }
+ }
+ for (V l_key : lastbell::iterate(lastbell::index(m_default_data(), V(String::utf8("stats"))))) {
+   if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::index(l_fresh, V(String::utf8("stats"))), "has", {l_key}))))) {
+     l_fresh = lastbell::put(l_fresh, V(String::utf8("stats")), lastbell::put(lastbell::index(l_fresh, V(String::utf8("stats"))), l_key, lastbell::index(lastbell::index(m_default_data(), V(String::utf8("stats"))), l_key)));
+   }
+ }
+ V l_owned = lastbell::array({});
+ for (V l_id : lastbell::iterate(lastbell::index(l_fresh, V(String::utf8("owned"))))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::invoke(lastbell::get(c_Catalog(), "ITEMS"), "has", {lastbell::builtin("str", {l_id})})) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_owned, "has", {lastbell::builtin("str", {l_id})}))))))) {
+     l_owned = lastbell::mutate(l_owned, "append", {lastbell::builtin("str", {l_id})});
+   }
+ }
+ for (V l_id : lastbell::iterate(lastbell::invoke(lastbell::get(c_Catalog(), "DEFAULT_EQUIPPED"), "values", {}))) {
+   if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_owned, "has", {l_id}))))) {
+     l_owned = lastbell::mutate(l_owned, "append", {l_id});
+   }
+ }
+ l_fresh = lastbell::put(l_fresh, V(String::utf8("owned")), l_owned);
+ for (V l_slot : lastbell::iterate(lastbell::get(c_Catalog(), "SLOTS"))) {
+   V l_id = lastbell::builtin("str", {lastbell::invoke(lastbell::index(l_fresh, V(String::utf8("equipped"))), "get", {l_slot, V(String::utf8(""))})});
+   if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_owned, "has", {l_id})))) || lastbell::truth(lastbell::binary("!=", lastbell::invoke(lastbell::invoke(c_Catalog(), "item", {l_id}), "get", {V(String::utf8("slot")), V(String::utf8(""))}), l_slot))))) {
+     l_fresh = lastbell::put(l_fresh, V(String::utf8("equipped")), lastbell::put(lastbell::index(l_fresh, V(String::utf8("equipped"))), l_slot, lastbell::index(lastbell::get(c_Catalog(), "DEFAULT_EQUIPPED"), l_slot)));
+   }
+ }
+ f_data = static_cast<Dictionary>(l_fresh);
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("loadout")), m_loadout()));
+ return V();
+}
+Variant LastBellProfileModel::m__coerce(Variant l_default_value, Variant l_value) {
+ NativeTimer timer("profile_model._coerce");
+ if (lastbell::truth(lastbell::binary("==", lastbell::builtin("typeof", {l_default_value}), V(int64_t(2))))) {
+   return (lastbell::truth(lastbell::binary("in", lastbell::builtin("typeof", {l_value}), lastbell::array({V(int64_t(2)), V(int64_t(3))}))) ? lastbell::builtin("int", {l_value}) : l_default_value);
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::builtin("typeof", {l_default_value}), V(int64_t(3))))) {
+   return (lastbell::truth(lastbell::binary("in", lastbell::builtin("typeof", {l_value}), lastbell::array({V(int64_t(2)), V(int64_t(3))}))) ? lastbell::builtin("float", {l_value}) : l_default_value);
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::builtin("typeof", {l_default_value}), V(int64_t(27))))) {
+   if (lastbell::truth(lastbell::binary("!=", lastbell::builtin("typeof", {l_value}), V(int64_t(27))))) {
+     return l_default_value;
+   }
+   V l_merged = lastbell::invoke(l_default_value, "duplicate", {V(true)});
+   for (V l_key : lastbell::iterate(l_value)) {
+     l_merged = lastbell::put(l_merged, l_key, (lastbell::truth(lastbell::invoke(l_merged, "has", {l_key})) ? m__coerce(lastbell::index(l_merged, l_key), lastbell::index(l_value, l_key)) : lastbell::index(l_value, l_key)));
+   }
+   return l_merged;
+ }
+ return (lastbell::truth(lastbell::binary("==", lastbell::builtin("typeof", {l_value}), lastbell::builtin("typeof", {l_default_value}))) ? l_value : l_default_value);
+ return V();
+}
+Variant LastBellProfileModel::m_arena_choice() {
+ NativeTimer timer("profile_model.arena_choice");
+ V l_id = lastbell::builtin("str", {lastbell::invoke(V(f_data), "get", {V(String::utf8("arena")), lastbell::get(c_Arenas(), "DEFAULT")})});
+ return (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_id, V(String::utf8("random")))) || lastbell::truth(lastbell::invoke(c_Arenas(), "valid", {l_id})))) ? l_id : lastbell::get(c_Arenas(), "DEFAULT"));
+ return V();
+}
+Variant LastBellProfileModel::m_set_arena(Variant l_id) {
+ NativeTimer timer("profile_model.set_arena");
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_id, V(String::utf8("random")))) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(c_Arenas(), "valid", {l_id}))))))) {
+   return V(false);
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("arena")), l_id));
+ return V(true);
+ return V();
+}
+Variant LastBellProfileModel::m_coins() {
+ NativeTimer timer("profile_model.coins");
+ return lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("coins")))});
+ return V();
+}
+Variant LastBellProfileModel::m_level() {
+ NativeTimer timer("profile_model.level");
+ return lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("level")))});
+ return V();
+}
+Variant LastBellProfileModel::m_xp() {
+ NativeTimer timer("profile_model.xp");
+ return lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("xp")))});
+ return V();
+}
+Variant LastBellProfileModel::m_rp() {
+ NativeTimer timer("profile_model.rp");
+ return lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("rp")))});
+ return V();
+}
+Variant LastBellProfileModel::m_rank() {
+ NativeTimer timer("profile_model.rank");
+ return lastbell::invoke(c_Ranks(), "info", {m_rp()});
+ return V();
+}
+Variant LastBellProfileModel::m_look() {
+ NativeTimer timer("profile_model.look");
+ return lastbell::invoke(c_Catalog(), "look_for", {lastbell::index(V(f_data), V(String::utf8("equipped"))), lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("skin")))}), lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("hair")))})});
+ return V();
+}
+Variant LastBellProfileModel::m_xp_needed(Variant l_at_level) {
+ NativeTimer timer("profile_model.xp_needed");
+ return lastbell::binary("+", V(int64_t(120)), lastbell::binary("*", lastbell::binary("-", l_at_level, V(int64_t(1))), V(int64_t(45))));
+ return V();
+}
+Variant LastBellProfileModel::m_add_coins(Variant l_amount) {
+ NativeTimer timer("profile_model.add_coins");
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("coins")), lastbell::builtin("maxi", {V(int64_t(0)), lastbell::binary("+", m_coins(), l_amount)})));
+ return V();
+}
+Variant LastBellProfileModel::m_spend(Variant l_amount) {
+ NativeTimer timer("profile_model.spend");
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_amount, V(int64_t(0)))) || lastbell::truth(lastbell::binary("<", m_coins(), l_amount))))) {
+   return V(false);
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("coins")), lastbell::binary("-", m_coins(), l_amount)));
+ return V(true);
+ return V();
+}
+Variant LastBellProfileModel::m_add_xp(Variant l_amount) {
+ NativeTimer timer("profile_model.add_xp");
+ V l_gained = lastbell::array({});
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("xp")), lastbell::binary("+", m_xp(), lastbell::builtin("maxi", {V(int64_t(0)), l_amount}))));
+ while (lastbell::truth(lastbell::binary(">=", m_xp(), m_xp_needed(m_level())))) {
+   f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("xp")), lastbell::binary("-", m_xp(), m_xp_needed(m_level()))));
+   f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("level")), lastbell::binary("+", m_level(), V(int64_t(1)))));
+   V l_reward = lastbell::invoke(c_Missions(), "level_reward", {m_level()});
+   m_add_coins(l_reward);
+   V l_unlocks = lastbell::array({});
+   for (V l_id : lastbell::iterate(lastbell::get(c_Powers(), "ORDER"))) {
+     if (lastbell::truth(lastbell::binary("==", lastbell::builtin("int", {lastbell::index(lastbell::index(lastbell::get(c_Powers(), "POWERS"), l_id), V(String::utf8("unlock")))}), m_level()))) {
+       l_unlocks = lastbell::mutate(l_unlocks, "append", {l_id});
+     }
+   }
+   l_gained = lastbell::mutate(l_gained, "append", {lastbell::dictionary({{V(String::utf8("level")), m_level()}, {V(String::utf8("coins")), l_reward}, {V(String::utf8("unlocks")), l_unlocks}})});
+ }
+ return l_gained;
+ return V();
+}
+Variant LastBellProfileModel::m_owns(Variant l_id) {
+ NativeTimer timer("profile_model.owns");
+ return lastbell::invoke(lastbell::index(V(f_data), V(String::utf8("owned"))), "has", {l_id});
+ return V();
+}
+Variant LastBellProfileModel::m_buy(Variant l_id, Variant l_price) {
+ NativeTimer timer("profile_model.buy");
+ V l_entry = lastbell::invoke(c_Catalog(), "item", {l_id});
+ if (lastbell::truth(lastbell::invoke(l_entry, "is_empty", {}))) {
+   return V(String::utf8("unknown"));
+ }
+ if (lastbell::truth(m_owns(l_id))) {
+   return V(String::utf8("owned"));
+ }
+ V l_cost = (lastbell::truth(lastbell::binary("<", l_price, V(int64_t(0)))) ? lastbell::builtin("int", {lastbell::index(l_entry, V(String::utf8("price")))}) : l_price);
+ if (lastbell::truth(V(!lastbell::truth(m_spend(l_cost))))) {
+   return V(String::utf8("coins"));
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("owned")), lastbell::mutate(lastbell::index(V(f_data), V(String::utf8("owned"))), "append", {l_id})));
+ return V(String::utf8(""));
+ return V();
+}
+Variant LastBellProfileModel::m_equip(Variant l_id) {
+ NativeTimer timer("profile_model.equip");
+ V l_entry = lastbell::invoke(c_Catalog(), "item", {l_id});
+ if (lastbell::truth(V(lastbell::truth(lastbell::invoke(l_entry, "is_empty", {})) || lastbell::truth(V(!lastbell::truth(m_owns(l_id))))))) {
+   return V(false);
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("equipped")), lastbell::put(lastbell::index(V(f_data), V(String::utf8("equipped"))), lastbell::index(l_entry, V(String::utf8("slot"))), l_id)));
+ return V(true);
+ return V();
+}
+Variant LastBellProfileModel::m_set_appearance(Variant l_skin, Variant l_hair) {
+ NativeTimer timer("profile_model.set_appearance");
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("skin")), lastbell::builtin("clampi", {l_skin, V(int64_t(0)), lastbell::binary("-", lastbell::invoke(lastbell::get(c_Catalog(), "SKIN_TONES"), "size", {}), V(int64_t(1)))})));
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("hair")), lastbell::builtin("clampi", {l_hair, V(int64_t(0)), lastbell::binary("-", lastbell::invoke(lastbell::get(c_Catalog(), "HAIR_COLORS"), "size", {}), V(int64_t(1)))})));
+ return V();
+}
+Variant LastBellProfileModel::m_open_box(Variant l_box_id, Variant l_rng, Variant l_free) {
+ NativeTimer timer("profile_model.open_box");
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(c_Catalog(), "BOXES"), "has", {l_box_id}))))) {
+   return lastbell::dictionary({{V(String::utf8("ok")), V(false)}, {V(String::utf8("error")), V(String::utf8("unknown"))}});
+ }
+ if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(l_free))) && lastbell::truth(V(!lastbell::truth(m_spend(lastbell::builtin("int", {lastbell::index(lastbell::index(lastbell::get(c_Catalog(), "BOXES"), l_box_id), V(String::utf8("price")))})))))))) {
+   return lastbell::dictionary({{V(String::utf8("ok")), V(false)}, {V(String::utf8("error")), V(String::utf8("coins"))}});
+ }
+ V l_id = lastbell::invoke(c_Catalog(), "roll_box", {l_box_id, l_rng});
+ V l_rarity = lastbell::index(lastbell::index(lastbell::get(c_Catalog(), "ITEMS"), l_id), V(String::utf8("rarity")));
+ V l_duplicate = m_owns(l_id);
+ V l_refund = V(int64_t(0));
+ if (lastbell::truth(l_duplicate)) {
+   l_refund = lastbell::builtin("int", {lastbell::index(lastbell::index(lastbell::get(c_Catalog(), "RARITY"), l_rarity), V(String::utf8("refund")))});
+   m_add_coins(l_refund);
+ }
+ else {
+   f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("owned")), lastbell::mutate(lastbell::index(V(f_data), V(String::utf8("owned"))), "append", {l_id})));
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("stats")), lastbell::put(lastbell::index(V(f_data), V(String::utf8("stats"))), V(String::utf8("boxes")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(lastbell::index(V(f_data), V(String::utf8("stats"))), V(String::utf8("boxes")))}), V(int64_t(1))))));
+ return lastbell::dictionary({{V(String::utf8("ok")), V(true)}, {V(String::utf8("item")), l_id}, {V(String::utf8("rarity")), l_rarity}, {V(String::utf8("duplicate")), l_duplicate}, {V(String::utf8("refund")), l_refund}, {V(String::utf8("box")), l_box_id}});
+ return V();
+}
+Variant LastBellProfileModel::m_power_level(Variant l_id) {
+ NativeTimer timer("profile_model.power_level");
+ return lastbell::builtin("int", {lastbell::invoke(lastbell::index(V(f_data), V(String::utf8("power_levels"))), "get", {l_id, V(int64_t(1))})});
+ return V();
+}
+Variant LastBellProfileModel::m_unlocked_powers() {
+ NativeTimer timer("profile_model.unlocked_powers");
+ return lastbell::invoke(c_Powers(), "unlocked_at", {m_level()});
+ return V();
+}
+Variant LastBellProfileModel::m_upgrade_power(Variant l_id) {
+ NativeTimer timer("profile_model.upgrade_power");
+ if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(m_unlocked_powers(), "has", {l_id}))))) {
+   return V(String::utf8("locked"));
+ }
+ V l_current = m_power_level(l_id);
+ if (lastbell::truth(lastbell::binary(">=", l_current, lastbell::get(c_Powers(), "MAX_LEVEL")))) {
+   return V(String::utf8("max"));
+ }
+ if (lastbell::truth(V(!lastbell::truth(m_spend(lastbell::invoke(c_Powers(), "upgrade_cost", {l_current})))))) {
+   return V(String::utf8("coins"));
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("power_levels")), lastbell::put(lastbell::index(V(f_data), V(String::utf8("power_levels"))), l_id, lastbell::binary("+", l_current, V(int64_t(1))))));
+ return V(String::utf8(""));
+ return V();
+}
+Variant LastBellProfileModel::m_loadout() {
+ NativeTimer timer("profile_model.loadout");
+ V l_unlocked = m_unlocked_powers();
+ V l_result = lastbell::array({});
+ for (V l_id : lastbell::iterate(lastbell::invoke(V(f_data), "get", {V(String::utf8("loadout")), lastbell::array({})}))) {
+   if (lastbell::truth(V(lastbell::truth(lastbell::invoke(l_unlocked, "has", {lastbell::builtin("str", {l_id})})) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_result, "has", {lastbell::builtin("str", {l_id})}))))))) {
+     l_result = lastbell::mutate(l_result, "append", {lastbell::builtin("str", {l_id})});
+   }
+ }
+ for (V l_id : lastbell::iterate(l_unlocked)) {
+   if (lastbell::truth(lastbell::binary(">=", lastbell::invoke(l_result, "size", {}), V(int64_t(2))))) {
+     break;
+   }
+   if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_result, "has", {l_id}))))) {
+     l_result = lastbell::mutate(l_result, "append", {l_id});
+   }
+ }
+ return l_result;
+ return V();
+}
+Variant LastBellProfileModel::m_set_loadout(Variant l_slot, Variant l_id) {
+ NativeTimer timer("profile_model.set_loadout");
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_slot, V(int64_t(0)))) || lastbell::truth(lastbell::binary(">", l_slot, V(int64_t(1)))))) || lastbell::truth(V(!lastbell::truth(lastbell::invoke(m_unlocked_powers(), "has", {l_id}))))))) {
+   return V(false);
+ }
+ V l_current = m_loadout();
+ V l_other = lastbell::binary("-", V(int64_t(1)), l_slot);
+ if (lastbell::truth(lastbell::binary("==", lastbell::index(l_current, l_other), l_id))) {
+   l_current = lastbell::put(l_current, l_other, lastbell::index(l_current, l_slot));
+ }
+ l_current = lastbell::put(l_current, l_slot, l_id);
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("loadout")), l_current));
+ return V(true);
+ return V();
+}
+Variant LastBellProfileModel::m_ensure_day(Variant l_today) {
+ NativeTimer timer("profile_model.ensure_day");
+ if (lastbell::truth(lastbell::binary("==", lastbell::index(lastbell::index(V(f_data), V(String::utf8("missions"))), V(String::utf8("date"))), l_today))) {
+   return V();
+ }
+ V l_list = lastbell::array({});
+ for (V l_id : lastbell::iterate(lastbell::invoke(c_Missions(), "daily_ids", {l_today}))) {
+   l_list = lastbell::mutate(l_list, "append", {lastbell::dictionary({{V(String::utf8("id")), l_id}, {V(String::utf8("progress")), V(int64_t(0))}, {V(String::utf8("claimed")), V(false)}})});
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("missions")), lastbell::dictionary({{V(String::utf8("date")), l_today}, {V(String::utf8("list")), l_list}})));
+ return V();
+}
+Variant LastBellProfileModel::m_missions() {
+ NativeTimer timer("profile_model.missions");
+ V l_result = lastbell::array({});
+ for (V l_entry : lastbell::iterate(lastbell::index(lastbell::index(V(f_data), V(String::utf8("missions"))), V(String::utf8("list"))))) {
+   V l_t = lastbell::invoke(c_Missions(), "template", {lastbell::index(l_entry, V(String::utf8("id")))});
+   if (lastbell::truth(lastbell::invoke(l_t, "is_empty", {}))) {
+     continue;
+   }
+   V l_row = lastbell::invoke(l_t, "duplicate", {});
+   l_row = lastbell::put(l_row, V(String::utf8("progress")), lastbell::builtin("int", {lastbell::index(l_entry, V(String::utf8("progress")))}));
+   l_row = lastbell::put(l_row, V(String::utf8("claimed")), lastbell::builtin("bool", {lastbell::index(l_entry, V(String::utf8("claimed")))}));
+   l_row = lastbell::put(l_row, V(String::utf8("done")), lastbell::binary(">=", lastbell::builtin("int", {lastbell::index(l_entry, V(String::utf8("progress")))}), lastbell::builtin("int", {lastbell::index(l_t, V(String::utf8("goal")))})));
+   l_result = lastbell::mutate(l_result, "append", {l_row});
+ }
+ return l_result;
+ return V();
+}
+Variant LastBellProfileModel::m_track(Variant l_event, Variant l_amount) {
+ NativeTimer timer("profile_model.track");
+ if (lastbell::truth(lastbell::binary("<=", l_amount, V(int64_t(0))))) {
+   return V();
+ }
+ for (V l_entry : lastbell::iterate(lastbell::index(lastbell::index(V(f_data), V(String::utf8("missions"))), V(String::utf8("list"))))) {
+   V l_t = lastbell::invoke(c_Missions(), "template", {lastbell::index(l_entry, V(String::utf8("id")))});
+   if (lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_t, "get", {V(String::utf8("event")), V(String::utf8(""))}), l_event))) {
+     continue;
+   }
+   V l_value = (lastbell::truth(lastbell::invoke(l_t, "get", {V(String::utf8("best")), V(false)})) ? lastbell::builtin("maxi", {lastbell::builtin("int", {lastbell::index(l_entry, V(String::utf8("progress")))}), l_amount}) : lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_entry, V(String::utf8("progress")))}), l_amount));
+   l_entry = lastbell::put(l_entry, V(String::utf8("progress")), lastbell::builtin("mini", {l_value, lastbell::builtin("int", {lastbell::index(l_t, V(String::utf8("goal")))})}));
+ }
+ return V();
+}
+Variant LastBellProfileModel::m_claim_mission(Variant l_index) {
+ NativeTimer timer("profile_model.claim_mission");
+ V l_list = lastbell::index(lastbell::index(V(f_data), V(String::utf8("missions"))), V(String::utf8("list")));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("<", l_index, V(int64_t(0)))) || lastbell::truth(lastbell::binary(">=", l_index, lastbell::invoke(l_list, "size", {})))))) {
+   return V(int64_t(0));
+ }
+ V l_entry = lastbell::index(l_list, l_index);
+ V l_t = lastbell::invoke(c_Missions(), "template", {lastbell::index(l_entry, V(String::utf8("id")))});
+ if (lastbell::truth(V(lastbell::truth(lastbell::builtin("bool", {lastbell::index(l_entry, V(String::utf8("claimed")))})) || lastbell::truth(lastbell::binary("<", lastbell::builtin("int", {lastbell::index(l_entry, V(String::utf8("progress")))}), lastbell::builtin("int", {lastbell::index(l_t, V(String::utf8("goal")))})))))) {
+   return V(int64_t(0));
+ }
+ l_entry = lastbell::put(l_entry, V(String::utf8("claimed")), V(true));
+ m_add_coins(lastbell::builtin("int", {lastbell::index(l_t, V(String::utf8("reward")))}));
+ return lastbell::builtin("int", {lastbell::index(l_t, V(String::utf8("reward")))});
+ return V();
+}
+Variant LastBellProfileModel::m_day_number(Variant l_date) {
+ NativeTimer timer("profile_model.day_number");
+ return lastbell::builtin("floori", {lastbell::binary("/", lastbell::invoke(lastbell::symbol("Time"), "get_unix_time_from_datetime_string", {lastbell::binary("+", l_date, V(String::utf8("T00:00:00")))}), V(86400.0))});
+ return V();
+}
+Variant LastBellProfileModel::m_daily_state(Variant l_today) {
+ NativeTimer timer("profile_model.daily_state");
+ V l_last = lastbell::index(lastbell::index(V(f_data), V(String::utf8("daily"))), V(String::utf8("last")));
+ V l_streak = lastbell::builtin("int", {lastbell::index(lastbell::index(V(f_data), V(String::utf8("daily"))), V(String::utf8("streak")))});
+ if (lastbell::truth(lastbell::binary("==", l_last, l_today))) {
+   return lastbell::dictionary({{V(String::utf8("can_claim")), V(false)}, {V(String::utf8("index")), lastbell::builtin("posmod", {lastbell::binary("-", l_streak, V(int64_t(1))), V(int64_t(7))})}, {V(String::utf8("streak")), l_streak}});
+ }
+ V l_gap = (lastbell::truth(lastbell::binary("==", l_last, V(String::utf8("")))) ? V(int64_t(9999)) : lastbell::binary("-", m_day_number(l_today), m_day_number(l_last)));
+ if (lastbell::truth(lastbell::binary("<", l_gap, V(int64_t(1))))) {
+   return lastbell::dictionary({{V(String::utf8("can_claim")), V(false)}, {V(String::utf8("index")), lastbell::builtin("posmod", {lastbell::binary("-", l_streak, V(int64_t(1))), V(int64_t(7))})}, {V(String::utf8("streak")), l_streak}});
+ }
+ V l_next = (lastbell::truth(lastbell::binary("==", l_gap, V(int64_t(1)))) ? lastbell::binary("+", l_streak, V(int64_t(1))) : V(int64_t(1)));
+ return lastbell::dictionary({{V(String::utf8("can_claim")), V(true)}, {V(String::utf8("index")), lastbell::builtin("posmod", {lastbell::binary("-", l_next, V(int64_t(1))), V(int64_t(7))})}, {V(String::utf8("streak")), l_next}});
+ return V();
+}
+Variant LastBellProfileModel::m_claim_daily(Variant l_today, Variant l_rng) {
+ NativeTimer timer("profile_model.claim_daily");
+ V l_state = m_daily_state(l_today);
+ if (lastbell::truth(V(!lastbell::truth(lastbell::index(l_state, V(String::utf8("can_claim"))))))) {
+   return lastbell::dictionary({});
+ }
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("daily")), lastbell::dictionary({{V(String::utf8("last")), l_today}, {V(String::utf8("streak")), lastbell::builtin("int", {lastbell::index(l_state, V(String::utf8("streak")))})}})));
+ V l_reward = lastbell::index(lastbell::get(c_Missions(), "DAILY"), lastbell::builtin("int", {lastbell::index(l_state, V(String::utf8("index")))}));
+ if (lastbell::truth(lastbell::invoke(l_reward, "has", {V(String::utf8("coins"))}))) {
+   m_add_coins(lastbell::builtin("int", {lastbell::index(l_reward, V(String::utf8("coins")))}));
+   return lastbell::dictionary({{V(String::utf8("coins")), lastbell::builtin("int", {lastbell::index(l_reward, V(String::utf8("coins")))})}, {V(String::utf8("index")), lastbell::index(l_state, V(String::utf8("index")))}});
+ }
+ V l_box = m_open_box(lastbell::index(l_reward, V(String::utf8("box"))), l_rng, V(true));
+ l_box = lastbell::put(l_box, V(String::utf8("index")), lastbell::index(l_state, V(String::utf8("index"))));
+ return l_box;
+ return V();
+}
+Variant LastBellProfileModel::m_featured(Variant l_today) {
+ NativeTimer timer("profile_model.featured");
+ V l_rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
+ l_rng = lastbell::set(l_rng, "seed", lastbell::builtin("hash", {lastbell::binary("+", V(String::utf8("featured:")), l_today)}));
+ V l_pool = lastbell::invoke(c_Catalog(), "shop_items", {});
+ V l_picks = lastbell::array({});
+ while (lastbell::truth(V(lastbell::truth(lastbell::binary("<", lastbell::invoke(l_picks, "size", {}), V(int64_t(4)))) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_pool, "is_empty", {}))))))) {
+   V l_id = lastbell::invoke(l_pool, "pop_at", {lastbell::invoke(l_rng, "randi_range", {V(int64_t(0)), lastbell::binary("-", lastbell::invoke(l_pool, "size", {}), V(int64_t(1)))})});
+   V l_price = lastbell::binary("*", lastbell::builtin("int", {lastbell::builtin("round", {lastbell::binary("/", lastbell::binary("*", lastbell::builtin("int", {lastbell::index(lastbell::index(lastbell::get(c_Catalog(), "ITEMS"), l_id), V(String::utf8("price")))}), V(0.8)), V(10.0))})}), V(int64_t(10)));
+   l_picks = lastbell::mutate(l_picks, "append", {lastbell::dictionary({{V(String::utf8("id")), l_id}, {V(String::utf8("price")), l_price}})});
+ }
+ return l_picks;
+ return V();
+}
+Variant LastBellProfileModel::m_apply_match(Variant l_report, Variant l_today) {
+ NativeTimer timer("profile_model.apply_match");
+ m_ensure_day(l_today);
+ V l_mode = lastbell::invoke(c_Modes(), "get_mode", {lastbell::builtin("str", {lastbell::invoke(l_report, "get", {V(String::utf8("mode")), V(String::utf8("survival"))})})});
+ V l_ranked = lastbell::index(l_mode, V(String::utf8("ranked")));
+ V l_players = lastbell::builtin("maxi", {V(int64_t(2)), lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("players")), V(int64_t(2))})})});
+ V l_place = lastbell::builtin("clampi", {lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("place")), l_players})}), V(int64_t(1)), l_players});
+ V l_won = V(lastbell::truth(lastbell::invoke(l_report, "get", {V(String::utf8("won")), V(false)})) && lastbell::truth(lastbell::binary("==", l_place, V(int64_t(1)))));
+ V l_tags = lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("tags")), V(int64_t(0))})});
+ V l_collected = lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("coins")), V(int64_t(0))})});
+ V l_checkpoints = lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("checkpoints")), V(int64_t(0))})});
+ V l_survived = lastbell::builtin("float", {lastbell::invoke(l_report, "get", {V(String::utf8("survived")), V(0.0)})});
+ V l_performance = lastbell::binary("-", V(1.0), lastbell::binary("/", lastbell::builtin("float", {lastbell::binary("-", l_place, V(int64_t(1)))}), lastbell::builtin("float", {lastbell::binary("-", l_players, V(int64_t(1)))})));
+ V l_placement_bonus = (lastbell::truth(l_ranked) ? lastbell::builtin("roundi", {lastbell::binary("*", V(90.0), lastbell::builtin("pow", {l_performance, V(1.5)}))}) : V(int64_t(0)));
+ V l_win_bonus = (lastbell::truth(V(lastbell::truth(l_won) && lastbell::truth(l_ranked))) ? V(int64_t(150)) : V(int64_t(0)));
+ V l_tag_bonus = (lastbell::truth(l_ranked) ? lastbell::binary("*", l_tags, V(int64_t(5))) : V(int64_t(0)));
+ if (lastbell::truth(V(!lastbell::truth(l_ranked)))) {
+   l_collected = lastbell::builtin("mini", {l_collected, V(int64_t(30))});
+ }
+ V l_prize = V(int64_t(0));
+ V l_participation = (lastbell::truth(V(lastbell::truth(l_ranked) && lastbell::truth(lastbell::binary(">=", l_survived, V(10.0))))) ? V(int64_t(10)) : V(int64_t(0)));
+ if (lastbell::truth(V(lastbell::truth(lastbell::invoke(l_report, "has", {V(String::utf8("prize_pool"))})) && lastbell::truth(l_ranked)))) {
+   l_prize = (lastbell::truth(l_won) ? lastbell::builtin("int", {lastbell::index(l_report, V(String::utf8("prize_pool")))}) : V(int64_t(0)));
+ }
+ V l_coin_total = lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", l_collected, l_participation), l_placement_bonus), l_win_bonus), l_tag_bonus), l_prize);
+ V l_xp_gain = lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", V(int64_t(40)), lastbell::builtin("int", {lastbell::binary("/", l_survived, V(6.0))})), lastbell::binary("*", l_tags, V(int64_t(10)))), lastbell::binary("*", l_checkpoints, V(int64_t(6))));
+ if (lastbell::truth(l_ranked)) {
+   l_xp_gain = lastbell::binary("+", l_xp_gain, lastbell::binary("+", (lastbell::truth(lastbell::binary("<=", l_place, V(int64_t(10)))) ? V(int64_t(30)) : V(int64_t(0))), (lastbell::truth(l_won) ? V(int64_t(100)) : V(int64_t(0)))));
+ }
+ else {
+   l_xp_gain = lastbell::builtin("int", {lastbell::binary("*", l_xp_gain, V(0.4))});
+ }
+ V l_rank_before = m_rank();
+ V l_rp_delta = (lastbell::truth(l_ranked) ? lastbell::invoke(c_Ranks(), "rp_change", {l_place, l_players, m_rp(), l_won}) : V(int64_t(0)));
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("rp")), lastbell::builtin("maxi", {V(int64_t(0)), lastbell::binary("+", m_rp(), l_rp_delta)})));
+ f_data = static_cast<Dictionary>(lastbell::put(V(f_data), V(String::utf8("best_rp")), lastbell::builtin("maxi", {lastbell::builtin("int", {lastbell::index(V(f_data), V(String::utf8("best_rp")))}), m_rp()})));
+ V l_rank_after = m_rank();
+ V l_level_before = m_level();
+ V l_xp_before = m_xp();
+ m_add_coins(l_coin_total);
+ V l_levelups = m_add_xp(l_xp_gain);
+ V l_stats = lastbell::index(V(f_data), V(String::utf8("stats")));
+ l_stats = lastbell::put(l_stats, V(String::utf8("matches")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("matches")))}), V(int64_t(1))));
+ l_stats = lastbell::put(l_stats, V(String::utf8("tags")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("tags")))}), l_tags));
+ l_stats = lastbell::put(l_stats, V(String::utf8("coins")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("coins")))}), l_collected));
+ l_stats = lastbell::put(l_stats, V(String::utf8("checkpoints")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("checkpoints")))}), l_checkpoints));
+ l_stats = lastbell::put(l_stats, V(String::utf8("time")), lastbell::binary("+", lastbell::builtin("float", {lastbell::index(l_stats, V(String::utf8("time")))}), l_survived));
+ if (lastbell::truth(l_ranked)) {
+   l_stats = lastbell::put(l_stats, V(String::utf8("wins")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("wins")))}), (lastbell::truth(l_won) ? V(int64_t(1)) : V(int64_t(0)))));
+   l_stats = lastbell::put(l_stats, V(String::utf8("top3")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("top3")))}), (lastbell::truth(lastbell::binary("<=", l_place, V(int64_t(3)))) ? V(int64_t(1)) : V(int64_t(0)))));
+   l_stats = lastbell::put(l_stats, V(String::utf8("top10")), lastbell::binary("+", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("top10")))}), (lastbell::truth(lastbell::binary("<=", l_place, V(int64_t(10)))) ? V(int64_t(1)) : V(int64_t(0)))));
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("best_place")))}), V(int64_t(0)))) || lastbell::truth(lastbell::binary("<", l_place, lastbell::builtin("int", {lastbell::index(l_stats, V(String::utf8("best_place")))})))))) {
+     l_stats = lastbell::put(l_stats, V(String::utf8("best_place")), l_place);
+   }
+ }
+ V l_done_before = lastbell::invoke(m_missions(), "map", {make_callable(this, [=](const std::vector<V>& args) mutable -> V {V l_m=args.size()>0?args[0]:V();return lastbell::index(l_m, V(String::utf8("done"))); return V();})});
+ m_track(V(String::utf8("match")), V(int64_t(1)));
+ m_track(V(String::utf8("tag")), l_tags);
+ m_track(V(String::utf8("coins")), l_collected);
+ m_track(V(String::utf8("checkpoint")), l_checkpoints);
+ m_track(V(String::utf8("power")), lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("powers_used")), V(int64_t(0))})}));
+ m_track(V(String::utf8("red_light")), lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("red_lights")), V(int64_t(0))})}));
+ m_track(V(String::utf8("potato")), lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("tag_rounds")), V(int64_t(0))})}));
+ m_track(V(String::utf8("survive")), lastbell::builtin("int", {l_survived}));
+ if (lastbell::truth(l_ranked)) {
+   m_track(V(String::utf8("top10")), (lastbell::truth(lastbell::binary("<=", l_place, V(int64_t(10)))) ? V(int64_t(1)) : V(int64_t(0))));
+   m_track(V(String::utf8("win")), (lastbell::truth(l_won) ? V(int64_t(1)) : V(int64_t(0))));
+ }
+ V l_completed = lastbell::array({});
+ V l_after = m_missions();
+ for (V l_i : lastbell::iterate(lastbell::invoke(l_after, "size", {}))) {
+   if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::index(lastbell::index(l_after, l_i), V(String::utf8("done")))) && lastbell::truth(lastbell::binary("<", l_i, lastbell::invoke(l_done_before, "size", {}))))) && lastbell::truth(V(!lastbell::truth(lastbell::index(l_done_before, l_i))))))) {
+     l_completed = lastbell::mutate(l_completed, "append", {lastbell::index(lastbell::index(l_after, l_i), V(String::utf8("text")))});
+   }
+ }
+ V l_history = lastbell::index(V(f_data), V(String::utf8("history")));
+ lastbell::invoke(l_history, "push_front", {lastbell::dictionary({{V(String::utf8("mode")), lastbell::index(l_mode, V(String::utf8("short")))}, {V(String::utf8("place")), l_place}, {V(String::utf8("players")), l_players}, {V(String::utf8("date")), l_today}})});
+ while (lastbell::truth(lastbell::binary(">", lastbell::invoke(l_history, "size", {}), V(int64_t(20))))) {
+   lastbell::invoke(l_history, "pop_back", {});
+ }
+ return lastbell::dictionary({{V(String::utf8("coins")), l_coin_total}, {V(String::utf8("breakdown")), lastbell::array({lastbell::array({V(String::utf8("Bells kept")), l_collected}), lastbell::array({V(String::utf8("Participation")), l_participation}), lastbell::array({V(String::utf8("Placement")), l_placement_bonus}), lastbell::array({V(String::utf8("Victory")), l_win_bonus}), lastbell::array({V(String::utf8("Tag bonus")), l_tag_bonus}), lastbell::array({V(String::utf8("Winner's pool")), l_prize})})}, {V(String::utf8("xp")), l_xp_gain}, {V(String::utf8("xp_before")), l_xp_before}, {V(String::utf8("level_before")), l_level_before}, {V(String::utf8("levelups")), l_levelups}, {V(String::utf8("ranked")), l_ranked}, {V(String::utf8("rp_delta")), l_rp_delta}, {V(String::utf8("rank_before")), l_rank_before}, {V(String::utf8("rank_after")), l_rank_after}, {V(String::utf8("prize")), l_prize}, {V(String::utf8("prize_pool")), lastbell::builtin("int", {lastbell::invoke(l_report, "get", {V(String::utf8("prize_pool")), V(int64_t(0))})})}, {V(String::utf8("missions_done")), l_completed}, {V(String::utf8("place")), l_place}, {V(String::utf8("players")), l_players}, {V(String::utf8("won")), l_won}});
+ return V();
+}
+LastBellProfileModel::LastBellProfileModel() {
+ register_native(this,this);
+ f_data = static_cast<Dictionary>(lastbell::dictionary({}));
+ m__init();
+}
+void LastBellProfileModel::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_data"), &LastBellProfileModel::get_data); ClassDB::bind_method(D_METHOD("set_data","value"), &LastBellProfileModel::set_data); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"data",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_data","get_data");
+ ClassDB::bind_method(D_METHOD("_init"), &LastBellProfileModel::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellProfileModel::m__init);
+ ClassDB::bind_static_method("LastBellProfileModel", D_METHOD("default_data"), &LastBellProfileModel::m_default_data);
+ ClassDB::bind_method(D_METHOD("load_from","saved"), &LastBellProfileModel::m_load_from);
+ ClassDB::bind_static_method("LastBellProfileModel", D_METHOD("_coerce","default_value","value"), &LastBellProfileModel::m__coerce);
+ ClassDB::bind_method(D_METHOD("arena_choice"), &LastBellProfileModel::m_arena_choice);
+ ClassDB::bind_method(D_METHOD("set_arena","id"), &LastBellProfileModel::m_set_arena);
+ ClassDB::bind_method(D_METHOD("coins"), &LastBellProfileModel::m_coins);
+ ClassDB::bind_method(D_METHOD("level"), &LastBellProfileModel::m_level);
+ ClassDB::bind_method(D_METHOD("xp"), &LastBellProfileModel::m_xp);
+ ClassDB::bind_method(D_METHOD("rp"), &LastBellProfileModel::m_rp);
+ ClassDB::bind_method(D_METHOD("rank"), &LastBellProfileModel::m_rank);
+ ClassDB::bind_method(D_METHOD("look"), &LastBellProfileModel::m_look);
+ ClassDB::bind_static_method("LastBellProfileModel", D_METHOD("xp_needed","at_level"), &LastBellProfileModel::m_xp_needed);
+ ClassDB::bind_method(D_METHOD("add_coins","amount"), &LastBellProfileModel::m_add_coins);
+ ClassDB::bind_method(D_METHOD("spend","amount"), &LastBellProfileModel::m_spend);
+ ClassDB::bind_method(D_METHOD("add_xp","amount"), &LastBellProfileModel::m_add_xp);
+ ClassDB::bind_method(D_METHOD("owns","id"), &LastBellProfileModel::m_owns);
+ ClassDB::bind_method(D_METHOD("buy","id","price"), &LastBellProfileModel::m_buy, DEFVAL(lastbell::unary("-", V(int64_t(1)))));
+ ClassDB::bind_method(D_METHOD("equip","id"), &LastBellProfileModel::m_equip);
+ ClassDB::bind_method(D_METHOD("set_appearance","skin","hair"), &LastBellProfileModel::m_set_appearance);
+ ClassDB::bind_method(D_METHOD("open_box","box_id","rng","free"), &LastBellProfileModel::m_open_box, DEFVAL(V(false)));
+ ClassDB::bind_method(D_METHOD("power_level","id"), &LastBellProfileModel::m_power_level);
+ ClassDB::bind_method(D_METHOD("unlocked_powers"), &LastBellProfileModel::m_unlocked_powers);
+ ClassDB::bind_method(D_METHOD("upgrade_power","id"), &LastBellProfileModel::m_upgrade_power);
+ ClassDB::bind_method(D_METHOD("loadout"), &LastBellProfileModel::m_loadout);
+ ClassDB::bind_method(D_METHOD("set_loadout","slot","id"), &LastBellProfileModel::m_set_loadout);
+ ClassDB::bind_method(D_METHOD("ensure_day","today"), &LastBellProfileModel::m_ensure_day);
+ ClassDB::bind_method(D_METHOD("missions"), &LastBellProfileModel::m_missions);
+ ClassDB::bind_method(D_METHOD("track","event","amount"), &LastBellProfileModel::m_track);
+ ClassDB::bind_method(D_METHOD("claim_mission","index"), &LastBellProfileModel::m_claim_mission);
+ ClassDB::bind_static_method("LastBellProfileModel", D_METHOD("day_number","date"), &LastBellProfileModel::m_day_number);
+ ClassDB::bind_method(D_METHOD("daily_state","today"), &LastBellProfileModel::m_daily_state);
+ ClassDB::bind_method(D_METHOD("claim_daily","today","rng"), &LastBellProfileModel::m_claim_daily);
+ ClassDB::bind_method(D_METHOD("featured","today"), &LastBellProfileModel::m_featured);
+ ClassDB::bind_method(D_METHOD("apply_match","report","today"), &LastBellProfileModel::m_apply_match);
+}
+bool LastBellProfileModel::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("data").hash(),0}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("data"))return false;out=get_data();return true;
+ } return false;
+}
+bool LastBellProfileModel::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("data").hash(),0}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("data"))return false;set_data(value);return true;
+ } return false;
+}
+bool LastBellProfileModel::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_init").hash(),0},{lastbell::sn("default_data").hash(),1},{lastbell::sn("load_from").hash(),2},{lastbell::sn("_coerce").hash(),3},{lastbell::sn("arena_choice").hash(),4},{lastbell::sn("set_arena").hash(),5},{lastbell::sn("coins").hash(),6},{lastbell::sn("level").hash(),7},{lastbell::sn("xp").hash(),8},{lastbell::sn("rp").hash(),9},{lastbell::sn("rank").hash(),10},{lastbell::sn("look").hash(),11},{lastbell::sn("xp_needed").hash(),12},{lastbell::sn("add_coins").hash(),13},{lastbell::sn("spend").hash(),14},{lastbell::sn("add_xp").hash(),15},{lastbell::sn("owns").hash(),16},{lastbell::sn("buy").hash(),17},{lastbell::sn("equip").hash(),18},{lastbell::sn("set_appearance").hash(),19},{lastbell::sn("open_box").hash(),20},{lastbell::sn("power_level").hash(),21},{lastbell::sn("unlocked_powers").hash(),22},{lastbell::sn("upgrade_power").hash(),23},{lastbell::sn("loadout").hash(),24},{lastbell::sn("set_loadout").hash(),25},{lastbell::sn("ensure_day").hash(),26},{lastbell::sn("missions").hash(),27},{lastbell::sn("track").hash(),28},{lastbell::sn("claim_mission").hash(),29},{lastbell::sn("day_number").hash(),30},{lastbell::sn("daily_state").hash(),31},{lastbell::sn("claim_daily").hash(),32},{lastbell::sn("featured").hash(),33},{lastbell::sn("apply_match").hash(),34}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_init"))return false;out=m__init();return true;
+ case 1:if(key!=lastbell::sn("default_data"))return false;out=m_default_data();return true;
+ case 2:if(key!=lastbell::sn("load_from"))return false;out=m_load_from((args.size()>0 ? args[0] : V()));return true;
+ case 3:if(key!=lastbell::sn("_coerce"))return false;out=m__coerce((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 4:if(key!=lastbell::sn("arena_choice"))return false;out=m_arena_choice();return true;
+ case 5:if(key!=lastbell::sn("set_arena"))return false;out=m_set_arena((args.size()>0 ? args[0] : V()));return true;
+ case 6:if(key!=lastbell::sn("coins"))return false;out=m_coins();return true;
+ case 7:if(key!=lastbell::sn("level"))return false;out=m_level();return true;
+ case 8:if(key!=lastbell::sn("xp"))return false;out=m_xp();return true;
+ case 9:if(key!=lastbell::sn("rp"))return false;out=m_rp();return true;
+ case 10:if(key!=lastbell::sn("rank"))return false;out=m_rank();return true;
+ case 11:if(key!=lastbell::sn("look"))return false;out=m_look();return true;
+ case 12:if(key!=lastbell::sn("xp_needed"))return false;out=m_xp_needed((args.size()>0 ? args[0] : V()));return true;
+ case 13:if(key!=lastbell::sn("add_coins"))return false;out=m_add_coins((args.size()>0 ? args[0] : V()));return true;
+ case 14:if(key!=lastbell::sn("spend"))return false;out=m_spend((args.size()>0 ? args[0] : V()));return true;
+ case 15:if(key!=lastbell::sn("add_xp"))return false;out=m_add_xp((args.size()>0 ? args[0] : V()));return true;
+ case 16:if(key!=lastbell::sn("owns"))return false;out=m_owns((args.size()>0 ? args[0] : V()));return true;
+ case 17:if(key!=lastbell::sn("buy"))return false;out=m_buy((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : lastbell::unary("-", V(int64_t(1)))));return true;
+ case 18:if(key!=lastbell::sn("equip"))return false;out=m_equip((args.size()>0 ? args[0] : V()));return true;
+ case 19:if(key!=lastbell::sn("set_appearance"))return false;out=m_set_appearance((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 20:if(key!=lastbell::sn("open_box"))return false;out=m_open_box((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V(false)));return true;
+ case 21:if(key!=lastbell::sn("power_level"))return false;out=m_power_level((args.size()>0 ? args[0] : V()));return true;
+ case 22:if(key!=lastbell::sn("unlocked_powers"))return false;out=m_unlocked_powers();return true;
+ case 23:if(key!=lastbell::sn("upgrade_power"))return false;out=m_upgrade_power((args.size()>0 ? args[0] : V()));return true;
+ case 24:if(key!=lastbell::sn("loadout"))return false;out=m_loadout();return true;
+ case 25:if(key!=lastbell::sn("set_loadout"))return false;out=m_set_loadout((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 26:if(key!=lastbell::sn("ensure_day"))return false;out=m_ensure_day((args.size()>0 ? args[0] : V()));return true;
+ case 27:if(key!=lastbell::sn("missions"))return false;out=m_missions();return true;
+ case 28:if(key!=lastbell::sn("track"))return false;out=m_track((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 29:if(key!=lastbell::sn("claim_mission"))return false;out=m_claim_mission((args.size()>0 ? args[0] : V()));return true;
+ case 30:if(key!=lastbell::sn("day_number"))return false;out=m_day_number((args.size()>0 ? args[0] : V()));return true;
+ case 31:if(key!=lastbell::sn("daily_state"))return false;out=m_daily_state((args.size()>0 ? args[0] : V()));return true;
+ case 32:if(key!=lastbell::sn("claim_daily"))return false;out=m_claim_daily((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 33:if(key!=lastbell::sn("featured"))return false;out=m_featured((args.size()>0 ? args[0] : V()));return true;
+ case 34:if(key!=lastbell::sn("apply_match"))return false;out=m_apply_match((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ } return false;
+}
+Variant LastBellSnapshot::m_pack(Variant l_g) {
+ NativeTimer timer("snapshot.pack");
+ V l_buffer = lastbell::invoke(lastbell::symbol("StreamPeerBuffer"), "new", {});
+ lastbell::invoke(l_buffer, "put_u32", {lastbell::get(l_g, "match_seed")});
+ l_g = lastbell::set(l_g, "snapshot_sequence", lastbell::binary("+", lastbell::get(l_g, "snapshot_sequence"), V(int64_t(1))));
+ lastbell::invoke(l_buffer, "put_u32", {lastbell::get(l_g, "snapshot_sequence")});
+ lastbell::invoke(l_buffer, "put_float", {lastbell::get(lastbell::get(l_g, "match_state"), "elapsed")});
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::get(lastbell::get(l_g, "match_state"), "phase")});
+ lastbell::invoke(l_buffer, "put_u8", {(lastbell::truth(lastbell::get(lastbell::get(l_g, "match_state"), "sudden_death")) ? V(int64_t(1)) : V(int64_t(0)))});
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::invoke(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), "size", {})});
+ V l_rule_mask = V(int64_t(0));
+ for (V l_i : lastbell::iterate(lastbell::invoke(lastbell::get(c_Rules(), "ORDER"), "size", {}))) {
+   if (lastbell::truth(lastbell::invoke(lastbell::get(l_g, "rules"), "has", {lastbell::index(lastbell::get(c_Rules(), "ORDER"), l_i)}))) {
+     l_rule_mask = lastbell::binary("|", l_rule_mask, lastbell::binary("<<", V(int64_t(1)), l_i));
+   }
+ }
+ lastbell::invoke(l_buffer, "put_u8", {l_rule_mask});
+ lastbell::invoke(l_buffer, "put_u8", {(lastbell::truth(lastbell::get(l_g, "red_light")) ? V(int64_t(1)) : V(int64_t(0)))});
+ for (V l_value : lastbell::iterate(lastbell::array({lastbell::get(l_g, "red_timer"), lastbell::get(l_g, "red_grace"), lastbell::get(l_g, "hazard_recovery"), lastbell::get(l_g, "bell_timer")}))) {
+   lastbell::invoke(l_buffer, "put_float", {l_value});
+ }
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::binary("+", lastbell::invoke(lastbell::get(c_Rules(), "ORDER"), "find", {lastbell::get(l_g, "pending_rule")}), V(int64_t(1)))});
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::binary("+", lastbell::invoke(lastbell::get(c_Rules(), "ORDER"), "find", {lastbell::get(l_g, "pending_remove")}), V(int64_t(1)))});
+ lastbell::invoke(l_buffer, "put_16", {lastbell::get(l_g, "potato_holder")});
+ lastbell::invoke(l_buffer, "put_float", {lastbell::get(l_g, "potato_timer")});
+ lastbell::invoke(l_buffer, "put_u32", {lastbell::get(l_g, "prize_pool")});
+ lastbell::invoke(l_buffer, "put_float", {lastbell::get(l_g, "tag_round_timer")});
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::get(l_g, "tag_break"), V(10.0))}), V(int64_t(0)), V(int64_t(255))})});
+ lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("clampi", {lastbell::get(l_g, "bell_count"), V(int64_t(0)), V(int64_t(65535))})});
+ for (V l_i : lastbell::iterate(lastbell::invoke(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), "size", {}))) {
+   V l_a = lastbell::index(lastbell::get(l_g, "actors"), l_i);
+   V l_position = lastbell::get(lastbell::get(l_a, "body"), "global_position");
+   for (V l_value : lastbell::iterate(lastbell::array({lastbell::get(l_position, "x"), lastbell::get(l_position, "y"), lastbell::get(l_position, "z")}))) {
+     lastbell::invoke(l_buffer, "put_16", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", l_value, V(100.0))}), lastbell::unary("-", V(int64_t(32768))), V(int64_t(32767))})});
+   }
+   lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::binary("/", lastbell::builtin("fposmod", {lastbell::get(lastbell::get(lastbell::get(l_a, "rig"), "rotation"), "y"), V(Math::TAU)}), V(Math::TAU)), V(65535.0))})});
+   lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::binary("/", lastbell::builtin("fposmod", {(lastbell::truth(V(lastbell::truth(lastbell::get(l_a, "is_player")) || lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "peer_id"), V(int64_t(1)))))) ? lastbell::get(l_a, "control_yaw") : lastbell::get(lastbell::get(lastbell::get(l_a, "rig"), "rotation"), "y")), V(Math::TAU)}), V(Math::TAU)), V(65535.0))})});
+   lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::binary("/", lastbell::binary("+", lastbell::get(l_a, "control_pitch"), V(0.8)), V(1.6)), V(255.0))}), V(int64_t(0)), V(int64_t(255))})});
+   lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("mini", {V(int64_t(65535)), lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), l_i)})});
+   lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("mini", {V(int64_t(65535)), lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "mistakes"), l_i)})});
+   lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("mini", {V(int64_t(65535)), lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "checkpoints"), l_i)})});
+   V l_flags = lastbell::binary("|", lastbell::binary("|", lastbell::binary("|", lastbell::binary("|", lastbell::binary("|", lastbell::binary("|", (lastbell::truth(lastbell::invoke(lastbell::get(l_g, "match_state"), "is_alive", {l_i})) ? V(int64_t(1)) : V(int64_t(0))), (lastbell::truth(lastbell::get(l_a, "giant")) ? V(int64_t(2)) : V(int64_t(0)))), (lastbell::truth(lastbell::invoke(l_g, "is_it", {l_i})) ? V(int64_t(4)) : V(int64_t(0)))), (lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "protection"), V(0.0))) ? V(int64_t(8)) : V(int64_t(0)))), (lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "attack_windup"), V(0.0))) ? V(int64_t(16)) : V(int64_t(0)))), (lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "shield_t"), V(0.0))) ? V(int64_t(32)) : V(int64_t(0)))), (lastbell::truth(lastbell::binary(">", lastbell::get(l_a, "sneak_t"), V(0.0))) ? V(int64_t(64)) : V(int64_t(0))));
+   lastbell::invoke(l_buffer, "put_u8", {l_flags});
+   lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::get(l_a, "tag_timer"), V(10.0))}), V(int64_t(0)), V(int64_t(255))})});
+   lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::get(l_a, "outside_time"), V(10.0))}), V(int64_t(0)), V(int64_t(255))})});
+   lastbell::invoke(l_buffer, "put_u16", {(lastbell::truth(lastbell::binary("<", lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "eliminated_at"), l_i), V(0.0))) ? V(int64_t(65535)) : lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "eliminated_at"), l_i), V(10.0))}), V(int64_t(0)), V(int64_t(65534))}))});
+ }
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::invoke(lastbell::get(lastbell::get(l_g, "match_state"), "elimination_order"), "size", {})});
+ for (V l_id : lastbell::iterate(lastbell::get(lastbell::get(l_g, "match_state"), "elimination_order"))) {
+   lastbell::invoke(l_buffer, "put_u8", {l_id});
+ }
+ for (V l_pickup : lastbell::iterate(lastbell::get(lastbell::get(l_g, "pickups"), "checkpoints"))) {
+   lastbell::invoke(l_buffer, "put_u8", {(lastbell::truth(lastbell::index(l_pickup, V(String::utf8("active")))) ? V(int64_t(1)) : V(int64_t(0)))});
+   V l_position = lastbell::index(l_pickup, V(String::utf8("position")));
+   for (V l_value : lastbell::iterate(lastbell::array({lastbell::get(l_position, "x"), lastbell::get(l_position, "y"), lastbell::get(l_position, "z")}))) {
+     lastbell::invoke(l_buffer, "put_16", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", l_value, V(100.0))}), lastbell::unary("-", V(int64_t(32768))), V(int64_t(32767))})});
+   }
+ }
+ for (V l_i : lastbell::iterate(c_LOCAL_STATS())) {
+   lastbell::invoke(l_buffer, "put_u8", {V(int64_t(0))});
+ }
+ return m_for_player(lastbell::get(l_buffer, "data_array"), l_g, lastbell::get(lastbell::get(l_g, "player"), "id"));
+ return V();
+}
+Variant LastBellSnapshot::m_for_player(Variant l_bytes, Variant l_g, Variant l_slot) {
+ NativeTimer timer("snapshot.for_player");
+ V l_buffer = lastbell::invoke(lastbell::symbol("StreamPeerBuffer"), "new", {});
+ l_buffer = lastbell::set(l_buffer, "data_array", l_bytes);
+ lastbell::invoke(l_buffer, "seek", {lastbell::binary("-", lastbell::invoke(l_bytes, "size", {}), c_LOCAL_STATS())});
+ V l_a = lastbell::index(lastbell::get(l_g, "actors"), l_slot);
+ lastbell::invoke(l_buffer, "put_u8", {l_slot});
+ lastbell::invoke(l_buffer, "put_u32", {lastbell::builtin("clampi", {lastbell::get(l_a, "coins"), V(int64_t(0)), V(int64_t(0xffffffff))})});
+ for (V l_value : lastbell::iterate(lastbell::array({lastbell::get(l_a, "tags"), lastbell::get(l_a, "powers_used"), lastbell::get(l_a, "potato_passes"), lastbell::get(l_a, "red_survived")}))) {
+   lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("clampi", {l_value, V(int64_t(0)), V(int64_t(65535))})});
+ }
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("clampi", {lastbell::get(l_a, "combo"), V(int64_t(0)), V(int64_t(255))})});
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", lastbell::get(l_a, "combo_t"), V(10.0))}), V(int64_t(0)), V(int64_t(255))})});
+ lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("clampi", {lastbell::get(l_a, "combo_max"), V(int64_t(0)), V(int64_t(65535))})});
+ lastbell::invoke(l_buffer, "put_u16", {lastbell::builtin("clampi", {lastbell::get(l_a, "tag_rounds"), V(int64_t(0)), V(int64_t(65535))})});
+ lastbell::invoke(l_buffer, "put_u8", {(lastbell::truth(lastbell::get(l_a, "opening_claimed")) ? V(int64_t(1)) : V(int64_t(0)))});
+ lastbell::invoke(l_buffer, "put_u8", {lastbell::builtin("maxi", {V(int64_t(0)), lastbell::invoke(c_PENALTIES(), "find", {lastbell::get(l_a, "last_penalty")})})});
+ return lastbell::get(l_buffer, "data_array");
+ return V();
+}
+Variant LastBellSnapshot::m_apply(Variant l_g, Variant l_bytes) {
+ NativeTimer timer("snapshot.apply");
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("<", lastbell::invoke(l_bytes, "size", {}), lastbell::binary("+", c_HEADER(), c_LOCAL_STATS()))) || lastbell::truth(lastbell::binary(">=", lastbell::invoke(l_bytes, "size", {}), V(int64_t(1300)))))) || lastbell::truth(lastbell::invoke(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), "is_empty", {}))))) {
+   return V();
+ }
+ V l_buffer = lastbell::invoke(lastbell::symbol("StreamPeerBuffer"), "new", {});
+ l_buffer = lastbell::set(l_buffer, "data_array", l_bytes);
+ if (lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_buffer, "get_u32", {}), lastbell::get(l_g, "match_seed")))) {
+   return V();
+ }
+ V l_sequence = lastbell::invoke(l_buffer, "get_u32", {});
+ if (lastbell::truth(lastbell::binary("<=", l_sequence, lastbell::get(l_g, "last_snapshot")))) {
+   return V();
+ }
+ V l_elapsed = lastbell::invoke(l_buffer, "get_float", {});
+ V l_phase = lastbell::invoke(l_buffer, "get_u8", {});
+ V l_sudden = lastbell::invoke(l_buffer, "get_u8", {});
+ V l_count = lastbell::invoke(l_buffer, "get_u8", {});
+ V l_checkpoint_bytes = lastbell::binary("*", lastbell::invoke(lastbell::get(lastbell::get(l_g, "pickups"), "checkpoints"), "size", {}), c_PER_CHECKPOINT());
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_count, lastbell::invoke(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), "size", {}))) || lastbell::truth(lastbell::binary("<", lastbell::invoke(l_bytes, "size", {}), lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", c_HEADER(), lastbell::binary("*", l_count, c_PER_ACTOR())), l_checkpoint_bytes), c_LOCAL_STATS()))))) || lastbell::truth(V(!lastbell::truth(lastbell::builtin("is_finite", {l_elapsed})))))) || lastbell::truth(lastbell::binary(">", l_phase, lastbell::get(lastbell::get(lastbell::get(l_g, "MatchState"), "Phase"), "FINISHED")))))) {
+   return V();
+ }
+ lastbell::invoke(l_buffer, "seek", {lastbell::binary("+", lastbell::binary("-", c_HEADER(), V(int64_t(1))), lastbell::binary("*", l_count, c_PER_ACTOR()))});
+ V l_eliminated_count = lastbell::invoke(l_buffer, "get_u8", {});
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", l_eliminated_count, l_count)) || lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_bytes, "size", {}), lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", lastbell::binary("+", c_HEADER(), lastbell::binary("*", l_count, c_PER_ACTOR())), l_eliminated_count), l_checkpoint_bytes), c_LOCAL_STATS())))))) {
+   return V();
+ }
+ V l_order = lastbell::array({});
+ for (V l_i : lastbell::iterate(l_eliminated_count)) {
+   V l_id = lastbell::invoke(l_buffer, "get_u8", {});
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary(">=", l_id, l_count)) || lastbell::truth(lastbell::invoke(l_order, "has", {l_id}))))) {
+     return V();
+   }
+   l_order = lastbell::mutate(l_order, "append", {l_id});
+ }
+ lastbell::invoke(l_buffer, "seek", {lastbell::binary("-", lastbell::invoke(l_bytes, "size", {}), c_LOCAL_STATS())});
+ if (lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_buffer, "get_u8", {}), lastbell::get(lastbell::get(l_g, "player"), "id")))) {
+   return V();
+ }
+ V l_local_coins = lastbell::invoke(l_buffer, "get_u32", {});
+ V l_local_tags = lastbell::invoke(l_buffer, "get_u16", {});
+ V l_local_powers = lastbell::invoke(l_buffer, "get_u16", {});
+ V l_local_passes = lastbell::invoke(l_buffer, "get_u16", {});
+ V l_local_red = lastbell::invoke(l_buffer, "get_u16", {});
+ V l_local_combo = lastbell::invoke(l_buffer, "get_u8", {});
+ V l_local_combo_t = lastbell::binary("/", lastbell::invoke(l_buffer, "get_u8", {}), V(10.0));
+ V l_local_combo_max = lastbell::invoke(l_buffer, "get_u16", {});
+ V l_local_rounds = lastbell::invoke(l_buffer, "get_u16", {});
+ V l_opening = lastbell::invoke(l_buffer, "get_u8", {});
+ V l_cause = lastbell::invoke(l_buffer, "get_u8", {});
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", l_opening, V(int64_t(1)))) || lastbell::truth(lastbell::binary(">=", l_cause, lastbell::invoke(c_PENALTIES(), "size", {})))))) {
+   return V();
+ }
+ lastbell::invoke(l_buffer, "seek", {V(int64_t(17))});
+ for (V l_i : lastbell::iterate(V(int64_t(4)))) {
+   if (lastbell::truth(V(!lastbell::truth(lastbell::builtin("is_finite", {lastbell::invoke(l_buffer, "get_float", {})}))))) {
+     return V();
+   }
+ }
+ lastbell::invoke(l_buffer, "seek", {V(int64_t(45))});
+ if (lastbell::truth(V(!lastbell::truth(lastbell::builtin("is_finite", {lastbell::invoke(l_buffer, "get_float", {})}))))) {
+   return V();
+ }
+ lastbell::invoke(l_buffer, "seek", {V(int64_t(15))});
+ l_g = lastbell::set(l_g, "last_snapshot", l_sequence);
+ V l_previous_phase = lastbell::get(lastbell::get(l_g, "match_state"), "phase");
+ V l_old_rules = lastbell::invoke(lastbell::get(l_g, "rules"), "duplicate", {});
+ l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "elapsed", l_elapsed));
+ l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "sudden_death", lastbell::binary("==", l_sudden, V(int64_t(1)))));
+ l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "phase", l_phase));
+ V l_rule_mask = lastbell::invoke(l_buffer, "get_u8", {});
+ l_g = lastbell::set(l_g, "rules", lastbell::mutate(lastbell::get(l_g, "rules"), "clear", {}));
+ for (V l_i : lastbell::iterate(lastbell::invoke(lastbell::get(c_Rules(), "ORDER"), "size", {}))) {
+   if (lastbell::truth(lastbell::binary("&", l_rule_mask, lastbell::binary("<<", V(int64_t(1)), l_i)))) {
+     l_g = lastbell::set(l_g, "rules", lastbell::mutate(lastbell::get(l_g, "rules"), "append", {lastbell::index(lastbell::get(c_Rules(), "ORDER"), l_i)}));
+   }
+ }
+ l_g = lastbell::set(l_g, "red_light", lastbell::binary("==", lastbell::invoke(l_buffer, "get_u8", {}), V(int64_t(1))));
+ l_g = lastbell::set(l_g, "red_timer", lastbell::invoke(l_buffer, "get_float", {}));
+ l_g = lastbell::set(l_g, "red_grace", lastbell::invoke(l_buffer, "get_float", {}));
+ l_g = lastbell::set(l_g, "hazard_recovery", lastbell::invoke(l_buffer, "get_float", {}));
+ l_g = lastbell::set(l_g, "bell_timer", lastbell::invoke(l_buffer, "get_float", {}));
+ V l_pending_index = lastbell::binary("-", lastbell::invoke(l_buffer, "get_u8", {}), V(int64_t(1)));
+ V l_remove_index = lastbell::binary("-", lastbell::invoke(l_buffer, "get_u8", {}), V(int64_t(1)));
+ l_g = lastbell::set(l_g, "pending_rule", (lastbell::truth(V(lastbell::truth(lastbell::binary(">=", l_pending_index, V(int64_t(0)))) && lastbell::truth(lastbell::binary("<", l_pending_index, lastbell::invoke(lastbell::get(c_Rules(), "ORDER"), "size", {}))))) ? lastbell::index(lastbell::get(c_Rules(), "ORDER"), l_pending_index) : V(String::utf8(""))));
+ l_g = lastbell::set(l_g, "pending_remove", (lastbell::truth(V(lastbell::truth(lastbell::binary(">=", l_remove_index, V(int64_t(0)))) && lastbell::truth(lastbell::binary("<", l_remove_index, lastbell::invoke(lastbell::get(c_Rules(), "ORDER"), "size", {}))))) ? lastbell::index(lastbell::get(c_Rules(), "ORDER"), l_remove_index) : V(String::utf8(""))));
+ l_g = lastbell::set(l_g, "potato_holder", lastbell::invoke(l_buffer, "get_16", {}));
+ l_g = lastbell::set(l_g, "potato_timer", lastbell::invoke(l_buffer, "get_float", {}));
+ V l_old_pool = lastbell::get(l_g, "prize_pool");
+ l_g = lastbell::set(l_g, "prize_pool", lastbell::invoke(l_buffer, "get_u32", {}));
+ l_g = lastbell::set(l_g, "tag_round_timer", lastbell::invoke(l_buffer, "get_float", {}));
+ l_g = lastbell::set(l_g, "tag_break", lastbell::binary("/", lastbell::invoke(l_buffer, "get_u8", {}), V(10.0)));
+ l_g = lastbell::set(l_g, "bell_count", lastbell::invoke(l_buffer, "get_u16", {}));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "coins", l_local_coins));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "tags", l_local_tags));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "powers_used", l_local_powers));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "potato_passes", l_local_passes));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "red_survived", l_local_red));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "combo", l_local_combo));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "combo_t", l_local_combo_t));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "combo_max", l_local_combo_max));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "tag_rounds", l_local_rounds));
+ l_g = lastbell::set(l_g, "rounds_survived", l_local_rounds);
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "opening_claimed", lastbell::binary("==", l_opening, V(int64_t(1)))));
+ l_g = lastbell::set(l_g, "player", lastbell::set(lastbell::get(l_g, "player"), "last_penalty", lastbell::index(c_PENALTIES(), l_cause)));
+ lastbell::invoke(lastbell::get(lastbell::get(l_g, "match_state"), "elimination_order"), "assign", {l_order});
+ V l_newly_out = lastbell::array({});
+ l_g = lastbell::set(l_g, "it_ids", lastbell::mutate(lastbell::get(l_g, "it_ids"), "clear", {}));
+ for (V l_id : lastbell::iterate(l_count)) {
+   V l_a = lastbell::index(lastbell::get(l_g, "actors"), l_id);
+   l_a = lastbell::set(l_a, "network_position", lastbell::binary("/", lastbell::builtin("Vector3", {lastbell::invoke(l_buffer, "get_16", {}), lastbell::invoke(l_buffer, "get_16", {}), lastbell::invoke(l_buffer, "get_16", {})}), V(100.0)));
+   l_a = lastbell::set(l_a, "network_yaw", lastbell::binary("*", lastbell::binary("/", lastbell::invoke(l_buffer, "get_u16", {}), V(65535.0)), V(Math::TAU)));
+   l_a = lastbell::set(l_a, "control_yaw", lastbell::binary("*", lastbell::binary("/", lastbell::invoke(l_buffer, "get_u16", {}), V(65535.0)), V(Math::TAU)));
+   l_a = lastbell::set(l_a, "control_pitch", lastbell::binary("-", lastbell::binary("*", lastbell::binary("/", lastbell::invoke(l_buffer, "get_u8", {}), V(255.0)), V(1.6)), V(0.8)));
+   V l_old_score = lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), l_id);
+   V l_old_alive = lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "alive"), l_id);
+   l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "scores", lastbell::put(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), l_id, lastbell::invoke(l_buffer, "get_u16", {}))));
+   l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "mistakes", lastbell::put(lastbell::get(lastbell::get(l_g, "match_state"), "mistakes"), l_id, lastbell::invoke(l_buffer, "get_u16", {}))));
+   l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "checkpoints", lastbell::put(lastbell::get(lastbell::get(l_g, "match_state"), "checkpoints"), l_id, lastbell::invoke(l_buffer, "get_u16", {}))));
+   l_a = lastbell::set(l_a, "checkpoints", lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "checkpoints"), l_id));
+   V l_flags = lastbell::invoke(l_buffer, "get_u8", {});
+   l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "alive", lastbell::put(lastbell::get(lastbell::get(l_g, "match_state"), "alive"), l_id, lastbell::binary("!=", lastbell::binary("&", l_flags, V(int64_t(1))), V(int64_t(0))))));
+   V l_giant = lastbell::binary("!=", lastbell::binary("&", l_flags, V(int64_t(2))), V(int64_t(0)));
+   if (lastbell::truth(lastbell::binary("!=", l_giant, lastbell::get(l_a, "giant")))) {
+     lastbell::invoke(l_g, "set_giant", {l_a, l_giant});
+   }
+   if (lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(4))))) {
+     l_g = lastbell::set(l_g, "it_ids", lastbell::put(lastbell::get(l_g, "it_ids"), l_id, V(true)));
+   }
+   l_a = lastbell::set(l_a, "protection", (lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(8)))) ? V(0.2) : V(0.0)));
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(16)))) && lastbell::truth(lastbell::binary("<=", lastbell::get(l_a, "attack_windup"), V(0.0)))))) {
+     lastbell::invoke(lastbell::get(l_a, "rig"), "prepare_attack", {V(0.12)});
+   }
+   l_a = lastbell::set(l_a, "attack_windup", (lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(16)))) ? V(0.12) : V(0.0)));
+   l_a = lastbell::set(l_a, "shield_t", (lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(32)))) ? V(0.2) : V(0.0)));
+   lastbell::invoke(lastbell::get(l_a, "rig"), "set_bubble", {lastbell::binary(">", lastbell::get(l_a, "shield_t"), V(0.0))});
+   lastbell::invoke(lastbell::get(l_a, "rig"), "set_ghost", {(lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(64)))) ? V(0.6) : V(0.0))});
+   lastbell::invoke(l_buffer, "get_u8", {});
+   l_a = lastbell::set(l_a, "tag_timer", (lastbell::truth(lastbell::binary("&", l_flags, V(int64_t(4)))) ? lastbell::get(l_g, "tag_round_timer") : V(0.0)));
+   l_a = lastbell::set(l_a, "outside_time", lastbell::binary("/", lastbell::invoke(l_buffer, "get_u8", {}), V(10.0)));
+   V l_eliminated_time = lastbell::invoke(l_buffer, "get_u16", {});
+   l_g = lastbell::set(l_g, "match_state", lastbell::set(lastbell::get(l_g, "match_state"), "eliminated_at", lastbell::put(lastbell::get(lastbell::get(l_g, "match_state"), "eliminated_at"), l_id, (lastbell::truth(lastbell::binary("==", l_eliminated_time, V(int64_t(65535)))) ? lastbell::unary("-", V(1.0)) : lastbell::binary("/", l_eliminated_time, V(10.0))))));
+   l_a = lastbell::set(l_a, "body", lastbell::set(lastbell::get(l_a, "body"), "visible", lastbell::invoke(lastbell::get(l_g, "match_state"), "is_alive", {l_id})));
+   lastbell::invoke(lastbell::get(l_a, "shape"), "set_deferred", {V(String::utf8("disabled")), V(!lastbell::truth(lastbell::invoke(lastbell::get(l_g, "match_state"), "is_alive", {l_id})))});
+   if (lastbell::truth(V(lastbell::truth(l_old_alive) && lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(l_g, "match_state"), "is_alive", {l_id}))))))) {
+     l_newly_out = lastbell::mutate(l_newly_out, "append", {l_a});
+   }
+   if (lastbell::truth(V(lastbell::truth(lastbell::get(l_a, "is_player")) && lastbell::truth(lastbell::binary("<", lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), l_id), l_old_score))))) {
+     lastbell::invoke(lastbell::get(l_a, "rig"), "hurt", {});
+     lastbell::invoke(lastbell::autoload(nullptr, "Sfx"), "play", {V(String::utf8("penalty"))});
+   }
+   else if (lastbell::truth(V(lastbell::truth(lastbell::get(l_a, "is_player")) && lastbell::truth(lastbell::binary(">", lastbell::index(lastbell::get(lastbell::get(l_g, "match_state"), "scores"), l_id), l_old_score))))) {
+     lastbell::invoke(lastbell::autoload(nullptr, "Sfx"), "play", {V(String::utf8("score"))});
+   }
+ }
+ lastbell::invoke(l_buffer, "seek", {lastbell::binary("+", lastbell::binary("+", c_HEADER(), lastbell::binary("*", l_count, c_PER_ACTOR())), l_eliminated_count)});
+ for (V l_pickup : lastbell::iterate(lastbell::get(lastbell::get(l_g, "pickups"), "checkpoints"))) {
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("active")), lastbell::binary("==", lastbell::invoke(l_buffer, "get_u8", {}), V(int64_t(1))));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("position")), lastbell::binary("/", lastbell::builtin("Vector3", {lastbell::invoke(l_buffer, "get_16", {}), lastbell::invoke(l_buffer, "get_16", {}), lastbell::invoke(l_buffer, "get_16", {})}), V(100.0)));
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "position", lastbell::binary("+", lastbell::index(l_pickup, V(String::utf8("position"))), lastbell::builtin("Vector3", {V(int64_t(0)), V(0.06), V(int64_t(0))}))));
+   lastbell::invoke(lastbell::index(l_pickup, V(String::utf8("node"))), "reset_physics_interpolation", {});
+   l_pickup = lastbell::put(l_pickup, V(String::utf8("node")), lastbell::set(lastbell::index(l_pickup, V(String::utf8("node"))), "visible", lastbell::index(l_pickup, V(String::utf8("active")))));
+ }
+ V l_lava = lastbell::invoke(lastbell::get(l_g, "rules"), "has", {V(String::utf8("FLOOR IS LAVA"))});
+ l_g = lastbell::set(l_g, "lava_level", (lastbell::truth(V(lastbell::truth(l_lava) && lastbell::truth(lastbell::binary("<=", lastbell::get(l_g, "hazard_recovery"), V(0.0))))) ? V(0.12) : lastbell::unary("-", V(0.6))));
+ lastbell::invoke(lastbell::get(l_g, "props"), "set_lava_level", {lastbell::get(l_g, "lava_level"), l_lava});
+ l_g = lastbell::set(l_g, "props", lastbell::set(lastbell::get(l_g, "props"), "ice_plane", lastbell::set(lastbell::get(lastbell::get(l_g, "props"), "ice_plane"), "visible", lastbell::invoke(lastbell::get(l_g, "rules"), "has", {V(String::utf8("ICE FLOOR"))}))));
+ l_g = lastbell::set(l_g, "props", lastbell::set(lastbell::get(l_g, "props"), "potato", lastbell::set(lastbell::get(lastbell::get(l_g, "props"), "potato"), "visible", V(lastbell::truth(lastbell::invoke(lastbell::get(l_g, "rules"), "has", {V(String::utf8("HOT POTATO"))})) && lastbell::truth(lastbell::binary(">=", lastbell::get(l_g, "potato_holder"), V(int64_t(0))))))));
+ if (lastbell::truth(lastbell::binary("!=", l_old_pool, lastbell::get(l_g, "prize_pool")))) {
+   lastbell::invoke(lastbell::get(l_g, "props"), "add_prize", {lastbell::get(l_g, "prize_pool"), lastbell::binary("/", lastbell::builtin("float", {lastbell::binary("-", l_count, lastbell::invoke(lastbell::get(l_g, "match_state"), "alive_count", {}))}), lastbell::builtin("float", {lastbell::builtin("maxi", {lastbell::binary("-", l_count, V(int64_t(1))), V(int64_t(1))})}))});
+ }
+ for (V l_a : lastbell::iterate(l_newly_out)) {
+   lastbell::invoke(l_g, "on_remote_elimination", {l_a});
+ }
+ if (lastbell::truth(lastbell::binary("!=", l_old_rules, lastbell::get(l_g, "rules")))) {
+   V l_added = V(String::utf8(""));
+   V l_removed = V(String::utf8(""));
+   for (V l_rule : lastbell::iterate(lastbell::get(l_g, "rules"))) {
+     if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_old_rules, "has", {l_rule}))))) {
+       l_added = l_rule;
+     }
+   }
+   for (V l_rule : lastbell::iterate(l_old_rules)) {
+     if (lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::get(l_g, "rules"), "has", {l_rule}))))) {
+       l_removed = l_rule;
+     }
+   }
+   lastbell::invoke(lastbell::get(l_g, "hud"), "bell_rang", {l_added, l_removed});
+   lastbell::invoke(lastbell::autoload(nullptr, "Sfx"), "play", {V(String::utf8("bell"))});
+ }
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("==", l_phase, lastbell::get(lastbell::get(lastbell::get(l_g, "MatchState"), "Phase"), "FINISHED"))) && lastbell::truth(lastbell::binary("!=", l_previous_phase, l_phase))))) {
+   lastbell::invoke(l_g, "finish_match", {});
+ }
+ return V();
+}
+LastBellSnapshot::LastBellSnapshot() {
+ register_native(this,this);
+}
+void LastBellSnapshot::_bind_methods() {
+ ClassDB::bind_static_method("LastBellSnapshot", D_METHOD("pack","g"), &LastBellSnapshot::m_pack);
+ ClassDB::bind_static_method("LastBellSnapshot", D_METHOD("for_player","bytes","g","slot"), &LastBellSnapshot::m_for_player);
+ ClassDB::bind_static_method("LastBellSnapshot", D_METHOD("apply","g","bytes"), &LastBellSnapshot::m_apply);
+}
+bool LastBellSnapshot::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ } return false;
+}
+bool LastBellSnapshot::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ } return false;
+}
+bool LastBellSnapshot::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("pack").hash(),0},{lastbell::sn("for_player").hash(),1},{lastbell::sn("apply").hash(),2}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("pack"))return false;out=m_pack((args.size()>0 ? args[0] : V()));return true;
+ case 1:if(key!=lastbell::sn("for_player"))return false;out=m_for_player((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 2:if(key!=lastbell::sn("apply"))return false;out=m_apply((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ } return false;
+}
+Variant LastBellRoomCode::m_encode(Variant l_address, Variant l_port, Variant l_nonce) {
+ NativeTimer timer("room_code.encode");
+ V l_parts = lastbell::invoke(l_address, "split", {V(String::utf8("."))});
+ if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_parts, "size", {}), V(int64_t(4)))) || lastbell::truth(lastbell::binary("<", l_port, V(int64_t(1)))))) || lastbell::truth(lastbell::binary(">", l_port, V(int64_t(65535))))))) {
+   return V(String::utf8(""));
+ }
+ V l_bytes = lastbell::builtin("PackedByteArray", {});
+ for (V l_part : lastbell::iterate(l_parts)) {
+   if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_part, "is_valid_int", {})))) || lastbell::truth(lastbell::binary("<", lastbell::builtin("int", {l_part}), V(int64_t(0)))))) || lastbell::truth(lastbell::binary(">", lastbell::builtin("int", {l_part}), V(int64_t(255))))))) {
+     return V(String::utf8(""));
+   }
+   l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::builtin("int", {l_part})});
+ }
+ l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::binary("&", lastbell::binary(">>", l_port, V(int64_t(8))), V(int64_t(255)))});
+ l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::binary("&", l_port, V(int64_t(255)))});
+ for (V l_shift : lastbell::iterate(lastbell::array({V(int64_t(24)), V(int64_t(16)), V(int64_t(8)), V(int64_t(0))}))) {
+   l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::binary("&", lastbell::binary(">>", l_nonce, l_shift), V(int64_t(255)))});
+ }
+ V l_checksum = m__checksum(l_bytes);
+ l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::binary(">>", l_checksum, V(int64_t(8)))});
+ l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::binary("&", l_checksum, V(int64_t(255)))});
+ V l_result = V(String::utf8("LB1"));
+ V l_buffer = V(int64_t(0));
+ V l_bits = V(int64_t(0));
+ V l_count = V(int64_t(0));
+ for (V l_byte : lastbell::iterate(l_bytes)) {
+   l_buffer = lastbell::binary("|", lastbell::binary("<<", l_buffer, V(int64_t(8))), l_byte);
+   l_bits = lastbell::binary("+", l_bits, V(int64_t(8)));
+   while (lastbell::truth(lastbell::binary(">=", l_bits, V(int64_t(5))))) {
+     l_bits = lastbell::binary("-", l_bits, V(int64_t(5)));
+     if (lastbell::truth(lastbell::binary("==", lastbell::binary("%", l_count, V(int64_t(5))), V(int64_t(0))))) {
+       l_result = lastbell::binary("+", l_result, V(String::utf8("-")));
+     }
+     l_result = lastbell::binary("+", l_result, lastbell::index(c_ALPHABET(), lastbell::binary("&", lastbell::binary(">>", l_buffer, l_bits), V(int64_t(31)))));
+     l_count = lastbell::binary("+", l_count, V(int64_t(1)));
+   }
+   l_buffer = lastbell::binary("&", l_buffer, lastbell::binary("-", lastbell::binary("<<", V(int64_t(1)), l_bits), V(int64_t(1))));
+ }
+ if (lastbell::truth(lastbell::binary(">", l_bits, V(int64_t(0))))) {
+   l_result = lastbell::binary("+", l_result, lastbell::index(c_ALPHABET(), lastbell::binary("&", lastbell::binary("<<", l_buffer, lastbell::binary("-", V(int64_t(5)), l_bits)), V(int64_t(31)))));
+ }
+ return l_result;
+ return V();
+}
+Variant LastBellRoomCode::m_decode(Variant l_code) {
+ NativeTimer timer("room_code.decode");
+ V l_input = lastbell::invoke(lastbell::invoke(lastbell::invoke(lastbell::invoke(l_code, "strip_edges", {}), "to_upper", {}), "replace", {V(String::utf8("-")), V(String::utf8(""))}), "replace", {V(String::utf8(" ")), V(String::utf8(""))});
+ if (lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_input, "begins_with", {V(String::utf8("LB1"))})))) || lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_input, "length", {}), V(int64_t(23))))))) {
+   return lastbell::dictionary({{V(String::utf8("error")), V(String::utf8("Enter the full LB1 room code."))}});
+ }
+ V l_bytes = lastbell::builtin("PackedByteArray", {});
+ V l_buffer = V(int64_t(0));
+ V l_bits = V(int64_t(0));
+ for (V l_letter : lastbell::iterate(lastbell::invoke(l_input, "substr", {V(int64_t(3))}))) {
+   V l_value = lastbell::invoke(c_ALPHABET(), "find", {l_letter});
+   if (lastbell::truth(lastbell::binary("<", l_value, V(int64_t(0))))) {
+     return lastbell::dictionary({{V(String::utf8("error")), V(String::utf8("That room code contains an invalid character."))}});
+   }
+   l_buffer = lastbell::binary("|", lastbell::binary("<<", l_buffer, V(int64_t(5))), l_value);
+   l_bits = lastbell::binary("+", l_bits, V(int64_t(5)));
+   if (lastbell::truth(lastbell::binary(">=", l_bits, V(int64_t(8))))) {
+     l_bits = lastbell::binary("-", l_bits, V(int64_t(8)));
+     l_bytes = lastbell::mutate(l_bytes, "append", {lastbell::binary("&", lastbell::binary(">>", l_buffer, l_bits), V(int64_t(255)))});
+   }
+   l_buffer = lastbell::binary("&", l_buffer, lastbell::binary("-", lastbell::binary("<<", V(int64_t(1)), l_bits), V(int64_t(1))));
+ }
+ if (lastbell::truth(lastbell::binary("!=", l_buffer, V(int64_t(0))))) {
+   return lastbell::dictionary({{V(String::utf8("error")), V(String::utf8("Room code has a typo. Copy it again."))}});
+ }
+ V l_expected = (lastbell::truth(lastbell::binary("==", lastbell::invoke(l_bytes, "size", {}), V(int64_t(12)))) ? lastbell::binary("|", lastbell::binary("<<", lastbell::index(l_bytes, V(int64_t(10))), V(int64_t(8))), lastbell::index(l_bytes, V(int64_t(11)))) : lastbell::unary("-", V(int64_t(1))));
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("!=", lastbell::invoke(l_bytes, "size", {}), V(int64_t(12)))) || lastbell::truth(lastbell::binary("!=", m__checksum(lastbell::invoke(l_bytes, "slice", {V(int64_t(0)), V(int64_t(10))})), l_expected))))) {
+   return lastbell::dictionary({{V(String::utf8("error")), V(String::utf8("Room code has a typo. Copy it again."))}});
+ }
+ V l_port = lastbell::binary("|", lastbell::binary("<<", lastbell::index(l_bytes, V(int64_t(4))), V(int64_t(8))), lastbell::index(l_bytes, V(int64_t(5))));
+ if (lastbell::truth(lastbell::binary("==", l_port, V(int64_t(0))))) {
+   return lastbell::dictionary({{V(String::utf8("error")), V(String::utf8("Invalid room port."))}});
+ }
+ V l_nonce = V(int64_t(0));
+ for (V l_i : lastbell::iterate(lastbell::builtin("range", {V(int64_t(6)), V(int64_t(10))}))) {
+   l_nonce = lastbell::binary("|", lastbell::binary("<<", l_nonce, V(int64_t(8))), lastbell::index(l_bytes, l_i));
+ }
+ return lastbell::dictionary({{V(String::utf8("address")), lastbell::binary("%", V(String::utf8("%d.%d.%d.%d")), lastbell::array({lastbell::index(l_bytes, V(int64_t(0))), lastbell::index(l_bytes, V(int64_t(1))), lastbell::index(l_bytes, V(int64_t(2))), lastbell::index(l_bytes, V(int64_t(3)))}))}, {V(String::utf8("port")), l_port}, {V(String::utf8("nonce")), l_nonce}});
+ return V();
+}
+Variant LastBellRoomCode::m__checksum(Variant l_bytes) {
+ NativeTimer timer("room_code._checksum");
+ V l_result = V(int64_t(0xB311));
+ for (V l_byte : lastbell::iterate(l_bytes)) {
+   l_result = lastbell::binary("&", lastbell::binary("+", lastbell::binary("*", l_result, V(int64_t(31))), l_byte), V(int64_t(65535)));
+ }
+ return l_result;
+ return V();
+}
+LastBellRoomCode::LastBellRoomCode() {
+ register_native(this,this);
+}
+void LastBellRoomCode::_bind_methods() {
+ ClassDB::bind_static_method("LastBellRoomCode", D_METHOD("encode","address","port","nonce"), &LastBellRoomCode::m_encode);
+ ClassDB::bind_static_method("LastBellRoomCode", D_METHOD("decode","code"), &LastBellRoomCode::m_decode);
+ ClassDB::bind_static_method("LastBellRoomCode", D_METHOD("_checksum","bytes"), &LastBellRoomCode::m__checksum);
+}
+bool LastBellRoomCode::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ } return false;
+}
+bool LastBellRoomCode::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ } return false;
+}
+bool LastBellRoomCode::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("encode").hash(),0},{lastbell::sn("decode").hash(),1},{lastbell::sn("_checksum").hash(),2}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("encode"))return false;out=m_encode((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 1:if(key!=lastbell::sn("decode"))return false;out=m_decode((args.size()>0 ? args[0] : V()));return true;
+ case 2:if(key!=lastbell::sn("_checksum"))return false;out=m__checksum((args.size()>0 ? args[0] : V()));return true;
+ } return false;
+}
+Variant LastBellUiKit::m_font(Variant l_weight) {
+ NativeTimer timer("ui_kit.font");
+ if (lastbell::truth(lastbell::invoke(s__fonts(), "has", {l_weight}))) {
+   return lastbell::index(s__fonts(), l_weight);
+ }
+ V l_base = lastbell::get(lastbell::symbol("ThemeDB"), "fallback_font");
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("ResourceLoader"), "exists", {c_FONT_PATH()}))) {
+   l_base = lastbell::builtin("load", {c_FONT_PATH()});
+ }
+ V l_variation = lastbell::invoke(lastbell::symbol("FontVariation"), "new", {});
+ l_variation = lastbell::set(l_variation, "base_font", l_base);
+ l_variation = lastbell::set(l_variation, "variation_opentype", lastbell::dictionary({{lastbell::invoke(lastbell::invoke(lastbell::symbol("TextServerManager"), "get_primary_interface", {}), "name_to_tag", {V(String::utf8("wght"))}), l_weight}}));
+ s__fonts() = lastbell::put(s__fonts(), l_weight, l_variation);
+ return l_variation;
+ return V();
+}
+Variant LastBellUiKit::m_style(Variant l_color, Variant l_radius, Variant l_border, Variant l_border_color, Variant l_padding) {
+ NativeTimer timer("ui_kit.style");
+ V l_s = lastbell::invoke(lastbell::symbol("StyleBoxFlat"), "new", {});
+ l_s = lastbell::set(l_s, "bg_color", l_color);
+ lastbell::invoke(l_s, "set_corner_radius_all", {l_radius});
+ lastbell::invoke(l_s, "set_border_width_all", {l_border});
+ l_s = lastbell::set(l_s, "border_color", l_border_color);
+ l_s = lastbell::set(l_s, "content_margin_left", l_padding);
+ l_s = lastbell::set(l_s, "content_margin_right", l_padding);
+ l_s = lastbell::set(l_s, "content_margin_top", lastbell::binary("*", l_padding, V(0.6)));
+ l_s = lastbell::set(l_s, "content_margin_bottom", lastbell::binary("*", l_padding, V(0.6)));
+ l_s = lastbell::set(l_s, "anti_aliasing", V(true));
+ return l_s;
+ return V();
+}
+Variant LastBellUiKit::m_sticker(Variant l_color, Variant l_radius, Variant l_padding, Variant l_border, Variant l_border_color) {
+ NativeTimer timer("ui_kit.sticker");
+ V l_s = m_style(l_color, l_radius, lastbell::builtin("maxi", {l_border, V(int64_t(3))}), (lastbell::truth(lastbell::binary(">", lastbell::get(l_border_color, "a"), V(0.3))) ? l_border_color : c_INK()), l_padding);
+ l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), lastbell::binary("*", V(0.85), lastbell::get(l_color, "a"))}));
+ l_s = lastbell::set(l_s, "shadow_size", V(int64_t(1)));
+ l_s = lastbell::set(l_s, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(5))}));
+ return l_s;
+ return V();
+}
+Variant LastBellUiKit::m_button_style(Variant l_color, Variant l_pressed, Variant l_radius) {
+ NativeTimer timer("ui_kit.button_style");
+ V l_s = m_style(l_color, l_radius, V(int64_t(3)), c_INK(), V(int64_t(18)));
+ l_s = lastbell::set(l_s, "border_width_bottom", (lastbell::truth(l_pressed) ? V(int64_t(3)) : V(int64_t(8))));
+ l_s = lastbell::set(l_s, "content_margin_top", lastbell::binary("+", V(int64_t(10)), (lastbell::truth(l_pressed) ? V(int64_t(5)) : V(int64_t(0)))));
+ l_s = lastbell::set(l_s, "content_margin_bottom", V(int64_t(7)));
+ l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), V(0.8)}));
+ l_s = lastbell::set(l_s, "shadow_size", (lastbell::truth(l_pressed) ? V(int64_t(0)) : V(int64_t(1))));
+ l_s = lastbell::set(l_s, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(4))}));
+ return l_s;
+ return V();
+}
+Variant LastBellUiKit::m_theme() {
+ NativeTimer timer("ui_kit.theme");
+ if (lastbell::truth(lastbell::binary("!=", s__theme(), V()))) {
+   return s__theme();
+ }
+ V l_t = lastbell::invoke(lastbell::symbol("Theme"), "new", {});
+ l_t = lastbell::set(l_t, "default_font", m_font(V(int64_t(600))));
+ l_t = lastbell::set(l_t, "default_font_size", V(int64_t(20)));
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_color")), V(String::utf8("Label")), c_TEXT()});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_outline_color")), V(String::utf8("Label")), c_INK()});
+ lastbell::invoke(l_t, "set_constant", {V(String::utf8("outline_size")), V(String::utf8("Label")), V(int64_t(4))});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("panel")), V(String::utf8("PanelContainer")), m_sticker(c_PANEL(), V(int64_t(18)), V(int64_t(16)))});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("panel")), V(String::utf8("Panel")), m_sticker(c_PANEL(), V(int64_t(18)), V(int64_t(16)))});
+ for (V l_state : lastbell::iterate(lastbell::array({V(String::utf8("normal")), V(String::utf8("hover")), V(String::utf8("focus")), V(String::utf8("disabled"))}))) {
+   V l_c = lastbell::invoke(c_PANEL_LIGHT(), "lightened", {(lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("hover")))) ? V(0.12) : V(0.0))});
+   if (lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("disabled"))))) {
+     l_c = lastbell::invoke(c_PANEL_LIGHT(), "darkened", {V(0.3)});
+   }
+   V l_s = m_button_style(l_c);
+   if (lastbell::truth(lastbell::binary("==", l_state, V(String::utf8("focus"))))) {
+     l_s = lastbell::set(l_s, "border_color", c_GOLD());
+     lastbell::invoke(l_s, "set_border_width_all", {V(int64_t(3))});
+     l_s = lastbell::set(l_s, "border_width_bottom", V(int64_t(8)));
+   }
+   lastbell::invoke(l_t, "set_stylebox", {l_state, V(String::utf8("Button")), l_s});
+ }
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("pressed")), V(String::utf8("Button")), m_button_style(c_PANEL_LIGHT(), V(true))});
+ lastbell::invoke(l_t, "set_font", {V(String::utf8("font")), V(String::utf8("Button")), m_font(V(int64_t(700)))});
+ lastbell::invoke(l_t, "set_font_size", {V(String::utf8("font_size")), V(String::utf8("Button")), V(int64_t(22))});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_color")), V(String::utf8("Button")), c_TEXT()});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_outline_color")), V(String::utf8("Button")), c_INK()});
+ lastbell::invoke(l_t, "set_constant", {V(String::utf8("outline_size")), V(String::utf8("Button")), V(int64_t(5))});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_hover_color")), V(String::utf8("Button")), c_TEXT()});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_pressed_color")), V(String::utf8("Button")), c_TEXT()});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_focus_color")), V(String::utf8("Button")), c_TEXT()});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_disabled_color")), V(String::utf8("Button")), lastbell::invoke(c_MUTED(), "darkened", {V(0.3)})});
+ V l_edit = m_style(c_DARK(), V(int64_t(12)), V(int64_t(3)), c_INK(), V(int64_t(14)));
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("normal")), V(String::utf8("LineEdit")), l_edit});
+ V l_edit_focus = lastbell::invoke(l_edit, "duplicate", {});
+ l_edit_focus = lastbell::set(l_edit_focus, "border_color", c_GOLD());
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("focus")), V(String::utf8("LineEdit")), l_edit_focus});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_color")), V(String::utf8("LineEdit")), c_TEXT()});
+ lastbell::invoke(l_t, "set_color", {V(String::utf8("font_placeholder_color")), V(String::utf8("LineEdit")), lastbell::invoke(c_MUTED(), "darkened", {V(0.2)})});
+ lastbell::invoke(l_t, "set_font_size", {V(String::utf8("font_size")), V(String::utf8("LineEdit")), V(int64_t(20))});
+ V l_track = m_style(c_DARK(), V(int64_t(8)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
+ l_track = lastbell::set(l_track, "content_margin_top", V(int64_t(5)));
+ l_track = lastbell::set(l_track, "content_margin_bottom", V(int64_t(5)));
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("slider")), V(String::utf8("HSlider")), l_track});
+ V l_fill = m_style(c_GOLD(), V(int64_t(8)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
+ l_fill = lastbell::set(l_fill, "content_margin_top", V(int64_t(5)));
+ l_fill = lastbell::set(l_fill, "content_margin_bottom", V(int64_t(5)));
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_area")), V(String::utf8("HSlider")), l_fill});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_area_highlight")), V(String::utf8("HSlider")), l_fill});
+ V l_knob = m__circle_texture(V(int64_t(30)), lastbell::get(lastbell::symbol("Color"), "WHITE"), lastbell::invoke(c_GOLD(), "darkened", {V(0.3)}));
+ lastbell::invoke(l_t, "set_icon", {V(String::utf8("grabber")), V(String::utf8("HSlider")), l_knob});
+ lastbell::invoke(l_t, "set_icon", {V(String::utf8("grabber_highlight")), V(String::utf8("HSlider")), l_knob});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("background")), V(String::utf8("ProgressBar")), m_style(c_INK(), V(int64_t(8)), V(int64_t(2)), c_INK(), V(int64_t(0)))});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("fill")), V(String::utf8("ProgressBar")), m_style(c_GOLD(), V(int64_t(8)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
+ V l_bar = m_style(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.25)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber")), V(String::utf8("VScrollBar")), l_bar});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_highlight")), V(String::utf8("VScrollBar")), m_style(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.4)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber_pressed")), V(String::utf8("VScrollBar")), m_style(c_GOLD(), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
+ V l_scroll_bg = m_style(lastbell::builtin("Color", {V(int64_t(0)), V(int64_t(0)), V(int64_t(0)), V(0.18)}), V(int64_t(6)), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)));
+ l_scroll_bg = lastbell::set(l_scroll_bg, "content_margin_left", V(int64_t(6)));
+ l_scroll_bg = lastbell::set(l_scroll_bg, "content_margin_right", V(int64_t(6)));
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("scroll")), V(String::utf8("VScrollBar")), l_scroll_bg});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("grabber")), V(String::utf8("HScrollBar")), l_bar});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("scroll")), V(String::utf8("HScrollBar")), l_scroll_bg});
+ lastbell::invoke(l_t, "set_stylebox", {V(String::utf8("panel")), V(String::utf8("TooltipPanel")), m_sticker(c_DARK(), V(int64_t(10)), V(int64_t(10)), V(int64_t(3)), c_GOLD())});
+ s__theme() = l_t;
+ return l_t;
+ return V();
+}
+Variant LastBellUiKit::m__circle_texture(Variant l_size, Variant l_color, Variant l_rim) {
+ NativeTimer timer("ui_kit._circle_texture");
+ V l_image = lastbell::invoke(lastbell::symbol("Image"), "create_empty", {l_size, l_size, V(false), lastbell::get(lastbell::symbol("Image"), "FORMAT_RGBA8")});
+ V l_c = lastbell::binary("*", l_size, V(0.5));
+ for (V l_y : lastbell::iterate(l_size)) {
+   for (V l_x : lastbell::iterate(l_size)) {
+     V l_d = lastbell::invoke(lastbell::builtin("Vector2", {lastbell::binary("+", l_x, V(0.5)), lastbell::binary("+", l_y, V(0.5))}), "distance_to", {lastbell::builtin("Vector2", {l_c, l_c})});
+     V l_a = lastbell::builtin("clampf", {lastbell::binary("-", l_c, l_d), V(0.0), V(1.0)});
+     lastbell::invoke(l_image, "set_pixel", {l_x, l_y, lastbell::builtin("Color", {(lastbell::truth(lastbell::binary(">", l_d, lastbell::binary("-", l_c, V(3.0)))) ? l_rim : l_color), l_a})});
+   }
+ }
+ return lastbell::invoke(lastbell::symbol("ImageTexture"), "create_from_image", {l_image});
+ return V();
+}
+Variant LastBellUiKit::m_label(Variant l_text, Variant l_size, Variant l_color, Variant l_weight, Variant l_outline) {
+ NativeTimer timer("ui_kit.label");
+ V l_l = lastbell::invoke(lastbell::symbol("Label"), "new", {});
+ l_l = lastbell::set(l_l, "text", l_text);
+ lastbell::invoke(l_l, "add_theme_font_override", {V(String::utf8("font")), m_font(l_weight)});
+ lastbell::invoke(l_l, "add_theme_font_size_override", {V(String::utf8("font_size")), l_size});
+ lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_color")), l_color});
+ if (lastbell::truth(V(lastbell::truth(lastbell::binary("<=", l_outline, V(int64_t(0)))) && lastbell::truth(lastbell::binary(">=", l_size, V(int64_t(15))))))) {
+   l_outline = lastbell::builtin("clampi", {lastbell::builtin("roundi", {lastbell::binary("*", l_size, V(0.2))}), V(int64_t(3)), V(int64_t(9))});
+ }
+ lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("outline_size")), l_outline});
+ lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_outline_color")), c_INK()});
+ l_l = lastbell::set(l_l, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ return l_l;
+ return V();
+}
+Variant LastBellUiKit::m_icon(Variant l_kind, Variant l_size, Variant l_color) {
+ NativeTimer timer("ui_kit.icon");
+ V l_i = lastbell::invoke(c_Icon(), "new", {});
+ lastbell::invoke(l_i, "set", {V(String::utf8("kind")), l_kind});
+ lastbell::invoke(l_i, "set", {V(String::utf8("color")), l_color});
+ l_i = lastbell::set(l_i, "custom_minimum_size", lastbell::builtin("Vector2", {l_size, l_size}));
+ l_i = lastbell::set(l_i, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ return l_i;
+ return V();
+}
+Variant LastBellUiKit::m_button(Variant l_text, Variant l_color, Variant l_min_size, Variant l_icon_kind, Variant l_font_size) {
+ NativeTimer timer("ui_kit.button");
+ V l_b = lastbell::invoke(lastbell::symbol("Button"), "new", {});
+ l_b = lastbell::set(l_b, "text", l_text);
+ l_b = lastbell::set(l_b, "custom_minimum_size", l_min_size);
+ l_b = lastbell::set(l_b, "focus_mode", lastbell::get(lastbell::symbol("Control"), "FOCUS_ALL"));
+ lastbell::invoke(l_b, "add_theme_font_size_override", {V(String::utf8("font_size")), l_font_size});
+ m_paint_button(l_b, l_color);
+ if (lastbell::truth(lastbell::binary("!=", l_icon_kind, V(String::utf8(""))))) {
+   l_b = lastbell::set(l_b, "icon", lastbell::invoke(c_Icon(), "texture", {l_icon_kind, V(int64_t(64)), c_TEXT()}));
+   l_b = lastbell::set(l_b, "expand_icon", V(false));
+   lastbell::invoke(l_b, "add_theme_constant_override", {V(String::utf8("icon_max_width")), lastbell::builtin("int", {lastbell::binary("*", l_font_size, V(1.3))})});
+   lastbell::invoke(l_b, "add_theme_constant_override", {V(String::utf8("h_separation")), V(int64_t(10))});
+ }
+ lastbell::invoke(lastbell::get(l_b, "button_down"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {m_squash(l_b, V(0.94)); return V();})});
+ lastbell::invoke(lastbell::get(l_b, "button_up"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {m_squash(l_b, V(1.0)); return V();})});
+ lastbell::invoke(lastbell::get(l_b, "pressed"), "connect", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {lastbell::invoke(lastbell::autoload(nullptr, "Sfx"), "play", {V(String::utf8("click"))}); lastbell::invoke(lastbell::autoload(nullptr, "Settings"), "vibrate", {V(int64_t(12))}); return V();})});
+ return l_b;
+ return V();
+}
+Variant LastBellUiKit::m_paint_button(Variant l_b, Variant l_color) {
+ NativeTimer timer("ui_kit.paint_button");
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("normal")), m_button_style(l_color)});
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("hover")), m_button_style(lastbell::invoke(l_color, "lightened", {V(0.1)}))});
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("pressed")), m_button_style(l_color, V(true))});
+ V l_focus = m_button_style(lastbell::invoke(l_color, "lightened", {V(0.05)}));
+ lastbell::invoke(l_focus, "set_border_width_all", {V(int64_t(3))});
+ l_focus = lastbell::set(l_focus, "border_width_bottom", V(int64_t(8)));
+ l_focus = lastbell::set(l_focus, "border_color", c_PAPER());
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("focus")), l_focus});
+ lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("disabled")), m_button_style(lastbell::invoke(lastbell::invoke(l_color, "darkened", {V(0.45)}), "lerp", {lastbell::builtin("Color", {V(String::utf8("#3a4058"))}), V(0.5)}))});
+ return V();
+}
+Variant LastBellUiKit::m_squash(Variant l_c, Variant l_target) {
+ NativeTimer timer("ui_kit.squash");
+ l_c = lastbell::set(l_c, "pivot_offset", lastbell::binary("*", lastbell::get(l_c, "size"), V(0.5)));
+ V l_tween = lastbell::invoke(l_c, "create_tween", {});
+ lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_target), V(0.08)}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_QUAD")});
+ return V();
+}
+Variant LastBellUiKit::m_panel(Variant l_color, Variant l_radius, Variant l_padding, Variant l_border, Variant l_border_color) {
+ NativeTimer timer("ui_kit.panel");
+ V l_p = lastbell::invoke(lastbell::symbol("PanelContainer"), "new", {});
+ lastbell::invoke(l_p, "add_theme_stylebox_override", {V(String::utf8("panel")), m_sticker(l_color, l_radius, l_padding, l_border, l_border_color)});
+ return l_p;
+ return V();
+}
+Variant LastBellUiKit::m_hbox(Variant l_separation) {
+ NativeTimer timer("ui_kit.hbox");
+ V l_b = lastbell::invoke(lastbell::symbol("HBoxContainer"), "new", {});
+ lastbell::invoke(l_b, "add_theme_constant_override", {V(String::utf8("separation")), l_separation});
+ return l_b;
+ return V();
+}
+Variant LastBellUiKit::m_vbox(Variant l_separation) {
+ NativeTimer timer("ui_kit.vbox");
+ V l_b = lastbell::invoke(lastbell::symbol("VBoxContainer"), "new", {});
+ lastbell::invoke(l_b, "add_theme_constant_override", {V(String::utf8("separation")), l_separation});
+ return l_b;
+ return V();
+}
+Variant LastBellUiKit::m_margin(Variant l_child, Variant l_left, Variant l_top, Variant l_right, Variant l_bottom) {
+ NativeTimer timer("ui_kit.margin");
+ V l_m = lastbell::invoke(lastbell::symbol("MarginContainer"), "new", {});
+ lastbell::invoke(l_m, "add_theme_constant_override", {V(String::utf8("margin_left")), l_left});
+ lastbell::invoke(l_m, "add_theme_constant_override", {V(String::utf8("margin_top")), l_top});
+ lastbell::invoke(l_m, "add_theme_constant_override", {V(String::utf8("margin_right")), l_right});
+ lastbell::invoke(l_m, "add_theme_constant_override", {V(String::utf8("margin_bottom")), l_bottom});
+ lastbell::invoke(l_m, "add_child", {l_child});
+ return l_m;
+ return V();
+}
+Variant LastBellUiKit::m_spacer(Variant l_width, Variant l_height, Variant l_expand) {
+ NativeTimer timer("ui_kit.spacer");
+ V l_c = lastbell::invoke(lastbell::symbol("Control"), "new", {});
+ l_c = lastbell::set(l_c, "custom_minimum_size", lastbell::builtin("Vector2", {l_width, l_height}));
+ l_c = lastbell::set(l_c, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ if (lastbell::truth(l_expand)) {
+   l_c = lastbell::set(l_c, "size_flags_horizontal", lastbell::get(lastbell::symbol("Control"), "SIZE_EXPAND_FILL"));
+   l_c = lastbell::set(l_c, "size_flags_vertical", lastbell::get(lastbell::symbol("Control"), "SIZE_EXPAND_FILL"));
+ }
+ return l_c;
+ return V();
+}
+Variant LastBellUiKit::m_progress(Variant l_color, Variant l_height, Variant l_max_value) {
+ NativeTimer timer("ui_kit.progress");
+ V l_p = lastbell::invoke(lastbell::symbol("ProgressBar"), "new", {});
+ l_p = lastbell::set(l_p, "show_percentage", V(false));
+ l_p = lastbell::set(l_p, "max_value", l_max_value);
+ l_p = lastbell::set(l_p, "step", V(0.0));
+ l_p = lastbell::set(l_p, "custom_minimum_size", lastbell::set(lastbell::get(l_p, "custom_minimum_size"), "y", l_height));
+ lastbell::invoke(l_p, "add_theme_stylebox_override", {V(String::utf8("background")), m_style(lastbell::builtin("Color", {c_INK(), V(0.85)}), lastbell::builtin("int", {lastbell::binary("*", l_height, V(0.5))}), V(int64_t(2)), c_INK(), V(int64_t(0)))});
+ lastbell::invoke(l_p, "add_theme_stylebox_override", {V(String::utf8("fill")), m_style(l_color, lastbell::builtin("int", {lastbell::binary("*", l_height, V(0.5))}), V(int64_t(0)), lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(0)))});
+ l_p = lastbell::set(l_p, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ return l_p;
+ return V();
+}
+Variant LastBellUiKit::m_chip(Variant l_text, Variant l_color, Variant l_icon_kind, Variant l_icon_color, Variant l_size) {
+ NativeTimer timer("ui_kit.chip");
+ V l_p = m_panel(l_color, V(int64_t(99)), V(int64_t(10)), V(int64_t(0)));
+ V l_row = m_hbox(V(int64_t(6)));
+ l_row = lastbell::set(l_row, "alignment", lastbell::get(lastbell::symbol("BoxContainer"), "ALIGNMENT_CENTER"));
+ lastbell::invoke(l_p, "add_child", {l_row});
+ if (lastbell::truth(lastbell::binary("!=", l_icon_kind, V(String::utf8(""))))) {
+   lastbell::invoke(l_row, "add_child", {m_icon(l_icon_kind, lastbell::binary("*", l_size, V(1.15)), l_icon_color)});
+ }
+ V l_l = m_label(l_text, l_size, c_TEXT(), V(int64_t(700)));
+ l_l = lastbell::set(l_l, "name", V(String::utf8("Text")));
+ lastbell::invoke(l_row, "add_child", {l_l});
+ l_p = lastbell::set(l_p, "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ return l_p;
+ return V();
+}
+Variant LastBellUiKit::m_chip_text(Variant l_chip_node, Variant l_text) {
+ NativeTimer timer("ui_kit.chip_text");
+ V l_l = lastbell::invoke(l_chip_node, "find_child", {V(String::utf8("Text")), V(true), V(false)});
+ if (lastbell::truth(lastbell::binary("!=", l_l, V()))) {
+   l_l = lastbell::set(l_l, "text", l_text);
+ }
+ return V();
+}
+Variant LastBellUiKit::m_title_label(Variant l_text, Variant l_size, Variant l_color) {
+ NativeTimer timer("ui_kit.title_label");
+ V l_l = m_label(l_text, l_size, l_color, V(int64_t(700)), V(int64_t(10)));
+ lastbell::invoke(l_l, "add_theme_color_override", {V(String::utf8("font_shadow_color")), lastbell::builtin("Color", {c_INK(), V(0.9)})});
+ lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("shadow_offset_x")), V(int64_t(0))});
+ lastbell::invoke(l_l, "add_theme_constant_override", {V(String::utf8("shadow_offset_y")), V(int64_t(6))});
+ return l_l;
+ return V();
+}
+Variant LastBellUiKit::m_pop(Variant l_c, Variant l_from, Variant l_duration) {
+ NativeTimer timer("ui_kit.pop");
+ if (lastbell::truth(lastbell::binary("is", l_c, lastbell::symbol("Control")))) {
+   l_c = lastbell::set(l_c, "pivot_offset", lastbell::binary("*", lastbell::get(l_c, "size"), V(0.5)));
+ }
+ lastbell::invoke(l_c, "set", {V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_from)});
+ V l_tween = lastbell::invoke(l_c, "create_tween", {});
+ lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_duration}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_BACK")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
+ return V();
+}
+Variant LastBellUiKit::m_fade_in(Variant l_c, Variant l_duration, Variant l_delay) {
+ NativeTimer timer("ui_kit.fade_in");
+ l_c = lastbell::set(l_c, "modulate", lastbell::set(lastbell::get(l_c, "modulate"), "a", V(0.0)));
+ V l_tween = lastbell::invoke(l_c, "create_tween", {});
+ lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("modulate:a")), V(1.0), l_duration}), "set_delay", {l_delay});
+ return V();
+}
+Variant LastBellUiKit::m_slide_in(Variant l_c, Variant l_offset, Variant l_duration, Variant l_delay) {
+ NativeTimer timer("ui_kit.slide_in");
+ m_fade_in(l_c, l_duration, l_delay);
+ return V();
+}
+Variant LastBellUiKit::m_count_to(Variant l_l, Variant l_from, Variant l_to, Variant l_duration, Variant l_template, Variant l_sound) {
+ NativeTimer timer("ui_kit.count_to");
+ V l_tween = lastbell::invoke(l_l, "create_tween", {});
+ V l_last = lastbell::array({l_from});
+ lastbell::invoke(lastbell::invoke(lastbell::invoke(l_tween, "tween_method", {make_callable(nullptr, [=](const std::vector<V>& args) mutable -> V {V l_v=args.size()>0?args[0]:V();V l_n = lastbell::builtin("roundi", {l_v}); l_l = lastbell::set(l_l, "text", lastbell::binary("%", l_template, l_n)); if (lastbell::truth(V(lastbell::truth(V(lastbell::truth(lastbell::binary("!=", l_sound, V(String::utf8("")))) && lastbell::truth(lastbell::binary("!=", l_n, lastbell::index(l_last, V(int64_t(0))))))) && lastbell::truth(lastbell::binary(">=", lastbell::builtin("absi", {lastbell::binary("-", l_n, lastbell::index(l_last, V(int64_t(0))))}), lastbell::builtin("maxi", {V(int64_t(1)), lastbell::binary("/", lastbell::builtin("absi", {lastbell::binary("-", l_to, l_from)}), V(int64_t(18)))})))))) {   lastbell::invoke(lastbell::autoload(nullptr, "Sfx"), "play", {l_sound, lastbell::binary("+", V(1.0), lastbell::binary("*", lastbell::builtin("clampf", {lastbell::binary("/", lastbell::builtin("float", {lastbell::binary("-", l_n, l_from)}), lastbell::builtin("maxf", {V(1.0), lastbell::builtin("float", {lastbell::binary("-", l_to, l_from)})})), V(0.0), V(1.0)}), V(0.5))), lastbell::unary("-", V(6.0))});   l_last = lastbell::put(l_last, V(int64_t(0)), l_n); } return V();}), lastbell::builtin("float", {l_from}), lastbell::builtin("float", {l_to}), l_duration}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_CUBIC")}), "set_ease", {lastbell::get(lastbell::symbol("Tween"), "EASE_OUT")});
+ return l_tween;
+ return V();
+}
+Variant LastBellUiKit::m_pulse(Variant l_c, Variant l_amount, Variant l_duration) {
+ NativeTimer timer("ui_kit.pulse");
+ if (lastbell::truth(lastbell::binary("is", l_c, lastbell::symbol("Control")))) {
+   l_c = lastbell::set(l_c, "pivot_offset", lastbell::binary("*", lastbell::get(l_c, "size"), V(0.5)));
+ }
+ V l_tween = lastbell::invoke(lastbell::invoke(l_c, "create_tween", {}), "set_loops", {});
+ lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::binary("*", lastbell::get(lastbell::symbol("Vector2"), "ONE"), l_amount), lastbell::binary("*", l_duration, V(0.5))}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_SINE")});
+ lastbell::invoke(lastbell::invoke(l_tween, "tween_property", {l_c, V(String::utf8("scale")), lastbell::get(lastbell::symbol("Vector2"), "ONE"), lastbell::binary("*", l_duration, V(0.5))}), "set_trans", {lastbell::get(lastbell::symbol("Tween"), "TRANS_SINE")});
+ return l_tween;
+ return V();
+}
+Variant LastBellUiKit::m_format_number(Variant l_n) {
+ NativeTimer timer("ui_kit.format_number");
+ V l_s = lastbell::builtin("str", {lastbell::builtin("absi", {l_n})});
+ V l_out = V(String::utf8(""));
+ while (lastbell::truth(lastbell::binary(">", lastbell::invoke(l_s, "length", {}), V(int64_t(3))))) {
+   l_out = lastbell::binary("+", lastbell::binary("+", V(String::utf8(",")), lastbell::invoke(l_s, "right", {V(int64_t(3))})), l_out);
+   l_s = lastbell::invoke(l_s, "left", {lastbell::binary("-", lastbell::invoke(l_s, "length", {}), V(int64_t(3)))});
+ }
+ return lastbell::binary("+", lastbell::binary("+", (lastbell::truth(lastbell::binary("<", l_n, V(int64_t(0)))) ? V(String::utf8("-")) : V(String::utf8(""))), l_s), l_out);
+ return V();
+}
+Variant LastBellUiKit::m_format_time(Variant l_seconds) {
+ NativeTimer timer("ui_kit.format_time");
+ V l_s = lastbell::builtin("maxi", {V(int64_t(0)), lastbell::builtin("ceili", {l_seconds})});
+ return lastbell::binary("%", V(String::utf8("%d:%02d")), lastbell::array({lastbell::binary("/", l_s, V(int64_t(60))), lastbell::binary("%", l_s, V(int64_t(60)))}));
+ return V();
+}
+LastBellUiKit::LastBellUiKit() {
+ register_native(this,this);
+}
+void LastBellUiKit::_bind_methods() {
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("font","weight"), &LastBellUiKit::m_font, DEFVAL(V(int64_t(600))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("style","color","radius","border","border_color","padding"), &LastBellUiKit::m_style, DEFVAL(V(int64_t(16))), DEFVAL(V(int64_t(0))), DEFVAL(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.1)})), DEFVAL(V(int64_t(12))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("sticker","color","radius","padding","border","border_color"), &LastBellUiKit::m_sticker, DEFVAL(V(int64_t(14))), DEFVAL(V(int64_t(12))), DEFVAL(V(int64_t(3))), DEFVAL(c_INK()));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("button_style","color","pressed","radius"), &LastBellUiKit::m_button_style, DEFVAL(V(false)), DEFVAL(V(int64_t(16))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("theme"), &LastBellUiKit::m_theme);
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("_circle_texture","size","color","rim"), &LastBellUiKit::m__circle_texture);
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("label","text","size","color","weight","outline"), &LastBellUiKit::m_label, DEFVAL(V(int64_t(20))), DEFVAL(c_TEXT()), DEFVAL(V(int64_t(600))), DEFVAL(V(int64_t(0))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("icon","kind","size","color"), &LastBellUiKit::m_icon, DEFVAL(V(28.0)), DEFVAL(c_TEXT()));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("button","text","color","min_size","icon_kind","font_size"), &LastBellUiKit::m_button, DEFVAL(c_PANEL_LIGHT()), DEFVAL(lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(58))})), DEFVAL(V(String::utf8(""))), DEFVAL(V(int64_t(22))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("paint_button","b","color"), &LastBellUiKit::m_paint_button);
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("squash","c","target"), &LastBellUiKit::m_squash);
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("panel","color","radius","padding","border","border_color"), &LastBellUiKit::m_panel, DEFVAL(c_PANEL()), DEFVAL(V(int64_t(20))), DEFVAL(V(int64_t(16))), DEFVAL(V(int64_t(2))), DEFVAL(lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.08)})));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("hbox","separation"), &LastBellUiKit::m_hbox, DEFVAL(V(int64_t(10))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("vbox","separation"), &LastBellUiKit::m_vbox, DEFVAL(V(int64_t(10))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("margin","child","left","top","right","bottom"), &LastBellUiKit::m_margin, DEFVAL(V(int64_t(0))), DEFVAL(V(int64_t(0))), DEFVAL(V(int64_t(0))), DEFVAL(V(int64_t(0))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("spacer","width","height","expand"), &LastBellUiKit::m_spacer, DEFVAL(V(0.0)), DEFVAL(V(0.0)), DEFVAL(V(false)));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("progress","color","height","max_value"), &LastBellUiKit::m_progress, DEFVAL(c_GOLD()), DEFVAL(V(14.0)), DEFVAL(V(1.0)));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("chip","text","color","icon_kind","icon_color","size"), &LastBellUiKit::m_chip, DEFVAL(c_PANEL()), DEFVAL(V(String::utf8(""))), DEFVAL(c_GOLD()), DEFVAL(V(int64_t(20))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("chip_text","chip_node","text"), &LastBellUiKit::m_chip_text);
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("title_label","text","size","color"), &LastBellUiKit::m_title_label, DEFVAL(V(int64_t(44))), DEFVAL(c_TEXT()));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("pop","c","from","duration"), &LastBellUiKit::m_pop, DEFVAL(V(0.6)), DEFVAL(V(0.32)));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("fade_in","c","duration","delay"), &LastBellUiKit::m_fade_in, DEFVAL(V(0.25)), DEFVAL(V(0.0)));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("slide_in","c","offset","duration","delay"), &LastBellUiKit::m_slide_in, DEFVAL(lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(40))})), DEFVAL(V(0.35)), DEFVAL(V(0.0)));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("count_to","l","from","to","duration","template","sound"), &LastBellUiKit::m_count_to, DEFVAL(V(1.0)), DEFVAL(V(String::utf8("%d"))), DEFVAL(V(String::utf8(""))));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("pulse","c","amount","duration"), &LastBellUiKit::m_pulse, DEFVAL(V(1.08)), DEFVAL(V(0.6)));
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("format_number","n"), &LastBellUiKit::m_format_number);
+ ClassDB::bind_static_method("LastBellUiKit", D_METHOD("format_time","seconds"), &LastBellUiKit::m_format_time);
+}
+bool LastBellUiKit::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ } return false;
+}
+bool LastBellUiKit::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ } return false;
+}
+bool LastBellUiKit::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("font").hash(),0},{lastbell::sn("style").hash(),1},{lastbell::sn("sticker").hash(),2},{lastbell::sn("button_style").hash(),3},{lastbell::sn("theme").hash(),4},{lastbell::sn("_circle_texture").hash(),5},{lastbell::sn("label").hash(),6},{lastbell::sn("icon").hash(),7},{lastbell::sn("button").hash(),8},{lastbell::sn("paint_button").hash(),9},{lastbell::sn("squash").hash(),10},{lastbell::sn("panel").hash(),11},{lastbell::sn("hbox").hash(),12},{lastbell::sn("vbox").hash(),13},{lastbell::sn("margin").hash(),14},{lastbell::sn("spacer").hash(),15},{lastbell::sn("progress").hash(),16},{lastbell::sn("chip").hash(),17},{lastbell::sn("chip_text").hash(),18},{lastbell::sn("title_label").hash(),19},{lastbell::sn("pop").hash(),20},{lastbell::sn("fade_in").hash(),21},{lastbell::sn("slide_in").hash(),22},{lastbell::sn("count_to").hash(),23},{lastbell::sn("pulse").hash(),24},{lastbell::sn("format_number").hash(),25},{lastbell::sn("format_time").hash(),26}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("font"))return false;out=m_font((args.size()>0 ? args[0] : V(int64_t(600))));return true;
+ case 1:if(key!=lastbell::sn("style"))return false;out=m_style((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(16))), (args.size()>2 ? args[2] : V(int64_t(0))), (args.size()>3 ? args[3] : lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.1)})), (args.size()>4 ? args[4] : V(int64_t(12))));return true;
+ case 2:if(key!=lastbell::sn("sticker"))return false;out=m_sticker((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(14))), (args.size()>2 ? args[2] : V(int64_t(12))), (args.size()>3 ? args[3] : V(int64_t(3))), (args.size()>4 ? args[4] : c_INK()));return true;
+ case 3:if(key!=lastbell::sn("button_style"))return false;out=m_button_style((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(false)), (args.size()>2 ? args[2] : V(int64_t(16))));return true;
+ case 4:if(key!=lastbell::sn("theme"))return false;out=m_theme();return true;
+ case 5:if(key!=lastbell::sn("_circle_texture"))return false;out=m__circle_texture((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 6:if(key!=lastbell::sn("label"))return false;out=m_label((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(20))), (args.size()>2 ? args[2] : c_TEXT()), (args.size()>3 ? args[3] : V(int64_t(600))), (args.size()>4 ? args[4] : V(int64_t(0))));return true;
+ case 7:if(key!=lastbell::sn("icon"))return false;out=m_icon((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(28.0)), (args.size()>2 ? args[2] : c_TEXT()));return true;
+ case 8:if(key!=lastbell::sn("button"))return false;out=m_button((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : c_PANEL_LIGHT()), (args.size()>2 ? args[2] : lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(58))})), (args.size()>3 ? args[3] : V(String::utf8(""))), (args.size()>4 ? args[4] : V(int64_t(22))));return true;
+ case 9:if(key!=lastbell::sn("paint_button"))return false;out=m_paint_button((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 10:if(key!=lastbell::sn("squash"))return false;out=m_squash((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 11:if(key!=lastbell::sn("panel"))return false;out=m_panel((args.size()>0 ? args[0] : c_PANEL()), (args.size()>1 ? args[1] : V(int64_t(20))), (args.size()>2 ? args[2] : V(int64_t(16))), (args.size()>3 ? args[3] : V(int64_t(2))), (args.size()>4 ? args[4] : lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.08)})));return true;
+ case 12:if(key!=lastbell::sn("hbox"))return false;out=m_hbox((args.size()>0 ? args[0] : V(int64_t(10))));return true;
+ case 13:if(key!=lastbell::sn("vbox"))return false;out=m_vbox((args.size()>0 ? args[0] : V(int64_t(10))));return true;
+ case 14:if(key!=lastbell::sn("margin"))return false;out=m_margin((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(0))), (args.size()>2 ? args[2] : V(int64_t(0))), (args.size()>3 ? args[3] : V(int64_t(0))), (args.size()>4 ? args[4] : V(int64_t(0))));return true;
+ case 15:if(key!=lastbell::sn("spacer"))return false;out=m_spacer((args.size()>0 ? args[0] : V(0.0)), (args.size()>1 ? args[1] : V(0.0)), (args.size()>2 ? args[2] : V(false)));return true;
+ case 16:if(key!=lastbell::sn("progress"))return false;out=m_progress((args.size()>0 ? args[0] : c_GOLD()), (args.size()>1 ? args[1] : V(14.0)), (args.size()>2 ? args[2] : V(1.0)));return true;
+ case 17:if(key!=lastbell::sn("chip"))return false;out=m_chip((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : c_PANEL()), (args.size()>2 ? args[2] : V(String::utf8(""))), (args.size()>3 ? args[3] : c_GOLD()), (args.size()>4 ? args[4] : V(int64_t(20))));return true;
+ case 18:if(key!=lastbell::sn("chip_text"))return false;out=m_chip_text((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 19:if(key!=lastbell::sn("title_label"))return false;out=m_title_label((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(44))), (args.size()>2 ? args[2] : c_TEXT()));return true;
+ case 20:if(key!=lastbell::sn("pop"))return false;out=m_pop((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(0.6)), (args.size()>2 ? args[2] : V(0.32)));return true;
+ case 21:if(key!=lastbell::sn("fade_in"))return false;out=m_fade_in((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(0.25)), (args.size()>2 ? args[2] : V(0.0)));return true;
+ case 22:if(key!=lastbell::sn("slide_in"))return false;out=m_slide_in((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(40))})), (args.size()>2 ? args[2] : V(0.35)), (args.size()>3 ? args[3] : V(0.0)));return true;
+ case 23:if(key!=lastbell::sn("count_to"))return false;out=m_count_to((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V(1.0)), (args.size()>4 ? args[4] : V(String::utf8("%d"))), (args.size()>5 ? args[5] : V(String::utf8(""))));return true;
+ case 24:if(key!=lastbell::sn("pulse"))return false;out=m_pulse((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(1.08)), (args.size()>2 ? args[2] : V(0.6)));return true;
+ case 25:if(key!=lastbell::sn("format_number"))return false;out=m_format_number((args.size()>0 ? args[0] : V()));return true;
+ case 26:if(key!=lastbell::sn("format_time"))return false;out=m_format_time((args.size()>0 ? args[0] : V()));return true;
+ } return false;
+}
+Variant LastBellIcon::m__draw() {
+ NativeTimer timer("icon._draw");
+ V l_s = lastbell::binary("*", lastbell::builtin("minf", {lastbell::get(lastbell::get(V(this), "size"), "x"), lastbell::get(lastbell::get(V(this), "size"), "y")}), V(0.86));
+ V l_o = lastbell::binary("*", lastbell::binary("-", lastbell::get(V(this), "size"), lastbell::builtin("Vector2", {l_s, l_s})), V(0.5));
+ V l_list = m_shapes(V(f_kind));
+ V l_e = lastbell::builtin("maxf", {V(1.2), lastbell::binary("*", l_s, V(0.055))});
+ V l_ink = lastbell::builtin("Color", {c_INK(), lastbell::get(V(f_color), "a")});
+ V l_drop = lastbell::builtin("Color", {c_INK(), lastbell::binary("*", V(0.5), lastbell::get(V(f_color), "a"))});
+ for (V l_layer_index : lastbell::iterate(V(int64_t(3)))) {
+   V l_grow = (lastbell::truth(lastbell::binary("==", l_layer_index, V(int64_t(2)))) ? V(0.0) : l_e);
+   V l_shift = (lastbell::truth(lastbell::binary("==", l_layer_index, V(int64_t(0)))) ? lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", l_s, V(0.07))}) : lastbell::get(lastbell::symbol("Vector2"), "ZERO"));
+   for (V l_shape : lastbell::iterate(l_list)) {
+     V l_c = m__shape_color(l_shape, V(f_color));
+     if (lastbell::truth(lastbell::binary("<", l_layer_index, V(int64_t(2))))) {
+       if (lastbell::truth(lastbell::binary("<", lastbell::get(l_c, "a"), V(0.5)))) {
+         continue;
+       }
+       l_c = (lastbell::truth(lastbell::binary("==", l_layer_index, V(int64_t(0)))) ? l_drop : l_ink);
+     }
+     m__draw_shape(l_shape, lastbell::binary("+", l_o, l_shift), l_s, l_c, l_grow);
+   }
+ }
+ return V();
+}
+Variant LastBellIcon::m__draw_shape(Variant l_shape, Variant l_o, Variant l_s, Variant l_c, Variant l_grow) {
+ NativeTimer timer("icon._draw_shape");
+ if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("poly"))))) {
+   V l_pts = lastbell::builtin("PackedVector2Array", {});
+   for (V l_p : lastbell::iterate(lastbell::index(l_shape, V(String::utf8("p"))))) {
+     l_pts = lastbell::mutate(l_pts, "append", {lastbell::binary("+", l_o, lastbell::binary("*", l_p, l_s))});
+   }
+   if (lastbell::truth(lastbell::binary(">=", lastbell::invoke(l_pts, "size", {}), V(int64_t(3))))) {
+     lastbell::invoke(V(this), "draw_colored_polygon", {l_pts, l_c});
+     if (lastbell::truth(lastbell::binary(">", l_grow, V(0.0)))) {
+       l_pts = lastbell::mutate(l_pts, "append", {lastbell::index(l_pts, V(int64_t(0)))});
+       lastbell::invoke(V(this), "draw_polyline", {l_pts, l_c, lastbell::binary("*", l_grow, V(2.0)), V(true)});
+     }
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("circle"))))) {
+   lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("c"))), l_s)), lastbell::binary("+", lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("r"))), l_s), l_grow), l_c, V(true), lastbell::unary("-", V(1.0)), V(true)});
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("ring"))))) {
+   lastbell::invoke(V(this), "draw_arc", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("c"))), l_s)), lastbell::binary("*", lastbell::binary("-", lastbell::index(l_shape, V(String::utf8("r"))), lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("w"))), V(0.5))), l_s), V(int64_t(0)), V(Math::TAU), V(int64_t(40)), l_c, lastbell::binary("+", lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("w"))), l_s), lastbell::binary("*", l_grow, V(2.0))), V(true)});
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("arc"))))) {
+   lastbell::invoke(V(this), "draw_arc", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("c"))), l_s)), lastbell::binary("*", lastbell::binary("-", lastbell::index(l_shape, V(String::utf8("r"))), lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("w"))), V(0.5))), l_s), lastbell::index(l_shape, V(String::utf8("a0"))), lastbell::index(l_shape, V(String::utf8("a1"))), V(int64_t(24)), l_c, lastbell::binary("+", lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("w"))), l_s), lastbell::binary("*", l_grow, V(2.0))), V(true)});
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("line"))))) {
+   V l_w = lastbell::binary("+", lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("w"))), l_s), lastbell::binary("*", l_grow, V(2.0)));
+   lastbell::invoke(V(this), "draw_line", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("a"))), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("b"))), l_s)), l_c, l_w, V(true)});
+   lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("a"))), l_s)), lastbell::binary("*", l_w, V(0.5)), l_c, V(true), lastbell::unary("-", V(1.0)), V(true)});
+   lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("b"))), l_s)), lastbell::binary("*", l_w, V(0.5)), l_c, V(true), lastbell::unary("-", V(1.0)), V(true)});
+ }
+ return V();
+}
+Variant LastBellIcon::m_cached_textures() {
+ NativeTimer timer("icon.cached_textures");
+ return s__cache();
+ return V();
+}
+Variant LastBellIcon::m__shape_color(Variant l_shape, Variant l_base) {
+ NativeTimer timer("icon._shape_color");
+ if (lastbell::truth(lastbell::invoke(l_shape, "has", {V(String::utf8("col"))}))) {
+   V l_fixed = lastbell::index(l_shape, V(String::utf8("col")));
+   return lastbell::builtin("Color", {l_fixed, lastbell::binary("*", lastbell::get(l_fixed, "a"), lastbell::get(l_base, "a"))});
+ }
+ V l_shade = lastbell::invoke(l_shape, "get", {V(String::utf8("shade")), V(1.0)});
+ return lastbell::builtin("Color", {lastbell::binary("*", lastbell::get(l_base, "r"), l_shade), lastbell::binary("*", lastbell::get(l_base, "g"), l_shade), lastbell::binary("*", lastbell::get(l_base, "b"), l_shade), lastbell::binary("*", lastbell::get(l_base, "a"), lastbell::invoke(l_shape, "get", {V(String::utf8("alpha")), V(1.0)}))});
+ return V();
+}
+Variant LastBellIcon::m_texture(Variant l_kind_name, Variant l_px, Variant l_tint) {
+ NativeTimer timer("icon.texture");
+ V l_key = lastbell::binary("%", V(String::utf8("ink_%s_%d_%s")), lastbell::array({l_kind_name, l_px, lastbell::invoke(l_tint, "to_html", {})}));
+ if (lastbell::truth(lastbell::invoke(s__cache(), "has", {l_key}))) {
+   return lastbell::index(s__cache(), l_key);
+ }
+ V l_baked = lastbell::binary("%", V(String::utf8("res://assets/ui/icons/%s.res")), l_key);
+ if (lastbell::truth(lastbell::invoke(lastbell::symbol("ResourceLoader"), "exists", {l_baked}))) {
+   V l_saved = lastbell::builtin("load", {l_baked});
+   s__cache() = lastbell::put(s__cache(), l_key, l_saved);
+   return l_saved;
+ }
+ V l_image = lastbell::invoke(lastbell::symbol("LastBellTextures"), "raster_icon", {m_shapes(l_kind_name), l_px, l_tint});
+ l_image = lastbell::invoke(lastbell::symbol("LastBellTextures"), "sticker", {l_image, c_INK(), lastbell::builtin("maxi", {V(int64_t(2)), lastbell::binary("/", l_px, V(int64_t(22)))}), lastbell::builtin("maxi", {V(int64_t(2)), lastbell::binary("/", l_px, V(int64_t(18)))})});
+ V l_tex = lastbell::invoke(lastbell::symbol("ImageTexture"), "create_from_image", {l_image});
+ s__cache() = lastbell::put(s__cache(), l_key, l_tex);
+ return l_tex;
+ return V();
+}
+Variant LastBellIcon::m__inside(Variant l_shape, Variant l_p) {
+ NativeTimer timer("icon._inside");
+ if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("circle"))))) {
+   return lastbell::binary("<=", lastbell::invoke(l_p, "distance_to", {lastbell::index(l_shape, V(String::utf8("c")))}), lastbell::index(l_shape, V(String::utf8("r"))));
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("ring"))))) {
+   V l_d = lastbell::invoke(l_p, "distance_to", {lastbell::index(l_shape, V(String::utf8("c")))});
+   return V(lastbell::truth(lastbell::binary("<=", l_d, lastbell::index(l_shape, V(String::utf8("r"))))) && lastbell::truth(lastbell::binary(">=", l_d, lastbell::binary("-", lastbell::index(l_shape, V(String::utf8("r"))), lastbell::index(l_shape, V(String::utf8("w")))))));
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("arc"))))) {
+   V l_d = lastbell::invoke(l_p, "distance_to", {lastbell::index(l_shape, V(String::utf8("c")))});
+   if (lastbell::truth(V(lastbell::truth(lastbell::binary(">", l_d, lastbell::index(l_shape, V(String::utf8("r"))))) || lastbell::truth(lastbell::binary("<", l_d, lastbell::binary("-", lastbell::index(l_shape, V(String::utf8("r"))), lastbell::index(l_shape, V(String::utf8("w"))))))))) {
+     return V(false);
+   }
+   V l_a = lastbell::builtin("fposmod", {lastbell::binary("-", lastbell::invoke(lastbell::binary("-", l_p, lastbell::index(l_shape, V(String::utf8("c")))), "angle", {}), lastbell::index(l_shape, V(String::utf8("a0")))), V(Math::TAU)});
+   return V(lastbell::truth(lastbell::binary("<=", l_a, lastbell::builtin("fposmod", {lastbell::binary("-", lastbell::index(l_shape, V(String::utf8("a1"))), lastbell::index(l_shape, V(String::utf8("a0")))), V(Math::TAU)}))) || lastbell::truth(lastbell::builtin("is_equal_approx", {lastbell::binary("-", lastbell::index(l_shape, V(String::utf8("a1"))), lastbell::index(l_shape, V(String::utf8("a0")))), V(Math::TAU)})));
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("line"))))) {
+   V l_a = lastbell::index(l_shape, V(String::utf8("a")));
+   V l_b = lastbell::index(l_shape, V(String::utf8("b")));
+   V l_t = lastbell::builtin("clampf", {lastbell::binary("/", lastbell::invoke(lastbell::binary("-", l_p, l_a), "dot", {lastbell::binary("-", l_b, l_a)}), lastbell::builtin("maxf", {lastbell::invoke(lastbell::binary("-", l_b, l_a), "length_squared", {}), V(0.00001)})), V(0.0), V(1.0)});
+   return lastbell::binary("<=", lastbell::invoke(l_p, "distance_to", {lastbell::invoke(l_a, "lerp", {l_b, l_t})}), lastbell::binary("*", lastbell::index(l_shape, V(String::utf8("w"))), V(0.5)));
+ }
+ else if (lastbell::truth(lastbell::binary("==", lastbell::index(l_shape, V(String::utf8("t"))), V(String::utf8("poly"))))) {
+   return lastbell::invoke(lastbell::symbol("Geometry2D"), "is_point_in_polygon", {l_p, lastbell::index(l_shape, V(String::utf8("p")))});
+ }
+ return V(false);
+ return V();
+}
+Variant LastBellIcon::m__poly(Variant l_points, Variant l_extra) {
+ NativeTimer timer("icon._poly");
+ V l_d = lastbell::dictionary({{V(String::utf8("t")), V(String::utf8("poly"))}, {V(String::utf8("p")), lastbell::builtin("PackedVector2Array", {l_points})}});
+ lastbell::invoke(l_d, "merge", {l_extra});
+ return l_d;
+ return V();
+}
+Variant LastBellIcon::m__rect(Variant l_x, Variant l_y, Variant l_w, Variant l_h, Variant l_extra) {
+ NativeTimer timer("icon._rect");
+ return m__poly(lastbell::array({lastbell::builtin("Vector2", {l_x, l_y}), lastbell::builtin("Vector2", {lastbell::binary("+", l_x, l_w), l_y}), lastbell::builtin("Vector2", {lastbell::binary("+", l_x, l_w), lastbell::binary("+", l_y, l_h)}), lastbell::builtin("Vector2", {l_x, lastbell::binary("+", l_y, l_h)})}), l_extra);
+ return V();
+}
+Variant LastBellIcon::m__circle(Variant l_x, Variant l_y, Variant l_r, Variant l_extra) {
+ NativeTimer timer("icon._circle");
+ V l_d = lastbell::dictionary({{V(String::utf8("t")), V(String::utf8("circle"))}, {V(String::utf8("c")), lastbell::builtin("Vector2", {l_x, l_y})}, {V(String::utf8("r")), l_r}});
+ lastbell::invoke(l_d, "merge", {l_extra});
+ return l_d;
+ return V();
+}
+Variant LastBellIcon::m__ring(Variant l_x, Variant l_y, Variant l_r, Variant l_w, Variant l_extra) {
+ NativeTimer timer("icon._ring");
+ V l_d = lastbell::dictionary({{V(String::utf8("t")), V(String::utf8("ring"))}, {V(String::utf8("c")), lastbell::builtin("Vector2", {l_x, l_y})}, {V(String::utf8("r")), l_r}, {V(String::utf8("w")), l_w}});
+ lastbell::invoke(l_d, "merge", {l_extra});
+ return l_d;
+ return V();
+}
+Variant LastBellIcon::m__arc(Variant l_x, Variant l_y, Variant l_r, Variant l_w, Variant l_a0, Variant l_a1, Variant l_extra) {
+ NativeTimer timer("icon._arc");
+ V l_d = lastbell::dictionary({{V(String::utf8("t")), V(String::utf8("arc"))}, {V(String::utf8("c")), lastbell::builtin("Vector2", {l_x, l_y})}, {V(String::utf8("r")), l_r}, {V(String::utf8("w")), l_w}, {V(String::utf8("a0")), l_a0}, {V(String::utf8("a1")), l_a1}});
+ lastbell::invoke(l_d, "merge", {l_extra});
+ return l_d;
+ return V();
+}
+Variant LastBellIcon::m__line(Variant l_ax, Variant l_ay, Variant l_bx, Variant l_by, Variant l_w, Variant l_extra) {
+ NativeTimer timer("icon._line");
+ V l_d = lastbell::dictionary({{V(String::utf8("t")), V(String::utf8("line"))}, {V(String::utf8("a")), lastbell::builtin("Vector2", {l_ax, l_ay})}, {V(String::utf8("b")), lastbell::builtin("Vector2", {l_bx, l_by})}, {V(String::utf8("w")), l_w}});
+ lastbell::invoke(l_d, "merge", {l_extra});
+ return l_d;
+ return V();
+}
+Variant LastBellIcon::m__star_points(Variant l_cx, Variant l_cy, Variant l_outer, Variant l_inner, Variant l_points) {
+ NativeTimer timer("icon._star_points");
+ V l_pts = lastbell::array({});
+ for (V l_i : lastbell::iterate(lastbell::binary("*", l_points, V(int64_t(2))))) {
+   V l_a = lastbell::binary("+", lastbell::binary("/", lastbell::unary("-", V(Math::PI)), V(2.0)), lastbell::binary("/", lastbell::binary("*", l_i, V(Math::PI)), l_points));
+   V l_r = (lastbell::truth(lastbell::binary("==", lastbell::binary("%", l_i, V(int64_t(2))), V(int64_t(0)))) ? l_outer : l_inner);
+   l_pts = lastbell::mutate(l_pts, "append", {lastbell::builtin("Vector2", {lastbell::binary("+", l_cx, lastbell::binary("*", lastbell::builtin("cos", {l_a}), l_r)), lastbell::binary("+", l_cy, lastbell::binary("*", lastbell::builtin("sin", {l_a}), l_r))})});
+ }
+ return l_pts;
+ return V();
+}
+Variant LastBellIcon::m__heart_points(Variant l_cx, Variant l_cy, Variant l_s) {
+ NativeTimer timer("icon._heart_points");
+ V l_pts = lastbell::array({});
+ for (V l_i : lastbell::iterate(V(int64_t(32)))) {
+   V l_t = lastbell::binary("/", lastbell::binary("*", V(Math::TAU), l_i), V(32.0));
+   V l_x = lastbell::binary("*", V(16.0), lastbell::builtin("pow", {lastbell::builtin("sin", {l_t}), V(int64_t(3))}));
+   V l_y = lastbell::unary("-", lastbell::binary("-", lastbell::binary("-", lastbell::binary("-", lastbell::binary("*", V(13.0), lastbell::builtin("cos", {l_t})), lastbell::binary("*", V(5.0), lastbell::builtin("cos", {lastbell::binary("*", V(int64_t(2)), l_t)}))), lastbell::binary("*", V(2.0), lastbell::builtin("cos", {lastbell::binary("*", V(int64_t(3)), l_t)}))), lastbell::builtin("cos", {lastbell::binary("*", V(int64_t(4)), l_t)})));
+   l_pts = lastbell::mutate(l_pts, "append", {lastbell::builtin("Vector2", {lastbell::binary("+", l_cx, lastbell::binary("*", l_x, l_s)), lastbell::binary("+", l_cy, lastbell::binary("*", l_y, l_s))})});
+ }
+ return l_pts;
+ return V();
+}
+Variant LastBellIcon::m_shapes(Variant l_name) {
+ NativeTimer timer("icon.shapes");
+ if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("crown"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.1), V(0.76)}), lastbell::builtin("Vector2", {V(0.08), V(0.3)}), lastbell::builtin("Vector2", {V(0.32), V(0.5)}), lastbell::builtin("Vector2", {V(0.5), V(0.18)}), lastbell::builtin("Vector2", {V(0.68), V(0.5)}), lastbell::builtin("Vector2", {V(0.92), V(0.3)}), lastbell::builtin("Vector2", {V(0.9), V(0.76)})})), m__rect(V(0.1), V(0.78), V(0.8), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.82)}})), m__circle(V(0.08), V(0.27), V(0.06)), m__circle(V(0.5), V(0.15), V(0.065)), m__circle(V(0.92), V(0.27), V(0.06))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("coin"))))) {
+   return lastbell::array({m__circle(V(0.5), V(0.5), V(0.44)), m__ring(V(0.5), V(0.5), V(0.35), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.72)}})), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.27)}), lastbell::builtin("Vector2", {V(0.6), V(0.33)}), lastbell::builtin("Vector2", {V(0.63), V(0.55)}), lastbell::builtin("Vector2", {V(0.7), V(0.64)}), lastbell::builtin("Vector2", {V(0.3), V(0.64)}), lastbell::builtin("Vector2", {V(0.37), V(0.55)}), lastbell::builtin("Vector2", {V(0.4), V(0.33)})}), lastbell::dictionary({{V(String::utf8("shade")), V(0.72)}})), m__circle(V(0.5), V(0.7), V(0.05), lastbell::dictionary({{V(String::utf8("shade")), V(0.72)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("bell"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.12)}), lastbell::builtin("Vector2", {V(0.67), V(0.2)}), lastbell::builtin("Vector2", {V(0.72), V(0.42)}), lastbell::builtin("Vector2", {V(0.76), V(0.62)}), lastbell::builtin("Vector2", {V(0.9), V(0.75)}), lastbell::builtin("Vector2", {V(0.1), V(0.75)}), lastbell::builtin("Vector2", {V(0.24), V(0.62)}), lastbell::builtin("Vector2", {V(0.28), V(0.42)}), lastbell::builtin("Vector2", {V(0.33), V(0.2)})})), m__circle(V(0.5), V(0.85), V(0.09)), m__circle(V(0.5), V(0.1), V(0.06)), m__rect(V(0.12), V(0.72), V(0.76), V(0.05), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("star"))))) {
+   return lastbell::array({m__poly(m__star_points(V(0.5), V(0.53), V(0.46), V(0.2)))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("trophy"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.24), V(0.12)}), lastbell::builtin("Vector2", {V(0.76), V(0.12)}), lastbell::builtin("Vector2", {V(0.72), V(0.45)}), lastbell::builtin("Vector2", {V(0.5), V(0.6)}), lastbell::builtin("Vector2", {V(0.28), V(0.45)})})), m__arc(V(0.24), V(0.3), V(0.17), V(0.07), lastbell::binary("*", V(Math::PI), V(0.5)), lastbell::binary("*", V(Math::PI), V(1.5))), m__arc(V(0.76), V(0.3), V(0.17), V(0.07), lastbell::binary("*", lastbell::unary("-", V(Math::PI)), V(0.5)), lastbell::binary("*", V(Math::PI), V(0.5))), m__rect(V(0.44), V(0.58), V(0.12), V(0.16)), m__rect(V(0.28), V(0.74), V(0.44), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.82)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("cart"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.22), V(0.28)}), lastbell::builtin("Vector2", {V(0.9), V(0.28)}), lastbell::builtin("Vector2", {V(0.8), V(0.6)}), lastbell::builtin("Vector2", {V(0.3), V(0.6)})})), m__line(V(0.06), V(0.16), V(0.2), V(0.16), V(0.08)), m__line(V(0.2), V(0.16), V(0.32), V(0.66), V(0.08)), m__line(V(0.32), V(0.68), V(0.82), V(0.68), V(0.08)), m__circle(V(0.36), V(0.82), V(0.08)), m__circle(V(0.76), V(0.82), V(0.08))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("shirt"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.36), V(0.14)}), lastbell::builtin("Vector2", {V(0.64), V(0.14)}), lastbell::builtin("Vector2", {V(0.92), V(0.3)}), lastbell::builtin("Vector2", {V(0.82), V(0.48)}), lastbell::builtin("Vector2", {V(0.72), V(0.42)}), lastbell::builtin("Vector2", {V(0.72), V(0.88)}), lastbell::builtin("Vector2", {V(0.28), V(0.88)}), lastbell::builtin("Vector2", {V(0.28), V(0.42)}), lastbell::builtin("Vector2", {V(0.18), V(0.48)}), lastbell::builtin("Vector2", {V(0.08), V(0.3)})})), m__arc(V(0.5), V(0.12), V(0.13), V(0.05), V(0.0), V(Math::PI), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("hat"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.2), V(0.62)}), lastbell::builtin("Vector2", {V(0.22), V(0.38)}), lastbell::builtin("Vector2", {V(0.36), V(0.22)}), lastbell::builtin("Vector2", {V(0.64), V(0.22)}), lastbell::builtin("Vector2", {V(0.78), V(0.38)}), lastbell::builtin("Vector2", {V(0.8), V(0.62)})})), m__rect(V(0.08), V(0.6), V(0.84), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.78)}})), m__circle(V(0.5), V(0.2), V(0.06))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("backpack"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.24), V(0.3)}), lastbell::builtin("Vector2", {V(0.36), V(0.18)}), lastbell::builtin("Vector2", {V(0.64), V(0.18)}), lastbell::builtin("Vector2", {V(0.76), V(0.3)}), lastbell::builtin("Vector2", {V(0.78), V(0.88)}), lastbell::builtin("Vector2", {V(0.22), V(0.88)})})), m__rect(V(0.32), V(0.56), V(0.36), V(0.22), lastbell::dictionary({{V(String::utf8("shade")), V(0.78)}})), m__arc(V(0.5), V(0.2), V(0.12), V(0.06), V(Math::PI), V(Math::TAU))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("trail"))))) {
+   return lastbell::array({m__poly(m__star_points(V(0.7), V(0.32), V(0.22), V(0.09))), m__poly(m__star_points(V(0.32), V(0.6), V(0.14), V(0.06)), lastbell::dictionary({{V(String::utf8("alpha")), V(0.8)}})), m__circle(V(0.16), V(0.86), V(0.06), lastbell::dictionary({{V(String::utf8("alpha")), V(0.6)}})), m__circle(V(0.52), V(0.82), V(0.05), lastbell::dictionary({{V(String::utf8("alpha")), V(0.7)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("gear"))))) {
+   V l_gear = lastbell::array({});
+   for (V l_i : lastbell::iterate(V(int64_t(8)))) {
+     V l_a = lastbell::binary("/", lastbell::binary("*", V(Math::TAU), l_i), V(8.0));
+     V l_d = lastbell::builtin("Vector2", {lastbell::builtin("cos", {l_a}), lastbell::builtin("sin", {l_a})});
+     V l_side = lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::unary("-", lastbell::get(l_d, "y")), lastbell::get(l_d, "x")}), V(0.08));
+     l_gear = lastbell::mutate(l_gear, "append", {m__poly(lastbell::array({lastbell::binary("-", lastbell::binary("+", lastbell::builtin("Vector2", {V(0.5), V(0.5)}), lastbell::binary("*", l_d, V(0.28))), l_side), lastbell::binary("-", lastbell::binary("+", lastbell::builtin("Vector2", {V(0.5), V(0.5)}), lastbell::binary("*", l_d, V(0.46))), l_side), lastbell::binary("+", lastbell::binary("+", lastbell::builtin("Vector2", {V(0.5), V(0.5)}), lastbell::binary("*", l_d, V(0.46))), l_side), lastbell::binary("+", lastbell::binary("+", lastbell::builtin("Vector2", {V(0.5), V(0.5)}), lastbell::binary("*", l_d, V(0.28))), l_side)}))});
+   }
+   l_gear = lastbell::mutate(l_gear, "append", {m__circle(V(0.5), V(0.5), V(0.32))});
+   l_gear = lastbell::mutate(l_gear, "append", {m__circle(V(0.5), V(0.5), V(0.12), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(int64_t(0)), V(int64_t(0)), V(int64_t(0)), V(0.45)})}}))});
+   return l_gear;
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("play"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.28), V(0.14)}), lastbell::builtin("Vector2", {V(0.86), V(0.5)}), lastbell::builtin("Vector2", {V(0.28), V(0.86)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("pause"))))) {
+   return lastbell::array({m__rect(V(0.24), V(0.16), V(0.18), V(0.68)), m__rect(V(0.58), V(0.16), V(0.18), V(0.68))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("users"))))) {
+   return lastbell::array({m__circle(V(0.34), V(0.3), V(0.14)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.1), V(0.84)}), lastbell::builtin("Vector2", {V(0.14), V(0.58)}), lastbell::builtin("Vector2", {V(0.34), V(0.5)}), lastbell::builtin("Vector2", {V(0.54), V(0.58)}), lastbell::builtin("Vector2", {V(0.58), V(0.84)})})), m__circle(V(0.68), V(0.28), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.62), V(0.48)}), lastbell::builtin("Vector2", {V(0.82), V(0.54)}), lastbell::builtin("Vector2", {V(0.9), V(0.8)}), lastbell::builtin("Vector2", {V(0.64), V(0.8)})}), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("person"))))) {
+   return lastbell::array({m__circle(V(0.5), V(0.26), V(0.16)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.22), V(0.9)}), lastbell::builtin("Vector2", {V(0.26), V(0.56)}), lastbell::builtin("Vector2", {V(0.5), V(0.46)}), lastbell::builtin("Vector2", {V(0.74), V(0.56)}), lastbell::builtin("Vector2", {V(0.78), V(0.9)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("lock"))))) {
+   return lastbell::array({m__arc(V(0.5), V(0.42), V(0.24), V(0.09), V(Math::PI), V(Math::TAU)), m__line(V(0.27), V(0.42), V(0.27), V(0.48), V(0.09)), m__line(V(0.73), V(0.42), V(0.73), V(0.48), V(0.09)), m__rect(V(0.2), V(0.46), V(0.6), V(0.42)), m__circle(V(0.5), V(0.64), V(0.07), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("check"))))) {
+   return lastbell::array({m__line(V(0.16), V(0.52), V(0.4), V(0.76), V(0.16)), m__line(V(0.4), V(0.76), V(0.84), V(0.26), V(0.16))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("close"))))) {
+   return lastbell::array({m__line(V(0.22), V(0.22), V(0.78), V(0.78), V(0.15)), m__line(V(0.78), V(0.22), V(0.22), V(0.78), V(0.15))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("plus"))))) {
+   return lastbell::array({m__line(V(0.5), V(0.18), V(0.5), V(0.82), V(0.16)), m__line(V(0.18), V(0.5), V(0.82), V(0.5), V(0.16))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("gift"))))) {
+   return lastbell::array({m__rect(V(0.14), V(0.42), V(0.72), V(0.46)), m__rect(V(0.08), V(0.3), V(0.84), V(0.16), lastbell::dictionary({{V(String::utf8("shade")), V(0.82)}})), m__rect(V(0.44), V(0.3), V(0.12), V(0.58), lastbell::dictionary({{V(String::utf8("shade")), V(0.65)}})), m__arc(V(0.38), V(0.26), V(0.12), V(0.06), V(Math::PI), lastbell::binary("*", V(Math::TAU), V(0.98))), m__arc(V(0.62), V(0.26), V(0.12), V(0.06), lastbell::binary("*", V(Math::PI), V(1.02)), V(Math::TAU))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("bolt"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.58), V(0.06)}), lastbell::builtin("Vector2", {V(0.2), V(0.56)}), lastbell::builtin("Vector2", {V(0.46), V(0.56)}), lastbell::builtin("Vector2", {V(0.38), V(0.94)}), lastbell::builtin("Vector2", {V(0.8), V(0.42)}), lastbell::builtin("Vector2", {V(0.54), V(0.42)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("dash"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.4), V(0.22)}), lastbell::builtin("Vector2", {V(0.9), V(0.5)}), lastbell::builtin("Vector2", {V(0.4), V(0.78)}), lastbell::builtin("Vector2", {V(0.5), V(0.5)})})), m__line(V(0.08), V(0.32), V(0.32), V(0.32), V(0.08), lastbell::dictionary({{V(String::utf8("alpha")), V(0.8)}})), m__line(V(0.04), V(0.5), V(0.36), V(0.5), V(0.08)), m__line(V(0.08), V(0.68), V(0.32), V(0.68), V(0.08), lastbell::dictionary({{V(String::utf8("alpha")), V(0.8)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("pogo"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.06)}), lastbell::builtin("Vector2", {V(0.82), V(0.38)}), lastbell::builtin("Vector2", {V(0.18), V(0.38)})})), m__line(V(0.36), V(0.48), V(0.64), V(0.56), V(0.08)), m__line(V(0.64), V(0.56), V(0.36), V(0.66), V(0.08)), m__line(V(0.36), V(0.66), V(0.64), V(0.76), V(0.08)), m__rect(V(0.24), V(0.84), V(0.52), V(0.08), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("shield"))))) {
+   return lastbell::array({m__ring(V(0.5), V(0.5), V(0.42), V(0.1)), m__circle(V(0.5), V(0.5), V(0.32), lastbell::dictionary({{V(String::utf8("alpha")), V(0.35)}})), m__arc(V(0.5), V(0.5), V(0.28), V(0.07), lastbell::binary("*", V(Math::PI), V(1.1)), lastbell::binary("*", V(Math::PI), V(1.45))), m__circle(V(0.36), V(0.34), V(0.05))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("magnet"))))) {
+   return lastbell::array({m__arc(V(0.5), V(0.46), V(0.34), V(0.16), V(0.0), V(Math::PI)), m__line(V(0.24), V(0.46), V(0.24), V(0.16), V(0.16)), m__line(V(0.76), V(0.46), V(0.76), V(0.16), V(0.16)), m__rect(V(0.16), V(0.1), V(0.16), V(0.14), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}})), m__rect(V(0.68), V(0.1), V(0.16), V(0.14), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("stomp"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.34), V(0.06)}), lastbell::builtin("Vector2", {V(0.66), V(0.06)}), lastbell::builtin("Vector2", {V(0.66), V(0.36)}), lastbell::builtin("Vector2", {V(0.8), V(0.36)}), lastbell::builtin("Vector2", {V(0.5), V(0.62)}), lastbell::builtin("Vector2", {V(0.2), V(0.36)}), lastbell::builtin("Vector2", {V(0.34), V(0.36)})})), m__arc(V(0.5), V(0.92), V(0.22), V(0.06), lastbell::binary("*", V(Math::PI), V(1.1)), lastbell::binary("*", V(Math::PI), V(1.9))), m__arc(V(0.5), V(0.96), V(0.4), V(0.06), lastbell::binary("*", V(Math::PI), V(1.1)), lastbell::binary("*", V(Math::PI), V(1.9)), lastbell::dictionary({{V(String::utf8("alpha")), V(0.7)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("sneak"))))) {
+   V l_eye = lastbell::array({});
+   for (V l_i : lastbell::iterate(V(int64_t(24)))) {
+     V l_a = lastbell::binary("/", lastbell::binary("*", V(Math::TAU), l_i), V(24.0));
+     l_eye = lastbell::mutate(l_eye, "append", {lastbell::builtin("Vector2", {lastbell::binary("+", V(0.5), lastbell::binary("*", lastbell::builtin("cos", {l_a}), V(0.4))), lastbell::binary("+", V(0.5), lastbell::binary("*", lastbell::builtin("sin", {l_a}), V(0.22)))})});
+   }
+   return lastbell::array({m__poly(l_eye), m__circle(V(0.5), V(0.5), V(0.13), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(0.05), V(0.07), V(0.15), V(0.9)})}})), m__line(V(0.16), V(0.84), V(0.84), V(0.16), V(0.1))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("timer"))))) {
+   return lastbell::array({m__ring(V(0.5), V(0.56), V(0.38), V(0.1)), m__rect(V(0.42), V(0.06), V(0.16), V(0.1)), m__line(V(0.5), V(0.56), V(0.5), V(0.36), V(0.08)), m__line(V(0.5), V(0.56), V(0.64), V(0.64), V(0.08))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("heart"))))) {
+   return lastbell::array({m__poly(m__heart_points(V(0.5), V(0.5), V(0.026)))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("flag"))))) {
+   return lastbell::array({m__line(V(0.22), V(0.1), V(0.22), V(0.9), V(0.08)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.26), V(0.12)}), lastbell::builtin("Vector2", {V(0.84), V(0.24)}), lastbell::builtin("Vector2", {V(0.64), V(0.38)}), lastbell::builtin("Vector2", {V(0.84), V(0.54)}), lastbell::builtin("Vector2", {V(0.26), V(0.54)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("home"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.12)}), lastbell::builtin("Vector2", {V(0.92), V(0.5)}), lastbell::builtin("Vector2", {V(0.8), V(0.5)}), lastbell::builtin("Vector2", {V(0.8), V(0.88)}), lastbell::builtin("Vector2", {V(0.2), V(0.88)}), lastbell::builtin("Vector2", {V(0.2), V(0.5)}), lastbell::builtin("Vector2", {V(0.08), V(0.5)})})), m__rect(V(0.42), V(0.62), V(0.16), V(0.26), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("back"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.12), V(0.5)}), lastbell::builtin("Vector2", {V(0.48), V(0.16)}), lastbell::builtin("Vector2", {V(0.48), V(0.36)}), lastbell::builtin("Vector2", {V(0.88), V(0.36)}), lastbell::builtin("Vector2", {V(0.88), V(0.64)}), lastbell::builtin("Vector2", {V(0.48), V(0.64)}), lastbell::builtin("Vector2", {V(0.48), V(0.84)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("box"))))) {
+   return lastbell::array({m__rect(V(0.1), V(0.42), V(0.8), V(0.46)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.06), V(0.42)}), lastbell::builtin("Vector2", {V(0.14), V(0.2)}), lastbell::builtin("Vector2", {V(0.86), V(0.2)}), lastbell::builtin("Vector2", {V(0.94), V(0.42)})}), lastbell::dictionary({{V(String::utf8("shade")), V(0.85)}})), m__rect(V(0.42), V(0.36), V(0.16), V(0.2), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}})), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.3), V(0.8)}), lastbell::builtin("Vector2", {V(0.3), V(0.6)}), lastbell::builtin("Vector2", {V(0.4), V(0.68)}), lastbell::builtin("Vector2", {V(0.5), V(0.56)}), lastbell::builtin("Vector2", {V(0.6), V(0.68)}), lastbell::builtin("Vector2", {V(0.7), V(0.6)}), lastbell::builtin("Vector2", {V(0.7), V(0.8)})}), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("rank"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.06)}), lastbell::builtin("Vector2", {V(0.88), V(0.2)}), lastbell::builtin("Vector2", {V(0.84), V(0.56)}), lastbell::builtin("Vector2", {V(0.5), V(0.94)}), lastbell::builtin("Vector2", {V(0.16), V(0.56)}), lastbell::builtin("Vector2", {V(0.12), V(0.2)})})), m__poly(m__star_points(V(0.5), V(0.48), V(0.24), V(0.1)), lastbell::dictionary({{V(String::utf8("shade")), V(0.65)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("podium"))))) {
+   return lastbell::array({m__rect(V(0.36), V(0.3), V(0.28), V(0.6)), m__rect(V(0.06), V(0.5), V(0.28), V(0.4), lastbell::dictionary({{V(String::utf8("shade")), V(0.82)}})), m__rect(V(0.66), V(0.6), V(0.28), V(0.3), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}})), m__poly(m__star_points(V(0.5), V(0.15), V(0.12), V(0.05)))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("lava"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.06)}), lastbell::builtin("Vector2", {V(0.62), V(0.3)}), lastbell::builtin("Vector2", {V(0.76), V(0.22)}), lastbell::builtin("Vector2", {V(0.84), V(0.56)}), lastbell::builtin("Vector2", {V(0.72), V(0.84)}), lastbell::builtin("Vector2", {V(0.5), V(0.94)}), lastbell::builtin("Vector2", {V(0.28), V(0.84)}), lastbell::builtin("Vector2", {V(0.16), V(0.56)}), lastbell::builtin("Vector2", {V(0.26), V(0.34)}), lastbell::builtin("Vector2", {V(0.38), V(0.42)})})), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.48)}), lastbell::builtin("Vector2", {V(0.62), V(0.66)}), lastbell::builtin("Vector2", {V(0.58), V(0.84)}), lastbell::builtin("Vector2", {V(0.42), V(0.84)}), lastbell::builtin("Vector2", {V(0.38), V(0.66)})}), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(String::utf8("#fff3a0"))})}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("ice"))))) {
+   V l_flake = lastbell::array({});
+   for (V l_i : lastbell::iterate(V(int64_t(3)))) {
+     V l_a = lastbell::binary("/", lastbell::binary("*", V(Math::PI), l_i), V(3.0));
+     V l_d = lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::builtin("cos", {l_a}), lastbell::builtin("sin", {l_a})}), V(0.42));
+     l_flake = lastbell::mutate(l_flake, "append", {m__line(lastbell::binary("-", V(0.5), lastbell::get(l_d, "x")), lastbell::binary("-", V(0.5), lastbell::get(l_d, "y")), lastbell::binary("+", V(0.5), lastbell::get(l_d, "x")), lastbell::binary("+", V(0.5), lastbell::get(l_d, "y")), V(0.08))});
+     for (V l_s : lastbell::iterate(lastbell::array({lastbell::unary("-", V(1.0)), V(1.0)}))) {
+       V l_tip = lastbell::binary("+", lastbell::builtin("Vector2", {V(0.5), V(0.5)}), lastbell::binary("*", lastbell::binary("*", l_d, l_s), V(0.62)));
+       V l_side = lastbell::binary("*", lastbell::invoke(lastbell::builtin("Vector2", {lastbell::unary("-", lastbell::get(l_d, "y")), lastbell::get(l_d, "x")}), "normalized", {}), V(0.12));
+       l_flake = lastbell::mutate(l_flake, "append", {m__line(lastbell::get(l_tip, "x"), lastbell::get(l_tip, "y"), lastbell::binary("+", lastbell::get(l_tip, "x"), lastbell::binary("+", lastbell::binary("*", lastbell::binary("*", lastbell::get(l_d, "x"), l_s), V(0.3)), lastbell::get(l_side, "x"))), lastbell::binary("+", lastbell::get(l_tip, "y"), lastbell::binary("+", lastbell::binary("*", lastbell::binary("*", lastbell::get(l_d, "y"), l_s), V(0.3)), lastbell::get(l_side, "y"))), V(0.06))});
+       l_flake = lastbell::mutate(l_flake, "append", {m__line(lastbell::get(l_tip, "x"), lastbell::get(l_tip, "y"), lastbell::binary("+", lastbell::get(l_tip, "x"), lastbell::binary("-", lastbell::binary("*", lastbell::binary("*", lastbell::get(l_d, "x"), l_s), V(0.3)), lastbell::get(l_side, "x"))), lastbell::binary("+", lastbell::get(l_tip, "y"), lastbell::binary("-", lastbell::binary("*", lastbell::binary("*", lastbell::get(l_d, "y"), l_s), V(0.3)), lastbell::get(l_side, "y"))), V(0.06))});
+     }
+   }
+   return l_flake;
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("potato"))))) {
+   return lastbell::array({m__circle(V(0.44), V(0.58), V(0.34)), m__rect(V(0.5), V(0.2), V(0.16), V(0.14), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}})), m__line(V(0.6), V(0.2), V(0.74), V(0.1), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__poly(m__star_points(V(0.8), V(0.1), V(0.1), V(0.04)), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(String::utf8("#ffd166"))})}})), m__circle(V(0.32), V(0.46), V(0.07), lastbell::dictionary({{V(String::utf8("alpha")), V(0.5)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("red_light"))))) {
+   return lastbell::array({m__rect(V(0.26), V(0.04), V(0.48), V(0.92), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(String::utf8("#1d2235"))})}})), m__circle(V(0.5), V(0.22), V(0.13), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(String::utf8("#ff4d5e"))})}})), m__circle(V(0.5), V(0.5), V(0.13), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(String::utf8("#ffc93c"))})}})), m__circle(V(0.5), V(0.78), V(0.13), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(String::utf8("#3ddc84"))})}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("giant"))))) {
+   return lastbell::array({m__circle(V(0.4), V(0.22), V(0.13)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.16), V(0.92)}), lastbell::builtin("Vector2", {V(0.2), V(0.46)}), lastbell::builtin("Vector2", {V(0.4), V(0.38)}), lastbell::builtin("Vector2", {V(0.6), V(0.46)}), lastbell::builtin("Vector2", {V(0.64), V(0.92)})})), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.8), V(0.08)}), lastbell::builtin("Vector2", {V(0.96), V(0.3)}), lastbell::builtin("Vector2", {V(0.86), V(0.3)}), lastbell::builtin("Vector2", {V(0.86), V(0.6)}), lastbell::builtin("Vector2", {V(0.74), V(0.6)}), lastbell::builtin("Vector2", {V(0.74), V(0.3)}), lastbell::builtin("Vector2", {V(0.64), V(0.3)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("darkness"))))) {
+   V l_outer = lastbell::builtin("PackedVector2Array", {});
+   V l_inner = lastbell::builtin("PackedVector2Array", {});
+   for (V l_i : lastbell::iterate(V(int64_t(40)))) {
+     V l_a = lastbell::binary("/", lastbell::binary("*", V(Math::TAU), l_i), V(40.0));
+     l_outer = lastbell::mutate(l_outer, "append", {lastbell::binary("+", lastbell::builtin("Vector2", {V(0.46), V(0.52)}), lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::builtin("cos", {l_a}), lastbell::builtin("sin", {l_a})}), V(0.4)))});
+     l_inner = lastbell::mutate(l_inner, "append", {lastbell::binary("+", lastbell::builtin("Vector2", {V(0.64), V(0.4)}), lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::builtin("cos", {l_a}), lastbell::builtin("sin", {l_a})}), V(0.34)))});
+   }
+   V l_crescent = lastbell::invoke(lastbell::symbol("Geometry2D"), "clip_polygons", {l_outer, l_inner});
+   V l_moon = (lastbell::truth(V(!lastbell::truth(lastbell::invoke(l_crescent, "is_empty", {})))) ? lastbell::builtin("Array", {lastbell::index(l_crescent, V(int64_t(0)))}) : lastbell::builtin("Array", {l_outer}));
+   return lastbell::array({m__poly(l_moon), m__poly(m__star_points(V(0.8), V(0.22), V(0.1), V(0.04))), m__poly(m__star_points(V(0.82), V(0.62), V(0.07), V(0.03)), lastbell::dictionary({{V(String::utf8("alpha")), V(0.8)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("tag"))))) {
+   return lastbell::array({m__rect(V(0.3), V(0.42), V(0.44), V(0.46)), m__rect(V(0.3), V(0.12), V(0.1), V(0.36)), m__rect(V(0.42), V(0.06), V(0.1), V(0.4)), m__rect(V(0.54), V(0.1), V(0.1), V(0.38)), m__rect(V(0.66), V(0.18), V(0.1), V(0.34)), m__line(V(0.32), V(0.58), V(0.16), V(0.42), V(0.11))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("missions"))))) {
+   return lastbell::array({m__rect(V(0.18), V(0.12), V(0.64), V(0.8)), m__rect(V(0.36), V(0.06), V(0.28), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}})), m__line(V(0.3), V(0.38), V(0.38), V(0.46), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}})), m__line(V(0.38), V(0.46), V(0.5), V(0.32), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}})), m__rect(V(0.3), V(0.58), V(0.4), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}})), m__rect(V(0.3), V(0.72), V(0.3), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("eliminated"))))) {
+   return lastbell::array({m__ring(V(0.5), V(0.5), V(0.42), V(0.1)), m__line(V(0.32), V(0.32), V(0.68), V(0.68), V(0.11)), m__line(V(0.68), V(0.32), V(0.32), V(0.68), V(0.11))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("up"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.08)}), lastbell::builtin("Vector2", {V(0.9), V(0.5)}), lastbell::builtin("Vector2", {V(0.66), V(0.5)}), lastbell::builtin("Vector2", {V(0.66), V(0.9)}), lastbell::builtin("Vector2", {V(0.34), V(0.9)}), lastbell::builtin("Vector2", {V(0.34), V(0.5)}), lastbell::builtin("Vector2", {V(0.1), V(0.5)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("down"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.92)}), lastbell::builtin("Vector2", {V(0.9), V(0.5)}), lastbell::builtin("Vector2", {V(0.66), V(0.5)}), lastbell::builtin("Vector2", {V(0.66), V(0.1)}), lastbell::builtin("Vector2", {V(0.34), V(0.1)}), lastbell::builtin("Vector2", {V(0.34), V(0.5)}), lastbell::builtin("Vector2", {V(0.1), V(0.5)})}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("run"))))) {
+   return lastbell::array({m__circle(V(0.62), V(0.17), V(0.10)), m__line(V(0.54), V(0.34), V(0.40), V(0.57), V(0.13)), m__line(V(0.52), V(0.37), V(0.75), V(0.46), V(0.09)), m__line(V(0.53), V(0.36), V(0.28), V(0.30), V(0.09)), m__line(V(0.43), V(0.55), V(0.67), V(0.68), V(0.11)), m__line(V(0.67), V(0.68), V(0.62), V(0.88), V(0.10)), m__line(V(0.42), V(0.57), V(0.20), V(0.81), V(0.11))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("jump"))))) {
+   return lastbell::array({m__line(V(0.2), V(0.5), V(0.5), V(0.2), V(0.13)), m__line(V(0.5), V(0.2), V(0.8), V(0.5), V(0.13)), m__line(V(0.2), V(0.82), V(0.5), V(0.52), V(0.13)), m__line(V(0.5), V(0.52), V(0.8), V(0.82), V(0.13))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("pass"))))) {
+   return lastbell::array({m__circle(V(0.26), V(0.5), V(0.16)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.5), V(0.26)}), lastbell::builtin("Vector2", {V(0.92), V(0.5)}), lastbell::builtin("Vector2", {V(0.5), V(0.74)}), lastbell::builtin("Vector2", {V(0.58), V(0.5)})})), m__line(V(0.44), V(0.5), V(0.62), V(0.5), V(0.08))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("hand"))))) {
+   return m_shapes(V(String::utf8("tag")));
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("wifi"))))) {
+   return lastbell::array({m__arc(V(0.5), V(0.82), V(0.68), V(0.09), lastbell::binary("*", V(Math::PI), V(1.25)), lastbell::binary("*", V(Math::PI), V(1.75))), m__arc(V(0.5), V(0.82), V(0.46), V(0.09), lastbell::binary("*", V(Math::PI), V(1.25)), lastbell::binary("*", V(Math::PI), V(1.75))), m__arc(V(0.5), V(0.82), V(0.24), V(0.09), lastbell::binary("*", V(Math::PI), V(1.25)), lastbell::binary("*", V(Math::PI), V(1.75))), m__circle(V(0.5), V(0.82), V(0.06))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("sound"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.1), V(0.38)}), lastbell::builtin("Vector2", {V(0.28), V(0.38)}), lastbell::builtin("Vector2", {V(0.5), V(0.16)}), lastbell::builtin("Vector2", {V(0.5), V(0.84)}), lastbell::builtin("Vector2", {V(0.28), V(0.62)}), lastbell::builtin("Vector2", {V(0.1), V(0.62)})})), m__arc(V(0.5), V(0.5), V(0.22), V(0.07), lastbell::binary("*", lastbell::unary("-", V(Math::PI)), V(0.3)), lastbell::binary("*", V(Math::PI), V(0.3))), m__arc(V(0.5), V(0.5), V(0.38), V(0.07), lastbell::binary("*", lastbell::unary("-", V(Math::PI)), V(0.3)), lastbell::binary("*", V(Math::PI), V(0.3)))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("display"))))) {
+   return lastbell::array({m__rect(V(0.08), V(0.16), V(0.84), V(0.54)), m__rect(V(0.14), V(0.22), V(0.72), V(0.42), lastbell::dictionary({{V(String::utf8("col")), lastbell::builtin("Color", {V(int64_t(0)), V(int64_t(0)), V(int64_t(0)), V(0.35)})}})), m__rect(V(0.44), V(0.7), V(0.12), V(0.12)), m__rect(V(0.28), V(0.82), V(0.44), V(0.06))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("gamepad"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.18), V(0.3)}), lastbell::builtin("Vector2", {V(0.82), V(0.3)}), lastbell::builtin("Vector2", {V(0.94), V(0.72)}), lastbell::builtin("Vector2", {V(0.8), V(0.8)}), lastbell::builtin("Vector2", {V(0.66), V(0.64)}), lastbell::builtin("Vector2", {V(0.34), V(0.64)}), lastbell::builtin("Vector2", {V(0.2), V(0.8)}), lastbell::builtin("Vector2", {V(0.06), V(0.72)})})), m__line(V(0.24), V(0.47), V(0.38), V(0.47), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}})), m__line(V(0.31), V(0.4), V(0.31), V(0.54), V(0.06), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}})), m__circle(V(0.68), V(0.43), V(0.04), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}})), m__circle(V(0.76), V(0.52), V(0.04), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("calendar"))))) {
+   return lastbell::array({m__rect(V(0.12), V(0.2), V(0.76), V(0.7)), m__rect(V(0.12), V(0.2), V(0.76), V(0.18), lastbell::dictionary({{V(String::utf8("shade")), V(0.75)}})), m__rect(V(0.26), V(0.1), V(0.08), V(0.18)), m__rect(V(0.66), V(0.1), V(0.08), V(0.18)), m__poly(m__star_points(V(0.5), V(0.64), V(0.16), V(0.07)), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("swap"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.62), V(0.08)}), lastbell::builtin("Vector2", {V(0.9), V(0.3)}), lastbell::builtin("Vector2", {V(0.62), V(0.52)})})), m__rect(V(0.12), V(0.24), V(0.52), V(0.12)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.38), V(0.48)}), lastbell::builtin("Vector2", {V(0.1), V(0.7)}), lastbell::builtin("Vector2", {V(0.38), V(0.92)})})), m__rect(V(0.36), V(0.64), V(0.52), V(0.12))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("school"))))) {
+   return lastbell::array({m__rect(V(0.1), V(0.44), V(0.8), V(0.46)), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.04), V(0.46)}), lastbell::builtin("Vector2", {V(0.5), V(0.2)}), lastbell::builtin("Vector2", {V(0.96), V(0.46)})}), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__rect(V(0.44), V(0.04), V(0.12), V(0.2), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}})), m__rect(V(0.42), V(0.66), V(0.16), V(0.24), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.18), V(0.54), V(0.14), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}})), m__rect(V(0.68), V(0.54), V(0.14), V(0.12), lastbell::dictionary({{V(String::utf8("shade")), V(0.6)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("office"))))) {
+   return lastbell::array({m__rect(V(0.22), V(0.08), V(0.56), V(0.84)), m__rect(V(0.08), V(0.46), V(0.18), V(0.46), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__rect(V(0.74), V(0.34), V(0.18), V(0.58), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__rect(V(0.32), V(0.18), V(0.12), V(0.1), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.56), V(0.18), V(0.12), V(0.1), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.32), V(0.38), V(0.12), V(0.1), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.56), V(0.38), V(0.12), V(0.1), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.32), V(0.58), V(0.12), V(0.1), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.56), V(0.58), V(0.12), V(0.1), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.42), V(0.76), V(0.16), V(0.16), lastbell::dictionary({{V(String::utf8("shade")), V(0.5)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("prison"))))) {
+   return lastbell::array({m__rect(V(0.08), V(0.08), V(0.84), V(0.1)), m__rect(V(0.08), V(0.82), V(0.84), V(0.1)), m__rect(V(0.14), V(0.18), V(0.09), V(0.64)), m__rect(V(0.33), V(0.18), V(0.09), V(0.64)), m__rect(V(0.52), V(0.18), V(0.09), V(0.64)), m__rect(V(0.71), V(0.18), V(0.09), V(0.64)), m__ring(V(0.5), V(0.5), V(0.1), V(0.05), lastbell::dictionary({{V(String::utf8("shade")), V(0.7)}}))});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_name, V(String::utf8("stadium"))))) {
+   return lastbell::array({m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.04), V(0.42)}), lastbell::builtin("Vector2", {V(0.96), V(0.42)}), lastbell::builtin("Vector2", {V(0.86), V(0.9)}), lastbell::builtin("Vector2", {V(0.14), V(0.9)})})), m__poly(lastbell::array({lastbell::builtin("Vector2", {V(0.24), V(0.56)}), lastbell::builtin("Vector2", {V(0.76), V(0.56)}), lastbell::builtin("Vector2", {V(0.7), V(0.78)}), lastbell::builtin("Vector2", {V(0.3), V(0.78)})}), lastbell::dictionary({{V(String::utf8("shade")), V(0.55)}})), m__rect(V(0.1), V(0.1), V(0.05), V(0.32), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__rect(V(0.85), V(0.1), V(0.05), V(0.32), lastbell::dictionary({{V(String::utf8("shade")), V(0.8)}})), m__rect(V(0.04), V(0.06), V(0.17), V(0.08)), m__rect(V(0.79), V(0.06), V(0.17), V(0.08))});
+ }
+ return lastbell::array({m__poly(m__star_points(V(0.5), V(0.5), V(0.42), V(0.18)))});
+ return V();
+}
+LastBellIcon::LastBellIcon() {
+ register_native(this,this);
+ f_kind = static_cast<String>(V(String::utf8("star")));
+ f_color = lastbell::get(lastbell::symbol("Color"), "WHITE");
+}
+void LastBellIcon::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_kind"), &LastBellIcon::get_kind); ClassDB::bind_method(D_METHOD("set_kind","value"), &LastBellIcon::set_kind); ADD_PROPERTY(PropertyInfo(Variant::STRING,"kind",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_kind","get_kind");
+ ClassDB::bind_method(D_METHOD("get_color"), &LastBellIcon::get_color); ClassDB::bind_method(D_METHOD("set_color","value"), &LastBellIcon::set_color); ADD_PROPERTY(PropertyInfo(Variant::NIL,"color",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_color","get_color");
+ ClassDB::bind_method(D_METHOD("_draw_shape","shape","o","s","c","grow"), &LastBellIcon::m__draw_shape);
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("cached_textures"), &LastBellIcon::m_cached_textures);
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_shape_color","shape","base"), &LastBellIcon::m__shape_color);
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("texture","kind_name","px","tint"), &LastBellIcon::m_texture, DEFVAL(V(int64_t(64))), DEFVAL(lastbell::get(lastbell::symbol("Color"), "WHITE")));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_inside","shape","p"), &LastBellIcon::m__inside);
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_poly","points","extra"), &LastBellIcon::m__poly, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_rect","x","y","w","h","extra"), &LastBellIcon::m__rect, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_circle","x","y","r","extra"), &LastBellIcon::m__circle, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_ring","x","y","r","w","extra"), &LastBellIcon::m__ring, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_arc","x","y","r","w","a0","a1","extra"), &LastBellIcon::m__arc, DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_line","ax","ay","bx","by","w","extra"), &LastBellIcon::m__line, DEFVAL(V(0.12)), DEFVAL(lastbell::dictionary({})));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_star_points","cx","cy","outer","inner","points"), &LastBellIcon::m__star_points, DEFVAL(V(int64_t(5))));
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("_heart_points","cx","cy","s"), &LastBellIcon::m__heart_points);
+ ClassDB::bind_static_method("LastBellIcon", D_METHOD("shapes","name"), &LastBellIcon::m_shapes);
+}
+bool LastBellIcon::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("kind").hash(),0},{lastbell::sn("color").hash(),1}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("kind"))return false;out=get_kind();return true;
+ case 1:if(key!=lastbell::sn("color"))return false;out=get_color();return true;
+ } return false;
+}
+bool LastBellIcon::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("kind").hash(),0},{lastbell::sn("color").hash(),1}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("kind"))return false;set_kind(value);return true;
+ case 1:if(key!=lastbell::sn("color"))return false;set_color(value);return true;
+ } return false;
+}
+bool LastBellIcon::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_draw").hash(),0},{lastbell::sn("_draw_shape").hash(),1},{lastbell::sn("cached_textures").hash(),2},{lastbell::sn("_shape_color").hash(),3},{lastbell::sn("texture").hash(),4},{lastbell::sn("_inside").hash(),5},{lastbell::sn("_poly").hash(),6},{lastbell::sn("_rect").hash(),7},{lastbell::sn("_circle").hash(),8},{lastbell::sn("_ring").hash(),9},{lastbell::sn("_arc").hash(),10},{lastbell::sn("_line").hash(),11},{lastbell::sn("_star_points").hash(),12},{lastbell::sn("_heart_points").hash(),13},{lastbell::sn("shapes").hash(),14}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_draw"))return false;out=m__draw();return true;
+ case 1:if(key!=lastbell::sn("_draw_shape"))return false;out=m__draw_shape((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()));return true;
+ case 2:if(key!=lastbell::sn("cached_textures"))return false;out=m_cached_textures();return true;
+ case 3:if(key!=lastbell::sn("_shape_color"))return false;out=m__shape_color((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 4:if(key!=lastbell::sn("texture"))return false;out=m_texture((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V(int64_t(64))), (args.size()>2 ? args[2] : lastbell::get(lastbell::symbol("Color"), "WHITE")));return true;
+ case 5:if(key!=lastbell::sn("_inside"))return false;out=m__inside((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()));return true;
+ case 6:if(key!=lastbell::sn("_poly"))return false;out=m__poly((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : lastbell::dictionary({})));return true;
+ case 7:if(key!=lastbell::sn("_rect"))return false;out=m__rect((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : lastbell::dictionary({})));return true;
+ case 8:if(key!=lastbell::sn("_circle"))return false;out=m__circle((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : lastbell::dictionary({})));return true;
+ case 9:if(key!=lastbell::sn("_ring"))return false;out=m__ring((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : lastbell::dictionary({})));return true;
+ case 10:if(key!=lastbell::sn("_arc"))return false;out=m__arc((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()), (args.size()>5 ? args[5] : V()), (args.size()>6 ? args[6] : lastbell::dictionary({})));return true;
+ case 11:if(key!=lastbell::sn("_line"))return false;out=m__line((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V(0.12)), (args.size()>5 ? args[5] : lastbell::dictionary({})));return true;
+ case 12:if(key!=lastbell::sn("_star_points"))return false;out=m__star_points((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V(int64_t(5))));return true;
+ case 13:if(key!=lastbell::sn("_heart_points"))return false;out=m__heart_points((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
+ case 14:if(key!=lastbell::sn("shapes"))return false;out=m_shapes((args.size()>0 ? args[0] : V()));return true;
+ } return false;
+}
+Variant LastBellItemThumb::m__init() {
+ NativeTimer timer("item_thumb._init");
+ lastbell::set(V(this), "mouse_filter", lastbell::get(lastbell::symbol("Control"), "MOUSE_FILTER_IGNORE"));
+ lastbell::set(V(this), "custom_minimum_size", lastbell::builtin("Vector2", {V(int64_t(120)), V(int64_t(120))}));
+ return V();
+}
+Variant LastBellItemThumb::m__process(Variant l_delta) {
+ NativeTimer timer("item_thumb._process");
+ f__clock = static_cast<double>(lastbell::binary("+", V(f__clock), l_delta));
+ if (lastbell::truth(lastbell::invoke(V(this), "is_visible_in_tree", {}))) {
+   lastbell::invoke(V(this), "queue_redraw", {});
+ }
+ return V();
+}
+Variant LastBellItemThumb::m__draw() {
+ NativeTimer timer("item_thumb._draw");
+ V l_s = lastbell::builtin("minf", {lastbell::get(lastbell::get(V(this), "size"), "x"), lastbell::get(lastbell::get(V(this), "size"), "y")});
+ V l_o = lastbell::binary("*", lastbell::binary("-", lastbell::get(V(this), "size"), lastbell::builtin("Vector2", {l_s, l_s})), V(0.5));
+ if (lastbell::truth(lastbell::binary("!=", V(f_box_id), V(String::utf8(""))))) {
+   V l_color = lastbell::builtin("Color", {lastbell::index(lastbell::index(lastbell::get(c_Catalog(), "BOXES"), V(f_box_id)), V(String::utf8("color")))});
+   V l_tex = lastbell::invoke(c_Icon(), "texture", {V(String::utf8("box")), V(int64_t(128)), l_color});
+   V l_bob = lastbell::binary("*", lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(3.0))}), l_s), V(0.02));
+   lastbell::invoke(V(this), "draw_texture_rect", {l_tex, lastbell::builtin("Rect2", {lastbell::binary("+", l_o, lastbell::builtin("Vector2", {lastbell::binary("*", l_s, V(0.1)), lastbell::binary("+", lastbell::binary("*", l_s, V(0.1)), l_bob)})), lastbell::builtin("Vector2", {lastbell::binary("*", l_s, V(0.8)), lastbell::binary("*", l_s, V(0.8))})}), V(false)});
+   return V();
+ }
+ V l_entry = lastbell::invoke(c_Catalog(), "item", {V(f_item_id)});
+ if (lastbell::truth(lastbell::invoke(l_entry, "is_empty", {}))) {
+   return V();
+ }
+ V l_look = (lastbell::truth(V(!lastbell::truth(lastbell::invoke(V(f_base_look), "is_empty", {})))) ? lastbell::invoke(V(f_base_look), "duplicate", {}) : lastbell::invoke(c_Catalog(), "look_for", {lastbell::get(c_Catalog(), "DEFAULT_EQUIPPED")}));
+ V l_slot = lastbell::index(l_entry, V(String::utf8("slot")));
+ if (lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("outfit"))))) {
+   for (V l_key : lastbell::iterate(lastbell::array({V(String::utf8("shirt")), V(String::utf8("pants")), V(String::utf8("accent")), V(String::utf8("emblem"))}))) {
+     l_look = lastbell::put(l_look, l_key, lastbell::index(l_entry, l_key));
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("hat"))))) {
+   l_look = lastbell::put(l_look, V(String::utf8("hat")), lastbell::index(l_entry, V(String::utf8("kind"))));
+   l_look = lastbell::put(l_look, V(String::utf8("hat_color")), lastbell::index(l_entry, V(String::utf8("color"))));
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("pack"))))) {
+   l_look = lastbell::put(l_look, V(String::utf8("pack")), lastbell::index(l_entry, V(String::utf8("kind"))));
+   l_look = lastbell::put(l_look, V(String::utf8("pack_color")), lastbell::index(l_entry, V(String::utf8("color"))));
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("trail"))))) {
+   l_look = lastbell::put(l_look, V(String::utf8("trail")), lastbell::index(l_entry, V(String::utf8("kind"))));
+   l_look = lastbell::put(l_look, V(String::utf8("trail_colors")), lastbell::index(l_entry, V(String::utf8("colors"))));
+ }
+ if (lastbell::truth(lastbell::binary("==", l_slot, V(String::utf8("trail"))))) {
+   m__draw_trail(l_o, l_s, lastbell::index(l_entry, V(String::utf8("colors"))));
+ }
+ m__draw_kid(l_o, l_s, l_look, l_slot);
+ return V();
+}
+Variant LastBellItemThumb::m__r(Variant l_o, Variant l_s, Variant l_x, Variant l_y, Variant l_w, Variant l_h, Variant l_color) {
+ NativeTimer timer("item_thumb._r");
+ lastbell::invoke(V(this), "draw_rect", {lastbell::builtin("Rect2", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {l_x, l_y}), l_s)), lastbell::binary("*", lastbell::builtin("Vector2", {l_w, l_h}), l_s)}), l_color});
+ return V();
+}
+Variant LastBellItemThumb::m__draw_kid(Variant l_o, Variant l_s, Variant l_look, Variant l_focus) {
+ NativeTimer timer("item_thumb._draw_kid");
+ V l_shirt = lastbell::builtin("Color", {lastbell::index(l_look, V(String::utf8("shirt")))});
+ V l_pants = lastbell::builtin("Color", {lastbell::index(l_look, V(String::utf8("pants")))});
+ V l_skin = lastbell::builtin("Color", {lastbell::index(l_look, V(String::utf8("skin")))});
+ V l_hair = lastbell::builtin("Color", {lastbell::index(l_look, V(String::utf8("hair")))});
+ V l_pack = lastbell::invoke(l_look, "get", {V(String::utf8("pack")), V(String::utf8(""))});
+ V l_pack_color = lastbell::builtin("Color", {lastbell::invoke(l_look, "get", {V(String::utf8("pack_color")), V(String::utf8("#ffffff"))})});
+ V l_bob = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(2.4))}), V(0.006));
+ l_o = lastbell::binary("+", l_o, lastbell::builtin("Vector2", {V(int64_t(0)), lastbell::binary("*", l_bob, l_s)}));
+ if (lastbell::truth(lastbell::binary("==", l_pack, V(String::utf8("wings"))))) {
+   for (V l_side : lastbell::iterate(lastbell::array({lastbell::unary("-", V(1.0)), V(1.0)}))) {
+     V l_flap = lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(4.0))}), V(0.02));
+     V l_pts = lastbell::builtin("PackedVector2Array", {});
+     V l_base = lastbell::builtin("Vector2", {lastbell::binary("+", V(0.5), lastbell::binary("*", l_side, V(0.1))), V(0.42)});
+     for (V l_p : lastbell::iterate(lastbell::array({lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(0))}), lastbell::builtin("Vector2", {lastbell::binary("*", l_side, V(0.3)), lastbell::binary("-", lastbell::unary("-", V(0.12)), l_flap)}), lastbell::builtin("Vector2", {lastbell::binary("*", l_side, V(0.34)), V(0.06)}), lastbell::builtin("Vector2", {lastbell::binary("*", l_side, V(0.12)), V(0.14)})}))) {
+       l_pts = lastbell::mutate(l_pts, "append", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::binary("+", l_base, l_p), l_s))});
+     }
+     lastbell::invoke(V(this), "draw_colored_polygon", {l_pts, l_pack_color});
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("!=", l_pack, V(String::utf8(""))))) {
+   m__r(l_o, l_s, V(0.31), V(0.36), V(0.38), V(0.3), lastbell::invoke(l_pack_color, "darkened", {V(0.15)}));
+ }
+ m__r(l_o, l_s, V(0.36), V(0.66), V(0.13), V(0.22), l_pants);
+ m__r(l_o, l_s, V(0.51), V(0.66), V(0.13), V(0.22), l_pants);
+ m__r(l_o, l_s, V(0.35), V(0.86), V(0.15), V(0.05), lastbell::builtin("Color", {V(String::utf8("#2b2b30"))}));
+ m__r(l_o, l_s, V(0.5), V(0.86), V(0.15), V(0.05), lastbell::builtin("Color", {V(String::utf8("#2b2b30"))}));
+ m__r(l_o, l_s, V(0.34), V(0.4), V(0.32), V(0.28), l_shirt);
+ m__r(l_o, l_s, V(0.24), V(0.4), V(0.1), V(0.1), lastbell::invoke(l_shirt, "darkened", {V(0.1)}));
+ m__r(l_o, l_s, V(0.66), V(0.4), V(0.1), V(0.1), lastbell::invoke(l_shirt, "darkened", {V(0.1)}));
+ m__r(l_o, l_s, V(0.24), V(0.5), V(0.1), V(0.16), l_skin);
+ m__r(l_o, l_s, V(0.66), V(0.5), V(0.1), V(0.16), l_skin);
+ V l_accent = lastbell::invoke(l_look, "get", {V(String::utf8("accent")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("!=", l_accent, V(String::utf8(""))))) {
+   m__r(l_o, l_s, V(0.34), V(0.4), V(0.32), V(0.035), lastbell::builtin("Color", {l_accent}));
+   m__r(l_o, l_s, V(0.24), V(0.485), V(0.1), V(0.02), lastbell::builtin("Color", {l_accent}));
+   m__r(l_o, l_s, V(0.66), V(0.485), V(0.1), V(0.02), lastbell::builtin("Color", {l_accent}));
+ }
+ V l_emblem = lastbell::invoke(l_look, "get", {V(String::utf8("emblem")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("!=", l_emblem, V(String::utf8(""))))) {
+   V l_kind = (lastbell::truth(lastbell::binary("==", l_emblem, V(String::utf8("crown")))) ? V(String::utf8("crown")) : (lastbell::truth(lastbell::binary("==", l_emblem, V(String::utf8("bolt")))) ? V(String::utf8("bolt")) : (lastbell::truth(lastbell::binary("==", l_emblem, V(String::utf8("heart")))) ? V(String::utf8("heart")) : (lastbell::truth(lastbell::binary("==", l_emblem, V(String::utf8("bell")))) ? V(String::utf8("bell")) : V(String::utf8("star"))))));
+   lastbell::invoke(V(this), "draw_texture_rect", {lastbell::invoke(c_Icon(), "texture", {l_kind, V(int64_t(48)), (lastbell::truth(lastbell::binary("!=", l_accent, V(String::utf8("")))) ? lastbell::builtin("Color", {l_accent}) : lastbell::builtin("Color", {V(String::utf8("#ffc93c"))}))}), lastbell::builtin("Rect2", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.43), V(0.47)}), l_s)), lastbell::binary("*", lastbell::builtin("Vector2", {V(0.14), V(0.14)}), l_s)}), V(false)});
+ }
+ if (lastbell::truth(lastbell::binary("==", l_pack, V(String::utf8("bag"))))) {
+   m__r(l_o, l_s, V(0.33), V(0.4), V(0.04), V(0.26), lastbell::invoke(l_pack_color, "darkened", {V(0.3)}));
+   m__r(l_o, l_s, V(0.63), V(0.4), V(0.04), V(0.26), lastbell::invoke(l_pack_color, "darkened", {V(0.3)}));
+ }
+ m__r(l_o, l_s, V(0.34), V(0.12), V(0.32), V(0.29), l_skin);
+ V l_hat = lastbell::invoke(l_look, "get", {V(String::utf8("hat")), V(String::utf8(""))});
+ if (lastbell::truth(lastbell::binary("in", l_hat, lastbell::array({V(String::utf8("")), V(String::utf8("headphones")), V(String::utf8("halo")), V(String::utf8("cat")), V(String::utf8("bunny"))})))) {
+   m__r(l_o, l_s, V(0.33), V(0.1), V(0.34), V(0.07), l_hair);
+ }
+ m__r(l_o, l_s, V(0.33), V(0.1), V(0.035), V(0.13), l_hair);
+ m__r(l_o, l_s, V(0.635), V(0.1), V(0.035), V(0.13), l_hair);
+ V l_ink = lastbell::builtin("Color", {V(String::utf8("#1d1d24"))});
+ m__r(l_o, l_s, V(0.405), V(0.2), V(0.045), V(0.07), l_ink);
+ m__r(l_o, l_s, V(0.55), V(0.2), V(0.045), V(0.07), l_ink);
+ m__r(l_o, l_s, V(0.44), V(0.32), V(0.12), V(0.025), l_ink);
+ m__r(l_o, l_s, V(0.38), V(0.28), V(0.05), V(0.025), lastbell::builtin("Color", {V(String::utf8("#f29a9a"))}));
+ m__r(l_o, l_s, V(0.57), V(0.28), V(0.05), V(0.025), lastbell::builtin("Color", {V(String::utf8("#f29a9a"))}));
+ m__draw_hat(l_o, l_s, l_hat, lastbell::builtin("Color", {lastbell::invoke(l_look, "get", {V(String::utf8("hat_color")), V(String::utf8("#ffffff"))})}));
+ return V();
+}
+Variant LastBellItemThumb::m__draw_hat(Variant l_o, Variant l_s, Variant l_kind, Variant l_color) {
+ NativeTimer timer("item_thumb._draw_hat");
+ if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("cap")))) || lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("crown_cap"))))) {
+   m__r(l_o, l_s, V(0.33), V(0.06), V(0.34), V(0.09), l_color);
+   m__r(l_o, l_s, V(0.3), V(0.13), V(0.42), V(0.03), lastbell::invoke(l_color, "darkened", {V(0.25)}));
+   if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("crown_cap"))))) {
+     m__r(l_o, l_s, V(0.43), V(0.075), V(0.14), V(0.05), lastbell::get(lastbell::symbol("Color"), "WHITE"));
+     lastbell::invoke(V(this), "draw_texture_rect", {lastbell::invoke(c_Icon(), "texture", {V(String::utf8("crown")), V(int64_t(32)), lastbell::builtin("Color", {V(String::utf8("#e04848"))})}), lastbell::builtin("Rect2", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.445), V(0.07)}), l_s)), lastbell::binary("*", lastbell::builtin("Vector2", {V(0.11), V(0.06)}), l_s)}), V(false)});
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("beanie"))))) {
+   m__r(l_o, l_s, V(0.32), V(0.04), V(0.36), V(0.11), l_color);
+   m__r(l_o, l_s, V(0.31), V(0.12), V(0.38), V(0.04), lastbell::invoke(l_color, "darkened", {V(0.25)}));
+   lastbell::invoke(V(this), "draw_circle", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.5), V(0.03)}), l_s)), lastbell::binary("*", l_s, V(0.035)), lastbell::get(lastbell::symbol("Color"), "WHITE")});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("headphones"))))) {
+   lastbell::invoke(V(this), "draw_arc", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.5), V(0.2)}), l_s)), lastbell::binary("*", l_s, V(0.2)), V(Math::PI), V(Math::TAU), V(int64_t(24)), lastbell::builtin("Color", {V(String::utf8("#2b2b30"))}), lastbell::binary("*", l_s, V(0.025)), V(true)});
+   m__r(l_o, l_s, V(0.27), V(0.19), V(0.07), V(0.11), l_color);
+   m__r(l_o, l_s, V(0.66), V(0.19), V(0.07), V(0.11), l_color);
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("propeller"))))) {
+   m__r(l_o, l_s, V(0.33), V(0.06), V(0.34), V(0.08), lastbell::builtin("Color", {V(String::utf8("#ffc93c"))}));
+   m__r(l_o, l_s, V(0.495), V(0.0), V(0.01), V(0.06), lastbell::builtin("Color", {V(String::utf8("#d9d9e6"))}));
+   V l_spin = lastbell::builtin("sin", {lastbell::binary("*", V(f__clock), V(12.0))});
+   m__r(l_o, l_s, lastbell::binary("-", V(0.5), lastbell::binary("*", V(0.16), lastbell::builtin("absf", {l_spin}))), lastbell::unary("-", V(0.005)), lastbell::binary("*", V(0.32), lastbell::builtin("absf", {l_spin})), V(0.02), l_color);
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("bunny"))))) {
+   for (V l_x : lastbell::iterate(lastbell::array({V(0.37), V(0.56)}))) {
+     m__r(l_o, l_s, l_x, lastbell::unary("-", V(0.12)), V(0.07), V(0.24), l_color);
+     m__r(l_o, l_s, lastbell::binary("+", l_x, V(0.02)), lastbell::unary("-", V(0.09)), V(0.03), V(0.17), lastbell::builtin("Color", {V(String::utf8("#ffb3c9"))}));
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("cat"))))) {
+   for (V l_x : lastbell::iterate(lastbell::array({V(0.34), V(0.6)}))) {
+     lastbell::invoke(V(this), "draw_colored_polygon", {lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {l_x, V(0.12)}), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::binary("+", l_x, V(0.06)), V(0.02)}), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::binary("+", l_x, V(0.06)), V(0.12)}), l_s))})}), l_color});
+   }
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("wizard"))))) {
+   lastbell::invoke(V(this), "draw_colored_polygon", {lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.28), V(0.13)}), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.72), V(0.13)}), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.55), lastbell::unary("-", V(0.12))}), l_s))})}), l_color});
+   m__r(l_o, l_s, V(0.26), V(0.11), V(0.48), V(0.04), lastbell::invoke(l_color, "darkened", {V(0.2)}));
+   lastbell::invoke(V(this), "draw_texture_rect", {lastbell::invoke(c_Icon(), "texture", {V(String::utf8("star")), V(int64_t(32)), lastbell::builtin("Color", {V(String::utf8("#ffe066"))})}), lastbell::builtin("Rect2", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.45), V(0.0)}), l_s)), lastbell::binary("*", lastbell::builtin("Vector2", {V(0.08), V(0.08)}), l_s)}), V(false)});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("cone"))))) {
+   lastbell::invoke(V(this), "draw_colored_polygon", {lastbell::builtin("PackedVector2Array", {lastbell::array({lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.32), V(0.13)}), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.68), V(0.13)}), l_s)), lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.5), lastbell::unary("-", V(0.14))}), l_s))})}), l_color});
+   m__r(l_o, l_s, V(0.4), V(0.02), V(0.2), V(0.03), lastbell::get(lastbell::symbol("Color"), "WHITE"));
+   m__r(l_o, l_s, V(0.3), V(0.12), V(0.4), V(0.03), lastbell::invoke(l_color, "darkened", {V(0.15)}));
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("crown"))))) {
+   lastbell::invoke(V(this), "draw_texture_rect", {lastbell::invoke(c_Icon(), "texture", {V(String::utf8("crown")), V(int64_t(64)), l_color}), lastbell::builtin("Rect2", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.34), lastbell::unary("-", V(0.03))}), l_s)), lastbell::binary("*", lastbell::builtin("Vector2", {V(0.32), V(0.17)}), l_s)}), V(false)});
+ }
+ else if (lastbell::truth(lastbell::binary("==", l_kind, V(String::utf8("halo"))))) {
+   lastbell::invoke(V(this), "draw_arc", {lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {V(0.5), V(0.03)}), l_s)), lastbell::binary("*", l_s, V(0.14)), V(int64_t(0)), V(Math::TAU), V(int64_t(32)), lastbell::builtin("Color", {l_color, V(0.95)}), lastbell::binary("*", l_s, V(0.025)), V(true)});
+ }
+ return V();
+}
+Variant LastBellItemThumb::m__draw_trail(Variant l_o, Variant l_s, Variant l_colors) {
+ NativeTimer timer("item_thumb._draw_trail");
+ for (V l_i : lastbell::iterate(V(int64_t(14)))) {
+   V l_t = lastbell::builtin("fmod", {lastbell::binary("+", lastbell::binary("*", V(f__clock), V(0.6)), lastbell::binary("/", l_i, V(14.0))), V(1.0)});
+   V l_p = lastbell::binary("+", l_o, lastbell::binary("*", lastbell::builtin("Vector2", {lastbell::binary("+", V(0.15), lastbell::binary("*", l_t, V(0.7))), lastbell::binary("+", lastbell::binary("-", V(0.9), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", l_t, V(Math::PI))}), V(0.12))), lastbell::binary("*", lastbell::binary("%", l_i, V(int64_t(3))), V(0.02)))}), l_s));
+   V l_c = lastbell::builtin("Color", {lastbell::index(l_colors, lastbell::binary("%", l_i, lastbell::invoke(l_colors, "size", {})))});
+   lastbell::invoke(V(this), "draw_circle", {l_p, lastbell::binary("*", l_s, lastbell::binary("+", V(0.025), lastbell::binary("*", V(0.02), lastbell::binary("-", V(1.0), l_t)))), lastbell::builtin("Color", {l_c, lastbell::binary("-", V(1.0), lastbell::binary("*", l_t, V(0.6)))})});
+ }
+ return V();
+}
+LastBellItemThumb::LastBellItemThumb() {
+ register_native(this,this);
+ f_item_id = static_cast<String>(V(String::utf8("")));
+ f_box_id = static_cast<String>(V(String::utf8("")));
+ f_base_look = static_cast<Dictionary>(lastbell::dictionary({}));
+ f__clock = static_cast<double>(V(0.0));
+ m__init();
+}
+void LastBellItemThumb::_bind_methods() {
+ ClassDB::bind_method(D_METHOD("get_item_id"), &LastBellItemThumb::get_item_id); ClassDB::bind_method(D_METHOD("set_item_id","value"), &LastBellItemThumb::set_item_id); ADD_PROPERTY(PropertyInfo(Variant::STRING,"item_id",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_item_id","get_item_id");
+ ClassDB::bind_method(D_METHOD("get_box_id"), &LastBellItemThumb::get_box_id); ClassDB::bind_method(D_METHOD("set_box_id","value"), &LastBellItemThumb::set_box_id); ADD_PROPERTY(PropertyInfo(Variant::STRING,"box_id",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_box_id","get_box_id");
+ ClassDB::bind_method(D_METHOD("get_base_look"), &LastBellItemThumb::get_base_look); ClassDB::bind_method(D_METHOD("set_base_look","value"), &LastBellItemThumb::set_base_look); ADD_PROPERTY(PropertyInfo(Variant::DICTIONARY,"base_look",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_base_look","get_base_look");
+ ClassDB::bind_method(D_METHOD("get__clock"), &LastBellItemThumb::get__clock); ClassDB::bind_method(D_METHOD("set__clock","value"), &LastBellItemThumb::set__clock); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_clock",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__clock","get__clock");
+ ClassDB::bind_method(D_METHOD("_init"), &LastBellItemThumb::m__init);
+ ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellItemThumb::m__init);
+ ClassDB::bind_method(D_METHOD("_r","o","s","x","y","w","h","color"), &LastBellItemThumb::m__r);
+ ClassDB::bind_method(D_METHOD("_draw_kid","o","s","look","focus"), &LastBellItemThumb::m__draw_kid);
+ ClassDB::bind_method(D_METHOD("_draw_hat","o","s","kind","color"), &LastBellItemThumb::m__draw_hat);
+ ClassDB::bind_method(D_METHOD("_draw_trail","o","s","colors"), &LastBellItemThumb::m__draw_trail);
+}
+bool LastBellItemThumb::native_get(const StringName &key,Variant &out) const {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("item_id").hash(),0},{lastbell::sn("box_id").hash(),1},{lastbell::sn("base_look").hash(),2},{lastbell::sn("_clock").hash(),3}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("item_id"))return false;out=get_item_id();return true;
+ case 1:if(key!=lastbell::sn("box_id"))return false;out=get_box_id();return true;
+ case 2:if(key!=lastbell::sn("base_look"))return false;out=get_base_look();return true;
+ case 3:if(key!=lastbell::sn("_clock"))return false;out=get__clock();return true;
+ } return false;
+}
+bool LastBellItemThumb::native_set(const StringName &key,const Variant &value) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("item_id").hash(),0},{lastbell::sn("box_id").hash(),1},{lastbell::sn("base_look").hash(),2},{lastbell::sn("_clock").hash(),3}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("item_id"))return false;set_item_id(value);return true;
+ case 1:if(key!=lastbell::sn("box_id"))return false;set_box_id(value);return true;
+ case 2:if(key!=lastbell::sn("base_look"))return false;set_base_look(value);return true;
+ case 3:if(key!=lastbell::sn("_clock"))return false;set__clock(value);return true;
+ } return false;
+}
+bool LastBellItemThumb::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("_init").hash(),0},{lastbell::sn("_process").hash(),1},{lastbell::sn("_draw").hash(),2},{lastbell::sn("_r").hash(),3},{lastbell::sn("_draw_kid").hash(),4},{lastbell::sn("_draw_hat").hash(),5},{lastbell::sn("_draw_trail").hash(),6}};
+ auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
+ switch(selected->second){
+ case 0:if(key!=lastbell::sn("_init"))return false;out=m__init();return true;
+ case 1:if(key!=lastbell::sn("_process"))return false;out=m__process((args.size()>0 ? args[0] : V()));return true;
+ case 2:if(key!=lastbell::sn("_draw"))return false;out=m__draw();return true;
+ case 3:if(key!=lastbell::sn("_r"))return false;out=m__r((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()), (args.size()>4 ? args[4] : V()), (args.size()>5 ? args[5] : V()), (args.size()>6 ? args[6] : V()));return true;
+ case 4:if(key!=lastbell::sn("_draw_kid"))return false;out=m__draw_kid((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 5:if(key!=lastbell::sn("_draw_hat"))return false;out=m__draw_hat((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()), (args.size()>3 ? args[3] : V()));return true;
+ case 6:if(key!=lastbell::sn("_draw_trail"))return false;out=m__draw_trail((args.size()>0 ? args[0] : V()), (args.size()>1 ? args[1] : V()), (args.size()>2 ? args[2] : V()));return true;
  } return false;
 }
 }

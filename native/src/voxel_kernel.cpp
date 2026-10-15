@@ -11,6 +11,33 @@ void LastBellVoxelKernel::set_block(int64_t x,int64_t y,int64_t z,int64_t block)
 int64_t LastBellVoxelKernel::get_block(int64_t x,int64_t y,int64_t z) const{x-=OX;y-=OY;z-=OZ;return x<0||y<0||z<0||x>=X||y>=Y||z>=Z?0:cells[(y*Z+z)*X+x];}
 void LastBellVoxelKernel::fill(Vector3i a,Vector3i b,int64_t block){auto p=cells.ptrw();for(int y=std::max(0,std::min(a.y,b.y)-OY);y<=std::min(Y-1,std::max(a.y,b.y)-OY);++y)for(int z=std::max(0,std::min(a.z,b.z)-OZ);z<=std::min(Z-1,std::max(a.z,b.z)-OZ);++z)for(int x=std::max(0,std::min(a.x,b.x)-OX);x<=std::min(X-1,std::max(a.x,b.x)-OX);++x)p[(y*Z+z)*X+x]=block;}
 int64_t LastBellVoxelKernel::top_surface(int64_t x,int64_t z) const{for(int y=OY+Y-1;y>=OY;--y)if(get_block(x,y,z)!=0)return y+1;return OY;}
+
+// Flush ground pass: soft ground (grass) bordering a hard surface becomes that surface's
+// edge block (curbs, shoulders), and soft ground at the foot of a wall becomes a foundation
+// strip. Only the y=-1 layer changes, so collision and navigation are unaffected.
+int64_t LastBellVoxelKernel::organize_ground(int64_t soft,Dictionary edges,int64_t foundation){
+    std::vector<uint8_t> out(size_t(X)*Z,0);
+    auto raw=cells.ptr();
+    auto at=[&](int x,int y,int z)->int{return x<0||z<0||x>=X||z>=Z||y<0||y>=Y?-1:raw[(y*Z+z)*X+x];};
+    const int nx[4]={1,-1,0,0},nz[4]={0,0,1,-1};
+    int64_t changed=0;
+    for(int z=0;z<Z;++z)for(int x=0;x<X;++x){
+        if(at(x,0,z)!=soft||at(x,1,z)!=0)continue;
+        int edge=-1;
+        for(int d=0;d<4&&edge<0;++d){
+            int g=at(x+nx[d],0,z+nz[d]);
+            if(g>0&&at(x+nx[d],1,z+nz[d])==0&&edges.has(g))edge=int(edges[g]);
+        }
+        if(edge<0&&foundation>=0)for(int d=0;d<4&&edge<0;++d){
+            int a=at(x+nx[d],1,z+nz[d]),b=at(x+nx[d],2,z+nz[d]),c=at(x+nx[d],3,z+nz[d]);
+            if(a>0&&b>0&&c>0&&a!=7&&a!=8&&b!=8)edge=int(foundation);
+        }
+        if(edge>=0){out[size_t(z)*X+x]=uint8_t(edge);++changed;}
+    }
+    auto w=cells.ptrw();
+    for(int z=0;z<Z;++z)for(int x=0;x<X;++x)if(out[size_t(z)*X+x])w[(0*Z+z)*X+x]=out[size_t(z)*X+x];
+    return changed;
+}
 struct Surface {
     std::vector<Vector3> positions,normals;
     std::vector<Vector2> uv;
@@ -69,5 +96,5 @@ StaticBody3D *LastBellVoxelKernel::build_native_collision(){
 bool LastBellVoxelKernel::native_get(const StringName &name,Variant &out)const{if(name==sn("cells")){out=cells;return true;}return false;}
 bool LastBellVoxelKernel::native_set(const StringName &name,const Variant &value){if(name==sn("cells")){cells=value;return true;}return false;}
 bool LastBellVoxelKernel::native_call(const StringName &name,const std::vector<Variant> &args,Variant &out){if(name==sn("get_block")){out=get_block(args[0],args[1],args[2]);return true;}if(name==sn("top_surface")){out=top_surface(args[0],args[1]);return true;}return false;}
-void LastBellVoxelKernel::_bind_methods(){ClassDB::bind_method(D_METHOD("get_cells"),&LastBellVoxelKernel::get_cells);ClassDB::bind_method(D_METHOD("set_cells","value"),&LastBellVoxelKernel::set_cells);ADD_PROPERTY(PropertyInfo(Variant::PACKED_BYTE_ARRAY,"cells"),"set_cells","get_cells");ClassDB::bind_method(D_METHOD("set_block","x","y","z","block"),&LastBellVoxelKernel::set_block);ClassDB::bind_method(D_METHOD("get_block","x","y","z"),&LastBellVoxelKernel::get_block);ClassDB::bind_method(D_METHOD("fill","a","b","block"),&LastBellVoxelKernel::fill);ClassDB::bind_method(D_METHOD("top_surface","x","z"),&LastBellVoxelKernel::top_surface);ClassDB::bind_method(D_METHOD("build_native_mesh","opaque","glass","tiles","solid","occludes","corners","uvs","aos","tree_logs"),&LastBellVoxelKernel::build_native_mesh);ClassDB::bind_method(D_METHOD("build_native_collision"),&LastBellVoxelKernel::build_native_collision);}
+void LastBellVoxelKernel::_bind_methods(){ClassDB::bind_method(D_METHOD("get_cells"),&LastBellVoxelKernel::get_cells);ClassDB::bind_method(D_METHOD("set_cells","value"),&LastBellVoxelKernel::set_cells);ADD_PROPERTY(PropertyInfo(Variant::PACKED_BYTE_ARRAY,"cells"),"set_cells","get_cells");ClassDB::bind_method(D_METHOD("set_block","x","y","z","block"),&LastBellVoxelKernel::set_block);ClassDB::bind_method(D_METHOD("get_block","x","y","z"),&LastBellVoxelKernel::get_block);ClassDB::bind_method(D_METHOD("fill","a","b","block"),&LastBellVoxelKernel::fill);ClassDB::bind_method(D_METHOD("top_surface","x","z"),&LastBellVoxelKernel::top_surface);ClassDB::bind_method(D_METHOD("organize_ground","soft","edges","foundation"),&LastBellVoxelKernel::organize_ground);ClassDB::bind_method(D_METHOD("build_native_mesh","opaque","glass","tiles","solid","occludes","corners","uvs","aos","tree_logs"),&LastBellVoxelKernel::build_native_mesh);ClassDB::bind_method(D_METHOD("build_native_collision"),&LastBellVoxelKernel::build_native_collision);}
 }

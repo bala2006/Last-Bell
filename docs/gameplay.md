@@ -14,18 +14,25 @@ Sudden death removes checkpoints and keeps shrinking the play ring until one pla
 
 ## Rules
 
-TAG is always on. Roughly 8% of the survivors are IT. A tag costs the victim a point and hands them IT. There is a short no-tag-back window, and IT players who don't tag before their timer runs out lose a point.
+TAG is always on and runs in rounds. Each round selects roughly 8% of the survivors, favoring fewer past IT assignments and older exposure. Equal histories use the match seed to break ties. Transfers count as exposure. One shared countdown starts at 32 seconds early and shrinks to 15 seconds in sudden death. Passing never resets it. A charged tag costs one point, but another tag within ten seconds transfers IT without another point loss or reward. The no-tag-back window lasts 3.5 seconds. Whoever holds IT at zero is eliminated. In Training they lose a point instead. A three-second break precedes the next round, and red lights pause the countdown.
+
+During the first 60 seconds, each player can claim one cyan checkpoint at full health for 15 retained Bells. Checkpoints then restore up to three points, capped at 15. Opening checkpoints refill after three seconds.
 
 The bell rings on a schedule that speeds up as the match goes on. Each bell adds or removes one modifier. The HUD previews the next change before it happens, and every change gives a short settle-in period:
 
-- **Red Light**: an amber warning, then freeze. Moving or jumping costs a point. Attacks, passes and the potato fuse pause.
+- **Red Light**: an amber warning, then freeze. Moving or jumping costs a point. Attacks and the tag countdown pause.
 - **Floor Is Lava**: the ground hurts. Climb crates, roofs and the tunnel.
-- **Hot Potato**: holding the potato when it explodes costs a point. Pass it by hitting someone.
 - **Giant**: random players grow, hit harder and are easier to catch.
 - **Ice Floor**: low traction. It never overlaps with lava.
 - **Darkness**: lights dim and IT players glow.
 
-At most two modifiers run in the first seven minutes, and three after that. Every fourth bell is a recovery bell that removes one.
+At most two modifiers run in the first seven minutes, and three after that. Every fourth bell removes a hazard and restores one point to survivors below eight points.
+
+## Prize pool
+
+Each unique elimination adds 100 match-funded Bells to a separate winner's pool. Players keep their collected Bells and their placement and tag bonuses after losing. Ranked play also pays ten participation Bells after ten seconds survived. The last survivor receives the full pool as an additional bonus. The glass prize bank and each LAN client's HUD show the authoritative pool. Training has no prize pool and caps collected rewards at 30 Bells.
+
+After elimination, choose immediate offline replay, results, or spectating. Replay settles rewards once and reuses the loaded arena. A completed room can rematch through its host without disconnecting clients. Results animations never disable replay.
 
 ## Powers
 
@@ -35,7 +42,7 @@ Each player equips two powers. Bots use the same set, cooldowns and upgrade leve
 | --- | ---: | --- |
 | Dash | 1 | burst forward |
 | Pogo | 1 | super jump |
-| Bubble | 3 | 2.5 s immune to tags, hits and the potato |
+| Bubble | 3 | 2.5 s immune to tags and hits |
 | Magnet | 5 | pull nearby Bells for 5 s |
 | Stomp | 8 | knock back everyone close |
 | Sneak | 12 | 3 s hidden from bots, +20% speed |
@@ -105,6 +112,6 @@ The APK is arm64-v8a, minSdk 24, targetSdk 36, about 28 MB. Google Play requires
 godot --headless --path . -s res://tests/run_headless.gd
 ```
 
-This runs `tests/test_match_state.gd` (13 tests) and `tests/test_profile_model.gd` (13 tests), then 82 in-engine checks from `tests/gameplay_checks.gd` against the real `main.tscn`. The checks cover menus, modes, pause/resume, penalties, tagging, the shield, combos, checkpoints, rule rotation, powers, elimination and spectating, sudden death, results, network snapshots, the home layout, and for every arena: build, navigation size, spawn/showcase/bell placement, lava refuges, props, minimap, clear spawns and a simulated match. The run exits non-zero if anything fails, and the report goes to `.godot/verification/survival-checks.json`. The gameplay checks back up your profile and restore it when they finish.
+This runs the match-state and profile unit suites, gameplay integration checks against `main.tscn`, and the focused experience checks. It covers menus, modes, movement, TAG, hazards, opening rewards, retained earnings, replay, snapshots, and all four arenas. The run exits nonzero on failure and writes `.godot/verification/survival-checks.json`. Test processes suppress profile writes. Run `tools/verify_experience.ps1 -Godot <executable> -Visual` for touch controls, a two-process LAN session, and rendered desktop and touch captures as well.
 
 The balance values (bell timing, rewards, RP curve) still need human playtesting.

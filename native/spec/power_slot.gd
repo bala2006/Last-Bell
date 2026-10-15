@@ -49,9 +49,9 @@ func _draw() -> void:
 	var c := size * 0.5 + Vector2(sin(denied_flash * 40.0) * denied_flash * 4.0, 0)
 	var scale := 1.0 - pressed_flash * 0.1 + _ready_flash * 0.08
 	r *= scale
-	draw_circle(c + Vector2(0, 4), r, Color(0, 0, 0, 0.3))
+	draw_circle(c + Vector2(0, 5), r, Color(UiKit.INK, 0.9))
 	var ready := fraction >= 0.999
-	draw_circle(c, r, Color(0.05, 0.08, 0.17, 0.88))
+	draw_circle(c, r, UiKit.INK)
 	if ready:
 		draw_circle(c, r * 0.9, Color(tint, 0.95))
 	else:
@@ -65,7 +65,7 @@ func _draw() -> void:
 			draw_colored_polygon(pts, Color(tint, 0.45))
 	if active > 0.0:
 		draw_arc(c, r * 0.97, 0, TAU, 40, Color.WHITE, 4.0, true)
-	draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, 0.9 if ready else 0.35), 3.0, true)
+	draw_arc(c, r * 0.9, 0, TAU, 48, Color(UiKit.PAPER, 0.9 if ready else 0.25), 2.5, true)
 	if _ready_flash > 0.0:
 		draw_arc(c, r * (1.0 + (1.0 - _ready_flash) * 0.4), 0, TAU, 48, Color(tint, _ready_flash), 4.0, true)
 	if _icon != null:
@@ -74,8 +74,8 @@ func _draw() -> void:
 	if key_text != "":
 		var font := UiKit.font(700)
 		var kp := c + Vector2(0, r * 0.98)
-		draw_circle(kp, 13, Color(0.05, 0.08, 0.17, 0.95))
-		draw_arc(kp, 13, 0, TAU, 24, Color(1, 1, 1, 0.6), 2.0, true)
-		draw_string(font, kp + Vector2(-13, 6), key_text, HORIZONTAL_ALIGNMENT_CENTER, 26, 16, Color.WHITE)
+		draw_circle(kp, 14, UiKit.INK)
+		draw_circle(kp, 11, UiKit.GOLD if ready else UiKit.PANEL_LIGHT)
+		draw_string(font, kp + Vector2(-13, 6), key_text, HORIZONTAL_ALIGNMENT_CENTER, 26, 16, UiKit.INK if ready else UiKit.TEXT)
 
 

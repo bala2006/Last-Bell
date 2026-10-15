@@ -18,6 +18,7 @@ public:
     int64_t get_block(int64_t x,int64_t y,int64_t z) const;
     void fill(Vector3i from,Vector3i to,int64_t block);
     int64_t top_surface(int64_t x,int64_t z) const;
+    int64_t organize_ground(int64_t soft,Dictionary edges,int64_t foundation);
     Node3D *build_native_mesh(Ref<Material> opaque,Ref<Material> glass,PackedInt32Array tiles,PackedByteArray solid,PackedByteArray occludes,Array corners,Array uvs,Array aos,Dictionary tree_logs);
     StaticBody3D *build_native_collision();
     bool native_get(const StringName&,Variant&) const override;

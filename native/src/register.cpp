@@ -1,11 +1,15 @@
 #include "generated/gameplay.hpp"
 #include "voxel_kernel.hpp"
+#include "audio.hpp"
+#include "textures.hpp"
 using namespace godot;
 using namespace lastbell;
 void initialize_lastbell(ModuleInitializationLevel level) {
     if(level!=MODULE_INITIALIZATION_LEVEL_SCENE)return;
+    ClassDB::register_class<LastBellAudio>();
     #include "generated/register.inc"
     ClassDB::register_class<LastBellVoxelKernel>();
+    ClassDB::register_class<LastBellTextures>();
 }
 void terminate_lastbell(ModuleInitializationLevel level) {if(level==MODULE_INITIALIZATION_LEVEL_SCENE)clear_native_caches();}
 extern "C" {

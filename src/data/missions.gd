@@ -9,7 +9,7 @@ const TEMPLATES := [
 	{"id": "top10", "text": "Finish in the top 10", "event": "top10", "goal": 1, "reward": 150},
 	{"id": "powers_8", "text": "Use powers 8 times", "event": "power", "goal": 8, "reward": 100},
 	{"id": "red_4", "text": "Survive 4 red lights", "event": "red_light", "goal": 4, "reward": 110},
-	{"id": "potato_3", "text": "Pass the hot potato 3 times", "event": "potato", "goal": 3, "reward": 110},
+	{"id": "potato_3", "text": "Outlast 3 tag rounds", "event": "potato", "goal": 3, "reward": 110},
 	{"id": "survive_180", "text": "Survive 3 minutes in one match", "event": "survive", "goal": 180, "reward": 140, "best": true},
 	{"id": "win_1", "text": "Win a match", "event": "win", "goal": 1, "reward": 300},
 ]

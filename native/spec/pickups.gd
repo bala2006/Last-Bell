@@ -110,7 +110,7 @@ func build(game: Node3D) -> void:
 		light.distance_fade_length = 10.0
 		node.add_child(light)
 		node.visible = false
-		checkpoints.append({"node": node, "gem": gem, "position": Vector3.ZERO, "active": false, "delay": 0.0, "life": 0.0})
+		checkpoints.append({"node": node, "gem": gem, "label": label, "position": Vector3.ZERO, "active": false, "delay": 0.0, "life": 0.0})
 	_build_coins()
 
 
@@ -164,6 +164,7 @@ func reset(count: int) -> void:
 		coin["active"] = false
 		coin["delay"] = g.rng.randf_range(0.0, 3.0)
 	_group_timer = 0.5
+	_update_checkpoints(0.0)
 
 
 func hide_all() -> void:
@@ -213,8 +214,10 @@ func update(delta: float) -> void:
 
 
 func _animate_checkpoints() -> void:
+	var text := "+%d BELLS" % Balance.OPENING_BELLS if g.opening_goal_available(g.player) else "+3 POINTS"
 	for i in checkpoints.size():
 		var pickup := checkpoints[i]
+		pickup["label"].text = text
 		if pickup["active"]:
 			pickup["gem"].rotation.y = _clock * 1.5 + i
 			pickup["gem"].position.y = 1.0 + sin(_clock * 3.5 + i) * 0.12
@@ -251,6 +254,7 @@ func _checkpoint_position() -> Vector3:
 
 
 func _update_checkpoints(delta: float) -> void:
+	_animate_checkpoints()
 	var count := 0 if g.match_state.sudden_death else Balance.checkpoint_count(g.match_state.alive_count())
 	for i in checkpoints.size():
 		var pickup := checkpoints[i]
@@ -287,7 +291,7 @@ func _update_checkpoints(delta: float) -> void:
 		var collector: Actor = null
 		var distance := INF
 		for a: Actor in g.nearby(pickup["position"], 2.0):
-			if not g.match_state.is_alive(a.id) or a.protection > 0.0 or a.checkpoint_cd > 0.0:
+			if not g.match_state.is_alive(a.id) or a.protection > 0.0 or a.checkpoint_cd > 0.0 or (g.match_state.is_full(a.id) and not g.opening_goal_available(a)):
 				continue
 			var offset: Vector3 = a.body.global_position - pickup["position"]
 			var flat := Vector2(offset.x, offset.z).length()
@@ -296,13 +300,15 @@ func _update_checkpoints(delta: float) -> void:
 			if flat < distance and g.clear_line(a.body.global_position + Vector3(0, 1, 0), pickup["position"] + Vector3(0, 1, 0)):
 				distance = flat
 				collector = a
-		if collector != null and g.match_state.collect_checkpoint(collector.id):
+		if collector != null and g.match_state.collect_checkpoint(collector.id, g.opening_goal_available(collector)):
 			collector.checkpoint_cd = Balance.PICKUP_LOCK
 			collector.lives = g.match_state.scores[collector.id]
 			collector.checkpoints += 1
 			pickup["active"] = false
 			pickup["node"].visible = false
 			pickup["delay"] = Balance.checkpoint_delay(g.balance_time()) + g.rng.randf_range(0.0, 4.0)
+			if g.match_state.elapsed < Balance.OPENING_SECONDS and not g.practice_mode:
+				pickup["delay"] = 3.0
 			g.on_checkpoint(collector, pickup["position"])
 
 

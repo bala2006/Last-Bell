@@ -10,6 +10,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("Profile").suppress_save = true
 	var failed = 0
 	var unit_results: Array[Dictionary] = []
 	for path: String in SUITES:
@@ -38,10 +39,12 @@ func _run() -> void:
 	var verification = load("res://tests/gameplay_checks.gd").new()
 	var result: Dictionary = await verification.run(scene)
 	failed += result["failed"].size()
+	var experience: Dictionary = load("res://tests/experience_checks.gd").new().run(scene)
+	failed += experience["failed"].size()
 	DirAccess.make_dir_recursive_absolute("res://.godot/verification")
 	var report = FileAccess.open("res://.godot/verification/survival-checks.json", FileAccess.WRITE)
 	if report != null:
-		report.store_string(JSON.stringify({"unit": unit_results, "gameplay": result, "failures": failed}, "\t"))
+		report.store_string(JSON.stringify({"unit": unit_results, "gameplay": result, "experience": experience, "failures": failed}, "\t"))
 		report.close()
 	print("VERIFICATION_FAILURES=", failed)
 	scene.queue_free()

@@ -8,6 +8,7 @@ signal snapshot_received(bytes: PackedByteArray)
 signal feedback_received(title: String, detail: String, color: Color)
 
 const Code = preload("res://src/net/room_code.gd")
+const Snapshot = preload("res://src/net/snapshot.gd")
 const PORT := 26731
 const INPUT_RATE := 30.0
 
@@ -169,7 +170,7 @@ func peer_for_slot(slot: int) -> int:
 	return 0
 
 
-func send_input(delta: float, wish: Vector2, yaw: float, jump: bool, hit: bool, pass_pressed: bool, pitch := 0.0) -> void:
+func send_input(delta: float, wish: Vector2, yaw: float, jump: bool, hit: bool, pass_pressed: bool, pitch := 0.0, jump_held := false) -> void:
 	if mode != "client" or not started:
 		return
 	_input_budget += delta
@@ -182,20 +183,21 @@ func send_input(delta: float, wish: Vector2, yaw: float, jump: bool, hit: bool, 
 		return
 	_input_budget = 0.0
 	_sequence += 1
-	_submit_input.rpc_id(1, _sequence, wish, yaw, pending["jump"], pending["hit"], pending["pass"], pitch)
+	_submit_input.rpc_id(1, _sequence, wish, yaw, pending["jump"], pending["hit"], pending["pass"], pitch, jump_held)
 	inputs.erase(-1)
 
 
 func consume_input(slot: int) -> Dictionary:
 	var data: Dictionary = inputs.get(slot, {})
 	if data.is_empty():
-		return {"wish": Vector2.ZERO, "yaw": 0.0, "pitch": 0.0, "jump": false, "hit": false, "pass": false}
+		return {"wish": Vector2.ZERO, "yaw": 0.0, "pitch": 0.0, "jump": false, "hit": false, "pass": false, "jump_held": false}
 	var result = data.duplicate()
 	if Time.get_ticks_msec() - int(data["time"]) > 350:
 		result["wish"] = Vector2.ZERO
 		result["jump"] = false
 		result["hit"] = false
 		result["pass"] = false
+		result["jump_held"] = false
 	data["jump"] = false
 	data["hit"] = false
 	data["pass"] = false
@@ -205,10 +207,14 @@ func consume_input(slot: int) -> Dictionary:
 func send_snapshot(bytes: PackedByteArray, final := false) -> void:
 	if mode != "host" or not started:
 		return
-	if final:
-		_final_snapshot.rpc(bytes)
-	else:
-		_snapshot.rpc(bytes)
+	for peer_id in members:
+		if int(peer_id) <= 1:
+			continue
+		var personal = Snapshot.for_player(bytes, get_parent(), int(members[peer_id]["slot"]))
+		if final:
+			_final_snapshot.rpc_id(int(peer_id), personal)
+		else:
+			_snapshot.rpc_id(int(peer_id), personal)
 
 
 func send_feedback(slot: int, title: String, detail: String, color: Color) -> void:
@@ -291,7 +297,7 @@ func _begin_round(roster: Dictionary, size: int, seed_value: int, arena: String)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
-func _submit_input(sequence: int, wish: Vector2, yaw: float, jump: bool, hit: bool, pass_pressed: bool, pitch := 0.0) -> void:
+func _submit_input(sequence: int, wish: Vector2, yaw: float, jump: bool, hit: bool, pass_pressed: bool, pitch := 0.0, jump_held := false) -> void:
 	if mode != "host" or not started or not wish.is_finite() or not is_finite(yaw) or not is_finite(pitch):
 		return
 	var peer_id = multiplayer.get_remote_sender_id()
@@ -301,7 +307,7 @@ func _submit_input(sequence: int, wish: Vector2, yaw: float, jump: bool, hit: bo
 	var old: Dictionary = inputs.get(slot, {})
 	if sequence <= int(old.get("sequence", -1)):
 		return
-	inputs[slot] = {"sequence": sequence, "wish": wish.limit_length(1.45), "yaw": wrapf(yaw, -PI, PI), "pitch": clampf(pitch, -0.8, 0.8), "jump": jump or old.get("jump", false), "hit": hit or old.get("hit", false), "pass": pass_pressed or old.get("pass", false), "time": Time.get_ticks_msec()}
+	inputs[slot] = {"sequence": sequence, "wish": wish.limit_length(1.45), "yaw": wrapf(yaw, -PI, PI), "pitch": clampf(pitch, -0.8, 0.8), "jump": jump or old.get("jump", false), "hit": hit or old.get("hit", false), "pass": pass_pressed or old.get("pass", false), "jump_held": jump_held, "time": Time.get_ticks_msec()}
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)

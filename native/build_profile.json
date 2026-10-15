@@ -29,6 +29,20 @@
     "Control",
     "CanvasLayer",
     "MultiMeshInstance3D",
-    "MultiMesh"
+    "MultiMesh",
+    "InputEvent",
+    "AudioStreamPlayer",
+    "AudioStreamWAV",
+    "Image",
+    "ImageTexture",
+    "Texture2D",
+    "Texture",
+    "Resource",
+    "AudioStreamSynchronized",
+    "AudioStream",
+    "BaseMaterial3D",
+    "StandardMaterial3D",
+    "Mesh",
+    "Node"
   ]
 }

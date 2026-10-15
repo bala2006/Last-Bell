@@ -124,6 +124,30 @@ func run(g: Node3D) -> Dictionary:
 	_check("Bubble shield blocks a tag", g.match_state.scores[1] == shielded and g.is_it(0))
 	g.actors[1].shield_t = 0.0
 
+	# --- tag rounds: one shared countdown, IT at zero is eliminated ----------
+	_fresh(g)
+	g.rules.assign(["TAG"])
+	g.red_light = false
+	g.it_ids.clear()
+	g.tag_round_timer = 10.0
+	g._set_it(0, -1, false)
+	g.actors[0].hit_cd = 0.0
+	g.actors[3].protection = 0.0
+	g.actors[3].rule_cd = 0.0
+	g._update_tag_round(4.0)
+	g._hit(g.player, g.actors[3])
+	_check("Passing IT keeps the shared countdown running", g.is_it(3) and absf(g.actors[3].tag_timer - 6.0) < 0.01 and absf(g.tag_round_timer - 6.0) < 0.01)
+	g._update_tag_round(7.0)
+	_check("Whoever is IT when the countdown ends is eliminated", not g.match_state.is_alive(3) and g.match_state.is_alive(0) and g.it_ids.is_empty())
+	_check("Eliminations feed the prize pool", g.prize_pool >= 100)
+	var prize_model = preload("res://src/core/profile_model.gd").new()
+	var lost = prize_model.apply_match({"mode": "survival", "place": 7, "players": 50, "won": false, "coins": 40, "prize_pool": 4900}, "2026-10-15")
+	var took = prize_model.apply_match({"mode": "survival", "place": 1, "players": 50, "won": true, "coins": 40, "prize_pool": 4900}, "2026-10-15")
+	_check("Only the winner takes the pool while losers keep earnings", int(lost["coins"]) >= 40 and int(lost["prize"]) == 0 and int(took["prize"]) == 4900 and int(took["coins"]) >= 4900)
+	g._update_tag_round(3.5)
+	g._repair_roles()
+	_check("A new set of IT is assigned after the break", g.it_ids.size() >= 1 and g.tag_round_timer > 10.0)
+
 	# --- coins and combos ---------------------------------------------------
 	g.player.combo = 0
 	g.player.coins = 0
@@ -135,6 +159,7 @@ func run(g: Node3D) -> Dictionary:
 	# --- checkpoints --------------------------------------------------------
 	_fresh(g)
 	var pickup: Dictionary = g.pickups.checkpoints[0]
+	g.player.opening_claimed = true
 	pickup["position"] = g.player.body.global_position
 	pickup["node"].position = pickup["position"]
 	pickup["active"] = true
@@ -142,9 +167,17 @@ func run(g: Node3D) -> Dictionary:
 	pickup["delay"] = 0.0
 	g._rebuild_nearby()
 	g.pickups._update_checkpoints(0.0)
-	_check("Touching a checkpoint adds three points", g.match_state.scores[0] == 18 and g.player.checkpoints == 1)
+	_check("A full-points player cannot take a checkpoint", g.match_state.scores[0] == 15 and pickup["active"])
+	g.match_state.scores[0] = 11
 	g.pickups._update_checkpoints(0.0)
-	_check("A collected checkpoint cannot be claimed twice", g.match_state.scores[0] == 18 and not pickup["active"])
+	_check("Touching a checkpoint adds three points", g.match_state.scores[0] == 14 and g.player.checkpoints == 1)
+	g.match_state.scores[0] = 14
+	pickup["active"] = true
+	g.player.checkpoint_cd = 0.0
+	g.pickups._update_checkpoints(0.0)
+	_check("Points never exceed 15", g.match_state.scores[0] == 15)
+	g.pickups._update_checkpoints(0.0)
+	_check("A collected checkpoint cannot be claimed twice", g.match_state.scores[0] == 15 and not pickup["active"])
 
 	# --- rules ----------------------------------------------------------------
 	_fresh(g)
@@ -161,7 +194,7 @@ func run(g: Node3D) -> Dictionary:
 			seen[rule] = true
 		bounded = bounded and unique.size() == g.rules.size()
 	_check("Rules rotate without duplicates, conflicts or overload", bounded and compatible)
-	_check("Every rule appears across a match", seen.size() == 7)
+	_check("Every rule appears across a match", seen.size() == preload("res://src/data/rules.gd").ORDER.size() and not seen.has("HOT POTATO"))
 
 	# --- powers ---------------------------------------------------------------
 	_fresh(g)

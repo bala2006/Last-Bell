@@ -8,17 +8,9 @@ android/keystores/
 *.keystore
 *.jks
 export_credentials.cfg
-# Local audit snapshots and toolchain
+# Local verification, downloaded toolchains and Python caches
 .audit/
-# Editor temporary native-library backups
-native/bin/~*
-native/bin/*.TMP
-
-# Godot editor and plugin-generated data
-.godot_ai_update/
-native/build/
-
-
-# Python cache
 __pycache__/
-*.py[cod]
+*.pyc
+# Godot's temporary copies of loaded extension libraries
+native/bin/~*

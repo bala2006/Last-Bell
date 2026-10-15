@@ -43,10 +43,15 @@ func test_each_mistake_costs_one_point() -> void:
 func test_checkpoint_adds_three_and_extends_survival() -> void:
 	var state = Match.new()
 	state.start(3)
+	assert_false(state.collect_checkpoint(0)) # already at the 15-point cap
+	for i in 4:
+		state.penalize(0)
 	assert_true(state.collect_checkpoint(0))
-	assert_eq(state.scores[0], 18)
-	assert_eq(state.checkpoints[0], 1)
-	for i in 17:
+	assert_eq(state.scores[0], 14)
+	assert_true(state.collect_checkpoint(0))
+	assert_eq(state.scores[0], 15) # capped, never above 15
+	assert_eq(state.checkpoints[0], 2)
+	for i in 14:
 		state.penalize(0)
 	assert_true(state.is_alive(0))
 	state.penalize(0)

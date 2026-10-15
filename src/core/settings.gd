@@ -89,6 +89,17 @@ func ensure_buses() -> void:
 			var index = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(index, bus_name)
 			AudioServer.set_bus_send(index, "Master")
+			if bus_name == "SFX":
+				var room = AudioEffectReverb.new()
+				room.room_size = 0.32
+				room.damping = 0.6
+				room.wet = 0.08
+				room.dry = 1.0
+				AudioServer.add_bus_effect(index, room)
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var limiter = AudioEffectHardLimiter.new()
+		limiter.ceiling_db = -0.6
+		AudioServer.add_bus_effect(0, limiter)
 
 
 func apply() -> void:

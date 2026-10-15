@@ -5,6 +5,8 @@
 #include <godot_cpp/classes/random_number_generator.hpp>
 #include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/classes/physics_direct_space_state3d.hpp>
+#include "audio.hpp"
+#include <godot_cpp/classes/input.hpp>
 
 namespace lastbell {
 static bool actor_alive(LastBellMatchState *state,int64_t id){return id>=0&&id<state->f_alive.size()&&bool(state->f_alive[id]);}
@@ -39,17 +41,73 @@ Variant fast_game__update_actor(LastBellSimulation *g,Variant actor_value,Varian
     else if(a->f_is_bot)powers->m_bot_think(actor_value,delta_value);
     bool floor=body->is_on_floor();bool ice=g->f_rules.has(String("ICE FLOOR"));bool it=g->f_it_ids.has(a->f_id)&&alive();
     double speed=7.2*(a->f_giant?0.62:1.0);if(it)speed*=1.08;if(a->f_sneak_t>0)speed*=1.2;
-    double accel=floor?55.0:22.0;if(floor&&ice)accel=5.5;if(a->f_stun>0)accel*=0.25;
-    a->f_move_vel=a->f_move_vel.move_toward(wish*speed,accel*delta);a->f_knock=a->f_knock.move_toward(Vector3(),(ice&&a->f_dash_t<=0?5.0:20.0)*delta);
-    double vy=body->get_velocity().y;if(floor){a->f_coyote=0.12;if(vy<=0)vy=-0.5;}else{a->f_coyote=std::max(a->f_coyote-delta,0.0);vy-=26.0*delta;}
-    if(a->f_jump_buffer>0&&a->f_coyote>0&&!frozen){vy=9.4*(a->f_giant?1.15:1.0);a->f_jump_buffer=0;a->f_coyote=0;if(a->f_is_player)invoke(autoload(g,"Sfx"),"play",{String("jump"),1.0,-10.0});}
-    body->set_velocity(Vector3(a->f_move_vel.x+a->f_knock.x,vy,a->f_move_vel.z+a->f_knock.z));body->move_and_slide();Vector3 velocity=body->get_velocity(),hv(velocity.x,0,velocity.z);
+    // Ground: quick start, quicker stop, extra grip when reversing. Air: steerable but
+    // momentum-preserving. Ice keeps its low traction in every case.
+    Vector3 target=wish*speed;
+    bool steering=target.length_squared()>0.01;
+    double accel;
+    if(floor){
+        accel=steering?62.0:78.0;
+        if(steering&&a->f_move_vel.length_squared()>1.0&&a->f_move_vel.normalized().dot(target.normalized())<-0.2)accel*=1.6;
+        if(ice)accel=steering?5.5:3.0;
+    } else accel=steering?26.0:6.0;
+    if(a->f_stun>0)accel*=0.25;
+    a->f_move_vel=a->f_move_vel.move_toward(target,accel*delta);a->f_knock=a->f_knock.move_toward(Vector3(),(ice&&a->f_dash_t<=0?5.0:(floor?20.0:9.0))*delta);
+    a->f_mantle_cd=std::max(0.0,a->f_mantle_cd-delta);
+    bool held=a->f_is_player?Input::get_singleton()->is_action_pressed("jump"):(a->f_peer_id>1?a->f_control_jump_held:true);
+    double vy=body->get_velocity().y;
+    if(floor){a->f_coyote=0.12;a->f_air_time=0;if(vy<=0)vy=-0.5;}
+    else {
+        a->f_coyote=std::max(a->f_coyote-delta,0.0);a->f_air_time+=delta;
+        // Rising gravity is unchanged so jump height (and bot navigation) stays the same;
+        // a softer apex and a faster fall make jumps feel snappier.
+        double gravity=vy>0?26.0:34.0;if(std::abs(vy)<1.6)gravity*=0.72;
+        vy=std::max(-42.0,vy-gravity*delta);
+        // Releasing jump early cuts the arc for short hops.
+        if(a->f_jump_held&&!held&&vy>3.0&&a->f_dash_t<=0)vy*=0.55;
+    }
+    a->f_jump_held=held&&(a->f_jump_held||vy>0);
+    if(a->f_jump_buffer>0&&a->f_coyote>0&&!frozen){vy=9.4*(a->f_giant?1.15:1.0);a->f_jump_buffer=0;a->f_coyote=0;a->f_jump_held=held;if(a->f_is_player)invoke(autoload(g,"Sfx"),"play",{String("jump"),1.0,-10.0});}
+    Vector3 horizontal(a->f_move_vel.x+a->f_knock.x,0,a->f_move_vel.z+a->f_knock.z);
+    // Ledge assist: pushing into a one-block ledge near the top of a jump pulls you up.
+    if(!floor&&!frozen&&a->f_mantle_cd<=0&&vy<3.5&&vy>-9.0&&steering&&body->is_on_wall()&&a->f_air_time>0.08) {
+        Transform3D from=body->get_global_transform();
+        Vector3 probe=target.normalized()*0.45;
+        Transform3D raised=from;raised.origin.y+=1.05;
+        if(bool(body->call("test_move",from,probe))&&!bool(body->call("test_move",from,Vector3(0,1.05,0)))&&!bool(body->call("test_move",raised,probe))){
+            vy=6.2;a->f_mantle_cd=0.45;a->f_move_vel=a->f_move_vel.limit_length(speed*0.8);
+        }
+    }
+    // Small curbs are traversable; full voxel ledges still require a jump.
+    if(floor && vy<=0 && horizontal.length_squared()>.25 && a->f_knock.length_squared()<1 && !frozen) {
+        Transform3D from=body->get_global_transform();
+        Vector3 motion=horizontal*delta;
+        if(bool(body->call("test_move",from,motion)) && !bool(body->call("test_move",from,Vector3(0,.38,0)))) {
+            Transform3D raised=from; raised.origin.y+=.38;
+            if(!bool(body->call("test_move",raised,motion)))body->set_global_position(raised.origin);
+        }
+    }
+    body->set_velocity(horizontal+Vector3(0,vy,0));body->move_and_slide();Vector3 velocity=body->get_velocity(),hv(velocity.x,0,velocity.z);
+    if(a->f_is_player) {
+        auto audio=Object::cast_to<LastBellAudio>((Object*)autoload(g,"Sfx"));
+        if(audio) {
+            if(!floor&&body->is_on_floor()&&vy<-4){
+                audio->play("land",std::clamp(1.15+vy*0.012,0.8,1.1),std::clamp(-22.0-vy*0.6,-18.0,-5.0));
+                if(vy<-13)invoke(g->f_cam,"add_shake",{std::clamp(-vy*0.006,0.05,0.18)});
+            }
+            a->f_footstep_time-=delta;
+            if(body->is_on_floor()&&hv.length_squared()>4&&!frozen&&a->f_footstep_time<=0) {
+                a->f_footstep_time=std::clamp(2.2/double(hv.length()),.18,.4);
+                audio->play("step",ice?1.25:1.0,-19.0);
+            }
+        }
+    }
     Vector3 rotation=rig->get_rotation();
     if(a->f_is_player||a->f_peer_id>1){double yaw=a->f_is_player?double(get(g->f_cam,"yaw")):a->f_control_yaw;double pitch=a->f_is_player?-double(get(g->f_cam,"pitch")):a->f_control_pitch;double facing=wish.length_squared()>0.04?std::atan2(-wish.x,-wish.z):yaw;if(a->f_attack_windup>0)facing=yaw;if(a->f_dash_t<=0){rotation.y=UtilityFunctions::lerp_angle(rotation.y,facing,1.0-std::exp(-18.0*delta));rig->set_rotation(rotation);}a->f_control_yaw=yaw;a->f_control_pitch=pitch;invoke(a->f_rig,"look_toward",{yaw,pitch});}
     else if(a->f_move_vel.length()>0.4&&a->f_dash_t<=0){rotation.y=UtilityFunctions::lerp_angle(rotation.y,std::atan2(-a->f_move_vel.x,-a->f_move_vel.z),std::clamp(delta*12.0,0.0,1.0));rig->set_rotation(rotation);}
     invoke(a->f_rig,"animate",{delta,double(hv.length()),body->is_on_floor(),frozen});invoke(a->f_rig,"set_protected",{a->f_protection>0||(it&&a->f_no_tag_back>0)});
     Vector3 pos=body->get_global_position();if(body->is_on_floor()&&pos.y>=0.9)a->f_last_safe=pos;
-    if(it&&!bool(g->m_red_active())&&g->f_hazard_recovery<=0&&a->f_protection<=0){a->f_tag_timer-=delta;if(a->f_tag_timer<=0){g->m__rule_break(actor_value,String("HELD IT TOO LONG!"),false);a->f_tag_timer=invoke(LastBellSimulation::c_Balance(),"tag_timeout",{g->m_balance_time()});}}
+    // IT countdown is shared per tag round (see game spec _update_tag_round).
     if(!g->f_practice_mode&&double(g->m_balance_time())>=120&&a->f_protection<=0){Vector2 center=get(LastBellSimulation::c_Balance(),"CENTER");if(Vector2(pos.x,pos.z).distance_to(center)>g->f_ring_radius){a->f_outside_time+=delta;double grace=invoke(LastBellSimulation::c_Balance(),"outside_grace",{state->f_sudden_death});if(a->f_outside_time>=grace){g->m__rule_break(actor_value,String("OUTSIDE THE RECESS RING!"),false);a->f_outside_time=0;}}else a->f_outside_time=0;}
     if(bool(g->m_lava_hot())&&body->is_on_floor()&&pos.y<g->f_lava_level+0.25)g->m__rule_break(actor_value,String("TOUCHED THE LAVA!"),true);
     if(pos.y<-8)g->m__rule_break(actor_value,String("FELL OUT OF THE YARD!"),true);

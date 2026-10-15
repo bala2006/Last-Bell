@@ -19,6 +19,10 @@ var move_vel := Vector3.ZERO
 var knock := Vector3.ZERO
 var coyote := 0.0
 var jump_buffer := 0.0
+var footstep_time := 0.0
+var air_time := 0.0
+var mantle_cd := 0.0
+var jump_held := false
 var spawn := Vector3.ZERO
 var last_safe := Vector3.ZERO
 var previous_position := Vector3.ZERO
@@ -35,6 +39,13 @@ var attack_direction := Vector3.FORWARD
 var last_tagger := -1
 var no_tag_back := 0.0
 var tag_timer := 0.0
+var it_assignments := 0
+var last_it_round := -1
+var last_tag_cost_at := -1000.0
+var last_penalty := ""
+var opening_claimed := false
+var elimination_recorded := false
+var tag_rounds := 0
 var pass_cd := 0.0
 var last_passer := -1
 var pass_back_cd := 0.0
@@ -77,15 +88,20 @@ var skill := 0.5
 var peer_id := 0
 var control_yaw := 0.0
 var control_pitch := 0.0
+var control_jump_held := false
 var network_position := Vector3.ZERO
 var network_yaw := 0.0
 
 
 func reset_match_state() -> void:
+	footstep_time = 0.0
 	move_vel = Vector3.ZERO
 	knock = Vector3.ZERO
 	coyote = 0.0
 	jump_buffer = 0.0
+	air_time = 0.0
+	mantle_cd = 0.0
+	jump_held = false
 	giant = false
 	hit_cd = 0.0
 	rule_cd = 0.0
@@ -96,6 +112,13 @@ func reset_match_state() -> void:
 	last_tagger = -1
 	no_tag_back = 0.0
 	tag_timer = 0.0
+	it_assignments = 0
+	last_it_round = -1
+	last_tag_cost_at = -1000.0
+	last_penalty = ""
+	opening_claimed = false
+	elimination_recorded = false
+	tag_rounds = 0
 	pass_cd = 0.0
 	last_passer = -1
 	pass_back_cd = 0.0
@@ -125,6 +148,7 @@ func reset_match_state() -> void:
 	direct_clear = false
 	control_yaw = 0.0
 	control_pitch = 0.0
+	control_jump_held = false
 
 
 func position() -> Vector3:

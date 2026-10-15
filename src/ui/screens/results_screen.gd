@@ -100,10 +100,14 @@ func build() -> void:
 	_again = UiKit.button("PLAY AGAIN", UiKit.GOLD, Vector2(240, 70), "play", 26)
 	_again.add_theme_color_override("font_color", Color("#2a1a04"))
 	_again.icon = UiKit.Icon.texture("play", 64, Color("#2a1a04"))
-	_again.pressed.connect(func() -> void: g.start_mode(_report.get("mode", "survival")))
+	_again.pressed.connect(g.play_again)
 	buttons.add_child(_again)
 	_home = UiKit.button("HOME", UiKit.PANEL_LIGHT, Vector2(160, 70), "home", 22)
-	_home.pressed.connect(func() -> void: menu.show_screen("home"))
+	_home.pressed.connect(func() -> void:
+		if g.network.mode != "offline":
+			g.leave_room()
+		else:
+			menu.show_screen("home"))
 	buttons.add_child(_home)
 	var right = UiKit.panel(UiKit.PANEL_SOFT, 22, 16, 2)
 	right.custom_minimum_size = Vector2(520, 0)
@@ -142,7 +146,14 @@ func on_show(args: Dictionary) -> void:
 	elif place <= 10:
 		_place_sub.text = "TOP 10! out of %d" % players
 	else:
-		_place_sub.text = "out of %d · %s won" % [players, _report.get("winner", "someone")]
+		_place_sub.text = "out of %d" % players
+		if _report.get("winner", "") != "":
+			_place_sub.text += " · %s won" % _report["winner"]
+	if not _report.get("complete", true):
+		_place_sub.text += " · Match still in progress"
+	var pot = int(_report.get("prize_pool", 0))
+	if pot > 0:
+		_place_sub.text += ("\nWINNER BONUS: %s BELLS" if won else "\nEARNED BELLS KEPT. WINNER'S POOL: %s") % UiKit.format_number(pot)
 	clear(_stats)
 	for spec in [["tag", "%d TAGS" % _report.get("tags", 0)], ["check", "%d CHECKPOINTS" % _report.get("checkpoints", 0)], ["timer", UiKit.format_time(float(_report.get("survived", 0.0)))], ["bolt", "x%d BEST COMBO" % (1 + int(_report.get("combo_max", 0)) / 3)]]:
 		_stats.add_child(UiKit.chip(spec[1], UiKit.PANEL_SOFT, spec[0], UiKit.CYAN, 15))
@@ -173,8 +184,12 @@ func on_show(args: Dictionary) -> void:
 	_rank_name.text = before["name"]
 	_rank_bar.value = before["progress"]
 	_rp_delta.text = ""
-	_again.disabled = true
+	_again.disabled = g.network.mode == "client"
+	_again.text = "WAIT FOR HOST" if g.network.mode == "client" else ("ROOM AGAIN" if g.network.mode == "host" else "PLAY AGAIN")
+	_home.text = "HOME" if g.network.mode == "offline" else "LEAVE ROOM"
 	_play_sequence(rewards, before, after)
+	if not _again.disabled:
+		_again.grab_focus()
 	UiKit.pop(_place, 2.2, 0.45)
 	Sfx.play("finish" if place > 3 else "rank_up")
 
@@ -236,9 +251,12 @@ func _play_sequence(rewards: Dictionary, before: Dictionary, after: Dictionary) 
 			_extra("MISSION COMPLETE: " + text + " · claim it in Missions", UiKit.GREEN, "missions"))
 		t.tween_interval(0.3)
 	t.tween_callback(func() -> void:
-		_again.disabled = false
-		_again.grab_focus()
 		UiKit.pulse(_again, 1.04, 1.0))
+
+
+func on_hide() -> void:
+	if _sequence != null and _sequence.is_valid():
+		_sequence.kill()
 
 
 func _extra(text: String, color: Color, icon: String) -> void:

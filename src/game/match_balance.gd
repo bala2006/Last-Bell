@@ -5,14 +5,20 @@ const PENALTY_GRACE := 2.2
 const CHECKPOINT_LIFETIME := 32.0
 const CHECKPOINT_REACH := 1.05
 const PICKUP_LOCK := 1.0
+const PRIZE_STAKE := 100 ## Match-funded winner bonus per unique elimination.
+const OPENING_SECONDS := 60.0
+const OPENING_BELLS := 15
+const TAG_REPEAT_SECONDS := 10.0
+const TAG_RETURN_GRACE := 3.5
 
 
 static func bell_interval(elapsed: float) -> float:
 	return 26.0 if elapsed < 120.0 else (22.0 if elapsed < 420.0 else 18.0)
 
 
+## Length of one tag round: IT players still holding IT at zero are eliminated.
 static func tag_timeout(elapsed: float) -> float:
-	return 22.0 if elapsed < 120.0 else (18.0 if elapsed < 600.0 else 12.0)
+	return 32.0 if elapsed < 120.0 else (26.0 if elapsed < 420.0 else (20.0 if elapsed < 600.0 else 15.0))
 
 
 static func checkpoint_count(alive: int) -> int:

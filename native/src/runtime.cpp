@@ -9,8 +9,29 @@
 #include <godot_cpp/classes/capsule_shape3d.hpp>
 #include <godot_cpp/classes/physics_shape_query_parameters3d.hpp>
 #include <chrono>
+#include <godot_cpp/variant/callable_custom.hpp>
 
 namespace lastbell {
+class NativeClosure : public CallableCustom {
+    ObjectID owner;
+    std::function<V(const std::vector<V>&)> function;
+public:
+    NativeClosure(Object *object,std::function<V(const std::vector<V>&)> fn):owner(object?object->get_instance_id():0),function(std::move(fn)){}
+    ObjectID get_object() const override { return owner; }
+    uint32_t hash() const override {return uint64_t(this);}
+    String get_as_text() const override {return "LastBell native callback";}
+    CompareEqualFunc get_compare_equal_func() const override {return nullptr;}
+    CompareLessFunc get_compare_less_func() const override {return nullptr;}
+    bool is_valid() const override {return owner.is_null()||ObjectDB::get_instance(owner)!=nullptr;}
+    void call(const Variant **args,int count,Variant &result,GDExtensionCallError &error) const override {
+        error.error=GDEXTENSION_CALL_OK;
+        if(!is_valid()){error.error=GDEXTENSION_CALL_ERROR_INSTANCE_IS_NULL;return;}
+        std::vector<V> values; values.reserve(count);
+        for(int i=0;i<count;++i)values.push_back(*args[i]);
+        result=function(values);
+    }
+};
+V make_callable(Object *object,std::function<V(const std::vector<V>&)> function) {return Callable(memnew(NativeClosure(object,std::move(function))));}
 struct ProfileEntry {uint64_t calls=0,nanos=0;};
 static std::unordered_map<std::string,ProfileEntry> profile_entries;
 NativeTimer::NativeTimer(const char *label):name(label),started(0){
@@ -70,7 +91,12 @@ V get(V subject,const char *name) {
                 if(constants.has(name))return constants[name];
             }
         }
-        return object->get(sn(name));
+        if(object->has_signal(sn(name)))return Signal(object,sn(name));
+        if(object->has_method(sn(name)))return Callable(object,sn(name));
+        V property=object->get(sn(name));
+        if(property.get_type()==Variant::NIL&&ClassDBSingleton::get_singleton()->class_has_integer_constant(object->get_class(),name))
+            return ClassDBSingleton::get_singleton()->class_get_integer_constant(object->get_class(),name);
+        return property;
     }
     if(subject.get_type()==Variant::STRING && String(subject).begins_with("@class:")) {
         String type=String(subject).substr(7);
@@ -123,13 +149,9 @@ static V invoke_reference(V &subject,const char *name,std::initializer_list<V> a
             std::vector<const Variant*> pointers;for(auto &arg:args)pointers.push_back(&arg);
             GDExtensionCallError error;Variant::callp_static(builtin_type,sn(name),pointers.data(),pointers.size(),result,error);return result;
         }
-        switch(args.size()) {
-            case 0:return ClassDBSingleton::get_singleton()->class_call_static(type,sn(name));
-            case 1:return ClassDBSingleton::get_singleton()->class_call_static(type,sn(name),args[0]);
-            case 2:return ClassDBSingleton::get_singleton()->class_call_static(type,sn(name),args[0],args[1]);
-            case 3:return ClassDBSingleton::get_singleton()->class_call_static(type,sn(name),args[0],args[1],args[2]);
-            default:UtilityFunctions::push_error("Unsupported native static call arity: ",name);return V();
-        }
+        Array call_args;call_args.append(type);call_args.append(sn(name));
+        for(const auto &arg:args)call_args.append(arg);
+        return ClassDBSingleton::get_singleton()->callv("class_call_static",call_args);
     }
     std::vector<const Variant*> pointers;for(auto &arg:args)pointers.push_back(&arg);
     GDExtensionCallError error{};
@@ -140,7 +162,14 @@ static V invoke_reference(V &subject,const char *name,std::initializer_list<V> a
 V invoke(V subject,const char *name,std::initializer_list<V> arguments) {return invoke_reference(subject,name,arguments);}
 V mutate(V subject,const char *name,std::initializer_list<V> arguments) {invoke_reference(subject,name,arguments);return subject;}
 V binary(const char *name,V a,V b) {
-    if(String(name)=="is")return a.get_type()==Variant::OBJECT&&ClassDBSingleton::get_singleton()->is_parent_class(((Object*)a)->get_class(),String(b).substr(7));
+    if(String(name)=="is") {
+        String type=String(b).substr(7);
+        if(type=="int")return a.get_type()==Variant::INT;
+        if(type=="Dictionary")return a.get_type()==Variant::DICTIONARY;
+        if(type=="Array")return a.get_type()==Variant::ARRAY;
+        if(type=="float")return a.get_type()==Variant::FLOAT;
+        return a.get_type()==Variant::OBJECT && ((Object*)a) && ClassDBSingleton::get_singleton()->is_parent_class(((Object*)a)->get_class(),type);
+    }
     static std::unordered_map<std::string,Variant::Operator> operations={{"+",Variant::OP_ADD},{"-",Variant::OP_SUBTRACT},{"*",Variant::OP_MULTIPLY},{"/",Variant::OP_DIVIDE},{"%",Variant::OP_MODULE},{"==",Variant::OP_EQUAL},{"!=",Variant::OP_NOT_EQUAL},{"<",Variant::OP_LESS},{">",Variant::OP_GREATER},{"<=",Variant::OP_LESS_EQUAL},{">=",Variant::OP_GREATER_EQUAL},{"in",Variant::OP_IN},{"|",Variant::OP_BIT_OR},{"&",Variant::OP_BIT_AND},{"^",Variant::OP_BIT_XOR},{"<<",Variant::OP_SHIFT_LEFT},{">>",Variant::OP_SHIFT_RIGHT}};
     V result;bool valid;Variant::evaluate(operations.at(name),a,b,result,valid);
     if(!valid)UtilityFunctions::push_error("Invalid native operation: ",name," types=",a.get_type(),",",b.get_type());
@@ -149,6 +178,9 @@ V binary(const char *name,V a,V b) {
 V unary(const char *name,V a) {V result;bool valid;Variant::evaluate(String(name)=="-"?Variant::OP_NEGATE:Variant::OP_BIT_NEGATE,a,V(),result,valid);return result;}
 V builtin(const char *name,std::initializer_list<V> arguments) {
     std::vector<V> args(arguments);
+    if(String(name)=="load"||String(name)=="preload")return ResourceLoader::get_singleton()->load(args[0]);
+    if(String(name)=="bool")return args.empty()?V(false):V(args[0].booleanize());
+    if(String(name)=="typeof")return args.empty()?V(int64_t(0)):V(int64_t(args[0].get_type()));
     if(String(name)=="Basis" && args.size()==9)return Basis(double(args[0]),double(args[1]),double(args[2]),double(args[3]),double(args[4]),double(args[5]),double(args[6]),double(args[7]),double(args[8]));
     if(String(name)=="Transform3D" && args.size()==12)return Transform3D(Basis(double(args[0]),double(args[1]),double(args[2]),double(args[3]),double(args[4]),double(args[5]),double(args[6]),double(args[7]),double(args[8])),Vector3(double(args[9]),double(args[10]),double(args[11])));
     #include "generated/utilities.inc"
