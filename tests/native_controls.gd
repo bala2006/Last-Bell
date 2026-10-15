@@ -1,0 +1,54 @@
+extends SceneTree
+
+var failures = 0
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func check(label: String, ok: bool) -> void:
+	print("CONTROLS ", label, ": ", "PASS" if ok else "FAIL")
+	if not ok:
+		failures += 1
+
+func touch(controls: Node, index: int, point: Vector2, pressed: bool, canceled = false) -> void:
+	var event = InputEventScreenTouch.new()
+	event.index = index
+	event.position = point
+	event.pressed = pressed
+	event.canceled = canceled
+	controls._input(event)
+
+func _run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not game.arena_ready:
+		await process_frame
+	await game.start_mode("practice", false, "schoolyard")
+	game.touch.set_active(true)
+	var controls = game.touch
+	var base: Vector2 = controls._stick.rest
+	touch(controls, 0, base, true)
+	controls._update_stick(base + Vector2(500, 0))
+	check("Joystick remains anchored and knob is clamped", controls._stick.origin == base and is_equal_approx(controls._stick.knob.distance_to(base), controls._stick.radius))
+	check("Full drag runs at 1.45 times walking speed", is_equal_approx(controls.movement_input().length(), 1.45))
+	controls._update_stick(base + Vector2(controls._stick.radius * 0.5, 0))
+	check("Half drag retains analog walking speed", is_equal_approx(controls.movement_input().length(), 0.5))
+	Input.action_press("sprint")
+	check("Shift sprint uses the same speed multiplier", is_equal_approx(controls.movement_input().length(), 0.725))
+	Input.action_release("sprint")
+	touch(controls, 1, controls._run.position + controls._run.size * 0.5, true)
+	touch(controls, 1, Vector2.ZERO, false)
+	check("Run button toggles without stealing movement finger", controls._run_latched and controls._stick_index == 0)
+	touch(controls, 2, Vector2(1100, 300), true)
+	check("Camera finger is independent", controls._look_index == 2 and controls._stick_index == 0)
+	touch(controls, 0, base, false, true)
+	check("Canceled movement releases input", controls._stick_index == -1 and controls.move_vector == Vector2.ZERO)
+	controls._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check("Focus loss clears sprint and all fingers", not controls._run_latched and controls._look_index == -1 and controls._pressed.is_empty())
+	var previous = game.arena_id
+	for i in 16:
+		await game.start_mode("quick", false)
+		check("Random match %d loads a different arena" % i, game.arena_ready and not game.arena_loading and game.arena_id != previous)
+		previous = game.arena_id
+	print("CONTROLS_FAILURES=", failures)
+	quit(0 if failures == 0 else 1)

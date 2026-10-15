@@ -1,0 +1,12 @@
+ClassDB::register_class<LastBellActor>();
+ClassDB::register_class<LastBellMatchState>();
+ClassDB::register_class<LastBellNavigation>();
+ClassDB::register_class<LastBellBotBrain>();
+ClassDB::register_class<LastBellPowerSystem>();
+ClassDB::register_class<LastBellPickups>();
+ClassDB::register_class<LastBellSimulation>();
+ClassDB::register_class<LastBellPowerSlot>();
+ClassDB::register_class<LastBellCrosshair>();
+ClassDB::register_class<LastBellVignette>();
+ClassDB::register_class<LastBellTouchButton>();
+ClassDB::register_class<LastBellStick>();

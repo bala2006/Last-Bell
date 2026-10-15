@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cd4dlnnjg3x7a"]
+
+[ext_resource type="Script" uid="uid://b38a0jtc0kmab" path="res://src/game/game.gd" id="1_ig7tw"]
+
+[node name="LastBell" type="LastBellSimulation" unique_id=597709501]
+script = ExtResource("1_ig7tw")
