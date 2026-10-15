@@ -7,6 +7,7 @@ Variant fast_bot_goal(Variant,Variant,Variant);
 Variant build_navigation_fast(LastBellNavigation*,Variant);
 Variant closest_navigation_fast(LastBellNavigation*,Variant,Variant);
 Variant restore_navigation_bake(LastBellNavigation*,Variant);
+Variant fast_schoolyard_navigation_set_lava(LastBellNavigation*,Variant);
 Variant fast_game_nearest_it(LastBellSimulation*,Variant,Variant);
 Variant fast_game_nearest_target(LastBellSimulation*,Variant);
 Variant fast_game_clear_line(LastBellSimulation*,Variant,Variant,Variant);

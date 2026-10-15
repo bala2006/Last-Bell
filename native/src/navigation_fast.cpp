@@ -18,6 +18,24 @@ Variant closest_navigation_fast(LastBellNavigation *n,Variant position_value,Var
     }
     return best>=0?best:graph->get_closest_point(position);
 }
+// Toggling the lava rule enables/disables points across the whole graph. Running that in
+// native code keeps a single rule change from walking every point through the generated
+// Variant dispatch, which otherwise shows up as a multi-millisecond hitch.
+Variant fast_schoolyard_navigation_set_lava(LastBellNavigation *n,Variant enabled_value) {
+    bool enabled=enabled_value;
+    if(n->f__lava==enabled)return Variant();
+    n->f__lava=enabled;
+    auto graph=Object::cast_to<AStar3D>((Object*)n->f_graph);
+    auto giant=Object::cast_to<AStar3D>((Object*)n->f_giant_graph);
+    PackedInt64Array ids=graph->get_point_ids();
+    for(int i=0;i<ids.size();++i){
+        int64_t id=ids[i];
+        bool disabled=enabled&&graph->get_point_position(id).y<0.9;
+        graph->set_point_disabled(id,disabled);
+        if(giant->has_point(id))giant->set_point_disabled(id,disabled);
+    }
+    return Variant();
+}
 Variant build_navigation_fast(LastBellNavigation *n,Variant world_value) {
     auto world=Object::cast_to<LastBellVoxelKernel>((Object*)world_value);
     auto graph=Object::cast_to<AStar3D>((Object*)n->f_graph);

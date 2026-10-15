@@ -705,18 +705,7 @@ Variant LastBellNavigation::m__jump_clear(Variant l_world, Variant l_a, Variant 
 }
 Variant LastBellNavigation::m_set_lava(Variant l_enabled) {
  NativeTimer timer("schoolyard_navigation.set_lava");
- if (lastbell::truth(lastbell::binary("==", V(f__lava), l_enabled))) {
-   return V();
- }
- f__lava = static_cast<bool>(l_enabled);
- for (V l_id : lastbell::iterate(lastbell::invoke(V(f_graph), "get_point_ids", {}))) {
-   V l_disabled = V(lastbell::truth(l_enabled) && lastbell::truth(lastbell::binary("<", lastbell::get(lastbell::invoke(V(f_graph), "get_point_position", {l_id}), "y"), V(0.9))));
-   lastbell::invoke(V(f_graph), "set_point_disabled", {l_id, l_disabled});
-   if (lastbell::truth(lastbell::invoke(V(f_giant_graph), "has_point", {l_id}))) {
-     lastbell::invoke(V(f_giant_graph), "set_point_disabled", {l_id, l_disabled});
-   }
- }
- return V();
+return fast_schoolyard_navigation_set_lava(this, l_enabled);
 }
 Variant LastBellNavigation::m_route(Variant l_from, Variant l_to, Variant l_giant) {
  NativeTimer timer("schoolyard_navigation.route");
