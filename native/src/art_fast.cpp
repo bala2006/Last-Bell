@@ -8,8 +8,105 @@
 #include <godot_cpp/classes/mesh.hpp>
 #include <map>
 #include <godot_cpp/classes/image.hpp>
+#include <godot_cpp/classes/character_body3d.hpp>
+#include <godot_cpp/classes/time.hpp>
 
 namespace lastbell {
+Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig *cam) {
+    auto game = Object::cast_to<LastBellSimulation>((Object *)cam->f_g);
+    auto camera = Object::cast_to<Node3D>((Object *)cam->f_camera);
+    const Vector3 camera_position = camera->get_global_position();
+    for (int i = 0; i < game->f_actors.size(); ++i) {
+        auto actor = Object::cast_to<LastBellActor>((Object *)game->f_actors[i]);
+        auto body = Object::cast_to<CharacterBody3D>((Object *)actor->f_body);
+        if (!body->is_visible()) continue;
+        auto rig = Object::cast_to<LastBellAvatar>((Object *)actor->f_rig);
+        const double scale = actor->f_giant ? 1.6 : 1.0;
+        const double distance = camera_position.distance_to(body->get_global_position() + Vector3(0, 1.3 * scale, 0));
+        const bool faded = distance < 1.6 * scale;
+        if (rig->f__camera_faded != faded) rig->m_set_camera_faded(faded);
+        auto root = Object::cast_to<Node3D>((Object *)rig->f__root);
+        const bool detailed = distance < rig->f_detail_distance;
+        if (root->is_visible() != detailed) {
+            root->set_visible(detailed);
+            Object::cast_to<Node3D>((Object *)rig->f__distant)->set_visible(!detailed);
+        }
+    }
+    return Variant();
+}
+
+// Preserve the map symbols and 20 Hz refresh, with typed reads and clipped draws.
+Variant fast_minimap__draw_map(LastBellMinimap *map) {
+    auto game = Object::cast_to<LastBellSimulation>((Object *)map->f_game);
+    Ref<Texture2D> terrain = map->f_terrain;
+    if (!game || terrain.is_null()) return Variant();
+    auto canvas = Object::cast_to<Control>((Object *)map->f__map);
+    auto watched = Object::cast_to<LastBellActor>((Object *)game->m_camera_actor());
+    const Vector3 center = watched ? Object::cast_to<CharacterBody3D>((Object *)watched->f_body)->get_global_position() : Vector3();
+    const Vector2 size = map->get_size();
+    const double pixels = size.x / 72.0;
+    auto point = [&](Vector3 position) { return size * 0.5 + Vector2(position.x - center.x, position.z - center.z) * pixels; };
+    auto visible = [&](Vector2 p, double margin) { return p.x > -margin && p.y > -margin && p.x < size.x + margin && p.y < size.y + margin; };
+    const Color ink = Color::html("#110d20");
+    const Color gold = Color::html("#ffd05b");
+    const Color cyan = Color::html("#57d5ec");
+    const Color red = Color::html("#f16d85");
+    canvas->draw_texture_rect_region(terrain, Rect2(Vector2(), size), Rect2(center.x + 80 - 36, center.z + 80 - 36, 72, 72));
+    if (bool(map->m__zone_active())) {
+        Vector2 ring = point(Vector3(0.5, 0, 0.5));
+        double radius = game->f_ring_radius * pixels;
+        if (radius < size.x * 3.0) {
+            canvas->draw_arc(ring, radius + size.x * 1.5, 0, Math::TAU, 96, Color(0.75, 0.05, 0.2, 0.38), size.x * 3.0, true);
+            canvas->draw_arc(ring, radius, 0, Math::TAU, 128, ink, 5.0, true);
+            canvas->draw_arc(ring, radius, 0, Math::TAU, 128, Color::html("#ff7ac3"), 3.0, true);
+        }
+    }
+    if (bool(game->m_lava_hot())) {
+        Array spots = game->f_map_info.get("safe_spots", Array());
+        for (int i = 0; i < spots.size(); ++i) {
+            Vector2 p = point(spots[i]);
+            if (!visible(p, 5)) continue;
+            canvas->draw_circle(p, 4.5, ink);
+            canvas->draw_circle(p, 3.2, Color::html("#44d397"));
+        }
+    }
+    auto pickups = Object::cast_to<LastBellPickups>((Object *)game->f_pickups);
+    for (int i = 0; i < pickups->f_coins.size(); ++i) {
+        Dictionary coin = pickups->f_coins[i];
+        if (!bool(coin["active"])) continue;
+        Vector2 p = point(coin["position"]);
+        if (visible(p, 2)) canvas->draw_circle(p, 2.0, gold);
+    }
+    for (int i = 0; i < pickups->f_checkpoints.size(); ++i) {
+        Dictionary pickup = pickups->f_checkpoints[i];
+        if (!bool(pickup["active"])) continue;
+        Vector2 p = point(pickup["position"]);
+        if (!visible(p, 5)) continue;
+        canvas->draw_rect(Rect2(p - Vector2(5, 5), Vector2(10, 10)), ink);
+        canvas->draw_rect(Rect2(p - Vector2(3.5, 3.5), Vector2(7, 7)), cyan);
+    }
+    auto props = Object::cast_to<LastBellArenaProps>((Object *)game->f_props);
+    auto bank = Object::cast_to<Node3D>((Object *)props->f_prize_bank);
+    if (bank) {
+        Vector2 p = point(bank->get_global_position());
+        if (visible(p, 6)) { canvas->draw_circle(p, 6.0, ink); canvas->draw_circle(p, 4.5, gold); }
+    }
+    auto state = Object::cast_to<LastBellMatchState>((Object *)game->f_match_state);
+    const double beat = 1.0 + 0.25 * std::sin(Time::get_singleton()->get_ticks_msec() * 0.012);
+    for (int i = 0; i < game->f_actors.size(); ++i) {
+        auto actor = Object::cast_to<LastBellActor>((Object *)game->f_actors[i]);
+        if (actor == watched || actor->f_id < 0 || actor->f_id >= state->f_alive.size() || !bool(state->f_alive[actor->f_id])) continue;
+        Vector2 p = point(Object::cast_to<CharacterBody3D>((Object *)actor->f_body)->get_global_position());
+        if (!visible(p, 8)) continue;
+        if (game->f_it_ids.has(actor->f_id)) {
+            canvas->draw_circle(p, 6.0 * beat, ink); canvas->draw_circle(p, 4.5 * beat, red);
+        } else {
+            canvas->draw_circle(p, 3.4, ink); canvas->draw_circle(p, 2.3, Color(1, 1, 1, 0.9));
+        }
+    }
+    return Variant();
+}
+
 namespace {
 struct Item { Transform3D transform; Color color; };
 struct Group { std::string kind; std::vector<Item> items; };
@@ -80,6 +177,7 @@ Variant fast_arena_art__flush(LastBellArenaArt *art) {
         auto node = memnew(MultiMeshInstance3D);
         node->set_multimesh(multimesh);
         node->set_material_override(art->f__materials[kind]);
+        node->set_meta("foliage_kind", kind);
         bool tree = group.kind == "leaf" || group.kind == "trunk";
         node->set_visibility_range_end(tree ? 110 : 70);
         node->set_cast_shadows_setting(tree ? GeometryInstance3D::SHADOW_CASTING_SETTING_ON : GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);

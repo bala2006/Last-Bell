@@ -238,6 +238,7 @@ func _flush() -> void:
 		var node = MultiMeshInstance3D.new()
 		node.multimesh = multimesh
 		node.material_override = _materials[kind]
+		node.set_meta("foliage_kind", kind)
 		node.visibility_range_end = 110 if kind in ["leaf", "trunk"] else 70
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["leaf", "trunk"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)

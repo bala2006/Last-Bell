@@ -107,6 +107,11 @@ func _update_follow(delta: float) -> void:
 	camera.global_transform = Transform3D(basis, head + query.motion * _boom_fraction)
 	if teleported:
 		camera.reset_physics_interpolation()
+	_update_actor_visuals()
+
+
+## Typed native loop in art_fast.cpp avoids property dispatch for every classmate.
+func _update_actor_visuals() -> void:
 	for a: Actor in g.actors:
 		if not a.body.visible:
 			continue

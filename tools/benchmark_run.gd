@@ -5,13 +5,14 @@ var _report_path = "res://.audit/results/desktop-benchmark.json"
 var _seconds = 15.0
 var _arena = "schoolyard"
 var _mode = "quick"
-var _mobile_renderer = false
+var _quality = 1
 
 func configure(request: Dictionary) -> void:
 	_report_path = request.get("report", "user://benchmark.json")
 	_seconds = clampf(float(request.get("seconds", 30)), 5, 1200)
 	_arena = request.get("arena", "schoolyard")
 	_mode = request.get("mode", "quick")
+	_quality = clampi(int(request.get("quality", 1)), -1, 3)
 
 
 func _ready() -> void:
@@ -24,6 +25,8 @@ func _ready() -> void:
 			_arena = arg.trim_prefix("--arena=")
 		elif arg.begins_with("--mode="):
 			_mode = arg.trim_prefix("--mode=")
+		elif arg.begins_with("--quality="):
+			_quality = clampi(arg.trim_prefix("--quality=").to_int(), -1, 3)
 	_run.call_deferred()
 
 
@@ -34,7 +37,7 @@ func _run() -> void:
 	var profile = root.get_node("Profile")
 	profile.suppress_save = true
 	var profile_copy: Dictionary = profile.model.data.duplicate(true)
-	settings.quality = 1
+	settings.quality = _quality
 	settings.dynamic_resolution = false
 	settings.fps_limit = 0
 	settings.touch_mode = 1
@@ -50,6 +53,9 @@ func _run() -> void:
 	g.bell_timer = 1000.0
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	await tree.create_timer(2.0).timeout
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(_report_path.get_base_dir())
+	root.get_texture().get_image().save_png(_report_path.get_basename() + ".png")
 	g.benchmark_cpu_ms.clear()
 	g.benchmark_sampling = true
 	var frames: Array[float] = []
@@ -80,6 +86,10 @@ func _run() -> void:
 	g.benchmark_sampling = false
 	result["cpu_tick_ms"] = _stats(g.benchmark_cpu_ms)
 	result["cpu_tick_ms"]["mean"] = _mean(g.benchmark_cpu_ms)
+	result["quality"] = settings.effective_quality()
+	result["viewport"] = root.get_visible_rect().size
+	result["seed"] = 90210
+	result["alive_at_end"] = g.match_state.alive_count()
 	if g.has_method("native_profile"):
 		result["native_profile"] = g.native_profile()
 	report.store_string(JSON.stringify(result, "\t"))
@@ -87,7 +97,6 @@ func _run() -> void:
 	profile.model.data = profile_copy
 	profile.suppress_save = false
 	g.queue_free()
-	await tree.process_frame
 	tree.quit()
 
 

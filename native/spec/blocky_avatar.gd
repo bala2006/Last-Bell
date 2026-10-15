@@ -321,8 +321,11 @@ func _build_distant(shirt: Color, pants: Color, skin: Color, hair: Color) -> voi
 
 
 func update_lod(distance: float) -> void:
-	_root.visible = distance < detail_distance
-	_distant.visible = distance >= detail_distance
+	var detailed = distance < detail_distance
+	if _root.visible == detailed:
+		return
+	_root.visible = detailed
+	_distant.visible = not detailed
 
 
 func reset_pose() -> void:

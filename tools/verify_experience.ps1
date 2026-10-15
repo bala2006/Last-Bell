@@ -29,7 +29,7 @@ foreach ($suite in $suites) {
     }
     $log = Get-Content -LiteralPath $stdout -Raw
     $errors = Get-Content -LiteralPath $stderr -Raw
-    $runtimeFailure = "$log`n$errors" -match 'SCRIPT ERROR:|ERROR: (Invalid native|Native (index|call|constructor)|Failed to load script)'
+    $runtimeFailure = "$log`n$errors" -match 'SCRIPT ERROR:|SHADER ERROR:|ERROR: (Shader compilation failed|Invalid native|Native (index|call|constructor)|Failed to load script)'
     if ($process.ExitCode -ne 0 -or $runtimeFailure -or $log -match ': FAIL' -or $log -notmatch '(VERIFICATION_FAILURES=0|CONTROLS_FAILURES=0|VISUAL_FAILURES=0|NETWORK.*Disconnected human slot returns to bot control: PASS)') {
         Get-Content -LiteralPath $stdout -Tail 20
         Get-Content -LiteralPath $stderr -Tail 20

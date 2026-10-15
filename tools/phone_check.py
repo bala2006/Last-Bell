@@ -24,7 +24,7 @@ package = "com.lastbell.game"
 def adb(*command, data=None, check=True):
     result = None
     for attempt in range(3):
-        result = subprocess.run([args.adb, *command], input=data, capture_output=True, timeout=180)
+        result = subprocess.run([args.adb, "-s", args.serial, *command], input=data, capture_output=True, timeout=180)
         if result.returncode == 0 or not any(message in result.stderr for message in (b"offline", b"no devices", b"not found")):
             break
         subprocess.run([args.adb, "connect", args.serial], capture_output=True, timeout=20)

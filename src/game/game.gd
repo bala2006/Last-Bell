@@ -423,8 +423,10 @@ func apply_quality() -> void:
 		a.rig.trail_enabled = profile["trails"] or a.is_player
 	for node in details.get_children():
 		if node is MultiMeshInstance3D:
-			var tree: bool = node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			var kind: String = node.get_meta("foliage_kind", "")
+			var tree = kind in ["leaf", "trunk"]
 			node.visibility_range_end = profile["trees"] if tree else profile["foliage"]
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tree and (kind == "trunk" or level >= 2) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _dynamic_resolution(delta: float) -> void:
