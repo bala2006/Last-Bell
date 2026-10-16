@@ -90,6 +90,25 @@ func run(g: Node3D) -> Dictionary:
 	g.resume_match()
 	_check("Resume is idempotent and returns to play", g.match_state.phase == g.MatchState.Phase.PLAYING and not g.menu.is_blocking())
 
+	# The thumb button is its own input path: hit test, then pause_match(). The check
+	# above calls pause_match() directly and so cannot catch a broken button.
+	_fresh(g)
+	var saved_touch_mode: int = Settings.touch_mode
+	Settings.touch_mode = 1
+	g.touch.set_active(true)
+	var press := InputEventScreenTouch.new()
+	press.index = 0
+	press.pressed = true
+	press.position = g.touch._pause.position + g.touch._pause.size * 0.5
+	# Drive the engine's own dispatch so the node's _input virtual runs: the native
+	# class binds _input as a C++ virtual only, never through ClassDB, so GDScript
+	# cannot call it. push_input's second argument matters — a headless window is
+	# 64x64 with a 0.05 content scale, so window-space coordinates land off-screen.
+	g.touch.get_viewport().push_input(press, true)
+	Settings.touch_mode = saved_touch_mode
+	_check("Tapping the pause button pauses an offline match", g.match_state.phase == g.MatchState.Phase.PAUSED and g.menu.current == "pause")
+	g.resume_match()
+
 	# --- penalties ----------------------------------------------------------
 	_fresh(g)
 	g._rule_break(g.player, "TEST MISTAKE", false)
