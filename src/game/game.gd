@@ -342,19 +342,26 @@ func _build_world() -> void:
 	var atlas = Materials.atlas("albedo")
 	var opaque = StandardMaterial3D.new()
 	opaque.albedo_texture = atlas
-	opaque.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	opaque.vertex_color_use_as_albedo = true
-	opaque.roughness = 1.0
-	opaque.roughness_texture = Materials.atlas("orm")
-	opaque.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	opaque.metallic = 1.0
-	opaque.metallic_texture = Materials.atlas("orm")
-	opaque.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-	opaque.normal_enabled = true
-	opaque.normal_texture = Materials.atlas("normal")
-	opaque.normal_scale = 0.6
 	opaque.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	opaque.alpha_scissor_threshold = 0.5
+	if Settings.quality_profile()["terrain_lit"]:
+		opaque.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		opaque.roughness = 1.0
+		opaque.roughness_texture = Materials.atlas("orm")
+		opaque.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		opaque.metallic = 1.0
+		opaque.metallic_texture = Materials.atlas("orm")
+		opaque.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		opaque.normal_enabled = true
+		opaque.normal_texture = Materials.atlas("normal")
+		opaque.normal_scale = 0.6
+	else:
+		# The mesher already wrote ambient occlusion and face shading into the vertex
+		# colours, so an unshaded terrain reproduces the same depth cues from one
+		# texture fetch instead of paying for PBR, every omni light and both shadow
+		# cascades on the surface that covers most of the screen.
+		opaque.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var glass = StandardMaterial3D.new()
 	glass.albedo_texture = atlas
 	glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
@@ -411,7 +418,9 @@ func apply_quality() -> void:
 	var viewport = get_viewport()
 	viewport.msaa_3d = profile["msaa"]
 	var level = Settings.effective_quality()
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 else Viewport.SCREEN_SPACE_AA_DISABLED)
+	# FXAA and SMAA do not exist in the Compatibility (OpenGL) renderer, so they are
+	# only ever requested on the RenderingDevice backends that actually implement them.
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 and _forward_plus else Viewport.SCREEN_SPACE_AA_DISABLED)
 	viewport.use_debanding = _forward_plus and level >= 2
 	viewport.fsr_sharpness = 0.35
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if _forward_plus else Viewport.SCALING_3D_MODE_BILINEAR

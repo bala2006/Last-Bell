@@ -104,10 +104,13 @@ common/physics_interpolation=true
 
 [rendering]
 
-; Desktop keeps Forward+ (SMAA, FSR upscaling, SSAO); phones resolve to the Mobile
-; renderer. Anti-aliasing is per-quality (Settings.quality_profile) so the default is off.
+; Shipped renderer. gl_compatibility is available for A/B testing (set both keys to
+; "gl_compatibility") but it reports no GPU frame time, which disables the ablation
+; harness's gpu_ms attribution, and it drops to RGBA8 low dynamic range with no
+; debanding and an 8-omni-per-mesh cap. Re-measure before adopting it.
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
-rendering_device/driver.windows="d3d12"
-textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=0
+driver/depth_prepass/enable=true
+lights_and_shadows/directional_shadow/size.mobile=1024
+textures/vram_compression/import_etc2_astc=true

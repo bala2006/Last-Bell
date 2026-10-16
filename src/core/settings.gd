@@ -58,15 +58,19 @@ func quality_name() -> String:
 
 
 ## Rendering budget for the current quality level. The game applies these to the scene.
+## `terrain_lit` is the big one: the voxel mesher already bakes ambient occlusion and
+## face shading into the vertex colours (voxel_kernel.cpp), so an unshaded terrain is
+## one texture fetch per pixel instead of full PBR plus every light and both shadow
+## cascades. Low profiles read that bake instead of re-lighting it per pixel.
 func quality_profile() -> Dictionary:
 	match effective_quality():
 		0:
-			return {"shadows": false, "shadow_distance": 0.0, "ssao": false, "glow": false, "msaa": Viewport.MSAA_DISABLED, "scale": 0.7, "min_scale": 0.5, "detail": 14.0, "foliage": 38.0, "trees": 70.0, "fx": 0.5, "trails": false}
+			return {"shadows": false, "shadow_distance": 0.0, "ssao": false, "glow": false, "msaa": Viewport.MSAA_DISABLED, "scale": 0.7, "min_scale": 0.5, "detail": 14.0, "foliage": 38.0, "trees": 70.0, "fx": 0.5, "trails": false, "terrain_lit": false}
 		1:
-			return {"shadows": true, "shadow_distance": 45.0, "ssao": false, "glow": true, "msaa": Viewport.MSAA_DISABLED, "scale": 0.85, "min_scale": 0.6, "detail": 18.0, "foliage": 55.0, "trees": 85.0, "fx": 0.75, "trails": true}
+			return {"shadows": true, "shadow_distance": 45.0, "ssao": false, "glow": true, "msaa": Viewport.MSAA_DISABLED, "scale": 0.85, "min_scale": 0.6, "detail": 18.0, "foliage": 55.0, "trees": 85.0, "fx": 0.75, "trails": true, "terrain_lit": false}
 		2:
-			return {"shadows": true, "shadow_distance": 75.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_2X, "scale": 1.0, "min_scale": 0.7, "detail": 22.0, "foliage": 72.0, "trees": 105.0, "fx": 1.0, "trails": true}
-	return {"shadows": true, "shadow_distance": 100.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_4X, "scale": 1.0, "min_scale": 0.85, "detail": 30.0, "foliage": 95.0, "trees": 135.0, "fx": 1.0, "trails": true}
+			return {"shadows": true, "shadow_distance": 75.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_2X, "scale": 1.0, "min_scale": 0.7, "detail": 22.0, "foliage": 72.0, "trees": 105.0, "fx": 1.0, "trails": true, "terrain_lit": true}
+	return {"shadows": true, "shadow_distance": 100.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_4X, "scale": 1.0, "min_scale": 0.85, "detail": 30.0, "foliage": 95.0, "trees": 135.0, "fx": 1.0, "trails": true, "terrain_lit": true}
 
 
 func use_touch() -> bool:

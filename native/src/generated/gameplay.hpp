@@ -1355,10 +1355,10 @@ protected:
 public:
  LastBellAvatar();
  ~LastBellAvatar() { unregister_native(this); }
- static V& s__material_cache() {static V *value=new V(lastbell::dictionary({}));return *value;}
+ static V& s__unit_faces() {static V *value=new V(lastbell::builtin("PackedVector3Array", {}));return *value;}
  static V& s__bubble_material() {static V *value=new V(V());return *value;}
  static V& s__distant_material() {static V *value=new V(V());return *value;}
- static V& s__unit_faces() {static V *value=new V(lastbell::builtin("PackedVector3Array", {}));return *value;}
+ static V& s__material_cache() {static V *value=new V(lastbell::dictionary({}));return *value;}
  double f_detail_distance;
  Variant get_detail_distance() const { return f_detail_distance; }
  void set_detail_distance(Variant value) { f_detail_distance = static_cast<double>(value);  }
@@ -1974,8 +1974,8 @@ protected:
 public:
  LastBellUiKit();
  ~LastBellUiKit() { unregister_native(this); }
- static V& s__fonts() {static V *value=new V(lastbell::dictionary({}));return *value;}
  static V& s__theme() {static V *value=new V(V());return *value;}
+ static V& s__fonts() {static V *value=new V(lastbell::dictionary({}));return *value;}
  static V c_Icon() { return lastbell::script("res://src/ui/icon.gd"); }
  static V c_FONT_PATH() { static V value = V(String::utf8("res://assets/fonts/Fredoka.ttf")); return value; }
  static V c_BG() { static V value = lastbell::builtin("Color", {V(String::utf8("#211a36"))}); return value; }

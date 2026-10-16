@@ -6208,12 +6208,13 @@ Variant LastBellSky::m__ready() {
 }
 Variant LastBellSky::m__glow_levels(Variant l_level) {
  NativeTimer timer("sky_environment._glow_levels");
+ V l_wide = lastbell::binary(">=", l_level, V(int64_t(2)));
  lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(0)), V(0.0)});
  lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(1)), V(0.6)});
  lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(2)), V(1.0)});
- lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(3)), V(0.8)});
- lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(4)), (lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(2)))) ? V(0.5) : V(0.0))});
- lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(5)), (lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(2)))) ? V(0.25) : V(0.0))});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(3)), (lastbell::truth(l_wide) ? V(0.8) : V(0.0))});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(4)), (lastbell::truth(l_wide) ? V(0.5) : V(0.0))});
+ lastbell::invoke(V(f_env), "set_glow_level", {V(int64_t(5)), (lastbell::truth(l_wide) ? V(0.25) : V(0.0))});
  return V();
 }
 Variant LastBellSky::m_apply_quality(Variant l_profile, Variant l_forward_plus) {
@@ -6221,7 +6222,7 @@ Variant LastBellSky::m_apply_quality(Variant l_profile, Variant l_forward_plus) 
  V l_level = lastbell::invoke(lastbell::autoload(this, "Settings"), "effective_quality", {});
  f_sun = lastbell::set(V(f_sun), "shadow_enabled", lastbell::index(l_profile, V(String::utf8("shadows"))));
  f_sun = lastbell::set(V(f_sun), "directional_shadow_max_distance", lastbell::builtin("maxf", {V(20.0), lastbell::index(l_profile, V(String::utf8("shadow_distance")))}));
- f_sun = lastbell::set(V(f_sun), "directional_shadow_mode", (lastbell::truth(lastbell::binary(">", lastbell::builtin("float", {lastbell::index(l_profile, V(String::utf8("shadow_distance")))}), V(60.0))) ? lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_4_SPLITS") : lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_2_SPLITS")));
+ f_sun = lastbell::set(V(f_sun), "directional_shadow_mode", (lastbell::truth(V(lastbell::truth(lastbell::binary(">", lastbell::builtin("float", {lastbell::index(l_profile, V(String::utf8("shadow_distance")))}), V(60.0))) && lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(2)))))) ? lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_4_SPLITS") : (lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(2)))) ? lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_2_SPLITS") : lastbell::get(lastbell::symbol("DirectionalLight3D"), "SHADOW_PARALLEL_1_SPLIT"))));
  f_sun = lastbell::set(V(f_sun), "shadow_blur", (lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3)))) ? V(1.4) : V(1.1)));
  lastbell::invoke(lastbell::symbol("RenderingServer"), "directional_soft_shadow_filter_set_quality", {(lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(3)))) ? lastbell::get(lastbell::symbol("RenderingServer"), "SHADOW_QUALITY_SOFT_HIGH") : (lastbell::truth(lastbell::binary("==", l_level, V(int64_t(2)))) ? lastbell::get(lastbell::symbol("RenderingServer"), "SHADOW_QUALITY_SOFT_MEDIUM") : lastbell::get(lastbell::symbol("RenderingServer"), "SHADOW_QUALITY_SOFT_LOW")))});
  f_env = lastbell::set(V(f_env), "ssao_enabled", V(lastbell::truth(lastbell::index(l_profile, V(String::utf8("ssao")))) && lastbell::truth(l_forward_plus)));
