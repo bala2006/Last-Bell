@@ -1,12 +1,19 @@
 extends Node
 ## Renderer ablation harness.
 ##
-## Measures GPU milliseconds with one renderer feature disabled at a time, so the
-## frame budget is attributed by measurement instead of guesswork. Every ablation
-## is paired with a baseline sample taken immediately after it, which cancels the
-## thermal drift a Helio-class phone shows over a multi-minute run.
+## Measures one renderer feature disabled at a time so the frame budget is
+## attributed by measurement instead of guesswork. Every ablation is paired with a
+## baseline sample taken immediately after it, which cancels the thermal drift a
+## Helio-class phone shows over a multi-minute run.
 ##
-## Driven by `tools/phone_check.py benchmark --harness ablate`.
+## Deltas come from GPU frame time when the renderer reports it (`forward_plus`,
+## `mobile`) and from measured frame time when it does not (`gl_compatibility`
+## accepts the measurement request and then reports 0.0 for every frame). The
+## report records which of the two produced the numbers in `attribution_metric`,
+## in `attribution_note` and per row in `attribution_metric` / `attribution_valid`.
+##
+## Driven by `tools/phone_check.py benchmark --harness ablate`, or on desktop with
+## `--benchmark --harness ablate`.
 
 var g: Node3D
 var _report_path := "user://benchmark.json"
@@ -15,6 +22,11 @@ var _mode := "quick"
 var _quality := 1
 var _settle := 0.4
 var _sample := 3.0
+var _probe := 1.0
+## Which metric the per-ablation deltas are computed from: "gpu_ms" when the
+## renderer exposes GPU frame time, "frame_ms" when it does not.
+var _attribution := "frame_ms"
+var _probe_report := {}
 
 
 func configure(request: Dictionary) -> void:
@@ -24,6 +36,7 @@ func configure(request: Dictionary) -> void:
 	_quality = clampi(int(request.get("quality", 1)), -1, 3)
 	_settle = clampf(float(request.get("settle", 0.4)), 0.1, 10.0)
 	_sample = clampf(float(request.get("sample", 3.0)), 0.5, 60.0)
+	_probe = clampf(float(request.get("probe", 1.0)), 0.2, 10.0)
 
 
 func _ready() -> void:
@@ -105,6 +118,10 @@ func _run() -> void:
 	g.bell_timer = 1000.0
 	await tree.create_timer(2.0).timeout
 
+	# Decide the attribution metric before any ablation runs, so every row in the
+	# report is computed the same way and the report can state which metric it used.
+	_probe_report = await _detect_attribution_metric()
+
 	var rows: Array = [await _measure("baseline")]
 	for entry: Dictionary in _ablations():
 		var snapshot := _snapshot()
@@ -127,6 +144,9 @@ func _run() -> void:
 		"msaa": root.msaa_3d,
 		"screen_space_aa": root.screen_space_aa,
 		"sample_seconds": _sample,
+		"attribution_metric": _attribution,
+		"attribution_note": _attribution_note(),
+		"attribution_probe": _probe_report,
 		"rows": _fold_baselines(rows),
 		"scene": _scene_stats(),
 	}
@@ -134,30 +154,102 @@ func _run() -> void:
 	var report = FileAccess.open(_report_path, FileAccess.WRITE)
 	report.store_string(JSON.stringify(result, "\t"))
 	report.close()
+	print("ABLATION_METRIC ", _attribution, " ", _attribution_note())
 	print("ABLATION ", JSON.stringify(result))
 	profile.model.data = profile_copy
 	profile.suppress_save = false
 	tree.quit()
 
 
+## Decides whether GPU frame time can be trusted as the attribution metric.
+##
+## `gl_compatibility` accepts `viewport_set_measure_render_time()` and then reports
+## a flat 0.0 for every frame, which is what turned all 15 ablation deltas into
+## `saved_ms = 0`. Rather than trusting the renderer name, this samples both metrics
+## for a short window and checks that GPU time is actually non-zero on nearly every
+## frame; a median of 0 means the timer is absent, not that the frame was free.
+func _detect_attribution_metric() -> Dictionary:
+	var tree = get_tree()
+	var vid = tree.root.get_viewport_rid()
+	for _i in range(6):
+		await tree.process_frame
+	var gpu: Array[float] = []
+	var frames: Array[float] = []
+	var started = Time.get_ticks_usec()
+	var previous = started
+	while Time.get_ticks_usec() - started < _probe * 1000000.0:
+		await tree.process_frame
+		var now = Time.get_ticks_usec()
+		frames.append((now - previous) / 1000.0)
+		previous = now
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vid))
+	var non_zero := 0
+	for value in gpu:
+		if value > 0.0:
+			non_zero += 1
+	var gpu_median := _median(gpu.duplicate())
+	var frame_median := _median(frames)
+	var method := RenderingServer.get_current_rendering_method()
+	var trusted := gpu_median > 0.0 and non_zero >= maxi(1, int(gpu.size() * 0.9))
+	_attribution = "gpu_ms" if trusted else "frame_ms"
+	print("ABLATION_METRIC_PROBE method=", method, " gpu_median=", gpu_median, " frame_median=", frame_median, " nonzero=", non_zero, "/", gpu.size())
+	return {
+		"renderer": method,
+		"trusted_metric": _attribution,
+		"gpu_ms_median": gpu_median,
+		"gpu_ms_non_zero_samples": non_zero,
+		"gpu_ms_samples": gpu.size(),
+		"frame_ms_median": frame_median,
+		"probe_seconds": _probe,
+	}
+
+
+func _attribution_note() -> String:
+	var method: String = String(_probe_report.get("renderer", ""))
+	if _attribution == "gpu_ms":
+		return "saved_ms/saved_pct are GPU frame time (gpu_ms) deltas; median gpu_ms during the probe was %s ms." % _number(_probe_report.get("gpu_ms_median", 0.0))
+	return "GPU frame time is unavailable on this renderer (probe median gpu_ms = %s ms, %d/%d non-zero frames), so saved_ms/saved_pct are measured frame time (frame_ms) deltas against the paired baselines." % [
+		_number(_probe_report.get("gpu_ms_median", 0.0)),
+		int(_probe_report.get("gpu_ms_non_zero_samples", 0)),
+		int(_probe_report.get("gpu_ms_samples", 0)),
+	]
+
+
+func _number(value) -> String:
+	return "%.3f" % float(value)
+
+
 ## Pairs each ablation with the baselines measured immediately before and after it,
-## so drift between consecutive samples cancels out.
+## so drift between consecutive samples cancels out. The deltas come from
+## `_attribution`, which is whichever metric the probe found usable.
 func _fold_baselines(rows: Array) -> Array:
 	var folded: Array = []
+	var metric := _attribution
 	var index := 1
 	while index + 1 < rows.size():
 		var sample: Dictionary = rows[index]
 		var before: Dictionary = rows[index - 1]
 		var after: Dictionary = rows[index + 1]
-		var reference: float = (float(before["gpu_ms"]) + float(after["gpu_ms"])) * 0.5
+		var value := float(sample[metric])
+		var reference: float = (float(before[metric]) + float(after[metric])) * 0.5
+		# A metric can go silent for one window even when the probe passed. Say so
+		# rather than publishing a zero delta as if it were a real saving.
+		var valid := metric == "frame_ms" or (value > 0.0 and reference > 0.0)
 		folded.append({
 			"id": sample["id"],
+			"attribution_metric": metric,
+			"attribution_valid": valid,
+			"attribution_note": "" if valid else "%s unavailable for this window (value=%s, reference=%s)" % [metric, _number(value), _number(reference)],
 			"gpu_ms": sample["gpu_ms"],
 			"gpu_p95_ms": sample["gpu_p95_ms"],
-			"baseline_gpu_ms": reference,
-			"saved_ms": reference - float(sample["gpu_ms"]),
-			"saved_pct": (reference - float(sample["gpu_ms"])) / maxf(reference, 0.001) * 100.0,
 			"frame_ms": sample["frame_ms"],
+			"frame_p95_ms": sample["frame_p95_ms"],
+			"measured_ms": value,
+			"baseline_ms": reference,
+			"saved_ms": reference - value,
+			"saved_pct": (reference - value) / maxf(reference, 0.001) * 100.0,
+			"baseline_gpu_ms": (float(before["gpu_ms"]) + float(after["gpu_ms"])) * 0.5,
+			"baseline_frame_ms": (float(before["frame_ms"]) + float(after["frame_ms"])) * 0.5,
 			"draw_calls": sample["draw_calls"],
 			"samples": sample["samples"],
 		})
@@ -168,6 +260,7 @@ func _fold_baselines(rows: Array) -> Array:
 func _measure(id: String) -> Dictionary:
 	var tree = get_tree()
 	var vid = tree.root.get_viewport_rid()
+	print("ABLATION_MEASURE_BEGIN ", id)
 	# Let the GPU timer pipeline fill before trusting the first readings.
 	for _i in range(6):
 		await tree.process_frame
@@ -183,16 +276,23 @@ func _measure(id: String) -> Dictionary:
 		previous = now
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vid))
 		draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	var sorted_gpu := gpu.duplicate()
-	sorted_gpu.sort()
 	return {
 		"id": id,
-		"gpu_ms": _median(gpu),
-		"gpu_p95_ms": sorted_gpu[mini(sorted_gpu.size() - 1, int(sorted_gpu.size() * 0.95))] if not sorted_gpu.is_empty() else 0.0,
-		"frame_ms": _median(frames),
-		"draw_calls": _median(draws),
+		"gpu_ms": _median(gpu.duplicate()),
+		"gpu_p95_ms": _percentile(gpu, 0.95),
+		"frame_ms": _median(frames.duplicate()),
+		"frame_p95_ms": _percentile(frames, 0.95),
+		"draw_calls": _median(draws.duplicate()),
 		"samples": frames.size(),
 	}
+
+
+func _percentile(values: Array[float], quantile: float) -> float:
+	if values.is_empty():
+		return 0.0
+	var sorted := values.duplicate()
+	sorted.sort()
+	return sorted[mini(sorted.size() - 1, int(sorted.size() * quantile))]
 
 
 func _median(values: Array[float]) -> float:
