@@ -16,6 +16,20 @@ void fragment() {
 """
 
 static var _bubble_material: ShaderMaterial
+## Every classmate wears the same two body materials (vertex colour carries the outfit),
+## so one shared, protected and distant material per variant replaces 50 private copies.
+static var _material_cache: Dictionary = {}
+static var _distant_material: StandardMaterial3D
+static var _unit_faces := PackedVector3Array()
+
+
+## BoxMesh face layout, fetched once; a sized box is only the unit box scaled per axis.
+static func unit_faces() -> PackedVector3Array:
+	if _unit_faces.is_empty():
+		var box = BoxMesh.new()
+		box.size = Vector3.ONE
+		_unit_faces = box.get_faces()
+	return _unit_faces
 
 var detail_distance = 22.0
 var look: Dictionary = {}
@@ -30,7 +44,6 @@ var _phase = 0.0
 var _swing = 0.0
 var _hurt = 0.0
 var _cloth: Texture2D
-var _materials = {}
 var _windup = 0.0
 var _protected = false
 var _camera_faded = false
@@ -115,7 +128,6 @@ func apply_look(new_look: Dictionary) -> void:
 			child.queue_free()
 	_meshes.clear()
 	_extra_meshes.clear()
-	_materials.clear()
 	_spinner = null
 	_wings = null
 	_trail = null
@@ -171,39 +183,29 @@ func _box(parent: Node3D, size_px: Vector3, center_px: Vector3, color: Color, fl
 
 
 func _batch_parts() -> void:
-	# Keep the seven animated parts; merge fixed boxes within each part.
+	# Keep the seven animated parts; merge fixed boxes within each part. The box vertices
+	# are generated in C++ (native/src/mesh_kit.cpp) instead of three Variant calls per
+	# vertex - 12 boxes per classmate is ~1300 dispatches otherwise.
 	for parent: Node3D in _batches:
 		for flat in [false, true]:
-			var builder = SurfaceTool.new()
-			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var vertices = 0
+			var kit = LastBellMeshKit.new()
 			for piece: Dictionary in _batches[parent]:
 				if piece["flat"] != flat:
 					continue
-				var box = BoxMesh.new()
-				box.size = piece["size"]
-				var faces = box.get_faces()
-				for i in range(0, faces.size(), 3):
-					var normal = -(faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized()
-					for j in 3:
-						builder.set_color(piece["color"])
-						builder.set_normal(normal)
-						builder.add_vertex(faces[i + j] + piece["center"])
-						vertices += 1
-			if vertices == 0:
+				kit.box(piece["size"], piece["center"], piece["color"], false, Vector3.ZERO)
+			var mesh: MeshInstance3D = kit.commit(parent, false, unit_faces())
+			if mesh == null:
 				continue
-			var mesh = MeshInstance3D.new()
-			mesh.mesh = builder.commit()
 			mesh.material_override = _material(Color.WHITE, flat)
-			parent.add_child(mesh)
+			mesh.set_meta("flat", flat)
 			_meshes.append(mesh)
 	_batches.clear()
 
 
 func _material(color: Color, flat: bool) -> StandardMaterial3D:
-	var key = "%s_%s" % [color.to_html(), flat]
-	if _materials.has(key):
-		return _materials[key]
+	var key = "%s_%s_%s_%s" % [color.to_html(), flat, _protected, _cloth != null]
+	if _material_cache.has(key):
+		return _material_cache[key]
 	var m = StandardMaterial3D.new()
 	m.albedo_color = color
 	m.vertex_color_use_as_albedo = true
@@ -216,7 +218,11 @@ func _material(color: Color, flat: bool) -> StandardMaterial3D:
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3.ONE / (16.0 * PX)
-	_materials[key] = m
+	if _protected:
+		m.emission_enabled = true
+		m.emission = Color("#83c9a9")
+		m.emission_energy_multiplier = 0.14
+	_material_cache[key] = m
 	return m
 
 
@@ -233,10 +239,11 @@ func set_protected(enabled: bool) -> void:
 	if _protected == enabled:
 		return
 	_protected = enabled
-	for material: StandardMaterial3D in _materials.values():
-		material.emission_enabled = enabled
-		material.emission = Color("#83c9a9")
-		material.emission_energy_multiplier = 0.14
+	# The body materials are shared between classmates, so swap this rig's overrides
+	# instead of mutating a material other avatars are also wearing.
+	for mesh: MeshInstance3D in _meshes:
+		if is_instance_valid(mesh) and mesh.has_meta("flat"):
+			mesh.material_override = _material(Color.WHITE, bool(mesh.get_meta("flat")))
 
 
 func _all_meshes() -> Array[MeshInstance3D]:
@@ -311,10 +318,11 @@ func _build_distant(shirt: Color, pants: Color, skin: Color, hair: Color) -> voi
 				builder.add_vertex(faces[i + j] + piece[1])
 	_distant = MeshInstance3D.new()
 	_distant.mesh = builder.commit()
-	var material = StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 1.0
-	_distant.material_override = material
+	if _distant_material == null:
+		_distant_material = StandardMaterial3D.new()
+		_distant_material.vertex_color_use_as_albedo = true
+		_distant_material.roughness = 1.0
+	_distant.material_override = _distant_material
 	_distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_distant.visible = false
 	add_child(_distant)

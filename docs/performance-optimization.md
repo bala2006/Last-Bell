@@ -96,6 +96,73 @@ the win (`hud.update` 393 → 178 µs/tick, `pickups.update` 266 → 161 µs/tic
   `tools/build_native.ps1` (Windows host: MSVC/LLVM-MinGW for windows, NDK for `android.arm64`).
   They could not be rebuilt here, so run that script before exporting an APK.
 
+## Part 2 — rendering pass (draw calls, materials, mesh building)
+
+The simulation no longer pays the dispatch cost above, so the next budget on a phone is the
+renderer: every `MeshInstance3D`/`MultiMeshInstance3D` surface is a draw call, and a mobile GPU
+cares about draw-call count, material count and fill rate far more than a desktop one.
+
+`tests/render_probe.gd` (headless) reports the scene census and the wall-clock cost of the
+render-side updates, so every claim below is measured rather than estimated. Schoolyard,
+50 players, quality 1, desktop CPU:
+
+| Metric | Before | After | Change |
+| --- | --- | --- | --- |
+| Geometry instances (= draw calls; sum of surfaces) | 1250 | 827 | **−34%** |
+| `ArenaDetails` (foliage) draw calls | 491 | 68 | **−86%** |
+| `MultiMeshInstance3D` nodes in the scene | 496 | 73 | **−85%** |
+| Unique materials in the scene | 365 | 130 | **−64%** |
+| Scene nodes | 2391 | 1967 | −18% |
+| Shadow casters | 629 | 597 | −5% |
+| Foliage/scatter instances (visual content) | 68533 | 68533 | unchanged |
+| Per-classmate avatar build | 3.16 ms | 0.99 ms | **−69%** |
+| Avatar build for a 50-player match | ~158 ms | ~49 ms | −109 ms |
+| Arena build: `details` stage | 98 ms | 67 ms | −31 ms |
+
+### Issues found and fixed
+
+1. **Foliage was bucketed into a MultiMesh per kind per 16 m cell.** `fast_arena_art__flush`
+   (`native/src/art_fast.cpp`) emitted one `MultiMeshInstance3D` for every `(kind, x/16, z/16)`
+   key, so 332 flowers drew as 94 nodes (≈3 instances each) and 6145 grass tufts as 99 nodes.
+   Kinds are now grouped by kind, and only dense kinds are split, into 32 m buckets, so the whole
+   arena's 68 533 scatter instances cost 68 draw calls. Instances, transforms, colours, meshes,
+   materials and visibility ranges are untouched — only the container changes. The GDScript
+   reference implementation in `native/spec/arena_art.gd` was updated to match.
+2. **Every classmate allocated its own materials.** The avatar body built a
+   `StandardMaterial3D` per rig (2) and the cosmetic mesher one per accessory mesh (up to 4),
+   i.e. ~350 identical materials for a 50-player match. Both now share a per-variant cache
+   (`native/spec/blocky_avatar.gd`, `src/characters/cosmetics.gd`). `set_protected` swaps this
+   rig's material overrides to the protected variant instead of mutating shared materials.
+3. **Box meshing ran in GDScript.** `cosmetics.gd` generated every accessory vertex with
+   `BoxMesh.get_faces()` plus three Variant dispatches per vertex (`set_color`, `set_normal`,
+   `add_vertex`), and the generated `_batch_parts` did the same for the 12 avatar body boxes —
+   ~1300 dispatches per classmate. The vertex work moved to `native/src/mesh_kit.cpp`
+   (`LastBellMeshKit`), which outputs the same triangles, flat face normals and per-triangle
+   colours through packed arrays. `tests/cosmetics_parity.gd` compares the C++ output against the
+   GDScript reference formula (vertex sets for a plain and a rotated box) and checks that every
+   accessory box faces outward.
+4. **Glow ran five blur passes on every device.** `Environment` glow levels 4 and 5 (the widest
+   blur levels) are now skipped when the quality profile is at or below MEDIUM, which is what
+   phones auto-select. Levels 1-3, the halo the eye actually reads, are unchanged; desktop HIGH
+   and ULTRA keep all five.
+5. **Anti-aliasing default.** `project.godot` shipped `msaa_3d=2`; the real value is chosen per
+   quality in `Settings.quality_profile()` and applied to the viewport in `apply_quality()`, so
+   the project default is now off instead of forcing 2× MSAA on load screens and any viewport
+   created before the profile is applied. `renderer/rendering_method` was also pinned explicitly
+   (`forward_plus` on desktop, `mobile` on phones); Godot's `rendering_method.mobile` default is
+   already `mobile`, matching the `_forward_plus` gates the game already has for SMAA/FSR/SSAO/
+   SSIL/SSR/volumetric fog, so this documents the intended device split instead of changing it.
+
+### What is still untested
+
+* **GPU milliseconds and on-device FPS are not measured.** This host has no GPU or display, so
+  the census above is scene-graph data from the dummy renderer, not render timings. Run
+  `tools/phone_check.py benchmark --harness ablate` (or `tools/benchmark_ablate.gd`) on the
+  phone to attribute the frame and confirm the draw-call reduction.
+* **The ink outline and sky are unchanged and remain the largest per-pixel costs** (full-screen
+  depth/normal edge pass, background sky with two 5-octave fbm clouds). The ablation harness
+  lists them as `no_ink_pass` and `no_sky_background`.
+
 ## Not yet done (candidate follow-ups)
 
 1. **Shadow-pass culling.** `VoxelKernel::build_native_mesh` emits 26 frustum-cullable chunk
@@ -111,3 +178,17 @@ the win (`hud.update` 393 → 178 µs/tick, `pickups.update` 266 → 161 µs/tic
 4. **Per-tick dictionary data.** `pickups` and `arena_props` store entities as
    `Array[Dictionary]` read by string key. Moving those to native structs would cut the remaining
    per-tick cost most, but it changes the data model shared with the specs.
+5. **Avatars are still ~10 draw calls each** (492 of the 827 in the schoolyard: seven articulated
+   body parts, a distant-LOD mesh, two cosmetic meshes and a `Label3D` nameplate). Cutting that
+   needs instancing the rig across players instead of one node tree per classmate — a renderer
+   rewrite, not a tuning change.
+6. **`ArenaProps` renders 200 static draw calls.** The set dressing built by each map script is a
+   separate `MeshInstance3D` per prop. Merging the static ones into one mesh per material would
+   remove most of them, but it has to leave the animated props (bell, swings, flags, hazard
+   planes, item markers) alone.
+7. **Minimap redraw.** `_draw_map` plus `_draw_overlay` cost ~2.8 ms per repaint at 20 Hz
+   (~5% of a 60 Hz budget) in GDScript-visible draw commands even though the loops are already
+   native. Only repainting when the player moves more than a pixel would remove most of it.
+8. **The ink pass and the sky shader are the largest per-pixel costs.** A lower-octave cloud
+   variant or a half-resolution ink pass are the obvious levers, but both change the look and
+   need on-device measurement first.
