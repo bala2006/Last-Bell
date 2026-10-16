@@ -104,6 +104,10 @@ common/physics_interpolation=true
 
 [rendering]
 
+; Desktop keeps Forward+ (SMAA, FSR upscaling, SSAO); phones resolve to the Mobile
+; renderer. Anti-aliasing is per-quality (Settings.quality_profile) so the default is off.
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
 rendering_device/driver.windows="d3d12"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d=0

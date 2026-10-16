@@ -2,6 +2,7 @@
 #include "voxel_kernel.hpp"
 #include "audio.hpp"
 #include "textures.hpp"
+#include "mesh_kit.hpp"
 using namespace godot;
 using namespace lastbell;
 void initialize_lastbell(ModuleInitializationLevel level) {
@@ -10,6 +11,7 @@ void initialize_lastbell(ModuleInitializationLevel level) {
     #include "generated/register.inc"
     ClassDB::register_class<LastBellVoxelKernel>();
     ClassDB::register_class<LastBellTextures>();
+    ClassDB::register_class<LastBellMeshKit>();
 }
 void terminate_lastbell(ModuleInitializationLevel level) {if(level==MODULE_INITIALIZATION_LEVEL_SCENE)clear_native_caches();}
 extern "C" {

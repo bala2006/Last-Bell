@@ -113,14 +113,48 @@ struct Group { std::string kind; std::vector<Item> items; };
 std::map<const void *, std::map<std::string, Group>> &pending() { static auto *groups = new std::map<const void *, std::map<std::string, Group>>(); return *groups; }
 constexpr int SX = 160, SY = 26, SZ = 160, OX = -80, OY = -1, OZ = -80;
 constexpr int LEAVES = 8, GRASS = 1, PATH = 15, GRAVEL = 10;
+// One MultiMeshInstance3D per kind is enough for the small scatter sets, and a 32 m
+// spatial bucket for the dense ones: an arena's ~68k scatter instances then cost ~70
+// draw calls instead of one node per kind per 16 m cell (491 measured before).
+constexpr double GROUP_CELL = 32.0;
+constexpr size_t GROUP_SINGLE_MAX = 1024;
 
 void add(LastBellArenaArt *art, const std::string &kind, Vector3 pos, Vector3 scale, Vector3 rotation, Color color) {
-    char key[96];
-    snprintf(key, sizeof(key), "%s/%d/%d", kind.c_str(), int(std::floor(pos.x / 16.0)), int(std::floor(pos.z / 16.0)));
-    auto &group = pending()[art][key];
+    auto &group = pending()[art][kind];
     group.kind = kind;
     group.items.push_back({Transform3D(Basis::from_euler(rotation).scaled(scale), pos), color});
     art->f_instance_count += 1;
+}
+
+// Builds one MultiMeshInstance3D for the selected instance indices of a kind.
+void emit_group(LastBellArenaArt *art, const std::string &kind, const std::vector<Item> &items, const std::vector<int> &indices) {
+    if (indices.empty()) return;
+    Ref<MultiMesh> multimesh; multimesh.instantiate();
+    multimesh->set_transform_format(MultiMesh::TRANSFORM_3D);
+    multimesh->set_use_colors(true);
+    String kind_name = String::utf8(kind.c_str());
+    multimesh->set_mesh(art->f__meshes[kind_name]);
+    multimesh->set_instance_count(int(indices.size()));
+    PackedFloat32Array buffer; buffer.resize(int(indices.size()) * 16);
+    float *out = buffer.ptrw();
+    for (size_t i = 0; i < indices.size(); ++i) {
+        const Transform3D &t = items[indices[i]].transform; const Color &c = items[indices[i]].color;
+        float *row = out + i * 16;
+        row[0] = t.basis.rows[0].x; row[1] = t.basis.rows[0].y; row[2] = t.basis.rows[0].z; row[3] = t.origin.x;
+        row[4] = t.basis.rows[1].x; row[5] = t.basis.rows[1].y; row[6] = t.basis.rows[1].z; row[7] = t.origin.y;
+        row[8] = t.basis.rows[2].x; row[9] = t.basis.rows[2].y; row[10] = t.basis.rows[2].z; row[11] = t.origin.z;
+        row[12] = c.r; row[13] = c.g; row[14] = c.b; row[15] = c.a;
+    }
+    multimesh->set_buffer(buffer);
+    auto node = memnew(MultiMeshInstance3D);
+    node->set_multimesh(multimesh);
+    node->set_material_override(art->f__materials[kind_name]);
+    node->set_meta("foliage_kind", kind_name);
+    bool tree = kind == "leaf" || kind == "trunk";
+    node->set_visibility_range_end(tree ? 110 : 70);
+    node->set_cast_shadows_setting(tree ? GeometryInstance3D::SHADOW_CASTING_SETTING_ON : GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+    art->add_child(node);
+    art->f_draw_batches += 1;
 }
 }
 
@@ -157,32 +191,18 @@ Variant fast_arena_art__flush(LastBellArenaArt *art) {
     auto &groups = pending()[art];
     for (auto &entry : groups) {
         Group &group = entry.second;
-        Ref<MultiMesh> multimesh; multimesh.instantiate();
-        multimesh->set_transform_format(MultiMesh::TRANSFORM_3D);
-        multimesh->set_use_colors(true);
-        String kind = String::utf8(group.kind.c_str());
-        multimesh->set_mesh(art->f__meshes[kind]);
-        multimesh->set_instance_count(int(group.items.size()));
-        PackedFloat32Array buffer; buffer.resize(group.items.size() * 16);
-        float *out = buffer.ptrw();
-        for (size_t i = 0; i < group.items.size(); ++i) {
-            const Transform3D &t = group.items[i].transform; const Color &c = group.items[i].color;
-            float *row = out + i * 16;
-            row[0] = t.basis.rows[0].x; row[1] = t.basis.rows[0].y; row[2] = t.basis.rows[0].z; row[3] = t.origin.x;
-            row[4] = t.basis.rows[1].x; row[5] = t.basis.rows[1].y; row[6] = t.basis.rows[1].z; row[7] = t.origin.y;
-            row[8] = t.basis.rows[2].x; row[9] = t.basis.rows[2].y; row[10] = t.basis.rows[2].z; row[11] = t.origin.z;
-            row[12] = c.r; row[13] = c.g; row[14] = c.b; row[15] = c.a;
+        std::vector<int> all(group.items.size());
+        for (size_t i = 0; i < group.items.size(); ++i) all[i] = int(i);
+        if (group.items.size() <= GROUP_SINGLE_MAX) {
+            emit_group(art, group.kind, group.items, all);
+            continue;
         }
-        multimesh->set_buffer(buffer);
-        auto node = memnew(MultiMeshInstance3D);
-        node->set_multimesh(multimesh);
-        node->set_material_override(art->f__materials[kind]);
-        node->set_meta("foliage_kind", kind);
-        bool tree = group.kind == "leaf" || group.kind == "trunk";
-        node->set_visibility_range_end(tree ? 110 : 70);
-        node->set_cast_shadows_setting(tree ? GeometryInstance3D::SHADOW_CASTING_SETTING_ON : GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
-        art->add_child(node);
-        art->f_draw_batches += 1;
+        std::map<std::pair<int, int>, std::vector<int>> buckets;
+        for (size_t i = 0; i < group.items.size(); ++i) {
+            const Vector3 &position = group.items[i].transform.origin;
+            buckets[{int(std::floor(position.x / GROUP_CELL)), int(std::floor(position.z / GROUP_CELL))}].push_back(int(i));
+        }
+        for (auto &bucket : buckets) emit_group(art, group.kind, group.items, bucket.second);
     }
     pending().erase(art);
     art->f__groups.clear();

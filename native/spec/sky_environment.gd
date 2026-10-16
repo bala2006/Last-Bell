@@ -64,12 +64,7 @@ func build(arena_theme: Dictionary = {}) -> void:
 	env.glow_strength = 0.95
 	env.glow_bloom = 0.05
 	env.glow_normalized = true
-	env.set_glow_level(0, 0.0)
-	env.set_glow_level(1, 0.6)
-	env.set_glow_level(2, 1.0)
-	env.set_glow_level(3, 0.8)
-	env.set_glow_level(4, 0.5)
-	env.set_glow_level(5, 0.25)
+	_glow_levels(Settings.effective_quality())
 	env.glow_hdr_threshold = 1.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.ssao_radius = 1.2
@@ -347,6 +342,17 @@ func _ready() -> void:
 		cloud_material.set_shader_parameter("sun_dir", sun.global_transform.basis.z)
 
 
+## Each glow level is one blur pass. The two widest levels are dropped on the low
+## quality profiles (mobile) instead of the whole halo, which saves fill-rate passes.
+func _glow_levels(level: int) -> void:
+	env.set_glow_level(0, 0.0)
+	env.set_glow_level(1, 0.6)
+	env.set_glow_level(2, 1.0)
+	env.set_glow_level(3, 0.8)
+	env.set_glow_level(4, 0.5 if level >= 2 else 0.0)
+	env.set_glow_level(5, 0.25 if level >= 2 else 0.0)
+
+
 func apply_quality(profile: Dictionary, forward_plus: bool) -> void:
 	var level: int = Settings.effective_quality()
 	sun.shadow_enabled = profile["shadows"]
@@ -356,6 +362,7 @@ func apply_quality(profile: Dictionary, forward_plus: bool) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if level >= 3 else (RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if level == 2 else RenderingServer.SHADOW_QUALITY_SOFT_LOW))
 	env.ssao_enabled = profile["ssao"] and forward_plus
 	env.glow_enabled = profile["glow"]
+	_glow_levels(level)
 	env.ssil_enabled = forward_plus and level >= 2
 	env.ssr_enabled = forward_plus and level >= 3
 	env.volumetric_fog_enabled = forward_plus and level >= 3

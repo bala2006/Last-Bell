@@ -1355,7 +1355,10 @@ protected:
 public:
  LastBellAvatar();
  ~LastBellAvatar() { unregister_native(this); }
+ static V& s__material_cache() {static V *value=new V(lastbell::dictionary({}));return *value;}
  static V& s__bubble_material() {static V *value=new V(V());return *value;}
+ static V& s__distant_material() {static V *value=new V(V());return *value;}
+ static V& s__unit_faces() {static V *value=new V(lastbell::builtin("PackedVector3Array", {}));return *value;}
  double f_detail_distance;
  Variant get_detail_distance() const { return f_detail_distance; }
  void set_detail_distance(Variant value) { f_detail_distance = static_cast<double>(value);  }
@@ -1395,9 +1398,6 @@ public:
  Variant f__cloth;
  Variant get__cloth() const { return f__cloth; }
  void set__cloth(Variant value) { f__cloth = value;  }
- Dictionary f__materials;
- Variant get__materials() const { return f__materials; }
- void set__materials(Variant value) { f__materials = static_cast<Dictionary>(value);  }
  double f__windup;
  Variant get__windup() const { return f__windup; }
  void set__windup(Variant value) { f__windup = static_cast<double>(value);  }
@@ -1446,6 +1446,7 @@ public:
  static V c_Cosmetics() { return lastbell::script("res://src/characters/cosmetics.gd"); }
  static V c_PX() { static V value = V(0.06); return value; }
  static V c_BUBBLE_SHADER() { static V value = V(String::utf8("\nshader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_never, blend_add, shadows_disabled;\nuniform vec4 tint : source_color = vec4(0.66, 0.45, 1.0, 1.0);\nvoid fragment() {\n\tfloat rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.4);\n\tfloat bands = 0.5 + 0.5 * sin(TIME * 5.0 + UV.y * 36.0);\n\tALBEDO = tint.rgb * (0.06 + rim * (1.4 + bands * 0.5));\n}\n")); return value; }
+ static Variant m_unit_faces();
  Variant m_build(Variant l_shirt, Variant l_pants, Variant l_skin, Variant l_hair, Variant l_cloth);
  Variant m_build_look(Variant l_new_look, Variant l_cloth);
  Variant m_apply_look(Variant l_new_look);
@@ -1522,6 +1523,7 @@ public:
  Variant m__build_horizon();
  Variant m__build_skyline(Variant l_dark, Variant l_light);
  Variant m__ready();
+ Variant m__glow_levels(Variant l_level);
  Variant m_apply_quality(Variant l_profile, Variant l_forward_plus);
  Variant m_set_mood(Variant l_darkness, Variant l_lava_heat, Variant l_delta);
  bool native_get(const StringName&,Variant&) const override;
@@ -1701,6 +1703,8 @@ public:
  Variant get_draw_batches() const { return f_draw_batches; }
  void set_draw_batches(Variant value) { f_draw_batches = static_cast<int64_t>(value);  }
  static V c_VW() { return lastbell::script("res://src/world/voxel_world.gd"); }
+ static V c_GROUP_CELL() { static V value = V(32.0); return value; }
+ static V c_GROUP_SINGLE_MAX() { static V value = V(int64_t(1024)); return value; }
  Variant m_build(Variant l_world, Variant l_info = lastbell::dictionary({}));
  Variant m__build_resources();
  Variant m__leaf_mesh();
@@ -1712,6 +1716,7 @@ public:
  Variant m__bunting(Variant l_a, Variant l_b);
  Variant m__net(Variant l_center);
  Variant m__flush();
+ Variant m__emit(Variant l_kind, Variant l_items);
  bool native_get(const StringName&,Variant&) const override;
  bool native_set(const StringName&,const Variant&) override;
  bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override;
@@ -1969,8 +1974,8 @@ protected:
 public:
  LastBellUiKit();
  ~LastBellUiKit() { unregister_native(this); }
- static V& s__theme() {static V *value=new V(V());return *value;}
  static V& s__fonts() {static V *value=new V(lastbell::dictionary({}));return *value;}
+ static V& s__theme() {static V *value=new V(V());return *value;}
  static V c_Icon() { return lastbell::script("res://src/ui/icon.gd"); }
  static V c_FONT_PATH() { static V value = V(String::utf8("res://assets/fonts/Fredoka.ttf")); return value; }
  static V c_BG() { static V value = lastbell::builtin("Color", {V(String::utf8("#211a36"))}); return value; }
