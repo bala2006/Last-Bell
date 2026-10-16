@@ -6,48 +6,48 @@ const PX := 0.06
 
 
 class Mesher:
-	var solid: Array = []
-	var glow: Array = []
+	## Vertex work runs in C++ (native/src/mesh_kit.cpp); these definitions stay declarative.
+	## Accessory materials are identical for every classmate, so they are built once and
+	## shared instead of allocating a fresh StandardMaterial3D per avatar (50x saving).
+	static var _shared: Dictionary = {}
+	static var _unit_faces := PackedVector3Array()
+	var _kit := LastBellMeshKit.new()
+
+	## BoxMesh face layout, fetched once. A sized box is only the unit box scaled per axis.
+	static func unit_faces() -> PackedVector3Array:
+		if _unit_faces.is_empty():
+			var box = BoxMesh.new()
+			box.size = Vector3.ONE
+			_unit_faces = box.get_faces()
+		return _unit_faces
 
 	func box(size_px: Vector3, center_px: Vector3, color: Color, emissive := false, rotation_deg := Vector3.ZERO) -> void:
-		(glow if emissive else solid).append({"size": size_px * PX, "center": center_px * PX, "color": color, "rot": rotation_deg})
+		_kit.box(size_px * PX, center_px * PX, color, emissive, rotation_deg)
+
+	static func shared_material(emissive: bool, glow_energy: float) -> StandardMaterial3D:
+		var key = "%s_%.2f" % [emissive, glow_energy]
+		if _shared.has(key):
+			return _shared[key]
+		var material = StandardMaterial3D.new()
+		material.vertex_color_use_as_albedo = true
+		material.roughness = 0.7
+		if emissive:
+			material.emission_enabled = true
+			material.emission = Color.WHITE
+			material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			material.emission_energy_multiplier = glow_energy
+			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shared[key] = material
+		return material
 
 	func build(parent: Node3D, glow_energy := 2.0) -> Array[MeshInstance3D]:
 		var made: Array[MeshInstance3D] = []
 		for emissive in [false, true]:
-			var pieces: Array = glow if emissive else solid
-			if pieces.is_empty():
+			var mesh: MeshInstance3D = _kit.commit(parent, emissive, unit_faces())
+			if mesh == null:
 				continue
-			var builder = SurfaceTool.new()
-			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-			for piece: Dictionary in pieces:
-				var box = BoxMesh.new()
-				box.size = piece["size"]
-				var basis = Basis.from_euler(piece["rot"] * PI / 180.0)
-				var faces = box.get_faces()
-				for i in range(0, faces.size(), 3):
-					var a: Vector3 = basis * faces[i]
-					var b: Vector3 = basis * faces[i + 1]
-					var c: Vector3 = basis * faces[i + 2]
-					var normal = -(b - a).cross(c - a).normalized()
-					for p in [a, b, c]:
-						builder.set_color(piece["color"])
-						builder.set_normal(normal)
-						builder.add_vertex(p + piece["center"])
-			var mesh = MeshInstance3D.new()
-			mesh.mesh = builder.commit()
-			var material = StandardMaterial3D.new()
-			material.vertex_color_use_as_albedo = true
-			material.roughness = 0.7
-			if emissive:
-				material.emission_enabled = true
-				material.emission = Color.WHITE
-				material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-				material.emission_energy_multiplier = glow_energy
-				material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mesh.material_override = material
+			mesh.material_override = shared_material(emissive, glow_energy)
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if emissive else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-			parent.add_child(mesh)
 			made.append(mesh)
 		return made
 

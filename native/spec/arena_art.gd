@@ -189,10 +189,9 @@ func _triangle(builder: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: 
 
 
 func _instance(kind: String, position: Vector3, scale: Vector3, rotation: Vector3, color: Color) -> void:
-	var key = "%s/%d/%d" % [kind, floori(position.x / 16), floori(position.z / 16)]
-	if not _groups.has(key):
-		_groups[key] = {"kind": kind, "items": []}
-	_groups[key]["items"].append([Transform3D(Basis.from_euler(rotation).scaled(scale), position), color])
+	if not _groups.has(kind):
+		_groups[kind] = {"kind": kind, "items": []}
+	_groups[kind]["items"].append([Transform3D(Basis.from_euler(rotation).scaled(scale), position), color])
 	instance_count += 1
 
 
@@ -223,24 +222,45 @@ func _net(center: Vector3) -> void:
 			_beam(center + Vector3(cos(a) * radius, -level * 0.18, sin(a) * radius), center + Vector3(cos(b) * radius, -level * 0.18, sin(b) * radius), 0.012, Color("#245eaa"))
 
 
+## One MultiMesh per kind is enough for the small scatter sets; dense kinds (leaves,
+## grass) are split into 32 m buckets so frustum culling still works per region. An arena
+## costs ~70 draw calls here instead of one node per kind per 16 m cell (491 measured).
+const GROUP_CELL := 32.0
+const GROUP_SINGLE_MAX := 1024
+
+
 func _flush() -> void:
-	for key in _groups:
-		var group: Dictionary = _groups[key]
-		var kind: String = group["kind"]
-		var multimesh = MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.use_colors = true
-		multimesh.mesh = _meshes[kind]
-		multimesh.instance_count = group["items"].size()
-		for i in multimesh.instance_count:
-			multimesh.set_instance_transform(i, group["items"][i][0])
-			multimesh.set_instance_color(i, group["items"][i][1])
-		var node = MultiMeshInstance3D.new()
-		node.multimesh = multimesh
-		node.material_override = _materials[kind]
-		node.set_meta("foliage_kind", kind)
-		node.visibility_range_end = 110 if kind in ["leaf", "trunk"] else 70
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["leaf", "trunk"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(node)
-		draw_batches += 1
+	for kind in _groups:
+		var items: Array = _groups[kind]["items"]
+		if items.size() <= GROUP_SINGLE_MAX:
+			_emit(kind, items)
+			continue
+		var buckets := {}
+		for entry in items:
+			var position: Vector3 = entry[0].origin
+			var key = Vector2i(floori(position.x / GROUP_CELL), floori(position.z / GROUP_CELL))
+			if not buckets.has(key):
+				buckets[key] = []
+			buckets[key].append(entry)
+		for key in buckets:
+			_emit(kind, buckets[key])
+
+
+func _emit(kind: String, items: Array) -> void:
+	var multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = _meshes[kind]
+	multimesh.instance_count = items.size()
+	for i in multimesh.instance_count:
+		multimesh.set_instance_transform(i, items[i][0])
+		multimesh.set_instance_color(i, items[i][1])
+	var node = MultiMeshInstance3D.new()
+	node.multimesh = multimesh
+	node.material_override = _materials[kind]
+	node.set_meta("foliage_kind", kind)
+	node.visibility_range_end = 110 if kind in ["leaf", "trunk"] else 70
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["leaf", "trunk"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	draw_batches += 1
 	_groups.clear()
