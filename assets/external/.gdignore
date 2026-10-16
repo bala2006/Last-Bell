@@ -1,0 +1,4 @@
+# Staged third-party source assets. Godot must not import this tree: it holds
+# thousands of raw pack files that are not runtime content. Runtime meshes and
+# textures are curated into res://assets/game/<family>/ by
+# tools/build_asset_library.py, which is the only import path.
