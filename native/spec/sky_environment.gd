@@ -3,7 +3,7 @@ extends Node3D
 ## Themes come from Arenas.ARENAS[id]["theme"]; apply_theme() re-skins without rebuilding nodes.
 ## Procedural sky colour is cached in the radiance cubemap; the sun stays sharp.
 
-const SKY_SHADER = preload("res://assets/shaders/arena_sky.gdshader")
+const SKY_SHADER = preload("res://assets/shaders/toy_sky.gdshader")
 
 const CLOUD_SHADER := """
 shader_type spatial;
@@ -123,6 +123,7 @@ func build(arena_theme: Dictionary = {}) -> void:
 	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(fill)
 	_build_clouds()
+	clouds.visible = false
 	apply_theme(arena_theme)
 
 
@@ -342,35 +343,42 @@ func _ready() -> void:
 		cloud_material.set_shader_parameter("sun_dir", sun.global_transform.basis.z)
 
 
-## Each glow level is one blur pass. The two widest levels are dropped on the low
-## quality profiles (mobile) instead of the whole halo, which saves fill-rate passes.
+## Each glow level is one blur pass. The low quality profiles (mobile) keep only
+## levels 1-2 — the tight core halo the eye actually reads — because every dropped
+## level is a full-screen blur the phone is still paying fill rate for.
 func _glow_levels(level: int) -> void:
+	var wide := level >= 2
 	env.set_glow_level(0, 0.0)
 	env.set_glow_level(1, 0.6)
 	env.set_glow_level(2, 1.0)
-	env.set_glow_level(3, 0.8)
-	env.set_glow_level(4, 0.5 if level >= 2 else 0.0)
-	env.set_glow_level(5, 0.25 if level >= 2 else 0.0)
+	env.set_glow_level(3, 0.8 if wide else 0.0)
+	env.set_glow_level(4, 0.5 if wide else 0.0)
+	env.set_glow_level(5, 0.25 if wide else 0.0)
 
 
 func apply_quality(profile: Dictionary, forward_plus: bool) -> void:
 	var level: int = Settings.effective_quality()
 	sun.shadow_enabled = profile["shadows"]
 	sun.directional_shadow_max_distance = maxf(20.0, profile["shadow_distance"])
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if float(profile["shadow_distance"]) > 60.0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# Cascade count is a fill-rate multiplier, not a quality knob: every parallel split
+	# means another full rasterisation of every shadow caster into another 2048 map.
+	# Godot 4.7 has no single-split parallel mode (the enum is only ORTHOGONAL, 2 and
+	# 4 splits), so the cheapest real option on a phone is one non-cascaded orthogonal
+	# map, and quality level 0 turns shadows off entirely.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if float(profile["shadow_distance"]) > 60.0 and level >= 2 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if level >= 2 else DirectionalLight3D.SHADOW_ORTHOGONAL)
 	sun.shadow_blur = 1.4 if level >= 3 else 1.1
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if level >= 3 else (RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if level == 2 else RenderingServer.SHADOW_QUALITY_SOFT_LOW))
 	env.ssao_enabled = profile["ssao"] and forward_plus
 	env.glow_enabled = profile["glow"]
 	_glow_levels(level)
-	env.ssil_enabled = forward_plus and level >= 2
-	env.ssr_enabled = forward_plus and level >= 3
-	env.volumetric_fog_enabled = forward_plus and level >= 3
+	env.ssil_enabled = false
+	env.ssr_enabled = false
+	env.volumetric_fog_enabled = false
 	sky.radiance_size = Sky.RADIANCE_SIZE_512 if level >= 3 else Sky.RADIANCE_SIZE_256
 	sky_material.set_shader_parameter("sun_direction", sun.global_transform.basis.z)
 	sky_material.set_shader_parameter("sun_colour", sun.light_color)
 	sky_material.set_shader_parameter("sun_energy", float(theme.get("sun_energy", 1.85)))
-	horizon.get_child(2).visible = float(profile["trees"]) > 80.0
+	horizon.visible = false
 
 
 ## Darkness dims everything; lava warms the fog. Called every frame with smoothed values.

@@ -1,6 +1,6 @@
 extends Node3D
-## Blocky schoolkid avatar: 8px head, 12px torso/limbs, pixel cloth texture, smiley face,
-## equipped cosmetics, and procedural walk / jump / swing / freeze animation. Faces -Z.
+## Kenney character meshes on the existing movement, attack and cosmetic pivots.
+## Imported clips never control authoritative simulation or collision.
 
 const Cosmetics = preload("res://src/characters/cosmetics.gd")
 const PX := 0.06
@@ -16,21 +16,6 @@ void fragment() {
 """
 
 static var _bubble_material: ShaderMaterial
-## Every classmate wears the same two body materials (vertex colour carries the outfit),
-## so one shared, protected and distant material per variant replaces 50 private copies.
-static var _material_cache: Dictionary = {}
-static var _distant_material: StandardMaterial3D
-static var _unit_faces := PackedVector3Array()
-
-
-## BoxMesh face layout, fetched once; a sized box is only the unit box scaled per axis.
-static func unit_faces() -> PackedVector3Array:
-	if _unit_faces.is_empty():
-		var box = BoxMesh.new()
-		box.size = Vector3.ONE
-		_unit_faces = box.get_faces()
-	return _unit_faces
-
 var detail_distance = 22.0
 var look: Dictionary = {}
 var trail_enabled = true
@@ -43,6 +28,8 @@ var _head: Node3D
 var _phase = 0.0
 var _swing = 0.0
 var _hurt = 0.0
+var _landing = 0.0
+var _was_grounded = true
 var _cloth: Texture2D
 var _windup = 0.0
 var _protected = false
@@ -50,7 +37,6 @@ var _camera_faded = false
 var _ghost = 0.0
 var _meshes: Array[MeshInstance3D] = []
 var _extra_meshes: Array[MeshInstance3D] = []
-var _batches: Dictionary = {}
 var _distant: MeshInstance3D
 var _spinner: Node3D
 var _wings: Node3D
@@ -69,55 +55,19 @@ func build(shirt: Color, pants: Color, skin: Color, hair: Color, cloth: Texture2
 func build_look(new_look: Dictionary, cloth: Texture2D) -> void:
 	_cloth = cloth
 	look = new_look.duplicate()
-	var shirt = Color(look.get("shirt", "#2fb6a3"))
-	var pants = Color(look.get("pants", "#30407a"))
-	var skin = Color(look.get("skin", "#f1c27d"))
-	var hair = Color(look.get("hair", "#3b2a1a"))
-	var shoes = Color("#2b2b30")
 	_root = Node3D.new()
-	_root.name = "Body"
+	_root.name = "ImportedBody"
 	add_child(_root)
 	_hip_l = _pivot(Vector3(-2, 12, 0))
-	_box(_hip_l, Vector3(4, 10, 4), Vector3(0, -5, 0), pants)
-	_box(_hip_l, Vector3(4.3, 2, 4.6), Vector3(0, -11, -0.2), shoes)
-	_box(_hip_l, Vector3(4.4, 0.6, 4.7), Vector3(0, -11.7, -0.2), Color("#f4f1e8"))
 	_hip_r = _pivot(Vector3(2, 12, 0))
-	_box(_hip_r, Vector3(4, 10, 4), Vector3(0, -5, 0), pants)
-	_box(_hip_r, Vector3(4.3, 2, 4.6), Vector3(0, -11, -0.2), shoes)
-	_box(_hip_r, Vector3(4.4, 0.6, 4.7), Vector3(0, -11.7, -0.2), Color("#f4f1e8"))
-	_box(_root, Vector3(8, 12, 4), Vector3(0, 18, 0), shirt)
-	_box(_root, Vector3(8.2, 1, 4.2), Vector3(0, 12.6, 0), pants.darkened(0.25))
 	_shoulder_l = _pivot(Vector3(-6, 23, 0))
-	_box(_shoulder_l, Vector3(4, 4, 4), Vector3(0, -1, 0), shirt.darkened(0.08))
-	_box(_shoulder_l, Vector3(4, 8, 4), Vector3(0, -7, 0), skin)
 	_shoulder_r = _pivot(Vector3(6, 23, 0))
-	_box(_shoulder_r, Vector3(4, 4, 4), Vector3(0, -1, 0), shirt.darkened(0.08))
-	_box(_shoulder_r, Vector3(4, 8, 4), Vector3(0, -7, 0), skin)
-	var accent: String = look.get("accent", "")
-	if accent != "":
-		for shoulder in [_shoulder_l, _shoulder_r]:
-			_box(shoulder, Vector3(4.2, 0.9, 4.2), Vector3(0, -3.2, 0), Color(accent))
 	_head = _pivot(Vector3(0, 24, 0))
-	_box(_head, Vector3(8, 8, 8), Vector3(0, 4, 0), skin)
-	var hat_kind: String = look.get("hat", "")
-	if hat_kind in ["", "headphones", "halo", "cat", "bunny"]:
-		_box(_head, Vector3(8.6, 2.2, 8.6), Vector3(0, 7.3, 0.1), hair)
-	_box(_head, Vector3(8.6, 5, 1.2), Vector3(0, 5.2, 4.0), hair)
-	_box(_head, Vector3(1.2, 3, 7), Vector3(-4.0, 6, 0.6), hair)
-	_box(_head, Vector3(1.2, 3, 7), Vector3(4.0, 6, 0.6), hair)
-	var ink = Color("#1d1d24")
-	_box(_head, Vector3(1.2, 2.0, 0.3), Vector3(-1.8, 4.6, -4.05), ink, true)
-	_box(_head, Vector3(1.2, 2.0, 0.3), Vector3(1.8, 4.6, -4.05), ink, true)
-	_box(_head, Vector3(0.6, 0.6, 0.3), Vector3(-1.5, 5.2, -4.12), Color.WHITE, true)
-	_box(_head, Vector3(0.6, 0.6, 0.3), Vector3(2.1, 5.2, -4.12), Color.WHITE, true)
-	_box(_head, Vector3(3.0, 0.7, 0.3), Vector3(0, 2.0, -4.05), ink, true)
-	_box(_head, Vector3(0.8, 0.8, 0.3), Vector3(-1.8, 2.6, -4.05), ink, true)
-	_box(_head, Vector3(0.8, 0.8, 0.3), Vector3(1.8, 2.6, -4.05), ink, true)
-	_box(_head, Vector3(1.6, 0.8, 0.3), Vector3(-3.0, 3.3, -4.05), Color("#f29a9a"), true)
-	_box(_head, Vector3(1.6, 0.8, 0.3), Vector3(3.0, 3.3, -4.05), Color("#f29a9a"), true)
-	_batch_parts()
+	var parents = {"torso": _root, "head": _head, "leg-left": _hip_l, "leg-right": _hip_r, "arm-left": _shoulder_l, "arm-right": _shoulder_r}
+	_meshes.assign(preload("res://src/characters/avatar_assets.gd").attach(parents, look))
 	_build_cosmetics()
-	_build_distant(shirt, pants, skin, hair)
+	_distant = preload("res://src/characters/avatar_assets.gd").distant(look)
+	add_child(_distant)
 
 
 ## Rebuilds the avatar in place (used by the locker preview and bot rerolls).
@@ -176,56 +126,6 @@ func _pivot(pos_px: Vector3) -> Node3D:
 	return n
 
 
-func _box(parent: Node3D, size_px: Vector3, center_px: Vector3, color: Color, flat := false) -> void:
-	if not _batches.has(parent):
-		_batches[parent] = []
-	_batches[parent].append({"size": size_px * PX, "center": center_px * PX, "color": color, "flat": flat})
-
-
-func _batch_parts() -> void:
-	# Keep the seven animated parts; merge fixed boxes within each part. The box vertices
-	# are generated in C++ (native/src/mesh_kit.cpp) instead of three Variant calls per
-	# vertex - 12 boxes per classmate is ~1300 dispatches otherwise.
-	for parent: Node3D in _batches:
-		for flat in [false, true]:
-			var kit = LastBellMeshKit.new()
-			for piece: Dictionary in _batches[parent]:
-				if piece["flat"] != flat:
-					continue
-				kit.box(piece["size"], piece["center"], piece["color"], false, Vector3.ZERO)
-			var mesh: MeshInstance3D = kit.commit(parent, false, unit_faces())
-			if mesh == null:
-				continue
-			mesh.material_override = _material(Color.WHITE, flat)
-			mesh.set_meta("flat", flat)
-			_meshes.append(mesh)
-	_batches.clear()
-
-
-func _material(color: Color, flat: bool) -> StandardMaterial3D:
-	var key = "%s_%s_%s_%s" % [color.to_html(), flat, _protected, _cloth != null]
-	if _material_cache.has(key):
-		return _material_cache[key]
-	var m = StandardMaterial3D.new()
-	m.albedo_color = color
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.82
-	m.rim_enabled = true
-	m.rim = 0.25
-	m.rim_tint = 0.6
-	if not flat and _cloth != null:
-		m.albedo_texture = _cloth
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-		m.uv1_triplanar = true
-		m.uv1_scale = Vector3.ONE / (16.0 * PX)
-	if _protected:
-		m.emission_enabled = true
-		m.emission = Color("#83c9a9")
-		m.emission_energy_multiplier = 0.14
-	_material_cache[key] = m
-	return m
-
-
 func swing() -> void:
 	_swing = 1.0
 	_windup = 0.0
@@ -239,11 +139,10 @@ func set_protected(enabled: bool) -> void:
 	if _protected == enabled:
 		return
 	_protected = enabled
-	# The body materials are shared between classmates, so swap this rig's overrides
-	# instead of mutating a material other avatars are also wearing.
+	# Per-instance glow leaves every other classmate's shared material unchanged.
 	for mesh: MeshInstance3D in _meshes:
-		if is_instance_valid(mesh) and mesh.has_meta("flat"):
-			mesh.material_override = _material(Color.WHITE, bool(mesh.get_meta("flat")))
+		if is_instance_valid(mesh):
+			mesh.set_instance_shader_parameter("protection_glow", 1.0 if enabled else 0.0)
 
 
 func _all_meshes() -> Array[MeshInstance3D]:
@@ -297,37 +196,6 @@ func set_bubble(enabled: bool) -> void:
 		_bubble.visible = enabled
 
 
-func _build_distant(shirt: Color, pants: Color, skin: Color, hair: Color) -> void:
-	var builder = SurfaceTool.new()
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pieces = [
-		[Vector3(0.48, 0.69, 0.28), Vector3(0, 0.37, 0), pants],
-		[Vector3(0.79, 0.72, 0.28), Vector3(0, 1.08, 0), shirt],
-		[Vector3(0.48, 0.48, 0.48), Vector3(0, 1.68, 0), skin],
-		[Vector3(0.51, 0.14, 0.51), Vector3(0, 1.87, 0), Color(look.get("hat_color", hair)) if look.get("hat", "") != "" else hair],
-	]
-	for piece in pieces:
-		var box = BoxMesh.new()
-		box.size = piece[0]
-		var faces = box.get_faces()
-		for i in range(0, faces.size(), 3):
-			var normal = -(faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized()
-			for j in 3:
-				builder.set_color(piece[2])
-				builder.set_normal(normal)
-				builder.add_vertex(faces[i + j] + piece[1])
-	_distant = MeshInstance3D.new()
-	_distant.mesh = builder.commit()
-	if _distant_material == null:
-		_distant_material = StandardMaterial3D.new()
-		_distant_material.vertex_color_use_as_albedo = true
-		_distant_material.roughness = 1.0
-	_distant.material_override = _distant_material
-	_distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_distant.visible = false
-	add_child(_distant)
-
-
 func update_lod(distance: float) -> void:
 	var detailed = distance < detail_distance
 	if _root.visible == detailed:
@@ -341,6 +209,9 @@ func reset_pose() -> void:
 	_swing = 0.0
 	_windup = 0.0
 	_hurt = 0.0
+	_landing = 0.0
+	_was_grounded = true
+	_root.rotation = Vector3.ZERO
 	_tracking_look = false
 	_head.rotation = Vector3.ZERO
 	_root.position = Vector3.ZERO
@@ -372,6 +243,10 @@ func animate(delta: float, speed: float, on_floor: bool, frozen: bool) -> void:
 		var flap = sin(Time.get_ticks_msec() * (0.004 if on_floor else 0.02)) * (0.15 if on_floor else 0.55)
 		for wing in _wings.get_children():
 			wing.rotation.y = flap * (1.0 if wing.name == "L" else -1.0)
+	if on_floor and not _was_grounded:
+		_landing = 1.0
+	_was_grounded = on_floor
+	_landing = maxf(_landing - delta * 5.5, 0.0)
 	if not _root.visible:
 		return
 	var moving = clampf(speed / 6.5, 0.0, 1.0)
@@ -404,7 +279,7 @@ func animate(delta: float, speed: float, on_floor: bool, frozen: bool) -> void:
 		t_arm_r = -idle * 0.05
 	_swing = maxf(_swing - delta * 4.5, 0.0)
 	var swing_amount = sin(_swing * PI) * 2.1
-	var k = clampf(delta * 14.0, 0.0, 1.0)
+	var k = 1.0 - exp(-delta * 14.0)
 	_hip_l.rotation.x = lerpf(_hip_l.rotation.x, t_hip_l, k)
 	_hip_r.rotation.x = lerpf(_hip_r.rotation.x, t_hip_r, k)
 	_shoulder_l.rotation.x = lerpf(_shoulder_l.rotation.x, t_arm_l, k)
@@ -418,7 +293,9 @@ func animate(delta: float, speed: float, on_floor: bool, frozen: bool) -> void:
 		bob = sin(Time.get_ticks_msec() * 0.06) * 0.01
 	elif moving < 0.05 and on_floor:
 		bob = sin(Time.get_ticks_msec() * 0.0042) * 0.012
-	_root.position.y = bob
+	_root.position.y = bob - sin(_landing * PI) * 0.06
+	_root.rotation.x = lerpf(_root.rotation.x, -0.08 * moving if on_floor and not frozen else 0.0, k)
+	_root.rotation.z = lerpf(_root.rotation.z, sin(_phase) * 0.035 * moving if on_floor and not frozen else 0.0, k)
 	_hurt = maxf(_hurt - delta * 4.0, 0.0)
-	var squash = sin(_hurt * PI) * 0.22
+	var squash = sin(_hurt * PI) * 0.22 + sin(_landing * PI) * 0.12
 	_root.scale = Vector3(1.0 + squash, 1.0 - squash, 1.0 + squash)

@@ -8,12 +8,23 @@ var camera: Camera3D
 var budget = 1.0
 var _box_mesh: BoxMesh
 var _ring_mesh: TorusMesh
+var _impact_mesh: QuadMesh
+var _poof_pool: Array[CPUParticles3D] = []
 
 
 func _ready() -> void:
 	name = "Fx"
 	_box_mesh = BoxMesh.new()
 	_box_mesh.size = Vector3(0.16, 0.16, 0.16)
+	_impact_mesh = QuadMesh.new()
+	_impact_mesh.size = Vector2(0.3, 0.3)
+	var impact_material = StandardMaterial3D.new()
+	impact_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	impact_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	impact_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	impact_material.vertex_color_use_as_albedo = true
+	impact_material.albedo_texture = load("res://assets/game/effects/impact-star.png")
+	_impact_mesh.material = impact_material
 	_ring_mesh = TorusMesh.new()
 	_ring_mesh.inner_radius = 0.92
 	_ring_mesh.outer_radius = 1.0
@@ -28,36 +39,45 @@ func _visible_from_camera(pos: Vector3, limit := 30.0) -> bool:
 func poof(pos: Vector3, color: Color, amount: int) -> void:
 	if not _visible_from_camera(pos) or budget <= 0.0:
 		return
-	var p = CPUParticles3D.new()
+	var p: CPUParticles3D = null
+	var now = Time.get_ticks_msec()
+	for candidate in _poof_pool:
+		if now >= int(candidate.get_meta("busy_until", 0)):
+			p = candidate
+			break
+	if p == null:
+		if _poof_pool.size() >= (8 if budget < 1.0 else 12):
+			return
+		p = CPUParticles3D.new()
+		p.emitting = false
+		p.one_shot = true
+		p.explosiveness = 1.0
+		p.lifetime = 0.45
+		p.mesh = _impact_mesh
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.direction = Vector3.UP
+		p.spread = 180.0
+		p.initial_velocity_min = 1.8
+		p.initial_velocity_max = 4.5
+		p.gravity = Vector3(0, -9, 0)
+		p.angular_velocity_min = -180.0
+		p.angular_velocity_max = 180.0
+		var curve = Curve.new()
+		curve.add_point(Vector2(0, 1))
+		curve.add_point(Vector2(1, 0))
+		p.scale_amount_curve = curve
+		add_child(p)
+		_poof_pool.append(p)
+	p.set_meta("busy_until", now + 600)
 	p.position = pos
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.amount = maxi(4, int(amount * budget))
-	p.lifetime = 0.6
-	var m = StandardMaterial3D.new()
-	m.albedo_color = color
-	m.emission_enabled = true
-	m.emission = color
-	m.emission_energy_multiplier = 0.8
-	var mesh = _box_mesh.duplicate() as BoxMesh
-	mesh.material = m
-	p.mesh = mesh
-	p.direction = Vector3.UP
-	p.spread = 180.0
-	p.initial_velocity_min = 2.5
-	p.initial_velocity_max = 5.5
-	p.gravity = Vector3(0, -12, 0)
-	var curve = Curve.new()
-	curve.add_point(Vector2(0, 1))
-	curve.add_point(Vector2(1, 0))
-	p.scale_amount_curve = curve
-	add_child(p)
+	p.color = color
+	p.amount = clampi(int(amount * budget), 4, 24)
+	p.restart()
 	p.emitting = true
-	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
 
 
 func confetti(pos: Vector3, amount := 60) -> void:
-	if not _visible_from_camera(pos, 40.0):
+	if not _visible_from_camera(pos, 40.0) or budget <= 0.0 or get_child_count() > 40:
 		return
 	var p = CPUParticles3D.new()
 	p.position = pos

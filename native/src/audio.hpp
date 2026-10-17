@@ -19,7 +19,7 @@ public:
     struct Bank { std::map<std::string, Samples> cues; std::vector<Samples> stems; Samples menu; };
 private:
     std::future<Bank> rendering;
-    std::map<godot::String, godot::Ref<godot::AudioStreamWAV>> streams;
+    std::map<godot::String, godot::Ref<godot::AudioStream>> streams;
     godot::Ref<godot::AudioStreamSynchronized> match_stream;
     godot::Ref<godot::AudioStreamWAV> menu_stream;
     std::map<godot::String, uint64_t> last_played;

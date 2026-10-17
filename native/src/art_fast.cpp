@@ -10,6 +10,7 @@
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/cpu_particles3d.hpp>
 
 namespace lastbell {
 Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig *cam) {
@@ -209,79 +210,87 @@ Variant fast_arena_art__flush(LastBellArenaArt *art) {
     return Variant();
 }
 
-// Mirrors arena_art.gd build(): folded leaves, trunk branches and ground scatter.
+// Mirrors the imported forest path declared in arena_art.gd.
 Variant fast_arena_art_build(LastBellArenaArt *art, Variant world_value, Variant info_value) {
-    auto world = Object::cast_to<LastBellVoxelKernel>((Object *)world_value);
-    Dictionary info = info_value;
     art->set_name("ArenaDetails");
-    Ref<RandomNumberGenerator> rng; rng.instantiate(); rng->set_seed(4815);
-    art->m__build_resources();
-    if (!world) return Variant();
-    PackedByteArray cells = world->get_cells();
-    const uint8_t *raw = cells.ptr();
-    int leaf_count = 0;
-    for (int i = 0; i < cells.size(); ++i) if (raw[i] == LEAVES) ++leaf_count;
-    const int per_block = std::clamp(60000 / std::max(1, leaf_count), 4, 18);
-    const Color leaf_a = Color::html("#3e722a"), leaf_b = Color::html("#729639");
-    for (int i = 0; i < cells.size(); ++i) {
-        if (raw[i] != LEAVES) continue;
-        int x = i % SX + OX, z = (i / SX) % SZ + OZ, y = i / (SX * SZ) + OY;
-        for (int j = 0; j < per_block; ++j) {
-            double px = rng->randf(), py = rng->randf(), pz = rng->randf();
-            Vector3 pos = Vector3(x, y, z) + Vector3(px, py, pz);
-            double s = rng->randf_range(0.9, 1.5);
-            double mix = rng->randf() * 0.6, dark = rng->randf() * 0.3;
-            Color tint = leaf_a.lerp(leaf_b, mix).darkened(dark);
-            double rx = rng->randf_range(-0.8, 0.8), ry = rng->randf() * Math::TAU, rz = rng->randf_range(-1, 1);
-            Vector3 rot(rx, ry, rz);
-            add(art, "leaf", pos, Vector3(s, s, s), rot, tint);
-        }
-    }
-    Array trees = world->get("trees");
-    for (int i = 0; i < trees.size(); ++i) {
-        Dictionary tree = trees[i];
-        Vector3 start = tree["position"]; double height = tree["height"];
-        add(art, "trunk", start + Vector3(0, height * 0.5, 0), Vector3(0.92, height, 0.92), Vector3(), Color(1, 1, 1));
-        for (int side : {-1, 1}) {
-            Vector3 a = start + Vector3(0, height - 1.8, 0), b = start + Vector3(side * 1.2, height - 0.4, 0.4), offset = b - a;
-            Basis basis(Quaternion(Vector3(0, 1, 0), offset.normalized()));
-            add(art, "trunk", (a + b) * 0.5, Vector3(0.24, offset.length(), 0.24), basis.get_euler(), Color(1, 1, 1));
-        }
-    }
-    const Color grass = Color::html("#849549"), pebble = Color::html("#aaa08a");
-    const char *flowers[3] = {"white_flower", "gold_flower", "red_flower"};
-    for (int x = OX + 2; x < OX + SX - 2; ++x) for (int z = OZ + 2; z < OZ + SZ - 2; ++z) {
-        int y = int(world->top_surface(x, z));
-        int block = int(world->get_block(x, y - 1, z));
-        if (y > 7 || (block != GRASS && block != PATH && block != GRAVEL)) continue;
-        double jx = rng->randf(), jz = rng->randf();
-        Vector3 pos(x + jx, y + 0.02, z + jz);
-        bool path_edge = world->get_block(x - 1, y - 1, z) == PATH || world->get_block(x + 1, y - 1, z) == PATH ||
-                         world->get_block(x, y - 1, z - 1) == PATH || world->get_block(x, y - 1, z + 1) == PATH;
-        if (block == GRASS && rng->randf() < (path_edge ? 0.8 : 0.34)) {
-            double s = rng->randf_range(0.55, 1.1);
-            double yaw = rng->randf() * Math::TAU;
-            Color tint = grass.darkened(rng->randf() * 0.25);
-            add(art, "grass", pos, Vector3(s, s, s), Vector3(0, yaw, 0), tint);
-            if (rng->randf() < (path_edge ? 0.4 : 0.15)) {
-                const char *kind = flowers[rng->randi_range(0, 2)];
-                double f = rng->randf_range(0.65, 1.2);
-                double yaw = rng->randf() * Math::TAU;
-                add(art, kind, pos + Vector3(0.2, 0, 0.1), Vector3(f, f, f), Vector3(0, yaw, 0), Color(1, 1, 1));
-            }
-        }
-        if ((block == PATH || block == GRAVEL) && rng->randf() < 0.2)
-        {
-            double sx = rng->randf_range(0.1, 0.24), sy = rng->randf_range(0.04, 0.09), sz = rng->randf_range(0.1, 0.2);
-            double yaw = rng->randf() * Math::TAU;
-            Color tint = pebble.darkened(rng->randf() * 0.25);
-            add(art, "pebble", pos, Vector3(sx, sy, sz), Vector3(0, yaw, 0), tint);
-        }
-    }
-    Array bunting = info.get("bunting", Array());
-    for (int i = 0; i < bunting.size(); ++i) { Array span = bunting[i]; art->m__bunting(span[0], span[1]); }
-    Array nets = info.get("nets", Array());
-    for (int i = 0; i < nets.size(); ++i) art->m__net(nets[i]);
-    return fast_arena_art__flush(art);
+    Variant forest = invoke(script("res://src/world/forest_art.gd"), "build", {world_value});
+    if (auto node = Object::cast_to<Node>((Object *)forest)) art->add_child(node);
+    return {};
 }
+
+// Mirrors blocky_avatar.gd animate(); poses remain independent of simulation.
+Variant fast_blocky_avatar_animate(LastBellAvatar *rig, Variant delta_value, Variant speed_value, Variant floor_value, Variant frozen_value) {
+    const double delta = delta_value, speed = speed_value;
+    const bool on_floor = floor_value, frozen = frozen_value;
+    auto node = [](Variant value) { return Object::cast_to<Node3D>((Object *)value); };
+    auto root = node(rig->f__root);
+    if (auto trail = Object::cast_to<CPUParticles3D>((Object *)rig->f__trail))
+        trail->set_emitting(rig->f_trail_enabled && on_floor && speed > 2.0 && rig->is_visible());
+    if (auto spinner = node(rig->f__spinner)) {
+        Vector3 rotation = spinner->get_rotation();
+        rotation.y += delta * (6.0 + speed * 3.0);
+        spinner->set_rotation(rotation);
+    }
+    const double ticks = Time::get_singleton()->get_ticks_msec();
+    if (auto wings = node(rig->f__wings)) {
+        const double flap = std::sin(ticks * (on_floor ? 0.004 : 0.02)) * (on_floor ? 0.15 : 0.55);
+        for (int i = 0; i < wings->get_child_count(); ++i) {
+            auto wing = Object::cast_to<Node3D>(wings->get_child(i));
+            Vector3 rotation = wing->get_rotation();
+            rotation.y = flap * (wing->get_name() == StringName("L") ? 1.0 : -1.0);
+            wing->set_rotation(rotation);
+        }
+    }
+    if (on_floor && !rig->f__was_grounded) rig->f__landing = 1.0;
+    rig->f__was_grounded = on_floor;
+    rig->f__landing = std::max(rig->f__landing - delta * 5.5, 0.0);
+    if (!root->is_visible()) return {};
+    const double moving = std::clamp(speed / 6.5, 0.0, 1.0);
+    if (on_floor && !frozen) rig->f__phase += delta * (5.0 + speed * 1.5);
+    const double leg = std::sin(rig->f__phase) * 0.95 * moving;
+    double hip_l = leg, hip_r = -leg, arm_l = -leg * 0.85, arm_r = leg * 0.85, arm_out = 0.06;
+    rig->f__windup = std::max(rig->f__windup - delta, 0.0);
+    if (rig->f__windup > 0.0) arm_r = -1.25;
+    if (!on_floor) { hip_l = 0.45; hip_r = -0.25; arm_l = arm_r = -0.6; arm_out = 0.45; }
+    if (frozen) { hip_l = hip_r = arm_l = arm_r = 0.0; arm_out = 1.35; }
+    if (moving < 0.05 && on_floor && !frozen && rig->f__windup <= 0.0) {
+        const double idle = std::sin(ticks * 0.0021 + uint64_t(rig->get_instance_id()) % 7);
+        arm_l = idle * 0.05; arm_r = -idle * 0.05;
+    }
+    rig->f__swing = std::max(rig->f__swing - delta * 4.5, 0.0);
+    const double swing = std::sin(rig->f__swing * Math::PI) * 2.1;
+    const double k = 1.0 - std::exp(-delta * 14.0);
+    auto limb = [&](Variant value, double x, double z, bool snap_x) {
+        auto part = node(value);
+        Vector3 rotation = part->get_rotation();
+        rotation.x = snap_x ? x : Math::lerp(double(rotation.x), x, k);
+        rotation.z = Math::lerp(double(rotation.z), z, k);
+        part->set_rotation(rotation);
+    };
+    // Hip Z is not animated; retain it exactly as the declarative rig does.
+    limb(rig->f__hip_l, hip_l, node(rig->f__hip_l)->get_rotation().z, false);
+    limb(rig->f__hip_r, hip_r, node(rig->f__hip_r)->get_rotation().z, false);
+    limb(rig->f__shoulder_l, arm_l, -arm_out, false);
+    limb(rig->f__shoulder_r, arm_r + (rig->f__swing > 0.0 ? swing : 0.0), arm_out, rig->f__swing > 0.0);
+    auto head = node(rig->f__head);
+    Vector3 rotation = head->get_rotation();
+    rotation.x = Math::lerp(double(rotation.x), rig->f__tracking_look ? rig->f__look_pitch : (on_floor ? -0.12 * moving : 0.15), k);
+    rotation.y = Math::lerp_angle(double(rotation.y), rig->f__tracking_look ? rig->f__look_yaw : 0.0, k);
+    head->set_rotation(rotation);
+    double bob = on_floor ? std::abs(std::sin(rig->f__phase)) * 0.06 * moving : 0.0;
+    if (frozen) bob = std::sin(ticks * 0.06) * 0.01;
+    else if (moving < 0.05 && on_floor) bob = std::sin(ticks * 0.0042) * 0.012;
+    Vector3 position = root->get_position();
+    position.y = bob - std::sin(rig->f__landing * Math::PI) * 0.06;
+    root->set_position(position);
+    rotation = root->get_rotation();
+    rotation.x = Math::lerp(double(rotation.x), on_floor && !frozen ? -0.08 * moving : 0.0, k);
+    rotation.z = Math::lerp(double(rotation.z), on_floor && !frozen ? std::sin(rig->f__phase) * 0.035 * moving : 0.0, k);
+    root->set_rotation(rotation);
+    rig->f__hurt = std::max(rig->f__hurt - delta * 4.0, 0.0);
+    const double squash = std::sin(rig->f__hurt * Math::PI) * 0.22 + std::sin(rig->f__landing * Math::PI) * 0.12;
+    root->set_scale(Vector3(1.0 + squash, 1.0 - squash, 1.0 + squash));
+    return {};
+}
+
 }

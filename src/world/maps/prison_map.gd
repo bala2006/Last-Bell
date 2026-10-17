@@ -102,6 +102,8 @@ static func dress(p: Node3D) -> void:
 		siren.rotation.y = clock * (8.0 if warn else 1.5)
 		siren_mat.emission_energy_multiplier = (4.0 + sin(clock * 12.0) * 2.0) if warn else 0.8)
 
+	preload("res://src/world/arena_dressing.gd").build(p, "prison")
+
 
 # ------------------------------------------------------------- grounds ---
 

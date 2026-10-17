@@ -185,27 +185,7 @@ func tile_mat(t: int, scale := 1.0, emission := 0.0) -> StandardMaterial3D:
 	var key = "%d_%s_%s" % [t, scale, emission]
 	if _tile_mats.has(key):
 		return _tile_mats[key]
-	var m = StandardMaterial3D.new()
-	m.albedo_texture = Materials.tile(t)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	m.uv1_triplanar = true
-	m.uv1_scale = Vector3(scale, scale, scale)
-	m.uv1_offset = Vector3(0.5, 0.5, 0.5)
-	m.roughness = 1.0
-	m.roughness_texture = Materials.tile(t, "orm")
-	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	m.metallic = 1.0
-	m.metallic_texture = Materials.tile(t, "orm")
-	m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-	m.normal_enabled = true
-	m.normal_texture = Materials.tile(t, "normal")
-	m.normal_scale = 0.45
-	if emission > 0.0:
-		m.emission_enabled = true
-		m.emission_texture = Materials.tile(t)
-		m.emission_energy_multiplier = emission
-		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-		m.emission = Color.WHITE
+	var m = preload("res://src/world/prop_assets.gd").tile_material(t, emission)
 	_tile_mats[key] = m
 	return m
 

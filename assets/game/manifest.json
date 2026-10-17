@@ -1,0 +1,1157 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "assets/game/characters/character-b.glb",
+      "sha256": "30ed390a741a1b285f587544819aa8a02c8f7f270e552ed742eb84785034f62a",
+      "bytes": 113596,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/character-e.glb",
+      "sha256": "9a12684981bc7763aebeceaffed82abfcc458d27b1ed3e169b92bebcc4870675",
+      "bytes": 113596,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/character-f.glb",
+      "sha256": "04223c1c6cdce5da6fe9c9729a24e1aa9c765dec93af952379112f7da24a828a",
+      "bytes": 113592,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/character-j.glb",
+      "sha256": "5bae1cabb44a719fba8e18a8c519f45c92531bc02a2a1324cd316ffa5903e311",
+      "bytes": 113584,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/character-k.glb",
+      "sha256": "1b0f9b218eda8444e68e988b1b87786ca058928a6c091bc3e44986363fefbc3b",
+      "bytes": 113596,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/character-p.glb",
+      "sha256": "50e18edd3003eeeca60c215a12f2c8230f9d12bc07e656eb06c3727ab0dba6cd",
+      "bytes": 113584,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/character-q.glb",
+      "sha256": "9193d03bc9ee1cfb080a1d561522f45806fe0b522b9807ef2b7c451b77547999",
+      "bytes": 113596,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/palette.json",
+      "sha256": "b09f4ddd1fef39a1299d8f00e75e0c33cea56f77c72ab3a0f2c61a20b2b40c86",
+      "bytes": 457,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-b.png",
+      "sha256": "c614148428fbf63ab701ab95e2ebe0b6103ea0e2e6212c986d8931899bad7692",
+      "bytes": 15606,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-e.png",
+      "sha256": "6bbdb4f76b8d2ba7feb1ad8e4a341ca87afd655a4f061c77a86c400ad3125049",
+      "bytes": 14509,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-f.png",
+      "sha256": "54404f22588bac5a7f8df09c2aac0520e101a6f32944ce4070f550d7ad80c6f7",
+      "bytes": 15886,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-j.png",
+      "sha256": "11b6625d2d3119c9340fe93095374c45687be00fc7d1256c1f8db7d78cd7b531",
+      "bytes": 17576,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-k.png",
+      "sha256": "4e063c40b02955bab6cb177268f56d8837346cb9661c4022ac79310bd80774fc",
+      "bytes": 17437,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-p.png",
+      "sha256": "29176841e85fa8547322cf74ea34051c2b531039867de317f51728c4e54eef88",
+      "bytes": 18000,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/characters/Textures/texture-q.png",
+      "sha256": "bf220bbc945072a4fce31118b6585207445ddac1c2836b350d10fe0d49fed5ca",
+      "bytes": 16102,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-blocky-characters.txt"
+    },
+    {
+      "path": "assets/game/blocks/block_bits_texture.png",
+      "sha256": "a5fba2cb82f62d41f764f33d98482fec9e35756a2dbd07fd5e5806b59710d6c7",
+      "bytes": 31211,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/bricks_A.bin",
+      "sha256": "19fc38a937214d5e940602e7b8dd2deb44611ef32c2fe88ec68a6be0f3039578",
+      "bytes": 35848,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/bricks_A.gltf",
+      "sha256": "6da6898852507514338fa856878a19272c9e7dbdfaa7db928e8c206abc67acf1",
+      "bytes": 3085,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_blue.bin",
+      "sha256": "df17c662d4bfaff95c009874507101e376be30cc6f53be46378e7a3c7b73acb0",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_blue.gltf",
+      "sha256": "ec8c409895aef5705b9d620a1b3e14d2da08a5abc33be42ddda3e686cdf81bba",
+      "bytes": 3103,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_green.bin",
+      "sha256": "729366fca2de785b680a708dfaba33987f9c7403acd2b088baf562cc3bf62cad",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_green.gltf",
+      "sha256": "726aaf135a7fdaa0054159bdb8c57e5d7e9e1e454219535a6b179a5b85c95384",
+      "bytes": 3106,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_red.bin",
+      "sha256": "932124f025c7c3bb1caf2f3cf0e448b4bbff9f5ff6bbaae0a1c34a6f4af5b9e3",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_red.gltf",
+      "sha256": "8c94e19402cf8b276fe364543503f567e7b4c504e08da66d71368065004c69c7",
+      "bytes": 3100,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_yellow.bin",
+      "sha256": "9208f5ae911f3cbc71c0ba10b6333e00fae5ff9f09a68d9e77dbc2287fca2449",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_yellow.gltf",
+      "sha256": "64e53b82caec123bd9ca08aaaa474e8f9fe7041d44347bb50d8931504d8fd7d9",
+      "bytes": 3109,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/dirt.bin",
+      "sha256": "093aea838eafc677d88f93ff13fd8723de953158503d17b2f5cbd8639a9356f6",
+      "bytes": 63312,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/dirt.gltf",
+      "sha256": "6636282bbe3d2c900c88f6bb9017554bc8f19f379c7fb6f5eed60f10b4d92990",
+      "bytes": 3176,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/glass.bin",
+      "sha256": "5fd756a7709991eba05a18d3f9562f829169e9af5a91d931f037388979185a78",
+      "bytes": 8208,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/glass.gltf",
+      "sha256": "e39b11f033ceebf3cb3644297a5aa5e8e2af97711124cb3bba20c9d6c0cf2df3",
+      "bytes": 3267,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/grass.bin",
+      "sha256": "3e962c11551e640138285d23646ce16a152661c1848827eacbc873baa5e8a639",
+      "bytes": 16656,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/grass.gltf",
+      "sha256": "0c5caf6cdfcb0452d5f6742f9964329d9b181c0d9492f7375e183a766560cf7f",
+      "bytes": 3140,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/gravel.bin",
+      "sha256": "ee4c34cea164b2abd23c770ed5761ce2700215f75770c582d5c38f394bbc0e1d",
+      "bytes": 63312,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/gravel.gltf",
+      "sha256": "b86c4253c3e48b2c54a3b15ca8a8b5d6dfce0f7b2237eecd51f600818ac1906b",
+      "bytes": 3182,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/metal.bin",
+      "sha256": "f4bf932e66b01a0314a5dbff36f547a884b3e528fe330906daf10e78dab45732",
+      "bytes": 30912,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/metal.gltf",
+      "sha256": "71425ca1f16c277aaf6010cac85dab2cccca6ee917885cf536e6fae3dc9711c5",
+      "bytes": 3076,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/sand_A.bin",
+      "sha256": "bec8a2e6f396fd4704ae976d505e54a0fde09c3d90a1ab61c857d1af5d1499d5",
+      "bytes": 63312,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/sand_A.gltf",
+      "sha256": "95ce3d8c727f89e87161d4bd238bea742b571ff6b637a6ddf7b011c8373f73c4",
+      "bytes": 3182,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/stone.bin",
+      "sha256": "ea131008903ec3e6cf2a0c6ef4db9407ab1cfe8349e09e243fe0a42e2d321f04",
+      "bytes": 62144,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/stone.gltf",
+      "sha256": "744c2755adcbf423bf535d2b296afb8b010d250e64dc161d041e986a0fe2b3dd",
+      "bytes": 3181,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/wood.bin",
+      "sha256": "f7135170ffe0a14a7b566ef5d1d10a6a0c83906783c5bdb579cbb4f724d2a13e",
+      "bytes": 55136,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/wood.gltf",
+      "sha256": "be36fb05426ecacd862b42a2a02aa4f0243d6d3a0d6c1f89598a7c7629677a11",
+      "bytes": 3162,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/bricks_A.res",
+      "sha256": "ecda60b8853a7deaeab7f05064859cd589a8f02b0c5c2faf7a8a9c481d56ace2",
+      "bytes": 10508,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_blue.res",
+      "sha256": "c8c9908d89ed53ee43a1f846fa256bb7119076fdad696f5beb1cb395c3c0c5b9",
+      "bytes": 1878,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_green.res",
+      "sha256": "4e7f0948d12acd011a1c50f3447f07e79df17c90d2c17108019affc226b67225",
+      "bytes": 1871,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_red.res",
+      "sha256": "a27f95e5d26eaa685c84154ba083079d244a77b9afa6e4ab5da9c473301b4650",
+      "bytes": 1882,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_yellow.res",
+      "sha256": "9637bf1e716baf0ec72e07a3994f2169b12ca20d606b08fbb2d7c9d1c41035b6",
+      "bytes": 1877,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/dirt.res",
+      "sha256": "86c712c72c8381dcf3280d43ec35573aa2f0a831ba07924df9def4d38ccfdb6d",
+      "bytes": 21008,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/glass.res",
+      "sha256": "0e34544ad46cc434fa3c9a3c52808840048b987071869206f326730470dfd6a1",
+      "bytes": 3510,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/grass.res",
+      "sha256": "e195d7d77562bf4e9e79e64f93ac57a9a0ff9d0f8c4d2c7f138761171f79147e",
+      "bytes": 6900,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/gravel.res",
+      "sha256": "d6bd479e5dc66eddc2182268ef07fb6c4fd7c10d90bf9109922ed777de9cb193",
+      "bytes": 21009,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/metal.res",
+      "sha256": "8ccbccebfc8acd92ea603355926345e16ac2cadbb0188f19a05c4792458c511f",
+      "bytes": 9304,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/sand_A.res",
+      "sha256": "73dad1e843b1cf139834b013b15889a81fc9e1b41ecd30c4cb806d412ed48422",
+      "bytes": 21013,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/stone.res",
+      "sha256": "6a7bb6732af137bf8cb4101de773e51713c39067435d4f16e297a68cddcebbad",
+      "bytes": 26186,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/wood.res",
+      "sha256": "7c5d2aeb6cb77378c86b4c9ac98c5bfa915141e371e2827c2c449ac3b724f072",
+      "bytes": 18803,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/bed_single_A.res",
+      "sha256": "7685c99c2a5ecedacd2461a8451ea0034e26ff16694cc321515d69cb2dfb2062",
+      "bytes": 7986,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/book_set.res",
+      "sha256": "cbf66cc14335a6777c6d18113bf504c453b7ccb933824104b4dd9447e0579cab",
+      "bytes": 3053,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/chair_A.res",
+      "sha256": "87153614a0d4876182d13a7145e69f4fe42855c04b5c5903b6705c797f741c82",
+      "bytes": 5553,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/pillow_A.res",
+      "sha256": "c483a45086b147d004368866d0ab9dd9d19648aaae94ebcd813019fbaeeb3bfc",
+      "bytes": 1559,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/shelf_A_small.res",
+      "sha256": "bb58a932bd4d4fb48af3a31bca6f28dab0080207b81e7e2a71537b6f5d02db93",
+      "bytes": 3139,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/table_medium_long.res",
+      "sha256": "692f9432665c17777beae30bce66f3a210f323787d61206bb8255044440bc6c8",
+      "bytes": 3025,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/table_small.res",
+      "sha256": "364bc548f7492fb940932e47834a6549c194dbb42c1c7d5c6b3787a36388ffef",
+      "bytes": 3024,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/bed_single_A.bin",
+      "sha256": "fc7631db4540d31cbe76dac3c672bc8836ee302796d14bba428bda84b9237f5b",
+      "bytes": 22044,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/bed_single_A.gltf",
+      "sha256": "7ae19cfb1d64293d896eb7126e781b5ce76406b8e51c0646f69b5b4039e41c0f",
+      "bytes": 3145,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/book_set.bin",
+      "sha256": "3aa3fcc774b46c7ffe2b1a3109bf006749163bbb392cfca930b34bfba4b67853",
+      "bytes": 11576,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/book_set.gltf",
+      "sha256": "345e5a69dae0e1fe329cf311a2492556f044f2c9d78e8ed3411e50799bb89fc5",
+      "bytes": 3187,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/chair_A.bin",
+      "sha256": "8db53212634ccc983dc0e9940f2809b3951abe91d0cc8ad040cf74d7100f19a8",
+      "bytes": 16504,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/chair_A.gltf",
+      "sha256": "b352811c5e929e152bf93f1f33ea03711b59a07486460b33b4c7147e9ed69bff",
+      "bytes": 3158,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/furniturebits_texture.png",
+      "sha256": "de62db37a80d1801c3d9eb674890ae04b04469e0c149481a51fa250562c628dc",
+      "bytes": 15605,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/pillow_A.bin",
+      "sha256": "9a295dd293a96e518b0388d3cfcbc7c0ce491e46cfe2c5e3affa016b99e8c0ff",
+      "bytes": 2724,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/pillow_A.gltf",
+      "sha256": "e6c8ec0edda3c413256b0504b9a73b67f3c77f59d8f44e562fa13c5fd7fcb969",
+      "bytes": 3165,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/shelf_A_small.bin",
+      "sha256": "4e87b996fe8184cac7d556d0ea854513bd7d04e674d254fb8c7d296320cbdfc0",
+      "bytes": 10104,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/shelf_A_small.gltf",
+      "sha256": "1bc19b43c086ded204848ebd8a908e7f6ec2b6cac67b82711f513c037c2e6024",
+      "bytes": 3169,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_medium_long.bin",
+      "sha256": "b436c4b982a7defac5310f6ca17bf387f24c8c9b843e035c09d23094ace9b788",
+      "bytes": 9328,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_medium_long.gltf",
+      "sha256": "aec99dcbb1266d1b0842a2a1b24825c4d1d168fd883d12d5adf4d64893f0514d",
+      "bytes": 3123,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_small.bin",
+      "sha256": "e18bad66ad227a4a374fd58fbe6870a73c0f3f3687cb363506e0d77e07964066",
+      "bytes": 9328,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_small.gltf",
+      "sha256": "c9c262f651408b2285fce3b6743ed5e6bc42030d2d2355c0c5d3d59132306cad",
+      "bytes": 3115,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/bench.res",
+      "sha256": "cb0c0cf24aee81e72c7fe47703e99e136437e7288b854802d4fc3cd4484945ba",
+      "bytes": 965,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/box_A.res",
+      "sha256": "dddfec46fbaa245b6896a26016e9170562890ad71a2e82d218cd48f3c775c863",
+      "bytes": 902,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/building_A.res",
+      "sha256": "e6136e031038ad7f0a7d5af30561c9552e31763ab52b51c1eed732d8518744c1",
+      "bytes": 12582,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/building_C.res",
+      "sha256": "6ca2b4fa2700848d6a8dd8b39ed66a2a29833a68742645671de6bbe8e341efd9",
+      "bytes": 14247,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/building_F.res",
+      "sha256": "6c0f5250849e4f6bb1510a13091916d162bcd42a413a19edefbaf34f04cccc3c",
+      "bytes": 17166,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/car_police.res",
+      "sha256": "fd77157bd42770c54c6f87a80ec97f33f2fb116978e8f3d599b67e1925eb5899",
+      "bytes": 19920,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/car_sedan.res",
+      "sha256": "3b17d5f5e436d4279df580258e933c1d6ee5710896fda04e7085226ce0a90638",
+      "bytes": 18489,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/dumpster.res",
+      "sha256": "91a87aa6de6809e114138c87582dc7b7d1d9be0c360b6cc14ed2626da1ce8a49",
+      "bytes": 2677,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/streetlight.res",
+      "sha256": "ef7ddde67edf8cca07ea3ac072099cf5da3293d25ff11b4aedd8026de7cedf62",
+      "bytes": 3501,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/trash_A.res",
+      "sha256": "48fec32c924df9fbd72217e2e925777c2f2afaebb0c1ac585c3df63abf34e948",
+      "bytes": 709,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/watertower.res",
+      "sha256": "e66a19f630f710b32d6f58edd4c71b3777f548e7c670016f6dc0d4e93177ab4f",
+      "bytes": 2458,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/bench.bin",
+      "sha256": "53ac9734110353b244bc409b32e1d4a41d94a86f3aa26884c40a6692dab0f81e",
+      "bytes": 2824,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/bench.gltf",
+      "sha256": "cfdbe26e6c6bd9382a278ab13e59f332cafc4d75ba7920667c6b28e1510b3600",
+      "bytes": 3160,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/box_A.bin",
+      "sha256": "7d73d90c735ad860f176cc55607e20ca4939c7c9de059b7db127c980f3b5bcec",
+      "bytes": 2240,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/box_A.gltf",
+      "sha256": "e6b0dd66366091a2e725472ed7ca58b83db9303d46adcab4c0b83863392ba24e",
+      "bytes": 3180,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_A.bin",
+      "sha256": "29feccd24aa7b996e7a5dbeca2e5c724bfbeaa7eebad02e6fb012a92eebb1a33",
+      "bytes": 49512,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_A.gltf",
+      "sha256": "ca94a34e3052876fae77ad7354f5d3f595246a848a74a37520599a1c7a58d28d",
+      "bytes": 3116,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_C.bin",
+      "sha256": "77c6e813fc59631d7866614508220f47800533cda767f55680d393eddd46705d",
+      "bytes": 61512,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_C.gltf",
+      "sha256": "221a7d4a4cf5c0563db9590897bd91238e62b6db32d6de60cbdd16620fc2236b",
+      "bytes": 3115,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_F.bin",
+      "sha256": "fc3c72d718b0339b3158f43ed31ece6ecae0ca9592925362a22425e2bc6eaf43",
+      "bytes": 84272,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_F.gltf",
+      "sha256": "7b4f920933bfa7fa39e1164e9d4ed5679b3175203e461afd9209518a9ca4bb62",
+      "bytes": 3150,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_police.bin",
+      "sha256": "07bf3160554753cb6365e85c1c99dd9bf9ca4e8ffabeab5f15ff03ac18640d87",
+      "bytes": 62168,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_police.gltf",
+      "sha256": "9ab79fe75dbb7eccf0a9f63b7ac1b1166093a251616b3052514c90d5e96c6905",
+      "bytes": 11379,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_sedan.bin",
+      "sha256": "1d69e7f098a5456a8c6891c4fd718ad1c71397045c8931817550a8801f00338d",
+      "bytes": 55332,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_sedan.gltf",
+      "sha256": "cf9c86900ad90ff82447d3c1fcbf318f14cf3d5d63668c02f04df27900d0e498",
+      "bytes": 11370,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/citybits_texture.png",
+      "sha256": "6d2d9a5a13bce32209cd8c04572ab170504d68f34b1519165c9b0c41871e235b",
+      "bytes": 19885,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/dumpster.bin",
+      "sha256": "389a04cddf27b9514226597627fb0f217499432be1a26c6b43e6f2bfdb652fd2",
+      "bytes": 8180,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/dumpster.gltf",
+      "sha256": "13f8f97d3f32017aeb0ef34ef99669eca1f352cde1d19f01305c89259f5249bb",
+      "bytes": 3169,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/streetlight.bin",
+      "sha256": "2e95833194e4cccbf00a413187cc54ede953c047f88b7cc7b1bef1a1d0aea9a1",
+      "bytes": 7136,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/streetlight.gltf",
+      "sha256": "75fb11daeebdb53cf7fd80e2d5fec40f469c1be4ce1f3098863f2e7df978654f",
+      "bytes": 3203,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/trash_A.bin",
+      "sha256": "3fbaf543d240f71ea70bc2052461c93e9398ca36372c1d401dcc304b2788935d",
+      "bytes": 620,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/trash_A.gltf",
+      "sha256": "2a5b4a5ff0d97c87534f48ec718f66ad29630b9901d386c887e94566f1420948",
+      "bytes": 3165,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/watertower.bin",
+      "sha256": "384bc04add6c6fb56202e16688e375e4ad22739d46f37cd427e81087ffc192f6",
+      "bytes": 8268,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/watertower.gltf",
+      "sha256": "c0c1d7f035e264893e9d7c742646c8f89a4f6f121aef597075508adff259d799",
+      "bytes": 3201,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/cactus_short.res",
+      "sha256": "2cbba590c721a1ec3eea80e8d6cf07825b14039e0bed8d1ae7204df7d7871f17",
+      "bytes": 1970,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/flower_yellowA.res",
+      "sha256": "cc3690be56eaff309153347ff75f6524e41010f803c329a71918febded8683eb",
+      "bytes": 1453,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/grass_large.res",
+      "sha256": "485ef84a5a2e9f54b9ff8dc20add81aeb53847aea43fcd737b2bb17d83bdede6",
+      "bytes": 3890,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/plant_bushSmall.res",
+      "sha256": "065aa736d0f80bebed36055929671adb6d881c07099104c1f40d91ea98be8b40",
+      "bytes": 793,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/rock_largeA.res",
+      "sha256": "3fb6a8eda72124e5601de938df1768b3cd8a630c72c03524c618244550825ed8",
+      "bytes": 1774,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/tree_blocks.res",
+      "sha256": "d1b50cefa0aed11be62379f3e8f532ec23cf0067c2adb8db3aea9f7530b97e6c",
+      "bytes": 1786,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/tree_cone.res",
+      "sha256": "d3bdfd3048c32c434a348868fbe6ec68953875c86578eafbb91bb8df60a0d392",
+      "bytes": 2303,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/cactus_short.glb",
+      "sha256": "81ac9fc4c66eacceaf4aebcb6df3468ea450a2f5081151bb11400282efbc51bd",
+      "bytes": 8844,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/flower_yellowA.glb",
+      "sha256": "8a3b08cd2ca411c21f9c581d5bda651d78b13c50cba45ad8fa0389398ead6d1d",
+      "bytes": 7120,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/grass_large.glb",
+      "sha256": "af49a595624abca7249824eeefb944d4baf974abeeb5b16110d175da3563d6cd",
+      "bytes": 18504,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/plant_bushSmall.glb",
+      "sha256": "a9620a7d1fb165ae68d323676f80dbb2a9e3aafb21110d18d18d90b07026b91d",
+      "bytes": 3212,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/rock_largeA.glb",
+      "sha256": "6dd15390fd96501dcd1454765a17ba61dbbd8d47705dfe5149c8dd92b353ce25",
+      "bytes": 7552,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/tree_blocks.glb",
+      "sha256": "cb74bda3024bbe396c01b3d5b381a93e6d7c73241079868c19ac420ad52e475c",
+      "bytes": 10128,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/tree_cone.glb",
+      "sha256": "90be4d214ee2cbf79d317677cb87fc11dac9873b73e446b75e8c12825a374272",
+      "bytes": 10924,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/effects/impact-star.png",
+      "sha256": "6485ac16c773663bd39346f3bedae04465ac14c661eb47cc5cfa935cdbf6c2ec",
+      "bytes": 30613,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/particle-pack",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-particle-pack.txt"
+    },
+    {
+      "path": "assets/game/audio/landing.ogg",
+      "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe",
+      "bytes": 5808,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-impact-sounds.txt"
+    },
+    {
+      "path": "assets/game/audio/tag-impact.ogg",
+      "sha256": "486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c",
+      "bytes": 8800,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-impact-sounds.txt"
+    }
+  ]
+}

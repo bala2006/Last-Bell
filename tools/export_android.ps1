@@ -12,7 +12,8 @@ $OutputPath = [IO.Path]::GetFullPath($OutputPath)
 $presetPath = Join-Path $ProjectRoot 'export_presets.cfg'
 $credentialPath = Join-Path $ProjectRoot '.godot/export_credentials.cfg'
 $presets = [IO.File]::ReadAllText($presetPath)
-$credentials = [IO.File]::ReadAllText($credentialPath)
+$hadCredentials = Test-Path -LiteralPath $credentialPath
+$credentials = if ($hadCredentials) { [IO.File]::ReadAllText($credentialPath) } else { "" }
 $logPath = Join-Path $ProjectRoot ".godot/android-export-$Mode.log"
 try {
     if ($Mode -eq 'BenchmarkRelease') {
@@ -45,5 +46,5 @@ try {
     Write-Output $OutputPath
 } finally {
     [IO.File]::WriteAllText($presetPath, $presets)
-    [IO.File]::WriteAllText($credentialPath, $credentials)
+    if ($hadCredentials) { [IO.File]::WriteAllText($credentialPath, $credentials) }
 }

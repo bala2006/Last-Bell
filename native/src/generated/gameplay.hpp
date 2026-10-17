@@ -20,6 +20,8 @@ Variant fast_power_system_tick(LastBellPowerSystem*,Variant,Variant);
 class LastBellArenaArt;Variant fast_arena_art_build(LastBellArenaArt*,Variant,Variant);Variant fast_arena_art__instance(LastBellArenaArt*,Variant,Variant,Variant,Variant,Variant);Variant fast_arena_art__flush(LastBellArenaArt*);
 class LastBellMinimap;Variant fast_minimap_terrain(Variant,Variant);inline Variant fast_minimap_terrain_image(LastBellMinimap*,Variant w,Variant p){return fast_minimap_terrain(w,p);}
 class LastBellCameraRig;Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig*);Variant fast_minimap__draw_map(LastBellMinimap*);
+class LastBellFx;Variant fast_fx_poof(LastBellFx*,Variant,Variant,Variant);
+class LastBellAvatar;Variant fast_blocky_avatar_animate(LastBellAvatar*,Variant,Variant,Variant,Variant);
 class LastBellActor : public RefCounted, public NativeAccess {
  GDCLASS(LastBellActor, RefCounted);
 protected:
@@ -1355,10 +1357,7 @@ protected:
 public:
  LastBellAvatar();
  ~LastBellAvatar() { unregister_native(this); }
- static V& s__material_cache() {static V *value=new V(lastbell::dictionary({}));return *value;}
  static V& s__bubble_material() {static V *value=new V(V());return *value;}
- static V& s__distant_material() {static V *value=new V(V());return *value;}
- static V& s__unit_faces() {static V *value=new V(lastbell::builtin("PackedVector3Array", {}));return *value;}
  double f_detail_distance;
  Variant get_detail_distance() const { return f_detail_distance; }
  void set_detail_distance(Variant value) { f_detail_distance = static_cast<double>(value);  }
@@ -1395,6 +1394,12 @@ public:
  double f__hurt;
  Variant get__hurt() const { return f__hurt; }
  void set__hurt(Variant value) { f__hurt = static_cast<double>(value);  }
+ double f__landing;
+ Variant get__landing() const { return f__landing; }
+ void set__landing(Variant value) { f__landing = static_cast<double>(value);  }
+ bool f__was_grounded;
+ Variant get__was_grounded() const { return f__was_grounded; }
+ void set__was_grounded(Variant value) { f__was_grounded = static_cast<bool>(value);  }
  Variant f__cloth;
  Variant get__cloth() const { return f__cloth; }
  void set__cloth(Variant value) { f__cloth = value;  }
@@ -1416,9 +1421,6 @@ public:
  Array f__extra_meshes;
  Variant get__extra_meshes() const { return f__extra_meshes; }
  void set__extra_meshes(Variant value) { f__extra_meshes = static_cast<Array>(value);  }
- Dictionary f__batches;
- Variant get__batches() const { return f__batches; }
- void set__batches(Variant value) { f__batches = static_cast<Dictionary>(value);  }
  Variant f__distant;
  Variant get__distant() const { return f__distant; }
  void set__distant(Variant value) { f__distant = value;  }
@@ -1446,15 +1448,11 @@ public:
  static V c_Cosmetics() { return lastbell::script("res://src/characters/cosmetics.gd"); }
  static V c_PX() { static V value = V(0.06); return value; }
  static V c_BUBBLE_SHADER() { static V value = V(String::utf8("\nshader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_never, blend_add, shadows_disabled;\nuniform vec4 tint : source_color = vec4(0.66, 0.45, 1.0, 1.0);\nvoid fragment() {\n\tfloat rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.4);\n\tfloat bands = 0.5 + 0.5 * sin(TIME * 5.0 + UV.y * 36.0);\n\tALBEDO = tint.rgb * (0.06 + rim * (1.4 + bands * 0.5));\n}\n")); return value; }
- static Variant m_unit_faces();
  Variant m_build(Variant l_shirt, Variant l_pants, Variant l_skin, Variant l_hair, Variant l_cloth);
  Variant m_build_look(Variant l_new_look, Variant l_cloth);
  Variant m_apply_look(Variant l_new_look);
  Variant m__build_cosmetics();
  Variant m__pivot(Variant l_pos_px);
- Variant m__box(Variant l_parent, Variant l_size_px, Variant l_center_px, Variant l_color, Variant l_flat = V(false));
- Variant m__batch_parts();
- Variant m__material(Variant l_color, Variant l_flat);
  Variant m_swing();
  Variant m_prepare_attack(Variant l_duration);
  Variant m_set_protected(Variant l_enabled);
@@ -1463,7 +1461,6 @@ public:
  Variant m_set_camera_faded(Variant l_enabled);
  Variant m_set_ghost(Variant l_amount);
  Variant m_set_bubble(Variant l_enabled);
- Variant m__build_distant(Variant l_shirt, Variant l_pants, Variant l_skin, Variant l_hair);
  Variant m_update_lod(Variant l_distance);
  Variant m_reset_pose();
  Variant m_look_toward(Variant l_yaw, Variant l_pitch);
@@ -1514,7 +1511,7 @@ public:
  double f__clock;
  Variant get__clock() const { return f__clock; }
  void set__clock(Variant value) { f__clock = static_cast<double>(value);  }
- static V c_SKY_SHADER() { return lastbell::script("res://assets/shaders/arena_sky.gdshader"); }
+ static V c_SKY_SHADER() { return lastbell::script("res://assets/shaders/toy_sky.gdshader"); }
  static V c_CLOUD_SHADER() { static V value = V(String::utf8("\nshader_type spatial;\nrender_mode unshaded, cull_back, shadows_disabled, fog_disabled;\nuniform vec3 sun_dir = vec3(0.4, 0.6, 0.5);\nuniform vec3 top : source_color = vec3(1.0, 0.97, 0.92);\nuniform vec3 bottom : source_color = vec3(0.68, 0.75, 0.9);\nuniform vec3 rim : source_color = vec3(1.0, 0.8, 0.55);\nuniform float dim = 1.0;\nvarying vec3 world_normal;\nvoid vertex() { world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }\nvoid fragment() {\n\tfloat lit = clamp(dot(world_normal, normalize(sun_dir)) * 0.5 + 0.5, 0.0, 1.0);\n\tfloat up = clamp(world_normal.y * 0.5 + 0.5, 0.0, 1.0);\n\tvec3 col = mix(bottom, top, smoothstep(0.15, 0.85, lit * 0.6 + up * 0.4));\n\tfloat edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);\n\tcol = mix(col, rim, edge * lit * 0.5);\n\tALBEDO = col * dim;\n}\n")); return value; }
  Variant m_build(Variant l_arena_theme = lastbell::dictionary({}));
  Variant m__build_clouds();
@@ -1549,6 +1546,12 @@ public:
  Variant f__ring_mesh;
  Variant get__ring_mesh() const { return f__ring_mesh; }
  void set__ring_mesh(Variant value) { f__ring_mesh = value;  }
+ Variant f__impact_mesh;
+ Variant get__impact_mesh() const { return f__impact_mesh; }
+ void set__impact_mesh(Variant value) { f__impact_mesh = value;  }
+ Array f__poof_pool;
+ Variant get__poof_pool() const { return f__poof_pool; }
+ void set__poof_pool(Variant value) { f__poof_pool = static_cast<Array>(value);  }
  static V c_UiKit() { return lastbell::script("res://src/ui/ui_kit.gd"); }
  Variant m__ready();
  Variant m__visible_from_camera(Variant l_pos, Variant l_limit = V(30.0));
@@ -1707,7 +1710,6 @@ public:
  static V c_GROUP_SINGLE_MAX() { static V value = V(int64_t(1024)); return value; }
  Variant m_build(Variant l_world, Variant l_info = lastbell::dictionary({}));
  Variant m__build_resources();
- Variant m__leaf_mesh();
  Variant m__grass_mesh();
  Variant m__flower_mesh(Variant l_color);
  Variant m__triangle(Variant l_builder, Variant l_a, Variant l_b, Variant l_c, Variant l_color);

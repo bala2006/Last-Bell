@@ -62,7 +62,7 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 	rng.randomize()
 	_forward_plus = RenderingServer.get_current_rendering_method() == "forward_plus"
-	cloth_tex = Materials.cloth()
+	cloth_tex = null # Imported character atlases replace the legacy cloth bitmap.
 	var first = resolve_arena(Profile.model.arena_choice())
 	_set_loading(loading, "Building %s..." % Arenas.get_arena(first)["name"], 0.15)
 	await get_tree().process_frame
@@ -239,6 +239,8 @@ func _build_arena(id: String) -> void:
 	props = ArenaProps.new()
 	add_child(props)
 	props.build(self)
+	preload("res://src/world/imported_interiors.gd").build(props, world, arena_id)
+	preload("res://src/world/prop_assets.gd").replace(props, arena_id)
 	clock = _time_stage("props", clock)
 	details = ArenaArt.new()
 	add_child(details)
@@ -306,8 +308,7 @@ func _build_world() -> void:
 	add_child(world)
 	var clock = Time.get_ticks_msec()
 	var baked_data = "res://assets/baked/%s.bin" % arena_id
-	var baked_scene = "res://assets/baked/%s.scn" % arena_id
-	if "--bake-arenas" not in OS.get_cmdline_user_args() and FileAccess.file_exists(baked_data) and ResourceLoader.exists(baked_scene):
+	if "--bake-arenas" not in OS.get_cmdline_user_args() and FileAccess.file_exists(baked_data):
 		var file = FileAccess.open(baked_data, FileAccess.READ)
 		_arena_bake = file.get_var(false)
 		file.close()
@@ -317,12 +318,6 @@ func _build_world() -> void:
 		world.trees.assign(_arena_bake["trees"])
 		world.tree_logs = _arena_bake["tree_logs"]
 		map_info = _arena_bake["map_info"]
-		var geometry = (load(baked_scene) as PackedScene).instantiate()
-		for child in geometry.get_children():
-			_clear_bake_owner(child)
-			geometry.remove_child(child)
-			world.add_child(child)
-		geometry.free()
 		var collision = StaticBody3D.new()
 		collision.name = "VoxelCollision"
 		for box in _arena_bake["collision"]:
@@ -332,6 +327,7 @@ func _build_world() -> void:
 			collision.shape_owner_add_shape(owner_id, shape)
 			collision.shape_owner_set_transform(owner_id, box["transform"])
 		world.add_child(collision)
+		preload("res://src/world/asset_surfaces.gd").build(world, arena_id)
 		_time_stage("baked_resources", clock)
 		return
 	map_info = arena_map.generate(world)
@@ -339,50 +335,10 @@ func _build_world() -> void:
 	var edges = {VoxelWorld.PATH: VoxelWorld.COBBLE, VoxelWorld.GRAVEL: VoxelWorld.COBBLE, VoxelWorld.ASPHALT: VoxelWorld.CONCRETE_GREY, VoxelWorld.LINE_YELLOW: VoxelWorld.CONCRETE_GREY, VoxelWorld.TRACK: VoxelWorld.CONCRETE_WHITE, VoxelWorld.SAND: VoxelWorld.STONE_BRICK}
 	world.organize_ground(VoxelWorld.GRASS, edges, VoxelWorld.GRAVEL)
 	clock = _time_stage("generate", clock)
-	var atlas = Materials.atlas("albedo")
-	var opaque = StandardMaterial3D.new()
-	opaque.albedo_texture = atlas
-	opaque.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	opaque.vertex_color_use_as_albedo = true
-	opaque.roughness = 1.0
-	opaque.roughness_texture = Materials.atlas("orm")
-	opaque.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	opaque.metallic = 1.0
-	opaque.metallic_texture = Materials.atlas("orm")
-	opaque.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-	opaque.normal_enabled = true
-	opaque.normal_texture = Materials.atlas("normal")
-	opaque.normal_scale = 0.6
-	opaque.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	opaque.alpha_scissor_threshold = 0.5
-	var glass = StandardMaterial3D.new()
-	glass.albedo_texture = atlas
-	glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	glass.vertex_color_use_as_albedo = true
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.roughness = 0.05
-	world.build_mesh(opaque, glass)
+	preload("res://src/world/asset_surfaces.gd").build(world, arena_id)
 	clock = _time_stage("mesh", clock)
 	world.build_collision()
 	_time_stage("collision", clock)
-	var plant_tex = ImageTexture.create_from_image(Tex.build_plant_atlas())
-	var plant_mat = StandardMaterial3D.new()
-	plant_mat.albedo_texture = plant_tex
-	plant_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	plant_mat.vertex_color_use_as_albedo = true
-	plant_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	plant_mat.alpha_scissor_threshold = 0.5
-	plant_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	plant_mat.roughness = 1.0
-	world.build_cross_mesh(world.plants, plant_mat, 0.95, 4)
-	var fire_mat = plant_mat.duplicate() as StandardMaterial3D
-	fire_mat.emission_enabled = true
-	fire_mat.emission_texture = plant_tex
-	fire_mat.emission_energy_multiplier = 2.6
-	var fire_entries: Array = []
-	for f in world.fires:
-		fire_entries.append([f, Tex.P.FIRE])
-	world.build_cross_mesh(fire_entries, fire_mat, 1.15, 4)
 
 
 func _collect_match_spots() -> void:
@@ -411,13 +367,23 @@ func apply_quality() -> void:
 	var viewport = get_viewport()
 	viewport.msaa_3d = profile["msaa"]
 	var level = Settings.effective_quality()
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 else Viewport.SCREEN_SPACE_AA_DISABLED)
+	ink_pass.material_override.set_shader_parameter("normal_strength", 0.35)
+	ink_pass.material_override.set_shader_parameter("thickness", 1.05)
+	# FXAA and SMAA do not exist in the Compatibility (OpenGL) renderer, so they are
+	# only ever requested on the RenderingDevice backends that actually implement them.
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 and _forward_plus else Viewport.SCREEN_SPACE_AA_DISABLED)
 	viewport.use_debanding = _forward_plus and level >= 2
 	viewport.fsr_sharpness = 0.35
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if _forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
 	_render_scale = profile["scale"]
 	viewport.scaling_3d_scale = _render_scale
 	fx.budget = profile["fx"]
+	preload("res://src/world/asset_surfaces.gd").apply_quality(world, profile)
+	AssetLibrary.apply_quality(props.get_node_or_null("CuratedDressing"), profile)
+	AssetLibrary.apply_quality(props.get_node_or_null("ImportedInteriors"), profile)
+	var forest_profile: Dictionary = profile.duplicate()
+	forest_profile["prop_distance"] = profile["trees"]
+	AssetLibrary.apply_quality(details.get_node_or_null("ImportedForest"), forest_profile)
 	var detail: float = profile["detail"]
 	for a in actors:
 		a.rig.detail_distance = detail
@@ -1107,3 +1073,10 @@ func _physics_process(delta: float) -> void:
 	simulate_tick(delta)
 	if benchmark_sampling:
 		benchmark_cpu_ms.append((Time.get_ticks_usec() - started) / 1000.0)
+
+
+func _exit_tree() -> void:
+	AssetLibrary.clear_cache()
+	preload("res://src/characters/avatar_assets.gd").clear_cache()
+	preload("res://src/world/asset_surfaces.gd").clear_cache()
+	preload("res://src/world/prop_assets.gd").clear_cache()

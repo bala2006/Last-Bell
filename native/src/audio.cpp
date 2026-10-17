@@ -1,6 +1,7 @@
 #include "audio.hpp"
 #include "textures.hpp"
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <algorithm>
 #include <chrono>
@@ -326,6 +327,10 @@ void LastBellAudio::_ready() {
     set_process_mode(PROCESS_MODE_ALWAYS);
     for (int i = 0; i < 24; ++i) { auto voice = memnew(AudioStreamPlayer); voice->set_bus("SFX"); add_child(voice); voices.push_back(voice); }
     for (auto &player : music) { player = memnew(AudioStreamPlayer); player->set_bus("Music"); player->set_volume_db(-80); add_child(player); }
+    for (const auto &item : std::map<String, String>{{"hit", "tag-impact"}, {"land", "landing"}}) {
+        Ref<AudioStream> sample = ResourceLoader::get_singleton()->load("res://assets/game/audio/" + item.second + ".ogg");
+        if (sample.is_valid()) streams[item.first] = sample;
+    }
     rendering = std::async(std::launch::async, render_bank);
     set_process(true);
 }
@@ -333,7 +338,10 @@ void LastBellAudio::_ready() {
 void LastBellAudio::_process(double delta) {
     if (rendering.valid() && rendering.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         Bank bank = rendering.get();
-        for (auto &item : bank.cues) streams[String(item.first.c_str())] = stream(item.second, false);
+        for (auto &item : bank.cues) {
+            String cue(item.first.c_str());
+            if (streams.find(cue) == streams.end()) streams[cue] = stream(item.second, false);
+        }
         menu_stream = stream(bank.menu, true);
         // Stems share one gain so their balance is preserved when all are playing.
         double peak = 0.85;

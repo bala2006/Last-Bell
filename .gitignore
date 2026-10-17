@@ -14,3 +14,9 @@ __pycache__/
 *.pyc
 # Godot's temporary copies of loaded extension libraries
 native/bin/~*
+
+# Staged third-party pack sources. Godot ignores them via assets/external/.gdignore;
+# curated runtime assets live in assets/game/ and ARE tracked.
+assets/external/*
+!assets/external/.gdignore
+!assets/external/README.md

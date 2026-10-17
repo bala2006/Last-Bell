@@ -43,6 +43,8 @@
     "BaseMaterial3D",
     "StandardMaterial3D",
     "Mesh",
-    "Node"
+    "Node",
+    "CPUParticles3D",
+    "Curve"
   ]
 }
