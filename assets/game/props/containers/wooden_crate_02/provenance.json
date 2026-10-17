@@ -1,0 +1,30 @@
+{
+  "id": "wooden_crate_02",
+  "name": "Wooden Crate 02",
+  "authors": {
+    "James Ray Cock": "modeling",
+    "Jurita Burger": "graphic design"
+  },
+  "categories": [
+    "containers",
+    "props",
+    "collection: smugglers_cove"
+  ],
+  "polycount": 5176,
+  "dimensions": [
+    1166.325867176056,
+    529.1010439395905,
+    463.95453810691833
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "2733eca1a1c1aaa3b4be262939692a4c02a9315a",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/wooden_crate_02",
+  "license_page_url": "https://polyhaven.com/a/wooden_crate_02",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_crate_02.png?width=256&height=256&format=webp&v=067477fc"
+}

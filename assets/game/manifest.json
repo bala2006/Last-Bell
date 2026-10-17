@@ -3179,6 +3179,2274 @@
       "license_file": "assets/licenses/kenney-nature-kit.txt"
     },
     {
+      "path": "assets/game/props/containers/Barrel_01/Barrel_01.bin",
+      "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98",
+      "bytes": 81756,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_01/Barrel_01.gltf",
+      "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+      "bytes": 2711,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_01/Barrel_01.scn",
+      "sha256": "340db33efce06506049128484d3c09c316e33d8825275bcc8398a19c17a64b0c",
+      "bytes": 602,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_01/provenance.json",
+      "sha256": "5fa21a0a248baa1bf1a09450d8c286dece845b2f0bbf6bbbf6614eef780f55db",
+      "bytes": 778,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg",
+      "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374",
+      "bytes": 243594,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_01/textures/Barrel_01_explosive_diff_1k.jpg",
+      "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098",
+      "bytes": 179308,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg",
+      "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb",
+      "bytes": 185578,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/Barrel_02.bin",
+      "sha256": "a9a848743a7616710e2b3aee0b61c6fb69abc3910a150856ad21776a6089f29a",
+      "bytes": 77440,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/Barrel_02.gltf",
+      "sha256": "82204368af4d7211c440e7ebcd30979f48ba349d4439f3bf0212f86d4ba5d9d8",
+      "bytes": 2639,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/Barrel_02.scn",
+      "sha256": "65ac58edf1e5d58bfb22a2eadc46128a7c192715d13105f41742cdcb833fe7bb",
+      "bytes": 605,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/provenance.json",
+      "sha256": "cadf53ea75c7c58d20d0db3938e993a8cd20f84706983bdafa5afe8e899b1312",
+      "bytes": 807,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/textures/Barrel_02_arm_1k.jpg",
+      "sha256": "bd69aa2c5c069482cb48a14aed1f3a1d079bd868d865247206427df5a53202e3",
+      "bytes": 166615,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/textures/Barrel_02_diff_1k.jpg",
+      "sha256": "2dd828ce25b5b6b0ffc9b7901d1778767f1897be1c8004f4ec047fc91742cf12",
+      "bytes": 74005,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/Barrel_02/textures/Barrel_02_nor_gl_1k.jpg",
+      "sha256": "f7029669d04979d20bbe1a80d34e689aff4b1ebe1bcc37a3ee62c8e384229a77",
+      "bytes": 100819,
+      "author": "Jorge Camacho",
+      "source": "https://polyhaven.com/models/Barrel_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/cardboard_box_01.bin",
+      "sha256": "7212d43b4cb56459e46d31ab34dc7c310fcfbe170f4a588416dea07ae5628a4b",
+      "bytes": 381936,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/cardboard_box_01.gltf",
+      "sha256": "6038bcc5bba5a08a5f6643a265977e37e3d14553e62981e144c33a89f10b78e1",
+      "bytes": 2903,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/cardboard_box_01.scn",
+      "sha256": "c4ab94617c571f818efe07fd2f20098ba2074eb86efa0a52e4b8dc9b5a0cd1b0",
+      "bytes": 612,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/provenance.json",
+      "sha256": "bb16e29c55fe6dfe06bfd5d29bd10777d57d07a645e88a88d253d69a834f5748",
+      "bytes": 845,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg",
+      "sha256": "5db63828d0f904c6a8d9c83afc912260b2a27261c15a28d06360519384574d2b",
+      "bytes": 398433,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
+      "sha256": "122c7ba8c5935e289804a730b480677a4bffdf74a45c91970cba682df92e171c",
+      "bytes": 567741,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg",
+      "sha256": "d2d1f529a851966b65411b5094510dd9eba03cd5c0a89921f79325c377a8e8eb",
+      "bytes": 817424,
+      "author": "Rahul Chaudhary",
+      "source": "https://polyhaven.com/models/cardboard_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/plastic_crate_01.bin",
+      "sha256": "59b307238a27f304739aeef0b1c9622d1e4efb31a96d805d2cfc0c461f9bb06d",
+      "bytes": 789920,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/plastic_crate_01.gltf",
+      "sha256": "42556fc8e39e5834ebf474dff79d4c0524fd3074be6c86c0c6704a10be8b3756",
+      "bytes": 2793,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/plastic_crate_01.scn",
+      "sha256": "2ee947acadc739d3353f275c455094f812662dcd0a5818bdfe502fd1f4a704a5",
+      "bytes": 604,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/provenance.json",
+      "sha256": "7c9a06bc925b4bfbd98cc3513ce33a44c8002bb1ea087d1b577d8dfb22cb26b7",
+      "bytes": 845,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/textures/plastic_crate_01_arm_1k.jpg",
+      "sha256": "9a4af28d6fe8d5459a3c1a8706c0f8877221873ac9b83de580e6cfa63c3ecaa0",
+      "bytes": 993636,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/textures/plastic_crate_01_diff_1k.jpg",
+      "sha256": "d9109a42e397e39bbd7f42976d93122dbd5ccdef8ff64bce353571e1c1b994f6",
+      "bytes": 518288,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_01/textures/plastic_crate_01_nor_gl_1k.jpg",
+      "sha256": "6f0c44778216d50672d6a23660b22dec8b96bb6e71518d699c24630c34cf9217",
+      "bytes": 884228,
+      "author": "PierreB3D",
+      "source": "https://polyhaven.com/models/plastic_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/plastic_crate_02.bin",
+      "sha256": "f51696aa04643b5c1948da88be8ce1d4e92596ae4908b0132cd690f8fb8e0b63",
+      "bytes": 186848,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/plastic_crate_02.gltf",
+      "sha256": "531f7ba7d4b501759b04fb704db1948bcaab34d8342e71e3f5877d9f0340dba7",
+      "bytes": 2947,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/plastic_crate_02.scn",
+      "sha256": "0faaea13c7996bee7f07cac008dd5759c313705e60678fc81434409d17185266",
+      "bytes": 609,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/provenance.json",
+      "sha256": "03b58834d50ec020c273859aad097609e235e616215e8f51306ea23f2c558795",
+      "bytes": 839,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/textures/plastic_crate_02_arm_1k.jpg",
+      "sha256": "f0c667358c7afd46be37b40c30435b63ae3dba8432b45c507f3298fc6f163418",
+      "bytes": 597561,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/textures/plastic_crate_02_diff_1k.jpg",
+      "sha256": "f153478d5f44f39ab27a967850caac27b35ee8f04185d0d4eaf7ad501742fb15",
+      "bytes": 492862,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_02/textures/plastic_crate_02_nor_gl_1k.jpg",
+      "sha256": "492b4cb03b043fb30a21b5de1cdf91dfbcd9bb7d080957af69a333d622050f30",
+      "bytes": 558561,
+      "author": "Fabi_G",
+      "source": "https://polyhaven.com/models/plastic_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/plastic_crate_03.bin",
+      "sha256": "bbe5394d543ab57819e926bd23158e8c00706b929273508d79e3b3230001b33e",
+      "bytes": 897608,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/plastic_crate_03.gltf",
+      "sha256": "cb4629a4ab7e6f7aa5d6ba9d3dcd6affe59553386acc7612cd5a8bb8f263f05f",
+      "bytes": 2817,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/plastic_crate_03.scn",
+      "sha256": "bf0bfbb75b89a3b1e4707fdf0ca144b96dd39ee525d19912e7bee67a9fe4871d",
+      "bytes": 608,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/provenance.json",
+      "sha256": "c686726618f172334457340f2c949650b39bdd9c82fec2df3352433457c9d878",
+      "bytes": 854,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/textures/plastic_crate_03_arm_1k.jpg",
+      "sha256": "b102504f012af9f5b8d3e229a106f6cd74df485f3650558e03fad22b33147452",
+      "bytes": 937207,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/textures/plastic_crate_03_diff_1k.jpg",
+      "sha256": "fb7f0b70da651e260aec7ee3506ecdc8aad62e65d2bf9341609e2a18749591bd",
+      "bytes": 730169,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/plastic_crate_03/textures/plastic_crate_03_nor_gl_1k.jpg",
+      "sha256": "a7d01166ab720a51036e9390cb6aa2f8ef057b9d976062bf78205a089100e087",
+      "bytes": 772566,
+      "author": "Pacific Penguin",
+      "source": "https://polyhaven.com/models/plastic_crate_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/provenance.json",
+      "sha256": "0ba01ecb58dbbf8fa1572069426fa2d51307e5a06c88ba3c397c270f9fc38e67",
+      "bytes": 825,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg",
+      "sha256": "cd0b031c3924905e16ffd78ead062c2cc274148c4104d09635310097738b4679",
+      "bytes": 776699,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg",
+      "sha256": "16653f4abaf4c1d9bca94bde3bd8c54d0ea9a5298d1648abcf57de1f7ecc34cc",
+      "bytes": 711292,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg",
+      "sha256": "f4ea44c7dc1686123d337039cb713d74e8a2dbc6d1bd2beeac276d06f5df3fab",
+      "bytes": 594076,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/wooden_crate_01.bin",
+      "sha256": "85f381f8035f7a6f2f3b848640894c6d3333b261946dd8a338c0fe19e0bea21e",
+      "bytes": 189408,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/wooden_crate_01.gltf",
+      "sha256": "fd9c6073acfc671e12b64666053f2805ae33aff5d3dbbcfe5c97c08c06644927",
+      "bytes": 5612,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_01/wooden_crate_01.scn",
+      "sha256": "8f632caf72c90711167f75e71f27b411ab35d84f90c04d937d26e1591a689a19",
+      "bytes": 611,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/wooden_crate_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/provenance.json",
+      "sha256": "8329e8773c0559880140c8ded33db63c536430a77dda1eab35bda194ffebbbdc",
+      "bytes": 883,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg",
+      "sha256": "a76af97005a66fe8c7cdcabf20174f06813e6a6d5cd9502157c93a57f3c89d5a",
+      "bytes": 819577,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg",
+      "sha256": "a6e57123110d2899af9493c22b1918174f1c96c707e7126ac67738d98ee10c07",
+      "bytes": 716110,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg",
+      "sha256": "59342f730c9f336950f796ef5e4c3b8c794ce5adbd54d98a2ecb679a7e4ae5e8",
+      "bytes": 546319,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/wooden_crate_02.bin",
+      "sha256": "e68e272641f704e5241e4108894f0b97363d511944db8b991a48787d0160ea5e",
+      "bytes": 150064,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/wooden_crate_02.gltf",
+      "sha256": "e90985d317664668988cb95ce707784c94ab0ccc6d13c980ca789fa69a5cf7b6",
+      "bytes": 4150,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/containers/wooden_crate_02/wooden_crate_02.scn",
+      "sha256": "6707497b23ed175d7c1bbe2d30ea73c5f38f68198e4d16f0738433308b09e07d",
+      "bytes": 602,
+      "author": "James Ray Cock, Jurita Burger",
+      "source": "https://polyhaven.com/models/wooden_crate_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/boulder_01.bin",
+      "sha256": "7f5b06503d62bd95bfe9c6b8a354a5cc8ff04a4d271a8cf87a3e3125db4232d7",
+      "bytes": 2938808,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/boulder_01.gltf",
+      "sha256": "51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92",
+      "bytes": 2773,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/boulder_01.scn",
+      "sha256": "9182f200f6b704f183d1cccb31905078a33d5c2db5bed04bc31758b4334abfda",
+      "bytes": 602,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/provenance.json",
+      "sha256": "d61d32bd8c539c16f563b530e1a276d26c47825d4cc54ee1b23f410057726e1e",
+      "bytes": 812,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/textures/boulder_01_arm_1k.jpg",
+      "sha256": "c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87",
+      "bytes": 659386,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/textures/boulder_01_diff_1k.jpg",
+      "sha256": "c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8",
+      "bytes": 987467,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/boulder_01/textures/boulder_01_nor_gl_1k.jpg",
+      "sha256": "0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa",
+      "bytes": 1183552,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/boulder_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/grass_medium_01.bin",
+      "sha256": "f4587cabdb96a2e96d8be644923dc954a248edfaaa717a0ff224cacb898bee1f",
+      "bytes": 1006632,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/grass_medium_01.gltf",
+      "sha256": "3e5e2a314c94e16de54fd7c28e41709731fbd2b1613ab539f1544f622ddb6a85",
+      "bytes": 27110,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/grass_medium_01.scn",
+      "sha256": "6f46cf2b8f060e3f2bab90be86c8cc72aafa19f7b8474fba150bf127f56a3b2d",
+      "bytes": 604,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/provenance.json",
+      "sha256": "b7b2c5af6ddd4bfa9c8487f2257c91947adff8e34f392143a3e467d55df94781",
+      "bytes": 893,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/textures/grass_medium_01_arm_1k.jpg",
+      "sha256": "9a3a30f72bc02f4398967c5b08f2d20cce30bd423a2613b42a727034296fa3ae",
+      "bytes": 679518,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/textures/grass_medium_01_diff_1k.jpg",
+      "sha256": "71495bd6a11fddcab0aaff38246fea1a7b802a705483f1c7cbca53955daa8050",
+      "bytes": 395673,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_01/textures/grass_medium_01_nor_gl_1k.jpg",
+      "sha256": "cae298d3d1d7ff7c7e210ad8ac772b96706e356f9315a6b04fde373ce01ccf1e",
+      "bytes": 956166,
+      "author": "Rob Tuytel, Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/grass_medium_02.bin",
+      "sha256": "aa8493bc1544a89e08bf440c7ba361042bfe6ea48b1fefc7e4af2dfff42fdf4a",
+      "bytes": 272048,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/grass_medium_02.gltf",
+      "sha256": "7037f8d2dfc6aeec0bf72f4eeb96cfa3f6b3a5e6c6f0bc5de537c055b2fd5d04",
+      "bytes": 8864,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/grass_medium_02.scn",
+      "sha256": "bdc4cc19c15d51a0db160478d1b2448f9c3517010317f089c00f054b19380827",
+      "bytes": 607,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/provenance.json",
+      "sha256": "de70d6184dd050868848e9b0030e961587c5ff29aabd24bdb4fcedc736aaf712",
+      "bytes": 870,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/textures/grass_medium_02_arm_1k.jpg",
+      "sha256": "f0d57bfd95bff7710526b49d47cf2326ee3796e425639d53b983d1472480b57d",
+      "bytes": 241181,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/textures/grass_medium_02_diff_1k.jpg",
+      "sha256": "91ae99005b449011aceb207a68a937258fd9bfd66ff367d344c50398b1df389c",
+      "bytes": 161235,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/grass_medium_02/textures/grass_medium_02_nor_gl_1k.jpg",
+      "sha256": "0b464550366ed72a6cad9c357e19ac4c83fc9adc87272771479138129853b300",
+      "bytes": 118146,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/grass_medium_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/provenance.json",
+      "sha256": "0b1aa2266ba8d334ccbee0506392bee5289fbd80748885fdbdca96dd65c74314",
+      "bytes": 800,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/rock_07.bin",
+      "sha256": "e4a532a6d6cf4a08c288f501b790f32cba0528136a29959ce774c3cd39369e7e",
+      "bytes": 468936,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/rock_07.gltf",
+      "sha256": "efcc2dcaa133ff8ad5c865dc2135772e8f5dbc83fa38db2ee2cf25382436b6e6",
+      "bytes": 2979,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/rock_07.scn",
+      "sha256": "fd51cac8721fb5a0704325f58d39201b2d411c4b34b72e1defdaa8e8688b67b1",
+      "bytes": 607,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/textures/rock_07_arm_1k.jpg",
+      "sha256": "1ed76e9a8542c76bdc6b7b018720ae1f52cd75d9f5ae719f613de3f5032cf4da",
+      "bytes": 309735,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/textures/rock_07_diff_1k.jpg",
+      "sha256": "8ff1965aa1664cc4abcc0131c44ee2b97ab14d6e131d7a51429ff261eeb101c8",
+      "bytes": 635452,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_07/textures/rock_07_nor_gl_1k.jpg",
+      "sha256": "57cb2210951aeb376164fce5f7c65f03e5599def04873b56cad0f173c275d78d",
+      "bytes": 766986,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_07",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/provenance.json",
+      "sha256": "afc651012732b38696d782351d4b6d2651cc3d8ef1f99886958cd1c784eaff75",
+      "bytes": 800,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/rock_09.bin",
+      "sha256": "780c37d6fc11ca3a01c3763535ef883908b6007271a46bd446d2289ded820751",
+      "bytes": 286592,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/rock_09.gltf",
+      "sha256": "636e57eb0090889627da18edaec202ff9f65f83101b94f91b7da4d21dc080ab9",
+      "bytes": 2745,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/rock_09.scn",
+      "sha256": "dcfa46456c34fb777f354d911e45f6325044eb24c879600989a19150b8b94a96",
+      "bytes": 601,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/textures/rock_09_arm_1k.jpg",
+      "sha256": "594e2cec49e6bb40bd9bab2649e37dcc261079456cf4d6f680f56770c19db5ea",
+      "bytes": 322950,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/textures/rock_09_diff_1k.jpg",
+      "sha256": "afb7ae5ae82238d304aba589391ac6bc87f7cf1dbfe50980c21f762cfdd87efd",
+      "bytes": 595103,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/rock_09/textures/rock_09_nor_gl_1k.jpg",
+      "sha256": "2195b5c7da3a23af2a5f93dbb20f38bc069028509b106397bc8d2aee0bc55729",
+      "bytes": 757031,
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/models/rock_09",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/provenance.json",
+      "sha256": "f8e76fb49c070f27f1d5d24d747f889aa07597cc2083c8ae937f0a26ac66a6e9",
+      "bytes": 836,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/shrub_01.bin",
+      "sha256": "a8646f51386c84b12a6be8324dd0c2357c393c9108aac911847a203cf490b426",
+      "bytes": 5239664,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/shrub_01.gltf",
+      "sha256": "c3bb3340687d46c684b9dab82f5b2f92b7b0fe761842423d3c9e19f59a839393",
+      "bytes": 2895,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/shrub_01.scn",
+      "sha256": "5d2c95902601a4da9f9c36326a320fffd1d1c622e7c2130dcd39d9d2d34e27e2",
+      "bytes": 598,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/textures/shrub_01_arm_1k.jpg",
+      "sha256": "8faecdc28d8f03ba0ac139be16e617e8bfd0778780ec1d7850812230378b89be",
+      "bytes": 386309,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/textures/shrub_01_diff_1k.jpg",
+      "sha256": "fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331",
+      "bytes": 502162,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_01/textures/shrub_01_nor_gl_1k.jpg",
+      "sha256": "076870a39a4e21a364cf94566e6dd1852a29045fdf1f23393637235b19d1c2e8",
+      "bytes": 746497,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/provenance.json",
+      "sha256": "37a15bf7ff952fe3ddc6c5420b741cc63bae28ff8b01bf6d9b8e953f069adf18",
+      "bytes": 820,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/shrub_02.bin",
+      "sha256": "5c1b79da1cfdbac90599542ccd1f75ba433a3a4d356b1ea03655adb39b0e2c96",
+      "bytes": 758692,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/shrub_02.gltf",
+      "sha256": "99de0a70fe88ad414615cc8d8e020617c8512e2abfe08b911b153a6fcc40d93e",
+      "bytes": 8083,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/shrub_02.scn",
+      "sha256": "6d4bfa5731889592c100f9407e43e6f007b149e5221d10e7d14559a9d27fdbdb",
+      "bytes": 595,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/textures/shrub_02_arm_1k.jpg",
+      "sha256": "7186bf604d5c02f873aef6de2346cc06b6fa48f47d054edbef36d2c3772c0890",
+      "bytes": 313715,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/textures/shrub_02_diff_1k.jpg",
+      "sha256": "9956eff294034d70516d867e9668428a23d782feb3d4c34061dce5e44bacd5a8",
+      "bytes": 395120,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_02/textures/shrub_02_nor_gl_1k.jpg",
+      "sha256": "54c24e433365d5410223b7ebd2b33042b80831f80976e10768114db5ef6911d7",
+      "bytes": 490815,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/provenance.json",
+      "sha256": "87e338b6f721e5efc416f8419d6b6bea48fd27e6d9c9310d4f7962f845d11788",
+      "bytes": 822,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/shrub_03.bin",
+      "sha256": "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6",
+      "bytes": 238684,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/shrub_03.gltf",
+      "sha256": "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea",
+      "bytes": 7296,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/shrub_03.scn",
+      "sha256": "986060905a91a1b776d043d7a48692be32426a28da634af3c2275e0df5d00ff4",
+      "bytes": 598,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/textures/shrub_03_arm_1k.jpg",
+      "sha256": "3e2b16812a623037138eedace958210c5f3443a827bbe69663045bba5612f815",
+      "bytes": 396238,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/textures/shrub_03_diff_1k.jpg",
+      "sha256": "3cadc7aba46d3aabbd7d6d2b1d04aa32e2a7da0bc87c2d38ef3cb1ee42cb03ec",
+      "bytes": 481841,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_03/textures/shrub_03_nor_gl_1k.jpg",
+      "sha256": "ff856bacfce859b8a7555dd9a3b92fbd36b2e775d486be71df485afb4235d6c9",
+      "bytes": 504734,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_03",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/provenance.json",
+      "sha256": "e5730e8d870658eab8fdb09905aa93d0caeee7758362476f0378be1a1783be51",
+      "bytes": 819,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/shrub_04.bin",
+      "sha256": "cb442c39682e54cc63f912aa78ab17a03566f947a61adbbbaaa6473166744f01",
+      "bytes": 749084,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/shrub_04.gltf",
+      "sha256": "782832cbc57e96686b78c6ef9df6234c25f564f78421c8ed4bd42c3631f5aeae",
+      "bytes": 2882,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/shrub_04.scn",
+      "sha256": "dabadc6aa31968009a951f59ebeddfb0c9592404015136db50db0c5750cd94ae",
+      "bytes": 605,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/textures/shrub_04_arm_1k.jpg",
+      "sha256": "d1085df021928b29b0f38dde7e58e9a2e304c4e8d838e390b37cf57f8aa492e8",
+      "bytes": 332957,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/textures/shrub_04_diff_1k.jpg",
+      "sha256": "0b0fa0a474753d13f3093858cea79d0de05da1e6a0c5d6e181cd351080980b6c",
+      "bytes": 373350,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/nature/shrub_04/textures/shrub_04_nor_gl_1k.jpg",
+      "sha256": "200d791e0474495bfc876ba1c289dade669c6a5b124647c55bc840a875f6b51c",
+      "bytes": 449241,
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/models/shrub_04",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/concrete_road_barrier.bin",
+      "sha256": "64a4f9bc6e4af64d714a252c3c13428c430a60569deba3d52ca6b7dd3aa70d8c",
+      "bytes": 1374016,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/concrete_road_barrier.gltf",
+      "sha256": "c371e87d303fff3f0c9fbe88520f7837514364e5c66aac3244e115ffa673d061",
+      "bytes": 2868,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/concrete_road_barrier.scn",
+      "sha256": "3a160297196d5481b5683b13d9c2b61bf78f188d9b95f65dc5364a80b5b0e792",
+      "bytes": 617,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/provenance.json",
+      "sha256": "7a280b9b375118871c16e57602e48da4ee0199a94840d2111facda3d8c74c285",
+      "bytes": 868,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/textures/concrete_road_barrier_arm_1k.jpg",
+      "sha256": "b940847648012f2db8c24b16e07ad1e39b3bd33ea493203364deca209606e4b4",
+      "bytes": 619502,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/textures/concrete_road_barrier_diff_1k.jpg",
+      "sha256": "88b2d79829ffec7b11ac4d9c8554328f30b665d2c17f634197fde4f1ca8696fe",
+      "bytes": 792641,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_1k.jpg",
+      "sha256": "c1072f51ff5c3d7158f0fbb0aa26e82b816b745b9f03639c4816832af2b37c52",
+      "bytes": 961760,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/concrete_road_barrier_02.bin",
+      "sha256": "254ee05467733e224e127dc76e019e5b5211c0da4248fa3fc75117ec005d7c90",
+      "bytes": 542900,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/concrete_road_barrier_02.gltf",
+      "sha256": "52d13b5105ce861db5dd1413a1a924ad5594dee5a8eb37dbe1a9df441fcd7caf",
+      "bytes": 2910,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/concrete_road_barrier_02.scn",
+      "sha256": "902405ec867cc470f174727a9aed0dceac862f4cc9bbbf43ffd7a99d35aee400",
+      "bytes": 618,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/provenance.json",
+      "sha256": "a28dfb9100a45e506cf7171e5b32e973473570e7e241ce5b84055661d45a7bf1",
+      "bytes": 886,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/textures/concrete_road_barrier_02_arm_1k.jpg",
+      "sha256": "6fb282f242ce86a3e44663678c2e0366c37de8244b08acc003d99771cb780e53",
+      "bytes": 717138,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_1k.jpg",
+      "sha256": "9329260ebfc8632a5d47d9b344ab6f916e26604e73ebd2c495fee544df4bdefa",
+      "bytes": 741673,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/concrete_road_barrier_02/textures/concrete_road_barrier_02_nor_gl_1k.jpg",
+      "sha256": "42ec702843df209f0aef1d247c76dfb91385f0bf3b226b752d22a4c0e3780a31",
+      "bytes": 923479,
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/models/concrete_road_barrier_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/covered_car.bin",
+      "sha256": "dcbd7bf82d415e30d02c3e7056013b44729de7b712868b5ab9bf29f2b3b8bc57",
+      "bytes": 394464,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/covered_car.gltf",
+      "sha256": "7d53067dc7b60c94e05eebc43c6b956f56d35a57ef3568e7619bb92227ab8a1f",
+      "bytes": 9687,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/covered_car.scn",
+      "sha256": "79b06ca906f30df1165b7f53b9a6698e47d4ed25862b26bc4af99bee4230168f",
+      "bytes": 600,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/provenance.json",
+      "sha256": "445ef9a2317ebc3838833a8c1caa9eb625357a33ca97f755c54b981fe4f12e6f",
+      "bytes": 802,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/textures/covered_car_arm_2k.jpg",
+      "sha256": "09bb2ccf251ddd679dd147673443cd68ccc39db3f42ba037ad4185da1b8f6e1b",
+      "bytes": 2661301,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/textures/covered_car_diff_2k.jpg",
+      "sha256": "d482fc7fe8ea8c523e9f29f581a4dd50e14bb060e09779c9633fc55a6473dffb",
+      "bytes": 2034745,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/covered_car/textures/covered_car_nor_gl_2k.jpg",
+      "sha256": "c37a276f7f55e8477e066f0b0bf83a6cf770ab82cdcf3439bad1b939ff762ceb",
+      "bytes": 2956251,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/covered_car",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/fire_hydrant.bin",
+      "sha256": "a3c7ed023bc4aff190902764326e7f83ae1a108f6bac2a1b637c38a8e03eb516",
+      "bytes": 1928772,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/fire_hydrant.gltf",
+      "sha256": "aaca81b2904e6e5f1fb10a854c7b9a921232624387d1f8757b5c6bdaedcd9eb0",
+      "bytes": 20926,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/fire_hydrant.scn",
+      "sha256": "d4f38653d730f5de5498dbf8683a58657da1c3feb962e5ab5b5059244d1a4ad6",
+      "bytes": 606,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/provenance.json",
+      "sha256": "73c56a63a5b272a9a22e1b468995bea51e31550df2b65ecb57c67fbb7108779e",
+      "bytes": 830,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/textures/fire_hydrant_aged_arm_1k.jpg",
+      "sha256": "9c46b014735a4e8df5a80e4c030ddb321c9aeaa715ad4ea3eb60e6f0909c9d0a",
+      "bytes": 665642,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/textures/fire_hydrant_aged_diff_1k.jpg",
+      "sha256": "3198cabcaf5107e59109bd07dfe8e4c87b3f0533173d10fafdaf86f8024a291e",
+      "bytes": 629331,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/textures/fire_hydrant_aged_nor_gl_1k.jpg",
+      "sha256": "6fadc78fd5d696bf594ff021aaf93a0c6aced761830f9aa6971c51b17c869c35",
+      "bytes": 543768,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/textures/fire_hydrant_arm_1k.jpg",
+      "sha256": "d15bf8fc6389ae48a1060a38057c2093469e62f585c8033d300b80af81d40f9d",
+      "bytes": 671743,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/textures/fire_hydrant_diff_1k.jpg",
+      "sha256": "a3d0b8b6fcd8a39c8d5067f8ef95e3290053131887398f89baf57c1f8d24ab45",
+      "bytes": 570746,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/fire_hydrant/textures/fire_hydrant_nor_gl_1k.jpg",
+      "sha256": "f6786775276c7b48f0582fdd7c43984b63b15b7a8e0ea0e2f2af8cdab98c06d7",
+      "bytes": 490552,
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "source": "https://polyhaven.com/models/fire_hydrant",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/metal_trash_can.bin",
+      "sha256": "a9b9f526b655bef865933335f2cfc8c8f0bd1a35fda05b290a93e3061f2b6c8a",
+      "bytes": 378288,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/metal_trash_can.gltf",
+      "sha256": "ccdc55ecfe43db2174c9257891e92551882a874564bb9a7908cafc5268b46c0c",
+      "bytes": 15481,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/metal_trash_can.scn",
+      "sha256": "e9b760f7b80277b1d9572803d2383eba1291c0ba82a8b039800a8d633f33ccad",
+      "bytes": 603,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/provenance.json",
+      "sha256": "b0b53b238d59bb5b9886edbd24b09f6e1b700c844ace7efa7f61c812f0ef0ce3",
+      "bytes": 843,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/textures/metal_trash_can_arm_1k.jpg",
+      "sha256": "b23dcdb2ed40c1c6cfbd2d2779c6f075025b7269bfbbed2a70c6bdb7167e47fb",
+      "bytes": 731776,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/textures/metal_trash_can_diff_1k.jpg",
+      "sha256": "920c895a31b1cd2c000123c0592c70c33d46562752987da98070e7e0eebb662f",
+      "bytes": 551939,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg",
+      "sha256": "b977f17aa9d4718ffc91a62868b7171b4479578b8cffd1d32001d92552af81a4",
+      "bytes": 842945,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg",
+      "sha256": "31a6269e98a3a8b2a2d6db8f58724e0151d5312b5137e6d59b5a2ba873989159",
+      "bytes": 620549,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/textures/metal_trash_can_rust_diff_1k.jpg",
+      "sha256": "51c44248305b111d978f7e0cbfe4a71ab7f49549968ce37c54b635d74c2cfba1",
+      "bytes": 768161,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg",
+      "sha256": "a5497588e00e5e56db72e701457fc8a46d3a1fa7d9dd7bf9d79e02cada09e84b",
+      "bytes": 1085844,
+      "author": "GurJas Studios",
+      "source": "https://polyhaven.com/models/metal_trash_can",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/modular_chainlink_fence.bin",
+      "sha256": "be9ea1817089fd35b0927a8271358f6abd2ec80b306a085de435613d936fcb9a",
+      "bytes": 3168016,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/modular_chainlink_fence.gltf",
+      "sha256": "4204f151f809b4abd41ea0b18b1b6a5d9c23e6bcc0b6a81e44d03690f26604e9",
+      "bytes": 41838,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/modular_chainlink_fence.scn",
+      "sha256": "6f3062565bfd2190334a44f29f77f77932d98c4dfd6d0b115b6fe70f0a82eddb",
+      "bytes": 615,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/provenance.json",
+      "sha256": "528dfc352ac3627b2a0e94dd007e480b7fbab51dd595c70523e630552d1f1541",
+      "bytes": 942,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/textures/modular_chainlink_fence_posts_arm_1k.jpg",
+      "sha256": "1694ecc2746ddaa93951ea5d2f2b830f544adf929f7ac9fae855f8b8fdfbad50",
+      "bytes": 839858,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/textures/modular_chainlink_fence_posts_diff_1k.jpg",
+      "sha256": "ec273fedef04fbcac26460b996beeeceeff3f91c1bea73ed2c6db1d0fdb30b73",
+      "bytes": 707116,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/textures/modular_chainlink_fence_posts_nor_gl_1k.jpg",
+      "sha256": "b43b8214c90a55bb84222d2a27430b31080d68dc14879632b86dbd316cb5f060",
+      "bytes": 505743,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/textures/modular_chainlink_fence_wire_arm_1k.jpg",
+      "sha256": "88af8364890b0645cd730eca11b30e6cd1c7578ad3aa1f012bb84915b9be5a03",
+      "bytes": 694743,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/textures/modular_chainlink_fence_wire_diff_1k.jpg",
+      "sha256": "79253847a00b67a616148d753df8f4e44ba4615f848b82310426618b5a8dd79b",
+      "bytes": 670536,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_chainlink_fence/textures/modular_chainlink_fence_wire_nor_gl_1k.jpg",
+      "sha256": "5cbf280f80e948de2422f0bb2fe2223a3b6f8e6fc75f54b00cd8d3e070938230",
+      "bytes": 664165,
+      "author": "James Ray Cock, Amal Kumar",
+      "source": "https://polyhaven.com/models/modular_chainlink_fence",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/modular_electricity_poles.bin",
+      "sha256": "143bc8cd007674c74a6bac784a24fd4181234c07498b3a2bbdbf6abcd8a5897f",
+      "bytes": 7215652,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/modular_electricity_poles.gltf",
+      "sha256": "2032fb781809021258ceeb22f163bd9ddca2a9186173ed99ee61130dbb808c62",
+      "bytes": 149324,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/modular_electricity_poles.scn",
+      "sha256": "3033d43d178c31efc959cbc6379cb39c6b696492c5c01c100659158bd763692a",
+      "bytes": 607,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/provenance.json",
+      "sha256": "398e0631bdfa09a77a01803fea9aac882b2096793adeba68bce6acc00431def9",
+      "bytes": 895,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/textures/modular_electricity_poles_arm_1k.jpg",
+      "sha256": "4765dd2e76a1191b271b2fb1c93354fe3b9cb12a323bafd7f1661effe88fc441",
+      "bytes": 748382,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/textures/modular_electricity_poles_diff_1k.jpg",
+      "sha256": "da86d0fc97683a99fc2670f8b889b9632dd6da05e9c042c40cc7bf9e4d0b0104",
+      "bytes": 658915,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/textures/modular_electricity_poles_nor_gl_1k.jpg",
+      "sha256": "7c77d694c898139a82a66543e33748b4ab7b1f7cf456cdd453d5509810ae238a",
+      "bytes": 931236,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/textures/modular_electricity_poles_pieces_arm_1k.jpg",
+      "sha256": "4648fab787b80889e54ea90e79fcb3de4c644729c16b8616ae79707b3e5515dd",
+      "bytes": 1052303,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/textures/modular_electricity_poles_pieces_diff_1k.jpg",
+      "sha256": "c681efa29ce6b28eb3377cfcdb35d1c88a9265189920e9979419d2d5b4086c1d",
+      "bytes": 802771,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_electricity_poles/textures/modular_electricity_poles_pieces_nor_gl_1k.jpg",
+      "sha256": "c78ec7efc67caebc9d43c1c29e5d3972c23bf17e865267cc3acb793774125caa",
+      "bytes": 865048,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/modular_electricity_poles",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/modular_street_seating.bin",
+      "sha256": "968558aa808b6cf74783b375d32a346a4de2ce9c118c0f17fba24c6999f03547",
+      "bytes": 977224,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/modular_street_seating.gltf",
+      "sha256": "ae0c5b89927446dd3c3dc8fc021c5a6042448b785f340affaa132307d8a7b18d",
+      "bytes": 29629,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/modular_street_seating.scn",
+      "sha256": "cdbc7f5d9e4180e924bb0064e8f773c038d9dc87ac9b0caa0760aa21ef1d8a80",
+      "bytes": 602,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/provenance.json",
+      "sha256": "b6e7b92baee2f10788173de88594590e4790168a7b338a86d795268b393dccdd",
+      "bytes": 877,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_armrests_arm_1k.jpg",
+      "sha256": "0016585de0b1d3accd9b204f912e76e03385901410e02e5c8dd3186333ff882f",
+      "bytes": 622643,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_armrests_diff_1k.jpg",
+      "sha256": "1df79fcf237bcca5dcbd6af8e283e775125e723d2782dee3184550564905990f",
+      "bytes": 612860,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_armrests_nor_gl_1k.jpg",
+      "sha256": "1625c7492bfdc6fb97a49a09e5f958bfc62d46b7fc97bdcda97ba83fc13f18c4",
+      "bytes": 324073,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_connectors_arm_1k.jpg",
+      "sha256": "30af91ae8f610ce5ffc15289005b1e6eaf7e904048ad7cd129dcd6e68163512c",
+      "bytes": 591917,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_connectors_diff_1k.jpg",
+      "sha256": "0b869d0b8d85d89e79fdb74794a45532b64b32221272c3777089730ca9097003",
+      "bytes": 212785,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_connectors_nor_gl_1k.jpg",
+      "sha256": "1debc33dce0a35acee944281a712b90ce3ba0a1914e0d30201dc45e4639ecd28",
+      "bytes": 398150,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_supports_arm_1k.jpg",
+      "sha256": "8dbdaf063699c6d81319a9f0ac2fa5997236981fa703103fdadb008570df8de2",
+      "bytes": 734095,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_supports_diff_1k.jpg",
+      "sha256": "3d2dc8a4ac499b540445be6277a1fa7c84fb7cdbf0fbe04d9738d806393393e4",
+      "bytes": 721380,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_supports_nor_gl_1k.jpg",
+      "sha256": "5396d42fc24e0bf0e038767dc0548c4562b359930a9f8ade61897d18192ec929",
+      "bytes": 477177,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_timber_arm_1k.jpg",
+      "sha256": "07b108f3c6ee8afe56c9c23592d48f80344992bd0512080a1cc2bf37e7c7cb84",
+      "bytes": 762344,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_timber_diff_1k.jpg",
+      "sha256": "2dce35474445e91743ec1e5a1ffbc405cdd3b7ec94be945d93d684e23e127be3",
+      "bytes": 596026,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/modular_street_seating/textures/modular_street_seating_timber_nor_gl_1k.jpg",
+      "sha256": "b7d0fff50ca56f12a3ebc3056c0c8104be84efce118a38094608d8e15af27d9a",
+      "bytes": 557669,
+      "author": "Stuart Attenborrow",
+      "source": "https://polyhaven.com/models/modular_street_seating",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/old_tyre.bin",
+      "sha256": "659e7982c2de92ca1d13194c97bf112b6dec22d91daecc88e3912d37ce1b7252",
+      "bytes": 84160,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/old_tyre.gltf",
+      "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
+      "bytes": 2734,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/old_tyre.scn",
+      "sha256": "ad90649543d148704cee4ac363e562d5651d49d0918dcd590b4327fc3777ce1d",
+      "bytes": 587,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/provenance.json",
+      "sha256": "70acaefa7a15b22cdb23df8e9a6d3f5e7d820edd3762b4d83c04bdafe98de853",
+      "bytes": 790,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/textures/old_tyre_arm_1k.jpg",
+      "sha256": "3bcf192f5b99a7a574f9e21e75927043e6726c601a5da15e3210a31db05e12d4",
+      "bytes": 776823,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/textures/old_tyre_diff_1k.jpg",
+      "sha256": "0e34ce658c0844c0c94022233226d495930d514c917a5fa15ffee4760567439e",
+      "bytes": 650708,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/old_tyre/textures/old_tyre_nor_gl_1k.jpg",
+      "sha256": "34b716e140408985ddbab7d4bf1d8d430edf834cd2fd4639d82b14cb393fa73e",
+      "bytes": 722778,
+      "author": "MP",
+      "source": "https://polyhaven.com/models/old_tyre",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/power_box_01.bin",
+      "sha256": "b46efdf668ec2d4e04ff51604b5f1486caf20df632f442aab62601718058db05",
+      "bytes": 782096,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/power_box_01.gltf",
+      "sha256": "edb54e68fb1229e9f59906459d782c2ddc576f6bd1141cf09ad864f48d7cb93b",
+      "bytes": 4417,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/power_box_01.scn",
+      "sha256": "d78b63fbc5b823a49840eb127a507ee9bae398bc3ff72c61767158e93eb55151",
+      "bytes": 596,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/provenance.json",
+      "sha256": "097f400ed1f3f35aa908f4109084144752c233eb4e7ff757844aa3bec1d109c5",
+      "bytes": 905,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/textures/power_box_01_arm_1k.jpg",
+      "sha256": "4601e901e2f7c1584ab5ecf65e0e192a99a4be86da505527f1622658e1b1e527",
+      "bytes": 801803,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/textures/power_box_01_diff_1k.jpg",
+      "sha256": "845c425ebc0ded263a7d49909e2c26710dd6160da11c0ca44aebd723f4f6f168",
+      "bytes": 490782,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/power_box_01/textures/power_box_01_nor_gl_1k.jpg",
+      "sha256": "199b6fe93776aa0934f7bc36d8c82f1b4db9be9243e82e0cb3727bbcf25d85f1",
+      "bytes": 646545,
+      "author": "Rico Cilliers, Yann Kervran",
+      "source": "https://polyhaven.com/models/power_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/provenance.json",
+      "sha256": "07f7c014af0016c7aa110826d90fd2f68e187f333c95b88b86e5149062ed9bb7",
+      "bytes": 832,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/street_lamp_01.bin",
+      "sha256": "c283db9b6d95835d9e8fc1692829acadcb21a0623b2daaa7231cec1440488401",
+      "bytes": 748908,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/street_lamp_01.gltf",
+      "sha256": "5d0358ede168b5e04547780b99d8e6d651cbe644e468e67cb505019047cbd5c8",
+      "bytes": 6419,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/street_lamp_01.scn",
+      "sha256": "4d372a0b4e43609b28782e3ab04c93cc84e6ff7997342edc6ebfc5e626baabba",
+      "bytes": 570,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/textures/street_lamp_01_arm_1k.jpg",
+      "sha256": "4b5487a6c7ee300c3cf5449629e01c35409e5c7ac1695edb9fe69d4821853c7c",
+      "bytes": 664324,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/textures/street_lamp_01_diff_1k.jpg",
+      "sha256": "3e9d3471b33eb1f8075ed741c2b1932103598626d057ca12ef38005ea5fcb165",
+      "bytes": 307889,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg",
+      "sha256": "172af0fd7ed4999e9f520b9f56e1f357a6dba87adbd7b8aa87e0a0b95840c63d",
+      "bytes": 438623,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/provenance.json",
+      "sha256": "74e952d97bf277bb80019a3cf1e5997a269731aa7dc7781ba239a737585d5f50",
+      "bytes": 832,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/street_lamp_02.bin",
+      "sha256": "e544c04855dcf728ff2724f691f6784690b8ba3ac323a9a332e56b271ffe1d7c",
+      "bytes": 530092,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/street_lamp_02.gltf",
+      "sha256": "3a8a42486c5dc4538a8b44aeeef502c64a1c9d0d42fa5610e37886c355337ff8",
+      "bytes": 6429,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/street_lamp_02.scn",
+      "sha256": "d20cc9e2f6306b1486c846cb138e1026bd1b668b0a60f5c84cc67796e6842cbc",
+      "bytes": 606,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/textures/street_lamp_02_arm_1k.jpg",
+      "sha256": "a1e2d654e7d5d48a1fdfbf720840192d171df54e5ea5f055145d0472d617eede",
+      "bytes": 657710,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/textures/street_lamp_02_diff_1k.jpg",
+      "sha256": "19882567313dd43fef60f9fa41a4c55f81a957f9fee539e931fc36a32e386b6c",
+      "bytes": 303714,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/street_lamp_02/textures/street_lamp_02_nor_gl_1k.jpg",
+      "sha256": "fdd9fb26ca853020ed156fdd84e90ce3f9a68bf94edf71c0ffe72add67e316c6",
+      "bytes": 372301,
+      "author": "Josh Dean",
+      "source": "https://polyhaven.com/models/street_lamp_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/provenance.json",
+      "sha256": "97d9570fe41b21cf9035fb46446dbdc9efbea4c1d1c3a61cc6a5b150837868db",
+      "bytes": 786,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/textures/trashbag_arm_1k.jpg",
+      "sha256": "95e69ba47bc7b84f342cdbe4385cfab670295827740fb09407b967ea2114c0aa",
+      "bytes": 684660,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/textures/trashbag_diff_1k.jpg",
+      "sha256": "676e01cbeef39b51c9ecd67315c952a605c8db9c11544fbe11e14dcbd00be27f",
+      "bytes": 332301,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/textures/trashbag_nor_gl_1k.jpg",
+      "sha256": "33ddb9711bb3ab2ff1ed19fa361a4251909643fada7e5579a28f6346a58b4daf",
+      "bytes": 573449,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/trashbag.bin",
+      "sha256": "7bfac5b9c39a058af347944b437f712718ec129ec883c16339179862cc155fe2",
+      "bytes": 106316,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/trashbag.gltf",
+      "sha256": "22202e1ec48d924577584dce6751d5ab198fd7c0aee44602e9a7317b5b60a4a7",
+      "bytes": 2738,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/trashbag/trashbag.scn",
+      "sha256": "da853d8c1433790078d0a9dc3e1b110284a2d9869468192c42221d0a9c91aaf7",
+      "bytes": 596,
+      "author": "Benny Weimer",
+      "source": "https://polyhaven.com/models/trashbag",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/provenance.json",
+      "sha256": "46dce12741514f9d8768f8285d234fc4739a05438ea3662df87310bb25bb1e73",
+      "bytes": 836,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/textures/utility_box_01_arm_1k.jpg",
+      "sha256": "e65428774e94b6a8aeb7a23802e0af8f1568952ea79e21a7a3475b957e34956b",
+      "bytes": 716061,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/textures/utility_box_01_diff_1k.jpg",
+      "sha256": "6a703a4cdf20c3fc3d0400fa815e5a1834836c96c207bdb57ba9e4a5db3a5532",
+      "bytes": 558681,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/textures/utility_box_01_nor_gl_1k.jpg",
+      "sha256": "1c4e377906c13e864c9c7ffbd31a7d86075f28b948bf54872d6ad3ab38a08124",
+      "bytes": 557001,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/utility_box_01.bin",
+      "sha256": "e4249eb754d7802154eed36bb12070dc24c90fc331f355d60ef7570d61fc0f5c",
+      "bytes": 142552,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/utility_box_01.gltf",
+      "sha256": "5b9f8c45f2640c9dd831dc3450529e45b24c987208ddcf73010fe717ce8c454e",
+      "bytes": 2766,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_01/utility_box_01.scn",
+      "sha256": "735dae8af7a04de86d9e102705bd3168c13aea940548fe4995bd8fb0f5309209",
+      "bytes": 593,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/provenance.json",
+      "sha256": "923fc21d0125cc63b5c193246e15e4f27e931ac1883b2ed819e652ba85ec2b86",
+      "bytes": 836,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/textures/utility_box_02_arm_1k.jpg",
+      "sha256": "f85575f891c97354d2fff11d5d0e2bc5f7d3aeab853ff3d75100c30c177a9cc5",
+      "bytes": 720694,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/textures/utility_box_02_diff_1k.jpg",
+      "sha256": "78a0c93b1d8d394beee5989c0d3470a9c8c4e902f708acf3c11cd4edafbe08b1",
+      "bytes": 553096,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/textures/utility_box_02_nor_gl_1k.jpg",
+      "sha256": "e7c85b37fa5420591b6fa5dcef7875c927c8dc51f38c39c5844d53284ef37c74",
+      "bytes": 552902,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/utility_box_02.bin",
+      "sha256": "0f0a3f8ecc0358e36e97120aa752c2456a78bf922671e6f77e402b0aa58ecfce",
+      "bytes": 199784,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/utility_box_02.gltf",
+      "sha256": "d3f87ce0852709498602f6a096be99a9e13f0ac2619f99edcebad9e89f9faf00",
+      "bytes": 2764,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/utility_box_02/utility_box_02.scn",
+      "sha256": "d06743947a2146c0cabc4c5802f86081b4c58c4edcd01c4c294786a8bdd01070",
+      "bytes": 606,
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/models/utility_box_02",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/provenance.json",
+      "sha256": "5d48ab3926f0d41b09cd0d3289749fc2c5367158438695f875777da5fefc39f4",
+      "bytes": 818,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/textures/WetFloorSign_01_arm_1k.jpg",
+      "sha256": "6cd1d7c6648c36d2d66a7ddfc620ea78374ac770a5726f879b6914366e133e1a",
+      "bytes": 126370,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/textures/WetFloorSign_01_diff_1k.jpg",
+      "sha256": "01e18486a858defc0f44a73ec5037c4bee770bae88e7fed5beb6877df120fa90",
+      "bytes": 39755,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/textures/WetFloorSign_01_nor_gl_1k.jpg",
+      "sha256": "62269358f3b30569783c1872613d1d70d5eda36babe5b5f04fcfd5e92de1af62",
+      "bytes": 88138,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/WetFloorSign_01.bin",
+      "sha256": "d23cdec8975ac452d64ae97b08f1eecd22e38f052bd5d588d352dbc0f0373af0",
+      "bytes": 9496,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/WetFloorSign_01.gltf",
+      "sha256": "ba5b10d2de7bb60b77dc3e44a96446181a078e35597947a490a4b6de906059e4",
+      "bytes": 2688,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/props/street/WetFloorSign_01/WetFloorSign_01.scn",
+      "sha256": "e103e4f1268f5641460e098124c075b378cdd8584d55e170a458fade98a648f9",
+      "bytes": 609,
+      "author": "Fran Calvente",
+      "source": "https://polyhaven.com/models/WetFloorSign_01",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
       "path": "assets/game/sky/industrial_sunset_puresky.hdr",
       "sha256": "799e6fa9a58dfbec1426d62486aa87fa097a85cf16bb121c79f9ee1125a54288",
       "bytes": 4344656,

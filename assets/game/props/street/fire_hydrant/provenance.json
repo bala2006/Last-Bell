@@ -1,0 +1,29 @@
+{
+  "id": "fire_hydrant",
+  "name": "Fire Hydrant",
+  "authors": {
+    "Gonçalo Felício": "All"
+  },
+  "categories": [
+    "industrial",
+    "structures",
+    "collection: hidden_alley"
+  ],
+  "polycount": 86316,
+  "dimensions": [
+    874.623566865921,
+    317.74356961250305,
+    799.4560238003032
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "392eed954362d55b55022af83c0b7150bf977853",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/fire_hydrant",
+  "license_page_url": "https://polyhaven.com/a/fire_hydrant",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/fire_hydrant.png?width=256&height=256&format=webp&v=8923912c"
+}

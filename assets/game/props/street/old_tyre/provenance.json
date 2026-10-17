@@ -1,0 +1,29 @@
+{
+  "id": "old_tyre",
+  "name": "Old Tyre",
+  "authors": {
+    "MP": "All"
+  },
+  "categories": [
+    "industrial",
+    "props",
+    "collection: hidden_alley"
+  ],
+  "polycount": 2880,
+  "dimensions": [
+    600.0000238418579,
+    164.99999910593033,
+    600.0000238418579
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "8b7362724dd9d54081fe99703e32f434f75d1f0e",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/old_tyre",
+  "license_page_url": "https://polyhaven.com/a/old_tyre",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/old_tyre.png?width=256&height=256&format=webp&v=3d683bbf"
+}

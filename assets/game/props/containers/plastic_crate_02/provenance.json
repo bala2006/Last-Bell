@@ -1,0 +1,29 @@
+{
+  "id": "plastic_crate_02",
+  "name": "Plastic Crate 02",
+  "authors": {
+    "Fabi_G": "All"
+  },
+  "categories": [
+    "collection: project_lighthouse",
+    "props",
+    "containers"
+  ],
+  "polycount": 5840,
+  "dimensions": [
+    505.501389503479,
+    405.5013954639435,
+    254.08916175365448
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "499ee17caf1790ee16f2e9e7e2a54cefcca3e73c",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/plastic_crate_02",
+  "license_page_url": "https://polyhaven.com/a/plastic_crate_02",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_crate_02.png?width=256&height=256&format=webp&v=e6f7ff77"
+}

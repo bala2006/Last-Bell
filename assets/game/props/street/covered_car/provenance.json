@@ -1,0 +1,29 @@
+{
+  "id": "covered_car",
+  "name": "Covered Car",
+  "authors": {
+    "MP": "All"
+  },
+  "categories": [
+    "props",
+    "industrial",
+    "collection: hidden_alley"
+  ],
+  "polycount": 12592,
+  "dimensions": [
+    1788.962960243225,
+    4380.25426864624,
+    1411.1130833625793
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "22592d3c2b16533339ed1bf4e4320e25e5a76cf2",
+  "resolution": "2k",
+  "budget_class": "hero",
+  "triangle_budget": 15000,
+  "texture_budget": 2048,
+  "source_url": "https://polyhaven.com/models/covered_car",
+  "license_page_url": "https://polyhaven.com/a/covered_car",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/covered_car.png?width=256&height=256&format=webp&v=2b0decc8"
+}

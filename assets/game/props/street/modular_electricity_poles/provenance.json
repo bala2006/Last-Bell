@@ -1,0 +1,29 @@
+{
+  "id": "modular_electricity_poles",
+  "name": "Modular Electricity Poles",
+  "authors": {
+    "James Ray Cock": "All"
+  },
+  "categories": [
+    "industrial",
+    "structures",
+    "collection: hidden_alley"
+  ],
+  "polycount": 200610,
+  "dimensions": [
+    13119.13776397705,
+    1957.2706818580627,
+    7000.0002812594175
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "e40d56f04b77c4357252d49fa63051edce4f92f7",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/modular_electricity_poles",
+  "license_page_url": "https://polyhaven.com/a/modular_electricity_poles",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/modular_electricity_poles.png?width=256&height=256&format=webp&v=86e72891"
+}

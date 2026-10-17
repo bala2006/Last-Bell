@@ -1,0 +1,29 @@
+{
+  "id": "cardboard_box_01",
+  "name": "Cardboard Box 01",
+  "authors": {
+    "Rahul Chaudhary": "All"
+  },
+  "categories": [
+    "industrial",
+    "containers",
+    "collection: the_shed"
+  ],
+  "polycount": 16952,
+  "dimensions": [
+    387.02359795570374,
+    515.8704221248627,
+    341.7995423078537
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "2a37ded0aeebc15100db0e1d285ad36cf40b8f42",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/cardboard_box_01",
+  "license_page_url": "https://polyhaven.com/a/cardboard_box_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/cardboard_box_01.png?width=256&height=256&format=webp&v=9b57d609"
+}

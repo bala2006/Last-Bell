@@ -1,0 +1,29 @@
+{
+  "id": "concrete_road_barrier",
+  "name": "Concrete Road Barrier",
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "categories": [
+    "industrial",
+    "structures",
+    "collection: hidden_alley"
+  ],
+  "polycount": 80776,
+  "dimensions": [
+    1545.3570485115051,
+    640.9457623958588,
+    835.279269143939
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "bc3dfafc1abfc83dfa19710745d6f0beba9d2368",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/concrete_road_barrier",
+  "license_page_url": "https://polyhaven.com/a/concrete_road_barrier",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_road_barrier.png?width=256&height=256&format=webp&v=2d7473f3"
+}

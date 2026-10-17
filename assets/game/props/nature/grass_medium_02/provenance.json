@@ -1,0 +1,31 @@
+{
+  "id": "grass_medium_02",
+  "name": "Grass Medium 02",
+  "authors": {
+    "Rico Cilliers": "All"
+  },
+  "categories": [
+    "nature",
+    "ground cover",
+    "grass",
+    "plants",
+    "collection: verdant_trail"
+  ],
+  "polycount": 1043926,
+  "dimensions": [
+    3579.970385879278,
+    1406.527042388916,
+    1448.2848644256592
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "d05007ce4693d18c58c6a58b3db37d0804888066",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/grass_medium_02",
+  "license_page_url": "https://polyhaven.com/a/grass_medium_02",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/grass_medium_02.png?width=256&height=256&format=webp&v=60b219a5"
+}

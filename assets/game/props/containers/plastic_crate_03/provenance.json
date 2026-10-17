@@ -1,0 +1,29 @@
+{
+  "id": "plastic_crate_03",
+  "name": "Plastic Crate 03",
+  "authors": {
+    "Pacific Penguin": "All"
+  },
+  "categories": [
+    "collection: project_lighthouse",
+    "containers",
+    "industrial"
+  ],
+  "polycount": 21740,
+  "dimensions": [
+    481.1011254787445,
+    264.971524477005,
+    265.92550610776743
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "de0df102c2dfdda10d8a569c40579824212f0fec",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/plastic_crate_03",
+  "license_page_url": "https://polyhaven.com/a/plastic_crate_03",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_crate_03.png?width=256&height=256&format=webp&v=ae86e3d5"
+}

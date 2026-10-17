@@ -1,0 +1,31 @@
+{
+  "id": "grass_medium_01",
+  "name": "Grass Medium 01",
+  "authors": {
+    "Rob Tuytel": "Photography",
+    "Rico Cilliers": "Modeling"
+  },
+  "categories": [
+    "grass",
+    "nature",
+    "ground cover",
+    "collection: pine_forest"
+  ],
+  "polycount": 1606633,
+  "dimensions": [
+    7266.327619552612,
+    1259.2098712921143,
+    1177.0583391189575
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "c37a6bea414dac24f578f288810652add69d09fc",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/grass_medium_01",
+  "license_page_url": "https://polyhaven.com/a/grass_medium_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/grass_medium_01.png?width=256&height=256&format=webp&v=dbbb23c5"
+}

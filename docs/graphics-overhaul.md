@@ -1,5 +1,7 @@
 # Graphics overhaul
 
+> **Superseded:** This document describes the pre-Rocketbox, toy-style asset and rendering pipeline. It is historical context only. The current asset inventory is in [asset-manifest.md](asset-manifest.md), and the current art direction and pipeline are defined by [PLAN.md](PLAN.md) sections 3–4 and `tools/build_asset_library.py` / `tools/bake_props.gd`.
+
 All four arenas now render through the imported asset pipeline. The former baked visual scenes, noisy terrain PBR atlas, folded leaf cards, cloud meshes and procedural avatar bodies are absent from the playable rendering path. Authoritative voxel cells, collision shapes, navigation, movement, combat, networking, progression and UI placement remain in place.
 
 ## Art direction

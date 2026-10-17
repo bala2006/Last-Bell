@@ -1,0 +1,28 @@
+{
+  "id": "trashbag",
+  "name": "Trashbag",
+  "authors": {
+    "Benny Weimer": "All"
+  },
+  "categories": [
+    "collection: project_lighthouse",
+    "props"
+  ],
+  "polycount": 4482,
+  "dimensions": [
+    528.0700623989105,
+    462.893009185791,
+    574.9993845820427
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "d291da0b535dffda7f7262b5e9210c93892576f7",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/trashbag",
+  "license_page_url": "https://polyhaven.com/a/trashbag",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/trashbag.png?width=256&height=256&format=webp&v=f70df19b"
+}

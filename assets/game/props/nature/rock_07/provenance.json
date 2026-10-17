@@ -1,0 +1,29 @@
+{
+  "id": "rock_07",
+  "name": "Rock 07",
+  "authors": {
+    "Jenelle van Heerden": "All"
+  },
+  "categories": [
+    "rocks",
+    "nature",
+    "collection: verdant_trail"
+  ],
+  "polycount": 27830,
+  "dimensions": [
+    169.10234838724136,
+    320.554181933403,
+    143.77418451476842
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "dd2ca74801cd50ae5f510331cbb86e4b76b05801",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/rock_07",
+  "license_page_url": "https://polyhaven.com/a/rock_07",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/rock_07.png?width=256&height=256&format=webp&v=15fefa77"
+}

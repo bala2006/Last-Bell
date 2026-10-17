@@ -1,0 +1,29 @@
+{
+  "id": "boulder_01",
+  "name": "Boulder 01",
+  "authors": {
+    "Rico Cilliers": "All"
+  },
+  "categories": [
+    "rocks",
+    "nature",
+    "collection: verdant_trail"
+  ],
+  "polycount": 123976,
+  "dimensions": [
+    1272.6830840110779,
+    1830.7338953018188,
+    1003.8918256759644
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "83e2b16d6a089f8077d3eebe0462615c2ba0e7f6",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/boulder_01",
+  "license_page_url": "https://polyhaven.com/a/boulder_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/boulder_01.png?width=256&height=256&format=webp&v=b3b100e5"
+}

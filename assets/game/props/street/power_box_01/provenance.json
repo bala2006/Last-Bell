@@ -1,0 +1,33 @@
+{
+  "id": "power_box_01",
+  "name": "Power Box 01",
+  "authors": {
+    "Rico Cilliers": "Modeling & Texturing",
+    "Yann Kervran": "Rigging"
+  },
+  "categories": [
+    "industrial",
+    "props",
+    "electronics",
+    "tools",
+    "rigged",
+    "collection: the_shed"
+  ],
+  "polycount": 21272,
+  "dimensions": [
+    377.4920701980591,
+    418.45703125,
+    503.142774105072
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "4df156d1369da9a74510ad2ff012212cea3d4cfa",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/power_box_01",
+  "license_page_url": "https://polyhaven.com/a/power_box_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/power_box_01.png?width=256&height=256&format=webp&v=c743d985"
+}

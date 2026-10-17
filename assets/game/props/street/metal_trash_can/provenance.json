@@ -1,0 +1,29 @@
+{
+  "id": "metal_trash_can",
+  "name": "Metal Trash Can",
+  "authors": {
+    "GurJas Studios": "All"
+  },
+  "categories": [
+    "industrial",
+    "containers",
+    "collection: hidden_alley"
+  ],
+  "polycount": 13960,
+  "dimensions": [
+    1846.9352722167969,
+    556.2898814678192,
+    906.1697272554738
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "3ecbee3adbcc53b4af3c8f010e76e10c5b7558a2",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/metal_trash_can",
+  "license_page_url": "https://polyhaven.com/a/metal_trash_can",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/metal_trash_can.png?width=256&height=256&format=webp&v=8a394a6d"
+}

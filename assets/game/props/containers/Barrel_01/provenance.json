@@ -1,0 +1,28 @@
+{
+  "id": "Barrel_01",
+  "name": "Barrel_01",
+  "authors": {
+    "Jorge Camacho": "All"
+  },
+  "categories": [
+    "industrial",
+    "containers"
+  ],
+  "polycount": 2682,
+  "dimensions": [
+    563.0351305007935,
+    563.0352199077606,
+    880.0000050105155
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "45ce352c4416845813a00e478950b500796b0a60",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/Barrel_01",
+  "license_page_url": "https://polyhaven.com/a/Barrel_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_01.png?width=256&height=256&format=webp&v=29e315a9"
+}

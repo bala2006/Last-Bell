@@ -1,0 +1,31 @@
+{
+  "id": "modular_chainlink_fence",
+  "name": "Modular Chainlink Fence",
+  "authors": {
+    "James Ray Cock": "All",
+    "Amal Kumar": "Fence Wire Material"
+  },
+  "categories": [
+    "structures",
+    "industrial",
+    "buildings",
+    "collection: hidden_alley"
+  ],
+  "polycount": 89232,
+  "dimensions": [
+    8115.001916885376,
+    2149.1531878709793,
+    2522.9129791259766
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "a876696fcfd57a434e5d1dd68baa03e15475b97e",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/modular_chainlink_fence",
+  "license_page_url": "https://polyhaven.com/a/modular_chainlink_fence",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/modular_chainlink_fence.png?width=256&height=256&format=webp&v=293e177e"
+}

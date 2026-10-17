@@ -1,0 +1,30 @@
+{
+  "id": "shrub_04",
+  "name": "Shrub 04",
+  "authors": {
+    "Rico Cilliers": "All"
+  },
+  "categories": [
+    "nature",
+    "plants",
+    "ground cover",
+    "collection: verdant_trail"
+  ],
+  "polycount": 47813,
+  "dimensions": [
+    746.7864416539669,
+    186.9201734662056,
+    280.6698549538851
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "e2ec49df49d4a6ee25e245f493249e07a42a9b7d",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/shrub_04",
+  "license_page_url": "https://polyhaven.com/a/shrub_04",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/shrub_04.png?width=256&height=256&format=webp&v=8bfaf1f2"
+}

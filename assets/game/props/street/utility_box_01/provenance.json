@@ -1,0 +1,29 @@
+{
+  "id": "utility_box_01",
+  "name": "Utility Box 01",
+  "authors": {
+    "James Ray Cock": "All"
+  },
+  "categories": [
+    "industrial",
+    "structures",
+    "collection: hidden_alley"
+  ],
+  "polycount": 4404,
+  "dimensions": [
+    520.0002193450928,
+    431.999996304512,
+    1120.3334331512451
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "af6d53ad17db23473c84e6ccf3f09270e76d3583",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/utility_box_01",
+  "license_page_url": "https://polyhaven.com/a/utility_box_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/utility_box_01.png?width=256&height=256&format=webp&v=a3a3d6ee"
+}

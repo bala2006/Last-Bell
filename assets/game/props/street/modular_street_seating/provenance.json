@@ -1,0 +1,29 @@
+{
+  "id": "modular_street_seating",
+  "name": "Modular Street Seating",
+  "authors": {
+    "Stuart Attenborrow": "All"
+  },
+  "categories": [
+    "furniture",
+    "seating",
+    "collection: hidden_alley"
+  ],
+  "polycount": 25156,
+  "dimensions": [
+    4339.9999141693115,
+    770.3700959682465,
+    950.000050743509
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "95d5a9ba8bf29d4db6c9089297b8bdb920994f6d",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/modular_street_seating",
+  "license_page_url": "https://polyhaven.com/a/modular_street_seating",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/modular_street_seating.png?width=256&height=256&format=webp&v=3ce6edf8"
+}

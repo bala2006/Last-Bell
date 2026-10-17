@@ -22,6 +22,7 @@ RULES = [
     ("assets/game/surfaces/*", "ambientCG (Lennart Demes)", "https://ambientcg.com", "CC0-1.0", "ambientcg.txt", "CC0"),
     ("assets/game/sky/suns.json", "Last Bell", "tools/hdri_sun.gd", "LicenseRef-LastBell", "", ""),
     ("assets/game/sky/*", "Poly Haven (Greg Zaal, Jarod Guest)", "https://polyhaven.com/hdris", "CC0-1.0", "polyhaven.txt", "CC0"),
+    ("assets/game/props/*/*", "@provenance", "@provenance", "CC0-1.0", "polyhaven.txt", "CC0"),
     ("assets/game/blocks/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/block-bits", "CC0-1.0", "kaykit-block-bits.txt", "CC0"),
     ("assets/game/cache/blocks/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/block-bits", "CC0-1.0", "kaykit-block-bits.txt", "CC0"),
     ("assets/game/furniture/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/furniture-bits", "CC0-1.0", "kaykit-furniture-bits.txt", "CC0"),
@@ -53,6 +54,18 @@ def inventory():
             unmatched.append(relative)
             continue
         _, author, url, spdx, license_file, marker = rule
+        if author == "@provenance":
+            provenance_path = next((parent / "provenance.json" for parent in path.parents if (parent / "provenance.json").is_file()), None)
+            assert provenance_path is not None, relative
+            provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+            assert provenance["id"] == provenance_path.parent.name, provenance_path
+            assert provenance["license"] == "CC0-1.0", provenance_path
+            authors = provenance.get("authors", {})
+            assert isinstance(authors, dict) and authors, provenance_path
+            author = ", ".join(authors)
+            url = provenance["source_url"]
+            assert url == f"https://polyhaven.com/models/{provenance['id']}", provenance_path
+            assert provenance.get("license_page_url") == f"https://polyhaven.com/a/{provenance['id']}", provenance_path
         if license_file:
             license_path = ROOT / "assets/licenses" / license_file
             assert marker in license_path.read_text(encoding="utf-8-sig"), license_path

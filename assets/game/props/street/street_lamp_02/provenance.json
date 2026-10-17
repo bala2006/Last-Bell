@@ -1,0 +1,29 @@
+{
+  "id": "street_lamp_02",
+  "name": "Street Lamp 02",
+  "authors": {
+    "Josh Dean": "All"
+  },
+  "categories": [
+    "lighting",
+    "industrial",
+    "collection: hidden_alley"
+  ],
+  "polycount": 20338,
+  "dimensions": [
+    386.49316132068634,
+    806.7893021069672,
+    1675.0419437885284
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "2128f871d76c756f6779cac3286443d21eb9b40f",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/street_lamp_02",
+  "license_page_url": "https://polyhaven.com/a/street_lamp_02",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/street_lamp_02.png?width=256&height=256&format=webp&v=addeb46b"
+}

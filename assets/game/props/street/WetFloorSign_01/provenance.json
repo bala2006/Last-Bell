@@ -1,0 +1,29 @@
+{
+  "id": "WetFloorSign_01",
+  "name": "Wet Floor Sign 01",
+  "authors": {
+    "Fran Calvente": "All"
+  },
+  "categories": [
+    "props",
+    "industrial",
+    "office"
+  ],
+  "polycount": 228,
+  "dimensions": [
+    300.0548481941223,
+    358.5093021392822,
+    629.5440040994436
+  ],
+  "dimensions_unit": "mm",
+  "dimensions_coordinate_system": "Poly Haven XYZ, Z-up",
+  "files_hash": "79eb7de75bfe5924b67412f11e3e63c8abb82593",
+  "resolution": "1k",
+  "budget_class": "repeated",
+  "triangle_budget": 5000,
+  "texture_budget": 1024,
+  "source_url": "https://polyhaven.com/models/WetFloorSign_01",
+  "license_page_url": "https://polyhaven.com/a/WetFloorSign_01",
+  "license": "CC0-1.0",
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/WetFloorSign_01.png?width=256&height=256&format=webp&v=5e5e6332"
+}
