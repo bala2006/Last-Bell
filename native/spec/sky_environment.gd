@@ -381,14 +381,14 @@ func apply_quality(profile: Dictionary, forward_plus: bool) -> void:
 	horizon.visible = false
 
 
-## Darkness dims everything; lava warms the fog. Called every frame with smoothed values.
-func set_mood(darkness: float, lava_heat: float, delta: float) -> void:
+## Darkness dims the arena. Called every frame with smoothed values.
+func set_mood(darkness: float, delta: float) -> void:
 	_clock += delta
 	clouds.position.x = fmod(_clock * 0.8, 120.0)
 	sun.light_energy = lerpf(float(theme.get("sun_energy", 1.85)), 0.16, darkness)
 	env.ambient_light_energy = lerpf(float(theme.get("ambient_energy", 0.55)), 0.2, darkness)
 	env.background_energy_multiplier = lerpf(1.0, 0.12, darkness)
 	cloud_material.set_shader_parameter("dim", lerpf(1.0, 0.18, darkness))
-	var fog = _base_fog.lerp(Color("#ff9a5a"), lava_heat * 0.7).darkened(darkness * 0.85)
+	var fog = _base_fog.darkened(darkness * 0.85)
 	env.fog_light_color = env.fog_light_color.lerp(fog, clampf(delta * 2.0, 0.0, 1.0))
 	env.adjustment_saturation = lerpf(1.14, 0.85, darkness)

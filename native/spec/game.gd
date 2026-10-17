@@ -82,11 +82,7 @@ var preview_announced := false
 var _music_clock := 0.0
 var pending_rule := ""
 var pending_remove := ""
-var lava_level := -0.6
 var darkness := 0.0
-var potato_holder := -1
-var potato_timer := 0.0
-var potato_last_tick := -1
 var it_ids: Dictionary = {}
 var tag_round_timer := 0.0 ## Shared IT countdown: when it hits 0 every IT is out.
 var tag_break := 0.0 ## Pause between tag rounds.
@@ -221,7 +217,7 @@ func _loading_screen() -> CanvasLayer:
 	caption.name = "Caption"
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(caption)
-	var tips := ["Every bell adds a new rule. Watch the top of the screen!", "Bells you collect buy outfits and Bell Boxes.", "Chain pickups and tags for a Bell combo.", "Red light? Freeze. Even bots get caught.", "POGO onto roofs when the floor turns to lava."]
+	var tips := ["Every bell adds a new rule. Watch the top of the screen!", "Bells you collect buy outfits and Bell Boxes.", "Chain pickups and tags for a Bell combo.", "Red light? Freeze. Even bots get caught.", "POGO onto roofs to escape a chase."]
 	var tip := UiKit.label("TIP: " + tips[randi() % tips.size()], 16, UiKit.CYAN)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tip)
@@ -530,9 +526,7 @@ func enter_menu(screen := "home") -> void:
 	tag_break = 0.0
 	tag_round = 0
 	pickups.hide_all()
-	props.potato.visible = false
 	props.ice_plane.visible = false
-	props.set_lava_level(-0.6, false)
 	darkness = 0.0
 	hud.set_game_visible(false)
 	touch.set_active(false)
@@ -587,7 +581,7 @@ func _menu_tick(delta: float) -> void:
 		a.rig.rotation.y = atan2(-tangent.x, -tangent.z)
 		a.rig.animate(delta, 5.5, true, false)
 	props.update(delta)
-	sky.set_mood(0.0, 0.0, delta)
+	sky.set_mood(0.0, delta)
 	cam.update(delta)
 
 
@@ -623,9 +617,8 @@ func _start_match(with_countdown := true) -> void:
 	rng.seed = match_seed if match_seed != 0 else randi()
 	match_state.start(match_count, float(mode["duration"]))
 	rules.assign(["TAG"])
-	rule_pool.assign(["RED LIGHT", "FLOOR IS LAVA", "HOT POTATO", "GIANT", "ICE FLOOR", "DARKNESS"])
+	rule_pool.assign(Rules.ORDER.slice(1))
 	_shuffle_rules()
-	navigation.set_lava(false)
 	bell_count = 0
 	bell_timer = Balance.bell_interval(0.0)
 	round_clock = 0.0
@@ -636,11 +629,6 @@ func _start_match(with_countdown := true) -> void:
 	red_timer = 5.0
 	red_grace = 0.0
 	amber_warned = false
-	lava_level = -0.6
-	potato_holder = -1
-	potato_timer = 0.0
-	props.potato.visible = false
-	props.set_lava_level(lava_level, false)
 	props.ice_plane.visible = false
 	darkness = 0.0
 	spectator_id = -1
@@ -775,7 +763,7 @@ func finish_match() -> void:
 		"mode": mode_id, "place": place, "players": match_count, "won": won,
 		"tags": player.tags, "coins": player.coins, "checkpoints": player.checkpoints,
 		"mistakes": match_state.mistakes[player.id] if player.id < match_state.mistakes.size() else 0,
-		"survived": survived, "powers_used": player.powers_used, "potato_passes": player.potato_passes,
+		"survived": survived, "powers_used": player.powers_used,
 		"red_lights": player.red_survived, "combo_max": player.combo_max,
 		"winner": actors[winners[0]].display_name if not winners.is_empty() else "",
 	}
@@ -864,7 +852,6 @@ func _physics_process(delta: float) -> void:
 	if match_state.phase == MatchState.Phase.FINISHED:
 		finish_match()
 		return
-	_update_potato(delta)
 	pickups.update(delta)
 	_repair_roles()
 	_update_props(delta)
@@ -922,8 +909,6 @@ func _update_actor(a: Actor, delta: float) -> void:
 	a.jump_buffer = maxf(a.jump_buffer - delta, 0.0)
 	a.protection = maxf(a.protection - delta, 0.0)
 	a.impact_cd = maxf(a.impact_cd - delta, 0.0)
-	a.pass_cd = maxf(a.pass_cd - delta, 0.0)
-	a.pass_back_cd = maxf(a.pass_back_cd - delta, 0.0)
 	a.red_reaction = maxf(a.red_reaction - delta, 0.0)
 	if a.combo_t > 0.0:
 		a.combo_t -= delta
@@ -1011,8 +996,6 @@ func _update_actor(a: Actor, delta: float) -> void:
 				a.outside_time = 0.0
 		else:
 			a.outside_time = 0.0
-	if lava_hot() and body.is_on_floor() and pos.y < lava_level + 0.25:
-		_rule_break(a, "TOUCHED THE LAVA!", true)
 	if pos.y < -8.0:
 		_rule_break(a, "FELL OUT OF THE YARD!", true)
 	if not a.is_player and a.body.visible:
@@ -1033,8 +1016,6 @@ func _control_wish(a: Actor, delta: float) -> Vector3:
 			a.jump_buffer = 0.14
 		if input["hit"]:
 			attack(a)
-		if input["pass"]:
-			try_pass_potato(a)
 		var wish: Vector2 = input["wish"]
 		return Vector3(wish.x, 0, wish.y).rotated(Vector3.UP, a.control_yaw)
 	return BotBrain.wish(self, a, delta)
@@ -1048,8 +1029,6 @@ func _player_wish(a: Actor) -> Vector3:
 		a.jump_buffer = 0.14
 	if Input.is_action_just_pressed("hit"):
 		attack(a)
-	if Input.is_action_just_pressed("pass_potato"):
-		try_pass_potato(a)
 	if Input.is_action_just_pressed("power_1"):
 		powers.use(a, 0)
 	if Input.is_action_just_pressed("power_2"):
@@ -1114,10 +1093,6 @@ func red_active() -> bool:
 	return red_light and rules.has("RED LIGHT") and hazard_recovery <= 0.0
 
 
-func lava_hot() -> bool:
-	return rules.has("FLOOR IS LAVA") and lava_level > 0.05 and hazard_recovery <= 0.0
-
-
 func _rebuild_nearby() -> void:
 	nearby_cells.clear()
 	for a in actors:
@@ -1161,7 +1136,7 @@ func nearest_it(a: Actor, max_distance: float) -> Actor:
 	return best
 
 
-## Closest valid prey for IT or the potato holder. Sneaking and bubbled players are ignored.
+## Closest valid prey for IT. Sneaking and bubbled players are ignored.
 func nearest_target(a: Actor) -> Actor:
 	var best: Actor = null
 	var best_distance := INF
@@ -1214,22 +1189,20 @@ func _resolve_attack(a: Actor) -> void:
 	a.rig.swing()
 	if a.is_player:
 		Sfx.play("swish", 1.0, -8.0)
-	var victim := _aimed_target(a, 2.8 * a.scale_factor(), a.attack_direction, false)
+	var victim := _aimed_target(a, 2.8 * a.scale_factor(), a.attack_direction)
 	if victim != null:
 		_hit(a, victim)
 	elif a.is_player:
 		fx.pop_text("MISS", a.body.global_position + Vector3(0, 2.1, 0), Color("#d6f6ff"), 0.005, 0.5)
 
 
-func _aimed_target(a: Actor, reach: float, forward: Vector3, passing: bool) -> Actor:
+func _aimed_target(a: Actor, reach: float, forward: Vector3) -> Actor:
 	var best: Actor = null
 	var best_score := INF
 	for o in nearby(a.body.global_position, reach):
 		if o == a or not match_state.is_alive(o.id) or o.protection > 0.0:
 			continue
-		if passing and o.id == a.last_passer and a.pass_back_cd > 0.0:
-			continue
-		if not passing and is_it(a.id) and (is_it(o.id) or (o.id == a.last_tagger and a.no_tag_back > 0.0)):
+		if is_it(a.id) and (is_it(o.id) or (o.id == a.last_tagger and a.no_tag_back > 0.0)):
 			continue
 		var d := o.body.global_position - a.body.global_position
 		if absf(d.y) > 2.2 * a.scale_factor():
@@ -1295,10 +1268,6 @@ func _hit(attacker: Actor, victim: Actor) -> void:
 			on_coin(attacker, 2, hit_pos)
 		elif attacker.is_player:
 			hud.announce("IT PASSED", "Repeat tag: no extra point lost or Bells awarded.", UiKit.CYAN, 1, "tag")
-	if potato_holder == attacker.id:
-		_transfer_potato(attacker, victim)
-
-
 func _set_it(new_id: int, from_id: int, announce: bool) -> void:
 	if not match_state.is_alive(new_id):
 		return
@@ -1486,8 +1455,6 @@ func _eliminate_actor(a: Actor) -> void:
 		props.add_prize(prize_pool, float(match_count - match_state.alive_count()) / float(maxi(match_count - 1, 1)))
 		Sfx.play("prize", 1.0, -6.0 if a.is_player else -12.0)
 	hud.player_out(a, place, forfeited)
-	if potato_holder == a.id:
-		_spawn_potato(a.id)
 	if a.is_player:
 		spectator_id = -1
 		cycle_spectator(1)
@@ -1631,14 +1598,6 @@ func _deactivate_rule(rule: String) -> void:
 			red_light = false
 			red_grace = 0.0
 			amber_warned = false
-		"FLOOR IS LAVA":
-			lava_level = -0.6
-			props.set_lava_level(lava_level, false)
-			navigation.set_lava(false)
-		"HOT POTATO":
-			potato_holder = -1
-			potato_timer = 0.0
-			props.potato.visible = false
 		"GIANT":
 			for a in actors:
 				if a.giant:
@@ -1652,11 +1611,6 @@ func _activate_rule(rule: String) -> void:
 		"RED LIGHT":
 			red_light = false
 			red_timer = 4.0
-		"FLOOR IS LAVA":
-			lava_level = -0.6
-			props.set_lava_level(lava_level, true)
-		"HOT POTATO":
-			_spawn_potato()
 		"GIANT":
 			var candidates: Array[Actor] = []
 			for o in actors:
@@ -1706,10 +1660,6 @@ func _update_rules(delta: float) -> void:
 						a.red_survived += 1
 						if a.is_player:
 							add_combo(a, 1)
-	if rules.has("FLOOR IS LAVA"):
-		lava_level = move_toward(lava_level, 0.12, delta * 0.25)
-		props.set_lava_level(lava_level, true)
-	navigation.set_lava(lava_hot())
 
 
 func _shuffle_rules() -> void:
@@ -1720,103 +1670,6 @@ func _shuffle_rules() -> void:
 		rule_pool[other] = temp
 
 
-# --------------------------------------------------------------- potato ---
-
-func _give_potato(id: int, from_id: int) -> void:
-	potato_holder = id
-	var a := actors[id] if id >= 0 and id < actors.size() else null
-	if a == null:
-		return
-	a.pass_cd = 0.65
-	a.last_passer = from_id
-	a.pass_back_cd = 1.6
-	if from_id >= 0:
-		fx.pop_text("CATCH!", a.body.global_position + Vector3(0, 3.2, 0), Rules.color("HOT POTATO"))
-	if a.is_player:
-		hud.announce("HOT POTATO!", "Aim at someone close and PASS it!", Rules.color("HOT POTATO"), 2, "potato")
-		Sfx.play("warning")
-
-
-func try_pass_potato(a: Actor) -> void:
-	if match_state.phase != MatchState.Phase.PLAYING or potato_holder != a.id or a.pass_cd > 0.0 or red_active() or not match_state.is_alive(a.id) or a.protection > 0.0:
-		return
-	var forward := cam_forward() if a.is_player else (Vector3(-sin(a.control_yaw), 0, -cos(a.control_yaw)) if a.peer_id > 1 else a.forward())
-	var t := _aimed_target(a, 3.2, forward, true)
-	if t != null and _transfer_potato(a, t):
-		a.rig.swing()
-	elif a.is_player:
-		fx.pop_text("AIM AT SOMEONE CLOSE!", a.body.global_position + Vector3(0, 2.8, 0), Rules.color("HOT POTATO"), 0.005)
-
-
-func _transfer_potato(a: Actor, target: Actor) -> bool:
-	if match_state.phase != MatchState.Phase.PLAYING or potato_holder != a.id or not match_state.is_alive(a.id) or a.protection > 0.0 or a.pass_cd > 0.0 or red_active() or target.protection > 0.0 or target.shield_t > 0.0 or not match_state.is_alive(target.id):
-		return false
-	if target.id == a.last_passer and a.pass_back_cd > 0.0:
-		return false
-	if a.body.global_position.distance_to(target.body.global_position) > 4.5 or not _clear_contact(a, target):
-		return false
-	a.potato_passes += 1
-	if a.is_player:
-		add_combo(a, 1)
-		Sfx.play("swish")
-	_give_potato(target.id, a.id)
-	return true
-
-
-func _spawn_potato(exclude_id := -1) -> void:
-	var candidates: Array[Actor] = []
-	for o in actors:
-		if match_state.is_alive(o.id) and o.protection <= 0.0 and o.id != exclude_id:
-			candidates.append(o)
-	if candidates.is_empty():
-		potato_holder = -1
-		props.potato.visible = false
-		return
-	_give_potato(candidates[rng.randi_range(0, candidates.size() - 1)].id, -1)
-	potato_timer = rng.randf_range(12.0, 16.0)
-	potato_last_tick = -1
-	props.potato.visible = true
-
-
-func _update_potato(delta: float) -> void:
-	if not rules.has("HOT POTATO"):
-		return
-	if potato_holder < 0:
-		_spawn_potato()
-		return
-	var holder := actors[potato_holder]
-	if not red_active() and hazard_recovery <= 0.0:
-		potato_timer -= delta
-	var seconds := ceili(potato_timer)
-	if seconds <= 4 and seconds != potato_last_tick and not red_active():
-		potato_last_tick = seconds
-		if holder.is_player or holder.body.global_position.distance_to(camera.global_position) < 15.0:
-			Sfx.play("tick", 1.0 + (4 - seconds) * 0.1)
-	var top := 2.75 * holder.scale_factor()
-	var target := holder.body.global_position + Vector3(0, top + sin(round_clock * 6.0) * 0.12, 0)
-	props.potato.global_position = props.potato.global_position.lerp(target, clampf(delta * 14.0, 0.0, 1.0))
-	props.potato.rotation.y += delta * 4.0
-	var urgency := clampf(1.0 - potato_timer / 5.0, 0.0, 1.0)
-	props.potato_mesh.scale = Vector3(1.25, 1.0, 1.0) * (1.0 + sin(round_clock * (8.0 + urgency * 20.0)) * 0.08 * (0.3 + urgency))
-	props.potato_label.text = str(ceili(maxf(potato_timer, 0.0)))
-	props.potato_light.light_energy = 1.5 + absf(sin(round_clock * (4.0 + 18.0 / maxf(potato_timer, 0.6)))) * 2.5
-	if potato_timer <= 0.0:
-		var pos := holder.body.global_position
-		fx.poof(pos + Vector3(0, 1.5, 0), Color("#ff7b2e"), 40)
-		fx.ring_wave(pos + Vector3(0, 0.2, 0), Color("#ff7b2e"), 4.0, 0.4)
-		fx.pop_text("KABOOM!", pos + Vector3(0, 3.5, 0), Color("#ff7b2e"), 0.02)
-		if pos.distance_to(camera.global_position) < 20.0:
-			cam.add_shake(0.6)
-			Sfx.play("stomp")
-		for o in actors:
-			var d := o.body.global_position - pos
-			if match_state.is_alive(o.id) and d.length() < 4.0 and o.shield_t <= 0.0:
-				d.y = 0
-				o.knock += (d.normalized() if d.length() > 0.1 else Vector3.FORWARD) * 12.0
-				o.body.velocity.y = 8.0
-		_rule_break(holder, "HOT POTATO POPPED!", false)
-		_spawn_potato(holder.id)
-
 
 # ---------------------------------------------------------------- props ---
 
@@ -1824,7 +1677,7 @@ func _update_props(delta: float) -> void:
 	props.update(delta)
 	props.set_chalkboard(rules, pending_rule)
 	darkness = move_toward(darkness, 1.0 if rules.has("DARKNESS") else 0.0, delta * 0.5)
-	sky.set_mood(darkness, 1.0 if lava_hot() else 0.0, delta)
+	sky.set_mood(darkness, delta)
 	for a in actors:
 		var lit := darkness > 0.05 and a.body.visible and a.body.global_position.distance_to(camera.global_position) < 14.0
 		a.glow.visible = lit
@@ -1962,8 +1815,7 @@ func _client_tick(delta: float) -> void:
 	var input: Vector2 = (Input.get_vector("move_left", "move_right", "move_forward", "move_back") + touch.move_vector).limit_length(1.0) if active else Vector2.ZERO
 	var jump: bool = active and Input.is_action_just_pressed("jump")
 	var hit: bool = active and Input.is_action_just_pressed("hit")
-	var pass_pressed: bool = active and Input.is_action_just_pressed("pass_potato")
-	network.send_input(delta, input, cam.yaw, jump, hit, pass_pressed, -cam.pitch)
+	network.send_input(delta, input, cam.yaw, jump, hit, -cam.pitch)
 	countdown = maxf(0.0, countdown - delta)
 	match_state.elapsed += delta
 	round_clock += delta
@@ -2004,9 +1856,6 @@ func _client_tick(delta: float) -> void:
 		a.rig.animate(delta, minf(12.0, speed), a.body.is_on_floor(), is_frozen())
 		a.rig.set_protected(a.protection > 0.0)
 	pickups.update(delta)
-	if potato_holder >= 0 and potato_holder < actors.size():
-		props.potato.position = actors[potato_holder].body.global_position + Vector3(0, 2.8, 0)
-		props.potato_label.text = str(ceili(potato_timer))
 	_update_props(delta)
 	cam.update(delta)
 	hud.update(delta)

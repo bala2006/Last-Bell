@@ -157,7 +157,7 @@ static func stairs(w: VW, x: int, z: int, dir: Vector2i, steps: int, width: int,
 			w.fill(Vector3i(px, base, pz), Vector3i(px, base + k, pz), block)
 
 
-## Square tiered pyramid (cover + lava refuge), `tiers` blocks tall.
+## Square tiered pyramid (cover + elevated escape route), `tiers` blocks tall.
 static func pyramid(w: VW, cx: int, cz: int, tiers: int, block: int, base := 0, top_block := -1) -> void:
 	for t in tiers:
 		var r = tiers - 1 - t
@@ -181,7 +181,7 @@ static func crate_stack(w: VW, x: int, z: int, big: bool, y := -999) -> void:
 		w.set_block(x, y + 2, z, VW.CRATE)
 
 
-## Bus / van / truck: 3 blocks tall, 3 wide; standing on the roof is lava-safe.
+## Bus / van / truck: 3 blocks tall, 3 wide; the roof provides an elevated chase route.
 static func bus(w: VW, x: int, z: int, along_x: bool, body: int = VW.WOOL_YELLOW, length := 7, base := 0) -> void:
 	for i in length:
 		for j in 3:

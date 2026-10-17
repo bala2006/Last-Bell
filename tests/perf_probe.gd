@@ -68,14 +68,9 @@ func _run() -> void:
 	var median := samples[samples.size() / 2]
 	var p95 := samples[mini(samples.size() - 1, int(samples.size() * 0.95))]
 	var p99 := samples[mini(samples.size() - 1, int(samples.size() * 0.99))]
-	# Rule toggles walk the whole navigation graph; time one so a hitch here is visible.
-	var lava_on := _time_call(func() -> void: scene.navigation.set_lava(true))
-	var lava_off := _time_call(func() -> void: scene.navigation.set_lava(false))
-	scene.navigation.set_lava(false)
 	var report := {
 		"arena": _arena,
 		"mode": _mode,
-		"lava_toggle_ms": {"on": lava_on, "off": lava_off},
 		"ticks": _ticks,
 		"players": scene.match_count,
 		"tick_ms_median": median,

@@ -69,7 +69,7 @@ func _run() -> void:
 			"avatar_animate_50": _per_call(func() -> void:
 				for a in scene.actors:
 					a.rig.animate(dt, 6.0, true, false), 200),
-			"sky_set_mood": _per_call(func() -> void: scene.sky.set_mood(0.4, 0.2, dt), 200),
+			"sky_set_mood": _per_call(func() -> void: scene.sky.set_mood(0.4, dt), 200),
 			"hud_update": _per_call(func() -> void: scene.hud.update(dt), 200),
 			"minimap_draw": _per_call(func() -> void: scene.hud.minimap._draw_map(), 60),
 			"minimap_overlay": _per_call(func() -> void: scene.hud.minimap._draw_overlay(), 60),

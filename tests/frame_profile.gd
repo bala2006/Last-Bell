@@ -9,9 +9,9 @@ func measure(game: Node3D, label: String, seconds := 12.0) -> Dictionary:
 	game.cam.yaw = 0.0
 	game.cam.pitch = 0.25
 	if label == "hazards":
-		game._activate_rule("FLOOR IS LAVA")
+		game._activate_rule("ICE FLOOR")
 		game._activate_rule("GIANT")
-		game.rules.assign(["TAG", "FLOOR IS LAVA", "GIANT"])
+		game.rules.assign(["TAG", "ICE FLOOR", "GIANT"])
 		game.hazard_recovery = 0.0
 	game.bell_timer = 1000.0
 	await game.get_tree().create_timer(2.0).timeout

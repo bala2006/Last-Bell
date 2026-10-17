@@ -1,6 +1,6 @@
 extends Node3D
 ## Arena set dressing and rule props. Shared gameplay props (bell, live rules board,
-## sign, stoplight lamps, fires, SAFE labels, hazard floors, hot potato, IT markers) are
+## sign, stoplight lamps, fires, ice floor, IT markers) are
 ## placed from map_info; each arena's map script adds its own dressing via dress(self)
 ## using the public helpers below. Reads game state each frame through `g`.
 
@@ -31,48 +31,6 @@ void fragment() {
 	ALBEDO = tint.rgb;
 	ALPHA = clamp((0.16 + grid * 0.6 + scan * 0.3 + rim * 0.3) * (0.5 + base) * pulse * closing, 0.0, 0.9);
 	EMISSION = tint.rgb * (1.0 + grid * 3.0 + base * 1.5);
-}
-"""
-
-const LAVA_SHADER := """
-shader_type spatial;
-render_mode cull_disabled, shadows_disabled;
-uniform float tiles = 40.0;
-vec2 hash2(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
-float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += noise(p) * a; p = p * 2.07 + 7.3; a *= 0.5; } return v; }
-// Distance to the nearest Voronoi edge: cooled crust plates separated by glowing cracks.
-vec2 cells(vec2 p) {
-	vec2 g = floor(p); vec2 f = fract(p); float d1 = 8.0; float d2 = 8.0; float id = 0.0;
-	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-		vec2 o = vec2(float(x), float(y)); vec2 h = hash2(g + o);
-		h = 0.5 + 0.42 * sin(TIME * 0.35 + 6.2831 * h);
-		float d = length(o + h - f);
-		if (d < d1) { d2 = d1; d1 = d; id = hash(g + o); } else if (d < d2) { d2 = d; }
-	}
-	return vec2(d2 - d1, id);
-}
-varying vec3 world;
-void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y += (noise(world.xz * 0.35 + TIME * 0.3) - 0.5) * 0.12;
-}
-void fragment() {
-	vec2 uv = world.xz * (tiles / 160.0);
-	vec2 flow = vec2(fbm(uv * 0.6 + TIME * 0.08), fbm(uv * 0.6 - TIME * 0.07 + 3.1)) - 0.5;
-	vec2 c = cells(uv * 0.9 + flow * 1.4);
-	float crack = 1.0 - smoothstep(0.02, 0.16, c.x);
-	float heat = fbm(uv * 1.7 + flow * 2.0 - vec2(TIME * 0.22, TIME * 0.1));
-	float pulse = 0.5 + 0.5 * sin(TIME * 1.7 + c.y * 6.283);
-	float molten = clamp(crack + smoothstep(0.62, 0.9, heat) * 0.7, 0.0, 1.0);
-	vec3 crust = mix(vec3(0.09, 0.03, 0.04), vec3(0.24, 0.07, 0.05), heat) * (0.75 + 0.25 * c.y);
-	vec3 glow = mix(vec3(1.0, 0.28, 0.04), vec3(1.0, 0.86, 0.32), crack * (0.6 + 0.4 * pulse));
-	ALBEDO = mix(crust, glow, molten);
-	EMISSION = glow * molten * (2.4 + 1.4 * pulse) + vec3(0.5, 0.08, 0.02) * (1.0 - molten) * heat * 0.6;
-	ROUGHNESS = mix(0.9, 0.25, molten);
-	SPECULAR = 0.3;
 }
 """
 
@@ -138,13 +96,7 @@ var amber_lamp_mat: StandardMaterial3D
 var green_lamp_mat: StandardMaterial3D
 var swings: Array[Node3D] = []
 var fire_lights: Array[OmniLight3D] = []
-var safe_labels: Array[Label3D] = []
-var lava_plane: MeshInstance3D
 var ice_plane: MeshInstance3D
-var potato: Node3D
-var potato_light: OmniLight3D
-var potato_label: Label3D
-var potato_mesh: MeshInstance3D
 var chalkboard: Label3D
 var prize_bank: Node3D
 var zone_wall: MeshInstance3D
@@ -172,7 +124,6 @@ func build(game: Node3D) -> void:
 	_build_shared()
 	g.arena_map.dress(self)
 	_build_hazards()
-	_build_potato()
 	_build_prize_bank()
 	_build_zone_wall()
 	for i in 6:
@@ -246,8 +197,7 @@ static func paint_banner(field: Color, crown: Color) -> Image:
 # --------------------------------------------------------------- shared ---
 
 ## Gameplay props every arena needs, placed from map_info: the bell, the live rules
-## board, the arena sign, a crown flag, the red-light lamps, fires, cones, puddles and
-## SAFE labels. Arena-specific dressing comes from the map script's dress(props).
+## board, the arena sign, a crown flag, the red-light lamps, fires, cones and puddles. Arena-specific dressing comes from the map script's dress(props).
 func _build_shared() -> void:
 	var info: Dictionary = g.map_info
 	if info.has("sign"):
@@ -279,12 +229,6 @@ func _build_shared() -> void:
 		puddle(p, rng)
 	for f in g.world.fires:
 		add_fire(f)
-	for p: Vector3 in info.get("safe_spots", []):
-		var l = label3d("SAFE!", p + Vector3(0, 1.4, 0), Color("#7dff9a"), 0.012, true)
-		l.visible = false
-		safe_labels.append(l)
-
-
 func _build_bell(at: Vector3) -> void:
 	bell_pivot = Node3D.new()
 	bell_pivot.position = at
@@ -614,20 +558,8 @@ func _update_zone_wall(delta: float) -> void:
 
 
 func _build_hazards() -> void:
-	var shader = Shader.new()
-	shader.code = LAVA_SHADER
-	var lava_mat = ShaderMaterial.new()
-	lava_mat.shader = shader
 	var plane = PlaneMesh.new()
 	plane.size = Vector2(160, 160)
-	lava_plane = MeshInstance3D.new()
-	lava_plane.name = "LavaFloor"
-	lava_plane.mesh = plane
-	lava_plane.material_override = lava_mat
-	lava_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	lava_plane.position = Vector3(0, -0.6, 0)
-	lava_plane.visible = false
-	add_child(lava_plane)
 	var ice_shader = Shader.new()
 	ice_shader.code = ICE_SHADER
 	var ice_mat = ShaderMaterial.new()
@@ -640,54 +572,6 @@ func _build_hazards() -> void:
 	ice_plane.position = Vector3(0, 0.04, 0)
 	ice_plane.visible = false
 	add_child(ice_plane)
-
-
-func _build_potato() -> void:
-	potato = Node3D.new()
-	potato.name = "HotPotato"
-	potato.visible = false
-	add_child(potato)
-	potato_mesh = MeshInstance3D.new()
-	var sphere = SphereMesh.new()
-	sphere.radius = 0.3
-	sphere.height = 0.5
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	potato_mesh.mesh = sphere
-	var m = StandardMaterial3D.new()
-	m.albedo_color = Color("#c27a35")
-	m.roughness = 0.7
-	m.emission_enabled = true
-	m.emission = Color("#ff6a1a")
-	m.emission_energy_multiplier = 1.2
-	potato_mesh.material_override = m
-	potato_mesh.scale = Vector3(1.25, 1.0, 1.0)
-	potato.add_child(potato_mesh)
-	var spark = CPUParticles3D.new()
-	spark.amount = 10
-	spark.lifetime = 0.4
-	spark.position = Vector3(0.18, 0.3, 0)
-	var dot = BoxMesh.new()
-	dot.size = Vector3.ONE * 0.06
-	var sm = StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.albedo_color = Color("#fff3a0")
-	dot.material = sm
-	spark.mesh = dot
-	spark.direction = Vector3.UP
-	spark.spread = 60.0
-	spark.initial_velocity_min = 1.0
-	spark.initial_velocity_max = 2.0
-	spark.gravity = Vector3(0, -3, 0)
-	potato.add_child(spark)
-	potato_light = OmniLight3D.new()
-	potato_light.light_color = Color("#ff8a1a")
-	potato_light.light_energy = 2.0
-	potato_light.omni_range = 5.0
-	potato.add_child(potato_light)
-	potato_label = label3d("10", Vector3(0, 0.62, 0), Color("#ffd166"), 0.008, true)
-	potato_label.no_depth_test = true
-	potato_label.reparent(potato, false)
 
 
 ## Floating crown + "IT" marker that stays readable across the yard.
@@ -764,8 +648,6 @@ func update(delta: float) -> void:
 	red_lamp_mat.emission_energy_multiplier = lerpf(red_lamp_mat.emission_energy_multiplier, 6.0 if red_on else 0.15, k)
 	amber_lamp_mat.emission_energy_multiplier = lerpf(amber_lamp_mat.emission_energy_multiplier, (5.0 if fmod(_clock, 0.4) < 0.25 else 1.0) if amber_on else 0.15, k)
 	green_lamp_mat.emission_energy_multiplier = lerpf(green_lamp_mat.emission_energy_multiplier, 4.5 if green_on else 0.15, k)
-	for i in safe_labels.size():
-		safe_labels[i].position.y += sin(_clock * 3.0 + i) * 0.004
 	for fn in _animators:
 		fn.call(_clock, delta)
 	_update_it_markers(delta)
@@ -796,10 +678,3 @@ func _update_it_markers(delta: float) -> void:
 		var ring = marker.get_node("Ring") as Node3D
 		ring.position.y = 0.05
 		ring.rotation.y -= delta * 1.2
-
-
-func set_lava_level(level: float, visible_now: bool) -> void:
-	lava_plane.visible = visible_now
-	lava_plane.position.y = level
-	for l in safe_labels:
-		l.visible = visible_now

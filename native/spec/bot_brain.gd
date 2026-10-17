@@ -18,11 +18,9 @@ static func wish(g: Node3D, a: Actor, delta: float) -> Vector3:
 		a.ai_target = _choose_goal(g, a, me)
 	var goal := a.ai_target
 	var offset := goal - me
-	var hunting: bool = g.is_it(a.id) or g.potato_holder == a.id
+	var hunting: bool = g.is_it(a.id)
 	if offset.length() < 3.1 and hunting:
 		a.rig.rotation.y = atan2(-offset.x, -offset.z)
-		if g.potato_holder == a.id:
-			g.try_pass_potato(a)
 		if g.is_it(a.id):
 			g.attack(a)
 	a.repath -= delta
@@ -31,16 +29,15 @@ static func wish(g: Node3D, a: Actor, delta: float) -> Vector3:
 	else:
 		a.stuck = 0.0
 	a.previous_position = me
-	var lava_hot: bool = g.lava_hot()
 	# Direct travel across flat open ground avoids unnecessary graph searches.
 	a.direct_timer -= delta
 	if a.direct_timer <= 0.0 or goal.distance_squared_to(a.direct_goal) > 4.0 or a.body.is_on_wall():
 		a.direct_timer = 0.2 + float(a.id % 5) * 0.025
 		a.direct_goal = goal
 		a.direct_clear = false
-		if absf(offset.y) < 0.35 and offset.length_squared() < 576.0 and not lava_hot:
+		if absf(offset.y) < 0.35 and offset.length_squared() < 576.0:
 			a.direct_clear = g.clear_line(me + Vector3(0, 0.8, 0), goal + Vector3(0, 0.8, 0))
-	if a.direct_clear and absf(offset.y) < 0.35 and not lava_hot:
+	if a.direct_clear and absf(offset.y) < 0.35:
 		offset.y = 0.0
 		return offset.normalized() if offset.length_squared() > 0.1225 else Vector3.ZERO
 	if (a.repath <= 0.0 or a.stuck > 0.8) and g.path_budget > 0:
@@ -102,12 +99,10 @@ static func _choose_goal(g: Node3D, a: Actor, me: Vector3) -> Vector3:
 		if cost < best_cost:
 			best_cost = cost
 			target = p - Vector3(0, 0.75, 0)
-	if g.rules.has("FLOOR IS LAVA") and me.y < 0.9:
-		return g.navigation.nearest_safe(me, a.giant)
 	if Vector2(me.x, me.z).distance_to(Balance.CENTER) > ring - 2.0:
 		var inward := (Vector2(me.x, me.z) - Balance.CENTER).normalized() * maxf(0.0, ring - 5.0) + Balance.CENTER
 		return Vector3(inward.x, me.y, inward.y)
-	if g.potato_holder == a.id or g.is_it(a.id):
+	if g.is_it(a.id):
 		var prey: Actor = g.nearest_target(a)
 		if prey != null:
 			return prey.body.global_position

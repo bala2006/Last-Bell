@@ -4,7 +4,6 @@ const UiKit = preload("res://src/ui/ui_kit.gd")
 var it := 0.0
 var red := 0.0
 var amber := 0.0
-var lava := 0.0
 var ice := 0.0
 var hurt := 0.0
 var flash := 0.0
@@ -19,7 +18,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	hurt = maxf(0.0, hurt - delta * 2.2)
 	flash = maxf(0.0, flash - delta * 2.0)
-	var effect := it + red + amber + lava + ice + hurt + flash > 0.0
+	var effect := it + red + amber + ice + hurt + flash > 0.0
 	if visible and (effect or _had_effect):
 		queue_redraw()
 	_had_effect = effect
@@ -49,10 +48,6 @@ func _draw() -> void:
 	if amber > 0.0:
 		var blink := 1.0 if fmod(_clock, 0.4) < 0.24 else 0.35
 		_edges(Color(1.0, 0.75, 0.15, 0.45 * amber * blink), size.y * 0.12)
-	if lava > 0.0:
-		var h := size.y * 0.32
-		var hot := Color(1.0, 0.42, 0.08, 0.45 * lava * (0.8 + 0.2 * sin(_clock * 3.0)))
-		draw_polygon(PackedVector2Array([Vector2(0, size.y - h), Vector2(size.x, size.y - h), Vector2(size.x, size.y), Vector2(0, size.y)]), PackedColorArray([Color(hot, 0.0), Color(hot, 0.0), hot, hot]))
 	if ice > 0.0:
 		_edges(Color(0.75, 0.93, 1.0, 0.3 * ice), size.y * 0.1)
 	if hurt > 0.0:

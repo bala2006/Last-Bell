@@ -205,3 +205,22 @@ func test_arena_choice_persists_and_rejects_unknown_ids() -> void:
 	assert_eq(loaded.arena_choice(), "stadium")
 	loaded.load_from({"arena": "deleted_arena"})
 	assert_eq(loaded.arena_choice(), "schoolyard")
+
+
+func test_retired_mission_migration_preserves_progress_and_claims() -> void:
+	var m = ProfileModel.new()
+	var saved = m.data.duplicate(true)
+	saved["coins"] = 740
+	saved["missions"] = {"date": "2026-10-17", "list": [{"id": "potato_3", "progress": 2, "claimed": false}]}
+	m.load_from(saved)
+	assert_eq(m.coins(), 740)
+	assert_eq(m.missions()[0]["id"], "tag_rounds_3")
+	assert_eq(m.missions()[0]["progress"], 2)
+	m.track("tag_round", 1)
+	assert_true(m.missions()[0]["done"])
+	assert_true(m.claim_mission(0))
+	var claimed = m.data.duplicate(true)
+	claimed["missions"]["list"][0]["id"] = "potato_3"
+	m.load_from(claimed)
+	assert_true(m.missions()[0]["claimed"])
+	assert_false(m.claim_mission(0))

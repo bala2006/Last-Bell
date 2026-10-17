@@ -143,7 +143,7 @@ static func _yard(w: VW) -> void:
 	# Bleachers facing the court.
 	for t in 3:
 		w.fill(Vector3i(20 - t, 0, 6), Vector3i(20 - t, 2 - t, 18), VW.PLANKS)
-	# Central workout platform (lava refuge).
+	# Central workout platform (elevated chase route).
 	Kit.pyramid(w, 0, 0, 3, VW.CONCRETE_GREY, 0, VW.STEEL)
 	# Steel picnic tables.
 	for t in [Vector2i(-8, -8), Vector2i(6, -8), Vector2i(-8, 4)]:

@@ -171,9 +171,9 @@ func bot_think(a: Actor, delta: float) -> void:
 							away = prey.body.global_position - pos
 							fire = true
 			"pogo":
-				fire = (g.lava_hot() and pos.y < 0.9) or (a.stuck > 0.4) or (it_distance < 3.0)
+				fire = (a.stuck > 0.4) or (it_distance < 3.0)
 			"shield":
-				fire = it_distance < 3.2 or (g.potato_holder >= 0 and g.potato_holder != a.id and g.actors[g.potato_holder].body.global_position.distance_to(pos) < 3.0)
+				fire = it_distance < 3.2
 			"magnet":
 				fire = g.pickups.coins_near(pos, 9.0) >= 2
 			"stomp":

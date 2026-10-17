@@ -6,7 +6,6 @@ const DIRECTIONS := [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
 var graph := AStar3D.new()
 var giant_graph := AStar3D.new()
 var cells: Dictionary = {}
-var _lava := false
 var _safe_buckets: Dictionary = {}
 ## Consecutive air blocks above each voxel (capped at MAX_ROOM), same layout as VW.cells.
 ## Turns every clearance test into one array lookup instead of several get_block calls.
@@ -88,17 +87,6 @@ func _jump_clear(world: VW, a: Vector3i, b: Vector3i, height: int) -> bool:
 	if b.y > a.y and not _clear(world, a.x, a.y, a.z, height + 1):
 		return false
 	return true
-
-
-func set_lava(enabled: bool) -> void:
-	if _lava == enabled:
-		return
-	_lava = enabled
-	for id in graph.get_point_ids():
-		var disabled := enabled and graph.get_point_position(id).y < 0.9
-		graph.set_point_disabled(id, disabled)
-		if giant_graph.has_point(id):
-			giant_graph.set_point_disabled(id, disabled)
 
 
 func route(from: Vector3, to: Vector3, giant := false) -> PackedVector3Array:

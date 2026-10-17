@@ -62,15 +62,6 @@ Variant fast_minimap__draw_map(LastBellMinimap *map) {
             canvas->draw_arc(ring, radius, 0, Math::TAU, 128, Color::html("#ff7ac3"), 3.0, true);
         }
     }
-    if (bool(game->m_lava_hot())) {
-        Array spots = game->f_map_info.get("safe_spots", Array());
-        for (int i = 0; i < spots.size(); ++i) {
-            Vector2 p = point(spots[i]);
-            if (!visible(p, 5)) continue;
-            canvas->draw_circle(p, 4.5, ink);
-            canvas->draw_circle(p, 3.2, Color::html("#44d397"));
-        }
-    }
     auto pickups = Object::cast_to<LastBellPickups>((Object *)game->f_pickups);
     for (int i = 0; i < pickups->f_coins.size(); ++i) {
         Dictionary coin = pickups->f_coins[i];

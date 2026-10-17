@@ -206,14 +206,19 @@ func run(g: Node3D) -> Dictionary:
 	for i in 32:
 		g.ring_bell()
 		bounded = bounded and g.rules.has("TAG") and g.rules.size() <= g.MAX_MODIFIERS + 1
-		compatible = compatible and not (g.rules.has("FLOOR IS LAVA") and g.rules.has("ICE FLOOR"))
+		for active_rule in g.rules:
+			compatible = compatible and preload("res://src/data/rules.gd").ORDER.has(active_rule)
 		var unique = {}
 		for rule in g.rules:
 			unique[rule] = true
 			seen[rule] = true
 		bounded = bounded and unique.size() == g.rules.size()
 	_check("Rules rotate without duplicates, conflicts or overload", bounded and compatible)
-	_check("Every rule appears across a match", seen.size() == preload("res://src/data/rules.gd").ORDER.size() and not seen.has("HOT POTATO"))
+	_check("Every rule appears across a match", seen.size() == preload("res://src/data/rules.gd").ORDER.size() and not seen.has("HOT POTATO") and not seen.has("FLOOR IS LAVA"))
+
+	_check("Retired rules are absent from the catalog and controls", not preload("res://src/data/rules.gd").RULES.has("HOT POTATO") and not preload("res://src/data/rules.gd").RULES.has("FLOOR IS LAVA") and not InputMap.has_action("pass_potato") and not Settings.REMAPPABLE.has("pass_potato"))
+	_check("Retired props and gameplay actions are removed", g.props.find_child("HotPotato", true, false) == null and g.props.find_child("LavaFloor", true, false) == null and not g.has_method("try_pass_potato") and not g.has_method("lava_hot"))
+	_check("Touch exposes only jump and tag alongside powers", g.touch._buttons.size() == 2 and g.touch._buttons[0].action == "jump" and g.touch._buttons[1].action == "hit")
 
 	# --- powers ---------------------------------------------------------------
 	_fresh(g)
@@ -310,8 +315,8 @@ func _check_arenas(g: Node3D, tree: SceneTree) -> void:
 		for cell: Vector3i in g.navigation.cells:
 			if cell.y >= 1 and cell.y <= 7:
 				refuges += 1
-		_check(tag + "has raised lava refuges for FLOOR IS LAVA", refuges >= 300)
-		_check(tag + "props and safe labels are placed", g.props.chalkboard != null and g.props.bell_pivot != null and g.props.safe_labels.size() == info["safe_spots"].size())
+		_check(tag + "has raised routes for chase escapes", refuges >= 300)
+		_check(tag + "bell and rules board are placed", g.props.chalkboard != null and g.props.bell_pivot != null)
 		_check(tag + "minimap terrain is rebuilt for the arena", g.hud.minimap.terrain != null and g.hud.minimap.terrain.get_width() == 160)
 		_fresh(g, "quick")
 		var clear = true

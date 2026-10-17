@@ -30,7 +30,7 @@ Variant fast_game__update_actor(LastBellSimulation *g,Variant actor_value,Varian
     auto a=Object::cast_to<LastBellActor>((Object*)actor_value);auto state=Object::cast_to<LastBellMatchState>((Object*)g->f_match_state);double delta=delta_value;
     auto alive=[&](){return a->f_id>=0&&a->f_id<state->f_alive.size()&&bool(state->f_alive[a->f_id]);};
     if(!alive())return Variant();
-    double *timers[]={&a->f_checkpoint_cd,&a->f_hit_cd,&a->f_rule_cd,&a->f_stun,&a->f_no_tag_back,&a->f_jump_buffer,&a->f_protection,&a->f_impact_cd,&a->f_pass_cd,&a->f_pass_back_cd,&a->f_red_reaction};
+    double *timers[]={&a->f_checkpoint_cd,&a->f_hit_cd,&a->f_rule_cd,&a->f_stun,&a->f_no_tag_back,&a->f_jump_buffer,&a->f_protection,&a->f_impact_cd,&a->f_red_reaction};
     for(auto timer:timers)*timer=std::max(0.0,*timer-delta);
     if(a->f_combo_t>0){a->f_combo_t-=delta;if(a->f_combo_t<=0)a->f_combo=0;}
     auto powers=Object::cast_to<LastBellPowerSystem>((Object*)g->f_powers);fast_power_system_tick(powers,actor_value,delta_value);
@@ -109,7 +109,6 @@ Variant fast_game__update_actor(LastBellSimulation *g,Variant actor_value,Varian
     Vector3 pos=body->get_global_position();if(body->is_on_floor()&&pos.y>=0.9)a->f_last_safe=pos;
     // IT countdown is shared per tag round (see game spec _update_tag_round).
     if(!g->f_practice_mode&&double(g->m_balance_time())>=120&&a->f_protection<=0){Vector2 center=get(LastBellSimulation::c_Balance(),"CENTER");if(Vector2(pos.x,pos.z).distance_to(center)>g->f_ring_radius){a->f_outside_time+=delta;double grace=invoke(LastBellSimulation::c_Balance(),"outside_grace",{state->f_sudden_death});if(a->f_outside_time>=grace){g->m__rule_break(actor_value,String("OUTSIDE THE RECESS RING!"),false);a->f_outside_time=0;}}else a->f_outside_time=0;}
-    if(bool(g->m_lava_hot())&&body->is_on_floor()&&pos.y<g->f_lava_level+0.25)g->m__rule_break(actor_value,String("TOUCHED THE LAVA!"),true);
     if(pos.y<-8)g->m__rule_break(actor_value,String("FELL OUT OF THE YARD!"),true);
     if(!a->f_is_player&&body->is_visible()){auto camera=Object::cast_to<Node3D>((Object*)g->f_camera);double distance=camera->get_global_position().distance_to(pos);set(a->f_badge,"visible",distance<13&&distance>2.5);set(a->f_badge,"modulate",it?get(LastBellSimulation::c_UiKit(),"RED"):Variant(Color(1,1,1,0.92)));}
     return Variant();

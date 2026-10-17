@@ -81,9 +81,9 @@ func _run() -> void:
 	await _capture(g, "pause")
 	g.menu.show_standings()
 	await _capture(g, "standings")
-	g.rules.assign(["TAG", "RED LIGHT", "FLOOR IS LAVA", "GIANT", "ICE FLOOR", "DARKNESS"])
+	g.rules.assign(["TAG", "RED LIGHT", "GIANT", "ICE FLOOR", "DARKNESS"])
 	g.menu.show_screen("pause")
-	await _capture(g, "pause-six-rules")
+	await _capture(g, "pause-five-rules")
 	g.rules.assign(["TAG"])
 	g.menu.hide_all()
 	root.get_node("Settings").touch_mode = 1

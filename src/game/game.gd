@@ -205,7 +205,7 @@ func _loading_screen() -> CanvasLayer:
 	caption.name = "Caption"
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(caption)
-	var tips = ["Every bell adds a new rule. Watch the top of the screen!", "Bells you collect buy outfits and Bell Boxes.", "Chain pickups and tags for a Bell combo.", "Red light? Freeze. Even bots get caught.", "POGO onto roofs when the floor turns to lava."]
+	var tips = ["Every bell adds a new rule. Watch the top of the screen!", "Bells you collect buy outfits and Bell Boxes.", "Chain pickups and tags for a Bell combo.", "Red light? Freeze. Even bots get caught.", "POGO onto roofs to escape a chase."]
 	var tip = UiKit.label("TIP: " + tips[randi() % tips.size()], 16, UiKit.CYAN)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tip)
@@ -521,9 +521,7 @@ func enter_menu(screen = "home") -> void:
 	tag_break = 0.0
 	tag_round = 0
 	pickups.hide_all()
-	props.potato.visible = false
 	props.ice_plane.visible = false
-	props.set_lava_level(-0.6, false)
 	darkness = 0.0
 	hud.set_game_visible(false)
 	touch.set_active(false)
@@ -578,7 +576,7 @@ func _menu_tick(delta: float) -> void:
 		a.rig.rotation.y = atan2(-tangent.x, -tangent.z)
 		a.rig.animate(delta, 5.5, true, false)
 	props.update(delta)
-	sky.set_mood(0.0, 0.0, delta)
+	sky.set_mood(0.0, delta)
 	cam.update(delta)
 
 
@@ -620,12 +618,11 @@ func _start_match(with_countdown = true) -> void:
 	match_state.start(match_count, float(mode["duration"]))
 	_result_complete = false
 	rules.assign(["TAG"])
-	rule_pool.assign(["RED LIGHT", "FLOOR IS LAVA", "GIANT", "ICE FLOOR", "DARKNESS"])
+	rule_pool.assign(Rules.ORDER.slice(1))
 	prize_pool = 0
 	rounds_survived = 0
 	props.add_prize(0, 0.0)
 	_shuffle_rules()
-	navigation.set_lava(false)
 	bell_count = 0
 	bell_timer = Balance.bell_interval(0.0)
 	round_clock = 0.0
@@ -636,11 +633,6 @@ func _start_match(with_countdown = true) -> void:
 	red_timer = 5.0
 	red_grace = 0.0
 	amber_warned = false
-	lava_level = -0.6
-	potato_holder = -1
-	potato_timer = 0.0
-	props.potato.visible = false
-	props.set_lava_level(lava_level, false)
 	props.ice_plane.visible = false
 	darkness = 0.0
 	spectator_id = -1
@@ -777,7 +769,7 @@ func finish_match() -> void:
 		"mode": mode_id, "place": place, "players": match_count, "won": won, "complete": _result_complete,
 		"tags": player.tags, "coins": player.coins, "checkpoints": player.checkpoints,
 		"mistakes": match_state.mistakes[player.id] if player.id < match_state.mistakes.size() else 0,
-		"survived": survived, "powers_used": player.powers_used, "potato_passes": player.potato_passes,
+		"survived": survived, "powers_used": player.powers_used,
 		"red_lights": player.red_survived, "combo_max": player.combo_max,
 		"winner": actors[winners[0]].display_name if not winners.is_empty() else "",
 		"tag_rounds": player.tag_rounds,
@@ -844,14 +836,13 @@ func _process(delta: float) -> void:
 
 # -------------------------------------------------------------- queries ---
 
-## Closest valid prey for IT or the potato holder. Sneaking and bubbled players are ignored.
+## Closest valid prey for IT. Sneaking and bubbled players are ignored.
 # --------------------------------------------------------------- combat ---
 
 # ---------------------------------------------------- pickups and combos ---
 
 # ---------------------------------------------------------------- rules ---
 
-# --------------------------------------------------------------- potato ---
 
 # ---------------------------------------------------------------- props ---
 
@@ -1006,8 +997,7 @@ func _client_tick(delta: float) -> void:
 	var input: Vector2 = touch.movement_input() if active else Vector2.ZERO
 	var jump: bool = active and Input.is_action_just_pressed("jump")
 	var hit: bool = active and Input.is_action_just_pressed("hit")
-	var pass_pressed: bool = active and Input.is_action_just_pressed("pass_potato")
-	network.send_input(delta, input, cam.yaw, jump, hit, pass_pressed, -cam.pitch, active and Input.is_action_pressed("jump"))
+	network.send_input(delta, input, cam.yaw, jump, hit, -cam.pitch, active and Input.is_action_pressed("jump"))
 	countdown = maxf(0.0, countdown - delta)
 	match_state.elapsed += delta
 	round_clock += delta
@@ -1061,9 +1051,6 @@ func _client_tick(delta: float) -> void:
 		a.rig.animate(delta, minf(12.0, speed), a.body.is_on_floor(), is_frozen())
 		a.rig.set_protected(a.protection > 0.0)
 	pickups.update(delta)
-	if potato_holder >= 0 and potato_holder < actors.size():
-		props.potato.position = actors[potato_holder].body.global_position + Vector3(0, 2.8, 0)
-		props.potato_label.text = str(ceili(potato_timer))
 	_update_props(delta)
 	cam.update(delta)
 	hud.update(delta)

@@ -1,6 +1,6 @@
 extends Control
 ## Circular, north-up minimap centred on the watched player. Shows terrain, the closing
-## zone (outside shaded), checkpoints, lava refuges, IT players, the prize bank and your
+## zone (outside shaded), checkpoints, IT players, the prize bank and your
 ## arrow; off-map checkpoints, IT and the zone centre are pinned to the rim.
 
 const UiKit = preload("res://src/ui/ui_kit.gd")
@@ -123,11 +123,6 @@ func _draw_map() -> void:
 			_map.draw_arc(ring_center, r + size.x * 1.5, 0, TAU, 96, Color(0.75, 0.05, 0.2, 0.38), size.x * 3.0, true)
 			_map.draw_arc(ring_center, r, 0, TAU, 128, UiKit.INK, 5.0, true)
 			_map.draw_arc(ring_center, r, 0, TAU, 128, Color("#ff7ac3"), 3.0, true)
-	if game.lava_hot():
-		for spot: Vector3 in game.map_info.get("safe_spots", []):
-			var sp = _to_map(spot, center)
-			_map.draw_circle(sp, 4.5, UiKit.INK)
-			_map.draw_circle(sp, 3.2, UiKit.GREEN)
 	for coin in game.pickups.active_coins():
 		_map.draw_circle(_to_map(coin, center), 2.0, UiKit.GOLD)
 	for pickup: Dictionary in game.pickups.checkpoints:

@@ -9,7 +9,7 @@ const QUALITY_NAMES := ["LOW", "MEDIUM", "HIGH", "ULTRA"]
 const FPS_OPTIONS := [30, 60, 90, 120, 0]
 const REMAPPABLE := {
 	"move_forward": "Forward", "move_back": "Back", "move_left": "Left", "move_right": "Right",
-	"jump": "Jump", "hit": "Tag / Hit", "pass_potato": "Pass Potato", "power_1": "Power 1", "power_2": "Power 2",
+	"jump": "Jump", "hit": "Tag / Hit", "power_1": "Power 1", "power_2": "Power 2",
 }
 
 var quality = -1 ## -1 picks automatically from the device.

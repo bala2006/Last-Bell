@@ -232,8 +232,6 @@ func _checkpoint_position() -> Vector3:
 		var spot := spots[g.rng.randi_range(0, spots.size() - 1)]
 		if Vector2(spot.x, spot.z).distance_to(Balance.CENTER) > g.ring_radius - 2.0:
 			continue
-		if g.rules.has("FLOOR IS LAVA") and spot.y < 0.9:
-			continue
 		if not g.spawn_clear(spot):
 			continue
 		var clear := true
@@ -267,7 +265,7 @@ func _update_checkpoints(delta: float) -> void:
 			pickup["life"] -= delta
 			var p: Vector3 = pickup["position"]
 			var outside: bool = Vector2(p.x, p.z).distance_to(Balance.CENTER) > g.ring_radius - 1.0
-			if pickup["life"] <= 0.0 or outside or (g.rules.has("FLOOR IS LAVA") and p.y < 0.9):
+			if pickup["life"] <= 0.0 or outside:
 				pickup["active"] = false
 				pickup["node"].visible = false
 				pickup["delay"] = 1.0

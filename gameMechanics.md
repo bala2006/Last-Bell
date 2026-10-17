@@ -1,3 +1,9 @@
+# Current rule decision (2026-10-17)
+
+Floor Is Lava and Hot Potato have been removed at the player's request. IT Tag is the only passing mechanic. The live bell modifiers are Red Light, Giant, Ice Floor and Darkness. The older proposal below is historical; its suggestions to restore Hot Potato or add lava-dependent mechanics are superseded. See [the current rules and candidate modifiers](docs/rules.md).
+
+---
+
 # Last Bell — Game Mechanics Improvement Plan
 
 **Artifact.** Current vs proposed game mechanics: rule text, numbers, evidence, implementation hooks, tests, sequencing.

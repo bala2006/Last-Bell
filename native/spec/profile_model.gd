@@ -57,6 +57,10 @@ func load_from(saved: Dictionary) -> void:
 		var id = str(fresh["equipped"].get(slot, ""))
 		if not owned.has(id) or Catalog.item(id).get("slot", "") != slot:
 			fresh["equipped"][slot] = Catalog.DEFAULT_EQUIPPED[slot]
+	# Migrate the retired rule mission without losing progress or claimed rewards.
+	for entry in fresh["missions"]["list"]:
+		if entry.get("id", "") == "potato_3":
+			entry["id"] = "tag_rounds_3"
 	data = fresh
 	data["loadout"] = loadout()
 
@@ -403,7 +407,7 @@ func apply_match(report: Dictionary, today: String) -> Dictionary:
 	track("checkpoint", checkpoints)
 	track("power", int(report.get("powers_used", 0)))
 	track("red_light", int(report.get("red_lights", 0)))
-	track("potato", int(report.get("tag_rounds", 0)))
+	track("tag_round", int(report.get("tag_rounds", 0)))
 	track("survive", int(survived))
 	if ranked:
 		track("top10", 1 if place <= 10 else 0)

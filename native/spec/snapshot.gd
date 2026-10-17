@@ -4,15 +4,17 @@ extends RefCounted
 
 const Actor = preload("res://src/game/actor.gd")
 const Rules = preload("res://src/data/rules.gd")
-const HEADER := 53
+const WIRE_VERSION := 0x4c420002
+const HEADER := 51
 const PER_ACTOR := 22
 const PER_CHECKPOINT := 7
-const LOCAL_STATS := 21
-const PENALTIES := ["", "TAGGED!", "MOVED ON RED LIGHT!", "TOUCHED THE LAVA!", "OUTSIDE THE RECESS RING!", "FELL OUT OF THE YARD!", "STILL IT AT ZERO!"]
+const LOCAL_STATS := 19
+const PENALTIES := ["", "TAGGED!", "MOVED ON RED LIGHT!", "OUTSIDE THE RECESS RING!", "FELL OUT OF THE YARD!", "STILL IT AT ZERO!"]
 
 
 static func pack(g: Node3D) -> PackedByteArray:
 	var buffer = StreamPeerBuffer.new()
+	buffer.put_u32(WIRE_VERSION)
 	buffer.put_u32(g.match_seed)
 	g.snapshot_sequence += 1
 	buffer.put_u32(g.snapshot_sequence)
@@ -30,8 +32,6 @@ static func pack(g: Node3D) -> PackedByteArray:
 		buffer.put_float(value)
 	buffer.put_u8(Rules.ORDER.find(g.pending_rule) + 1)
 	buffer.put_u8(Rules.ORDER.find(g.pending_remove) + 1)
-	buffer.put_16(g.potato_holder)
-	buffer.put_float(g.potato_timer)
 	buffer.put_u32(g.prize_pool)
 	buffer.put_float(g.tag_round_timer)
 	buffer.put_u8(clampi(roundi(g.tag_break * 10.0), 0, 255))
@@ -65,7 +65,7 @@ static func pack(g: Node3D) -> PackedByteArray:
 	return for_player(buffer.data_array, g, g.player.id)
 
 
-## Reuse the shared world body; only these 21 bytes differ between recipients.
+## Reuse the shared world body; only these 19 bytes differ between recipients.
 static func for_player(bytes: PackedByteArray, g: Node3D, slot: int) -> PackedByteArray:
 	var buffer = StreamPeerBuffer.new()
 	buffer.data_array = bytes
@@ -73,7 +73,7 @@ static func for_player(bytes: PackedByteArray, g: Node3D, slot: int) -> PackedBy
 	var a: Actor = g.actors[slot]
 	buffer.put_u8(slot)
 	buffer.put_u32(clampi(a.coins, 0, 0xffffffff))
-	for value in [a.tags, a.powers_used, a.potato_passes, a.red_survived]:
+	for value in [a.tags, a.powers_used, a.red_survived]:
 		buffer.put_u16(clampi(value, 0, 65535))
 	buffer.put_u8(clampi(a.combo, 0, 255))
 	buffer.put_u8(clampi(roundi(a.combo_t * 10.0), 0, 255))
@@ -90,7 +90,7 @@ static func apply(g: Node3D, bytes: PackedByteArray) -> void:
 		return
 	var buffer = StreamPeerBuffer.new()
 	buffer.data_array = bytes
-	if buffer.get_u32() != g.match_seed:
+	if buffer.get_u32() != WIRE_VERSION or buffer.get_u32() != g.match_seed:
 		return
 	var sequence = buffer.get_u32()
 	if sequence <= g.last_snapshot:
@@ -119,7 +119,6 @@ static func apply(g: Node3D, bytes: PackedByteArray) -> void:
 	var local_coins = buffer.get_u32()
 	var local_tags = buffer.get_u16()
 	var local_powers = buffer.get_u16()
-	var local_passes = buffer.get_u16()
 	var local_red = buffer.get_u16()
 	var local_combo = buffer.get_u8()
 	var local_combo_t = buffer.get_u8() / 10.0
@@ -129,14 +128,14 @@ static func apply(g: Node3D, bytes: PackedByteArray) -> void:
 	var cause = buffer.get_u8()
 	if opening > 1 or cause >= PENALTIES.size():
 		return
-	buffer.seek(17)
+	buffer.seek(21)
 	for i in 4:
 		if not is_finite(buffer.get_float()):
 			return
-	buffer.seek(45)
+	buffer.seek(43)
 	if not is_finite(buffer.get_float()):
 		return
-	buffer.seek(15)
+	buffer.seek(19)
 	g.last_snapshot = sequence
 	var previous_phase: int = g.match_state.phase
 	var old_rules: Array = g.rules.duplicate()
@@ -157,8 +156,6 @@ static func apply(g: Node3D, bytes: PackedByteArray) -> void:
 	var remove_index = buffer.get_u8() - 1
 	g.pending_rule = Rules.ORDER[pending_index] if pending_index >= 0 and pending_index < Rules.ORDER.size() else ""
 	g.pending_remove = Rules.ORDER[remove_index] if remove_index >= 0 and remove_index < Rules.ORDER.size() else ""
-	g.potato_holder = buffer.get_16()
-	g.potato_timer = buffer.get_float()
 	var old_pool: int = g.prize_pool
 	g.prize_pool = buffer.get_u32()
 	g.tag_round_timer = buffer.get_float()
@@ -167,7 +164,6 @@ static func apply(g: Node3D, bytes: PackedByteArray) -> void:
 	g.player.coins = local_coins
 	g.player.tags = local_tags
 	g.player.powers_used = local_powers
-	g.player.potato_passes = local_passes
 	g.player.red_survived = local_red
 	g.player.combo = local_combo
 	g.player.combo_t = local_combo_t
@@ -226,11 +222,7 @@ static func apply(g: Node3D, bytes: PackedByteArray) -> void:
 		pickup["node"].position = pickup["position"] + Vector3(0, 0.06, 0)
 		pickup["node"].reset_physics_interpolation()
 		pickup["node"].visible = pickup["active"]
-	var lava: bool = g.rules.has("FLOOR IS LAVA")
-	g.lava_level = 0.12 if lava and g.hazard_recovery <= 0.0 else -0.6
-	g.props.set_lava_level(g.lava_level, lava)
 	g.props.ice_plane.visible = g.rules.has("ICE FLOOR")
-	g.props.potato.visible = g.rules.has("HOT POTATO") and g.potato_holder >= 0
 	if old_pool != g.prize_pool:
 		g.props.add_prize(g.prize_pool, float(count - g.match_state.alive_count()) / float(maxi(count - 1, 1)))
 	for a in newly_out:

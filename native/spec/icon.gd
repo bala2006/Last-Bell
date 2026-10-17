@@ -261,9 +261,6 @@ static func shapes(name: String) -> Array:
 			return [_poly([Vector2(0.5, 0.06), Vector2(0.88, 0.2), Vector2(0.84, 0.56), Vector2(0.5, 0.94), Vector2(0.16, 0.56), Vector2(0.12, 0.2)]), _poly(_star_points(0.5, 0.48, 0.24, 0.1), {"shade": 0.65})]
 		"podium":
 			return [_rect(0.36, 0.3, 0.28, 0.6), _rect(0.06, 0.5, 0.28, 0.4, {"shade": 0.82}), _rect(0.66, 0.6, 0.28, 0.3, {"shade": 0.7}), _poly(_star_points(0.5, 0.15, 0.12, 0.05))]
-		"lava":
-			return [_poly([Vector2(0.5, 0.06), Vector2(0.62, 0.3), Vector2(0.76, 0.22), Vector2(0.84, 0.56), Vector2(0.72, 0.84), Vector2(0.5, 0.94), Vector2(0.28, 0.84), Vector2(0.16, 0.56), Vector2(0.26, 0.34), Vector2(0.38, 0.42)]),
-				_poly([Vector2(0.5, 0.48), Vector2(0.62, 0.66), Vector2(0.58, 0.84), Vector2(0.42, 0.84), Vector2(0.38, 0.66)], {"col": Color("#fff3a0")})]
 		"ice":
 			var flake = []
 			for i in 3:
@@ -276,8 +273,6 @@ static func shapes(name: String) -> Array:
 					flake.append(_line(tip.x, tip.y, tip.x + (d.x * s * 0.3 + side.x), tip.y + (d.y * s * 0.3 + side.y), 0.06))
 					flake.append(_line(tip.x, tip.y, tip.x + (d.x * s * 0.3 - side.x), tip.y + (d.y * s * 0.3 - side.y), 0.06))
 			return flake
-		"potato":
-			return [_circle(0.44, 0.58, 0.34), _rect(0.5, 0.2, 0.16, 0.14, {"shade": 0.7}), _line(0.6, 0.2, 0.74, 0.1, 0.06, {"shade": 0.8}), _poly(_star_points(0.8, 0.1, 0.1, 0.04), {"col": Color("#ffd166")}), _circle(0.32, 0.46, 0.07, {"alpha": 0.5})]
 		"red_light":
 			return [_rect(0.26, 0.04, 0.48, 0.92, {"col": Color("#1d2235")}), _circle(0.5, 0.22, 0.13, {"col": Color("#ff4d5e")}), _circle(0.5, 0.5, 0.13, {"col": Color("#ffc93c")}), _circle(0.5, 0.78, 0.13, {"col": Color("#3ddc84")})]
 		"giant":

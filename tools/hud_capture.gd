@@ -32,7 +32,7 @@ func _run() -> void:
 		await _frames(20)
 		g.match_state.elapsed = 200.0
 		g.player.protection = 0.0
-		for rule in ["RED LIGHT", "FLOOR IS LAVA"]:
+		for rule in ["RED LIGHT", "ICE FLOOR"]:
 			g.pending_rule = rule
 			g.pending_remove = ""
 			g.ring_bell()
@@ -42,8 +42,6 @@ func _run() -> void:
 			g.match_state.eliminate(id)
 			g._eliminate_actor(g.actors[id])
 		g.hazard_recovery = 0.0
-		g.lava_level = 0.12
-		g.props.set_lava_level(0.12, true)
 		g.pending_rule = "DARKNESS"
 		g.bell_timer = 4.0
 		g.player.coins = 37
