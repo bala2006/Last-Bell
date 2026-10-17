@@ -1,0 +1,3263 @@
+{
+  "version": 2,
+  "files": [
+    {
+      "path": "assets/game/audio/landing.ogg",
+      "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe",
+      "bytes": 5808,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-impact-sounds.txt"
+    },
+    {
+      "path": "assets/game/audio/tag-impact.ogg",
+      "sha256": "486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c",
+      "bytes": 8800,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-impact-sounds.txt"
+    },
+    {
+      "path": "assets/game/blocks/block_bits_texture.png",
+      "sha256": "a5fba2cb82f62d41f764f33d98482fec9e35756a2dbd07fd5e5806b59710d6c7",
+      "bytes": 31211,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/bricks_A.bin",
+      "sha256": "19fc38a937214d5e940602e7b8dd2deb44611ef32c2fe88ec68a6be0f3039578",
+      "bytes": 35848,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/bricks_A.gltf",
+      "sha256": "6da6898852507514338fa856878a19272c9e7dbdfaa7db928e8c206abc67acf1",
+      "bytes": 3085,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_blue.bin",
+      "sha256": "df17c662d4bfaff95c009874507101e376be30cc6f53be46378e7a3c7b73acb0",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_blue.gltf",
+      "sha256": "ec8c409895aef5705b9d620a1b3e14d2da08a5abc33be42ddda3e686cdf81bba",
+      "bytes": 3103,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_green.bin",
+      "sha256": "729366fca2de785b680a708dfaba33987f9c7403acd2b088baf562cc3bf62cad",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_green.gltf",
+      "sha256": "726aaf135a7fdaa0054159bdb8c57e5d7e9e1e454219535a6b179a5b85c95384",
+      "bytes": 3106,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_red.bin",
+      "sha256": "932124f025c7c3bb1caf2f3cf0e448b4bbff9f5ff6bbaae0a1c34a6f4af5b9e3",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_red.gltf",
+      "sha256": "8c94e19402cf8b276fe364543503f567e7b4c504e08da66d71368065004c69c7",
+      "bytes": 3100,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_yellow.bin",
+      "sha256": "9208f5ae911f3cbc71c0ba10b6333e00fae5ff9f09a68d9e77dbc2287fca2449",
+      "bytes": 3720,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/colored_block_yellow.gltf",
+      "sha256": "64e53b82caec123bd9ca08aaaa474e8f9fe7041d44347bb50d8931504d8fd7d9",
+      "bytes": 3109,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/dirt.bin",
+      "sha256": "093aea838eafc677d88f93ff13fd8723de953158503d17b2f5cbd8639a9356f6",
+      "bytes": 63312,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/dirt.gltf",
+      "sha256": "6636282bbe3d2c900c88f6bb9017554bc8f19f379c7fb6f5eed60f10b4d92990",
+      "bytes": 3176,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/glass.bin",
+      "sha256": "5fd756a7709991eba05a18d3f9562f829169e9af5a91d931f037388979185a78",
+      "bytes": 8208,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/glass.gltf",
+      "sha256": "e39b11f033ceebf3cb3644297a5aa5e8e2af97711124cb3bba20c9d6c0cf2df3",
+      "bytes": 3267,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/grass.bin",
+      "sha256": "3e962c11551e640138285d23646ce16a152661c1848827eacbc873baa5e8a639",
+      "bytes": 16656,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/grass.gltf",
+      "sha256": "0c5caf6cdfcb0452d5f6742f9964329d9b181c0d9492f7375e183a766560cf7f",
+      "bytes": 3140,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/gravel.bin",
+      "sha256": "ee4c34cea164b2abd23c770ed5761ce2700215f75770c582d5c38f394bbc0e1d",
+      "bytes": 63312,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/gravel.gltf",
+      "sha256": "b86c4253c3e48b2c54a3b15ca8a8b5d6dfce0f7b2237eecd51f600818ac1906b",
+      "bytes": 3182,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/metal.bin",
+      "sha256": "f4bf932e66b01a0314a5dbff36f547a884b3e528fe330906daf10e78dab45732",
+      "bytes": 30912,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/metal.gltf",
+      "sha256": "71425ca1f16c277aaf6010cac85dab2cccca6ee917885cf536e6fae3dc9711c5",
+      "bytes": 3076,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/sand_A.bin",
+      "sha256": "bec8a2e6f396fd4704ae976d505e54a0fde09c3d90a1ab61c857d1af5d1499d5",
+      "bytes": 63312,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/sand_A.gltf",
+      "sha256": "95ce3d8c727f89e87161d4bd238bea742b571ff6b637a6ddf7b011c8373f73c4",
+      "bytes": 3182,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/stone.bin",
+      "sha256": "ea131008903ec3e6cf2a0c6ef4db9407ab1cfe8349e09e243fe0a42e2d321f04",
+      "bytes": 62144,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/stone.gltf",
+      "sha256": "744c2755adcbf423bf535d2b296afb8b010d250e64dc161d041e986a0fe2b3dd",
+      "bytes": 3181,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/wood.bin",
+      "sha256": "f7135170ffe0a14a7b566ef5d1d10a6a0c83906783c5bdb579cbb4f724d2a13e",
+      "bytes": 55136,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/blocks/wood.gltf",
+      "sha256": "be36fb05426ecacd862b42a2a02aa4f0243d6d3a0d6c1f89598a7c7629677a11",
+      "bytes": 3162,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/bricks_A.res",
+      "sha256": "ecda60b8853a7deaeab7f05064859cd589a8f02b0c5c2faf7a8a9c481d56ace2",
+      "bytes": 10508,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_blue.res",
+      "sha256": "c8c9908d89ed53ee43a1f846fa256bb7119076fdad696f5beb1cb395c3c0c5b9",
+      "bytes": 1878,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_green.res",
+      "sha256": "4e7f0948d12acd011a1c50f3447f07e79df17c90d2c17108019affc226b67225",
+      "bytes": 1871,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_red.res",
+      "sha256": "a27f95e5d26eaa685c84154ba083079d244a77b9afa6e4ab5da9c473301b4650",
+      "bytes": 1882,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/colored_block_yellow.res",
+      "sha256": "9637bf1e716baf0ec72e07a3994f2169b12ca20d606b08fbb2d7c9d1c41035b6",
+      "bytes": 1877,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/dirt.res",
+      "sha256": "86c712c72c8381dcf3280d43ec35573aa2f0a831ba07924df9def4d38ccfdb6d",
+      "bytes": 21008,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/glass.res",
+      "sha256": "0e34544ad46cc434fa3c9a3c52808840048b987071869206f326730470dfd6a1",
+      "bytes": 3510,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/grass.res",
+      "sha256": "e195d7d77562bf4e9e79e64f93ac57a9a0ff9d0f8c4d2c7f138761171f79147e",
+      "bytes": 6900,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/gravel.res",
+      "sha256": "d6bd479e5dc66eddc2182268ef07fb6c4fd7c10d90bf9109922ed777de9cb193",
+      "bytes": 21009,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/metal.res",
+      "sha256": "8ccbccebfc8acd92ea603355926345e16ac2cadbb0188f19a05c4792458c511f",
+      "bytes": 9304,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/sand_A.res",
+      "sha256": "73dad1e843b1cf139834b013b15889a81fc9e1b41ecd30c4cb806d412ed48422",
+      "bytes": 21013,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/stone.res",
+      "sha256": "6a7bb6732af137bf8cb4101de773e51713c39067435d4f16e297a68cddcebbad",
+      "bytes": 26186,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/blocks/wood.res",
+      "sha256": "7c5d2aeb6cb77378c86b4c9ac98c5bfa915141e371e2827c2c449ac3b724f072",
+      "bytes": 18803,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/block-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-block-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/bench.res",
+      "sha256": "cb0c0cf24aee81e72c7fe47703e99e136437e7288b854802d4fc3cd4484945ba",
+      "bytes": 965,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/box_A.res",
+      "sha256": "dddfec46fbaa245b6896a26016e9170562890ad71a2e82d218cd48f3c775c863",
+      "bytes": 902,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/building_A.res",
+      "sha256": "e6136e031038ad7f0a7d5af30561c9552e31763ab52b51c1eed732d8518744c1",
+      "bytes": 12582,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/building_C.res",
+      "sha256": "6ca2b4fa2700848d6a8dd8b39ed66a2a29833a68742645671de6bbe8e341efd9",
+      "bytes": 14247,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/building_F.res",
+      "sha256": "6c0f5250849e4f6bb1510a13091916d162bcd42a413a19edefbaf34f04cccc3c",
+      "bytes": 17166,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/car_police.res",
+      "sha256": "fd77157bd42770c54c6f87a80ec97f33f2fb116978e8f3d599b67e1925eb5899",
+      "bytes": 19920,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/car_sedan.res",
+      "sha256": "3b17d5f5e436d4279df580258e933c1d6ee5710896fda04e7085226ce0a90638",
+      "bytes": 18489,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/dumpster.res",
+      "sha256": "91a87aa6de6809e114138c87582dc7b7d1d9be0c360b6cc14ed2626da1ce8a49",
+      "bytes": 2677,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/streetlight.res",
+      "sha256": "ef7ddde67edf8cca07ea3ac072099cf5da3293d25ff11b4aedd8026de7cedf62",
+      "bytes": 3501,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/trash_A.res",
+      "sha256": "48fec32c924df9fbd72217e2e925777c2f2afaebb0c1ac585c3df63abf34e948",
+      "bytes": 709,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/city/watertower.res",
+      "sha256": "e66a19f630f710b32d6f58edd4c71b3777f548e7c670016f6dc0d4e93177ab4f",
+      "bytes": 2458,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/bed_single_A.res",
+      "sha256": "7685c99c2a5ecedacd2461a8451ea0034e26ff16694cc321515d69cb2dfb2062",
+      "bytes": 7986,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/book_set.res",
+      "sha256": "cbf66cc14335a6777c6d18113bf504c453b7ccb933824104b4dd9447e0579cab",
+      "bytes": 3053,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/chair_A.res",
+      "sha256": "87153614a0d4876182d13a7145e69f4fe42855c04b5c5903b6705c797f741c82",
+      "bytes": 5553,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/pillow_A.res",
+      "sha256": "c483a45086b147d004368866d0ab9dd9d19648aaae94ebcd813019fbaeeb3bfc",
+      "bytes": 1559,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/shelf_A_small.res",
+      "sha256": "bb58a932bd4d4fb48af3a31bca6f28dab0080207b81e7e2a71537b6f5d02db93",
+      "bytes": 3139,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/table_medium_long.res",
+      "sha256": "692f9432665c17777beae30bce66f3a210f323787d61206bb8255044440bc6c8",
+      "bytes": 3025,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/furniture/table_small.res",
+      "sha256": "364bc548f7492fb940932e47834a6549c194dbb42c1c7d5c6b3787a36388ffef",
+      "bytes": 3024,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/cactus_short.res",
+      "sha256": "2cbba590c721a1ec3eea80e8d6cf07825b14039e0bed8d1ae7204df7d7871f17",
+      "bytes": 1970,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/flower_yellowA.res",
+      "sha256": "cc3690be56eaff309153347ff75f6524e41010f803c329a71918febded8683eb",
+      "bytes": 1453,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/grass_large.res",
+      "sha256": "485ef84a5a2e9f54b9ff8dc20add81aeb53847aea43fcd737b2bb17d83bdede6",
+      "bytes": 3890,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/plant_bushSmall.res",
+      "sha256": "065aa736d0f80bebed36055929671adb6d881c07099104c1f40d91ea98be8b40",
+      "bytes": 793,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/rock_largeA.res",
+      "sha256": "3fb6a8eda72124e5601de938df1768b3cd8a630c72c03524c618244550825ed8",
+      "bytes": 1774,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/tree_blocks.res",
+      "sha256": "d1b50cefa0aed11be62379f3e8f532ec23cf0067c2adb8db3aea9f7530b97e6c",
+      "bytes": 1786,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/cache/nature/tree_cone.res",
+      "sha256": "d3bdfd3048c32c434a348868fbe6ec68953875c86578eafbb91bb8df60a0d392",
+      "bytes": 2303,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/city/bench.bin",
+      "sha256": "53ac9734110353b244bc409b32e1d4a41d94a86f3aa26884c40a6692dab0f81e",
+      "bytes": 2824,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/bench.gltf",
+      "sha256": "cfdbe26e6c6bd9382a278ab13e59f332cafc4d75ba7920667c6b28e1510b3600",
+      "bytes": 3160,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/box_A.bin",
+      "sha256": "7d73d90c735ad860f176cc55607e20ca4939c7c9de059b7db127c980f3b5bcec",
+      "bytes": 2240,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/box_A.gltf",
+      "sha256": "e6b0dd66366091a2e725472ed7ca58b83db9303d46adcab4c0b83863392ba24e",
+      "bytes": 3180,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_A.bin",
+      "sha256": "29feccd24aa7b996e7a5dbeca2e5c724bfbeaa7eebad02e6fb012a92eebb1a33",
+      "bytes": 49512,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_A.gltf",
+      "sha256": "ca94a34e3052876fae77ad7354f5d3f595246a848a74a37520599a1c7a58d28d",
+      "bytes": 3116,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_C.bin",
+      "sha256": "77c6e813fc59631d7866614508220f47800533cda767f55680d393eddd46705d",
+      "bytes": 61512,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_C.gltf",
+      "sha256": "221a7d4a4cf5c0563db9590897bd91238e62b6db32d6de60cbdd16620fc2236b",
+      "bytes": 3115,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_F.bin",
+      "sha256": "fc3c72d718b0339b3158f43ed31ece6ecae0ca9592925362a22425e2bc6eaf43",
+      "bytes": 84272,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/building_F.gltf",
+      "sha256": "7b4f920933bfa7fa39e1164e9d4ed5679b3175203e461afd9209518a9ca4bb62",
+      "bytes": 3150,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_police.bin",
+      "sha256": "07bf3160554753cb6365e85c1c99dd9bf9ca4e8ffabeab5f15ff03ac18640d87",
+      "bytes": 62168,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_police.gltf",
+      "sha256": "9ab79fe75dbb7eccf0a9f63b7ac1b1166093a251616b3052514c90d5e96c6905",
+      "bytes": 11379,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_sedan.bin",
+      "sha256": "1d69e7f098a5456a8c6891c4fd718ad1c71397045c8931817550a8801f00338d",
+      "bytes": 55332,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/car_sedan.gltf",
+      "sha256": "cf9c86900ad90ff82447d3c1fcbf318f14cf3d5d63668c02f04df27900d0e498",
+      "bytes": 11370,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/citybits_texture.png",
+      "sha256": "6d2d9a5a13bce32209cd8c04572ab170504d68f34b1519165c9b0c41871e235b",
+      "bytes": 19885,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/dumpster.bin",
+      "sha256": "389a04cddf27b9514226597627fb0f217499432be1a26c6b43e6f2bfdb652fd2",
+      "bytes": 8180,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/dumpster.gltf",
+      "sha256": "13f8f97d3f32017aeb0ef34ef99669eca1f352cde1d19f01305c89259f5249bb",
+      "bytes": 3169,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/streetlight.bin",
+      "sha256": "2e95833194e4cccbf00a413187cc54ede953c047f88b7cc7b1bef1a1d0aea9a1",
+      "bytes": 7136,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/streetlight.gltf",
+      "sha256": "75fb11daeebdb53cf7fd80e2d5fec40f469c1be4ce1f3098863f2e7df978654f",
+      "bytes": 3203,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/trash_A.bin",
+      "sha256": "3fbaf543d240f71ea70bc2052461c93e9398ca36372c1d401dcc304b2788935d",
+      "bytes": 620,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/trash_A.gltf",
+      "sha256": "2a5b4a5ff0d97c87534f48ec718f66ad29630b9901d386c887e94566f1420948",
+      "bytes": 3165,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/watertower.bin",
+      "sha256": "384bc04add6c6fb56202e16688e375e4ad22739d46f37cd427e81087ffc192f6",
+      "bytes": 8268,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/city/watertower.gltf",
+      "sha256": "c0c1d7f035e264893e9d7c742646c8f89a4f6f121aef597075508adff259d799",
+      "bytes": 3201,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/city-builder-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-city-builder-bits.txt"
+    },
+    {
+      "path": "assets/game/effects/impact-star.png",
+      "sha256": "6485ac16c773663bd39346f3bedae04465ac14c661eb47cc5cfa935cdbf6c2ec",
+      "bytes": 30613,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/particle-pack",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-particle-pack.txt"
+    },
+    {
+      "path": "assets/game/furniture/bed_single_A.bin",
+      "sha256": "fc7631db4540d31cbe76dac3c672bc8836ee302796d14bba428bda84b9237f5b",
+      "bytes": 22044,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/bed_single_A.gltf",
+      "sha256": "7ae19cfb1d64293d896eb7126e781b5ce76406b8e51c0646f69b5b4039e41c0f",
+      "bytes": 3145,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/book_set.bin",
+      "sha256": "3aa3fcc774b46c7ffe2b1a3109bf006749163bbb392cfca930b34bfba4b67853",
+      "bytes": 11576,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/book_set.gltf",
+      "sha256": "345e5a69dae0e1fe329cf311a2492556f044f2c9d78e8ed3411e50799bb89fc5",
+      "bytes": 3187,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/chair_A.bin",
+      "sha256": "8db53212634ccc983dc0e9940f2809b3951abe91d0cc8ad040cf74d7100f19a8",
+      "bytes": 16504,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/chair_A.gltf",
+      "sha256": "b352811c5e929e152bf93f1f33ea03711b59a07486460b33b4c7147e9ed69bff",
+      "bytes": 3158,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/furniturebits_texture.png",
+      "sha256": "de62db37a80d1801c3d9eb674890ae04b04469e0c149481a51fa250562c628dc",
+      "bytes": 15605,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/pillow_A.bin",
+      "sha256": "9a295dd293a96e518b0388d3cfcbc7c0ce491e46cfe2c5e3affa016b99e8c0ff",
+      "bytes": 2724,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/pillow_A.gltf",
+      "sha256": "e6c8ec0edda3c413256b0504b9a73b67f3c77f59d8f44e562fa13c5fd7fcb969",
+      "bytes": 3165,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/shelf_A_small.bin",
+      "sha256": "4e87b996fe8184cac7d556d0ea854513bd7d04e674d254fb8c7d296320cbdfc0",
+      "bytes": 10104,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/shelf_A_small.gltf",
+      "sha256": "1bc19b43c086ded204848ebd8a908e7f6ec2b6cac67b82711f513c037c2e6024",
+      "bytes": 3169,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_medium_long.bin",
+      "sha256": "b436c4b982a7defac5310f6ca17bf387f24c8c9b843e035c09d23094ace9b788",
+      "bytes": 9328,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_medium_long.gltf",
+      "sha256": "aec99dcbb1266d1b0842a2a1b24825c4d1d168fd883d12d5adf4d64893f0514d",
+      "bytes": 3123,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_small.bin",
+      "sha256": "e18bad66ad227a4a374fd58fbe6870a73c0f3f3687cb363506e0d77e07964066",
+      "bytes": 9328,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/furniture/table_small.gltf",
+      "sha256": "c9c262f651408b2285fce3b6743ed5e6bc42030d2d2355c0c5d3d59132306cad",
+      "bytes": 3115,
+      "author": "Kay Lousberg",
+      "source": "https://kaylousberg.com/game-assets/furniture-bits",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kaykit-furniture-bits.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/anims.res",
+      "sha256": "c6577fddf87b92be5f10434f63030ff0ba44daedd0451e6fee03b60a216d6d3f",
+      "bytes": 422407,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/body_color.jpg",
+      "sha256": "6e7a006503d09d00ac2ec39efe6601de50a6141c5e2fda20883325ef18d8ad7d",
+      "bytes": 122171,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/body_normal.png",
+      "sha256": "7c7ce110a3643ec282ca5cb46fca2cf2230094c002133ef5b133389891c1c9f4",
+      "bytes": 1035292,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/body_spec.jpg",
+      "sha256": "241b1d32de3cdec1b3db1a9c8cc2cb22ef8fd111676996f31322b2b625933a63",
+      "bytes": 41122,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/head_color.jpg",
+      "sha256": "4e5cfd0aa4872256c2d771250050ebe59ffdd8fa68286af9d784581a68bc17f9",
+      "bytes": 165322,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/head_normal.png",
+      "sha256": "5c7105a71909dbb8b1c3ac0368a49eb937f08a19849ba26935d270868a1d37ea",
+      "bytes": 867110,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/head_spec.jpg",
+      "sha256": "18e29775e966185518a38be858747a82af21303e2c92801708c68d8b6ecf3fcf",
+      "bytes": 105624,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/human.scn",
+      "sha256": "e1c55a797e768d92de84a83b4922fb65b281e8cd090c95621abf93ce363f95dc",
+      "bytes": 200550,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/opacity.png",
+      "sha256": "e61961b318c12b4603c4ac7e92774698345e3d56b0f9e09fa87015819569b730",
+      "bytes": 1605380,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Business_Male_01/portrait.png",
+      "sha256": "1a27fe8fe7237e8a552fbb5ca04b269411a320e50192cb32a3f2e9c8858d1587",
+      "bytes": 54895,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/anims.res",
+      "sha256": "fe079b07cf782bf2e2d7dc6c2435c095934b8f431395be76616664138e25f053",
+      "bytes": 424237,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/body_color.jpg",
+      "sha256": "7ec5f7a7452c65ffc6ad81a8b72eb7d8f148e6e9d327cccaf878c2ccdcb018b6",
+      "bytes": 153904,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/body_normal.png",
+      "sha256": "9ea6134707e0fd3e2993e168bb06e6877af07755d1a9e1771fb0f085af31039a",
+      "bytes": 1077020,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/body_spec.jpg",
+      "sha256": "a3dba350a82700ec6d43cde73cb13186c06e7c985fc428dbe051f5e23dd2daae",
+      "bytes": 40209,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/head_color.jpg",
+      "sha256": "b6f2453ba3fd0423aa241397549eccf504de6401da28bfc185a3b60ded66ecb2",
+      "bytes": 153646,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/head_normal.png",
+      "sha256": "9332a572dd18eb5533e60e4520cd232fd103cdbf6506279a0b7723277b31294c",
+      "bytes": 980411,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/head_spec.jpg",
+      "sha256": "2adada14f283e4b99f45b73004972de66a6d0ee1f2754a0eed578fc059bda74c",
+      "bytes": 56089,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/human.scn",
+      "sha256": "41abe6777c293dae842938a93c5bd81efbb484cdbdc2fbd120b44346b2c4b82a",
+      "bytes": 205500,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Chef_Female_01/portrait.png",
+      "sha256": "dbd0ee8fc5f1c385ff8bd650a61390a139db88a16c877757493612929e7a962b",
+      "bytes": 53357,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/anims.res",
+      "sha256": "7a21b650e53de7c59069241f7ce3854531314521d6e835ff21a5187a38f65b00",
+      "bytes": 422589,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/body_color.jpg",
+      "sha256": "6fd19cd3f3f5593b458f0f657171e7506db67b8f1a69981eb0c17373c1d71b17",
+      "bytes": 185608,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/body_normal.png",
+      "sha256": "365329893c2695a8a33bd3569b9ed81d33f276bc9e63ad013d48415643497521",
+      "bytes": 1027734,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/body_spec.jpg",
+      "sha256": "bf6f73fcfbc20378f4ea56e363851731d992809e151992d66b055bd6e935ee5b",
+      "bytes": 71111,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/head_color.jpg",
+      "sha256": "c43f7fa0473485f5b6e9e0bf0563c446cbd3941e39e3aeb3d2b62e52afcaa5a8",
+      "bytes": 174021,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/head_normal.png",
+      "sha256": "24a1e9f8b2fa042d4ee87ae42c227cbe84d27c213dd6f624262141bc8c723e1a",
+      "bytes": 1023269,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/head_spec.jpg",
+      "sha256": "eb6e6176ec59b3adb06eea4feb882485df7c4d28a80a20d8eb6f6eb428107952",
+      "bytes": 161777,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/helmet_color.jpg",
+      "sha256": "45224ce8b7effd7efc3cf7299ff2e14a30f4c205936662007d22a4b480fac236",
+      "bytes": 108304,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/helmet_normal.png",
+      "sha256": "74b294e91f5cab492d19bc9059ba4e3969eb8bdb2550d21f20da56361f35040c",
+      "bytes": 334494,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/helmet_spec.jpg",
+      "sha256": "a58bc217fffcf4b757f022f89fc9b0ecebea3547082316443aca3f8ebb95556a",
+      "bytes": 55316,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/human.scn",
+      "sha256": "3686a01edadf84f344e8bec4e52274d39be4e375619516caf4ab9fd3e682777f",
+      "bytes": 212853,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Construction_Male_07/portrait.png",
+      "sha256": "5367096294186f6ead225e9a29f2fa59e05891eb3ca25f3eed67dc840484c569",
+      "bytes": 67398,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/anims.res",
+      "sha256": "2bbc8a43ec1b3fb56c45c3f10b8d6ca62bbfc6627787869ee7eac8e2acc7dd9b",
+      "bytes": 423528,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/body_color.jpg",
+      "sha256": "c0b6cfd9e2fa8f329e9067fbe4127d86cefb4cf9a42ae2929824a618af714ea2",
+      "bytes": 230353,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/body_normal.png",
+      "sha256": "e1d7df65ca0eed4fe55e5b26eea3b9a297275950143c0e094d1e5862eebd0a36",
+      "bytes": 1024641,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/body_spec.jpg",
+      "sha256": "3fd0435fde21196c561d4cbcc1c7dd69468df702a18d6d05e947b4db13177f97",
+      "bytes": 54281,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/head_color.jpg",
+      "sha256": "e3c9a2047745094994026c47338958a43cdafc4a3406f5ef54671c19e0cabf76",
+      "bytes": 219049,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/head_normal.png",
+      "sha256": "1ca6df7f693f2ad242db0db88d5cc0793a647a8dcecf020d9be5dfa606b90aed",
+      "bytes": 1206851,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/head_spec.jpg",
+      "sha256": "2318694f5e8f64455c75820aa7ed00607cf1ce26b0b5dee3c830fae593ded364",
+      "bytes": 100440,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/human.scn",
+      "sha256": "ff86c3e7afa07ae62d92a0938af8b16538d731bbbf1b9f7d0b5798db386bf777",
+      "bytes": 236021,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/opacity.png",
+      "sha256": "9e55156047c937b1033626a901db230f9701455bdaf38f6c46a8adc56c792d39",
+      "bytes": 836785,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_01/portrait.png",
+      "sha256": "b78dc238670fe4911c3b54d96c9972d7b4f3c1bceae27c0980b4a4cd0718698b",
+      "bytes": 60542,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/anims.res",
+      "sha256": "afca6e02c8acc0cc39fcc05b189b4d319483fd8d498ad191baac5d8cc50d967e",
+      "bytes": 423977,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/body_color.jpg",
+      "sha256": "4f510b586fb47bfd10d995ae696923738476234049e1ec58bfd9fbf5f3dc9f79",
+      "bytes": 192321,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/body_normal.png",
+      "sha256": "14e7522470b3b19edf69935b7615784cfcdeb8a507cbf9bb86829efc5f898678",
+      "bytes": 939560,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/body_spec.jpg",
+      "sha256": "fd662889bb9bd70808916ba63d4ed86f61059fff178c47b22258200755dc5e0d",
+      "bytes": 64033,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/head_color.jpg",
+      "sha256": "4994b2fc1471d39017ac8e4a009dd053765b2ca2e87f48051780ebf7c72e1077",
+      "bytes": 193001,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/head_normal.png",
+      "sha256": "e3f381be9c08b03334d71d660daef5db0d16dfaa508a2ed1cf6e695026049f8e",
+      "bytes": 1253028,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/head_spec.jpg",
+      "sha256": "f7ea2ac4998a660c6a748b584b79a2abc2ea608278272b5f28223c478cf01d52",
+      "bytes": 88256,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/human.scn",
+      "sha256": "2d654b2572dc0a2c12abeac6e79160925d61a92fe803e81bf43bb3e4313bc2c0",
+      "bytes": 271647,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/opacity.png",
+      "sha256": "9340bcff1f67ada016ce8744dccfc50bce4a6e9937cb885a988cef7a028b01b9",
+      "bytes": 1170663,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_03/portrait.png",
+      "sha256": "c25f26de6bde37c1aace709704ab78be6f2082e2c5ff794f6e38e0b5e71fcbe3",
+      "bytes": 57172,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/anims.res",
+      "sha256": "28eccbccb91e553c3198bf241406082371e5eaf90a5aeb3398e4b06a88d0f9fa",
+      "bytes": 423528,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/body_color.jpg",
+      "sha256": "3e5213c8ee1b839a07390d3530e59c12e6165fd550eda7cbfa739b49d0efc780",
+      "bytes": 211954,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/body_normal.png",
+      "sha256": "5336c0f70d5fc8ca67b25f6bac65e9e403c59a8c3b22987215e58f862d47ee4b",
+      "bytes": 1252865,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/body_spec.jpg",
+      "sha256": "fc897ed773d2a180d3358e5c10797951a1b6726b76290d2727597117988ee5dc",
+      "bytes": 79864,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/head_color.jpg",
+      "sha256": "f13c4f0f7895b2b0df3ed19b4ae276a9a39d597b37047f4500690bdf1437c090",
+      "bytes": 213823,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/head_normal.png",
+      "sha256": "80c8437090f5b79a6931a423c7b04180f0620c62f123dc4a5c841bfa832cb8a4",
+      "bytes": 1239355,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/head_spec.jpg",
+      "sha256": "3aa2195e3f894ea8497f9710582b99cd05796de01de4ff43fba96425916b7545",
+      "bytes": 97352,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/human.scn",
+      "sha256": "54d54bc6e662f31d5252e9dc5d196a725f857a931fb255dde926451dfdd9dc03",
+      "bytes": 241880,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/opacity.png",
+      "sha256": "21623731e7ef11a98a8b4342c417e587ce8769c5c730e1532c8de3b17381ca8d",
+      "bytes": 806115,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_11/portrait.png",
+      "sha256": "974a021d97d9743e619428b9eb8a11db40fa8767f2038a8f368c7a2a1be48ed1",
+      "bytes": 58771,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/anims.res",
+      "sha256": "289de9c623f8014b4d10bda002d037dbf2f3656f406bdf9984b58743097ecbe4",
+      "bytes": 423938,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/body_color.jpg",
+      "sha256": "01dd79f19ec934322057441774fd532e8d336ed08240c1d353157e5ab014a590",
+      "bytes": 198168,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/body_normal.png",
+      "sha256": "d754bea34a293034bcc0941ae6e3de76322561c9622e00a67114785b91c680f1",
+      "bytes": 1224486,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/body_spec.jpg",
+      "sha256": "4f67925b1e205b56a109c8bd956a35763753124fae219cafd11e1e69c4f7373d",
+      "bytes": 68030,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/head_color.jpg",
+      "sha256": "b4765d6cc52dd8100cae08fd34373c324f9ab180c41aedfcaa5217bafc4b290b",
+      "bytes": 215746,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/head_normal.png",
+      "sha256": "a80497b36bc47614ae805096b74d8b135fd7eb33a4e17abcfce0514c316d3d82",
+      "bytes": 1080174,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/head_spec.jpg",
+      "sha256": "d6dd2446ee2edf478e24954cb32a7c0787792d2fe750ae3cf0b73c794058bc04",
+      "bytes": 86501,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/human.scn",
+      "sha256": "f5936e4c34d8073e408581ff1e8c7dc2b4ce1f07b1b647caca1f2cef4b34430e",
+      "bytes": 236559,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/opacity.png",
+      "sha256": "e6565fab5f485b6f64f8b90f00f2bf7ca40e92ee8b4bc3af2ea04ddb5863cc05",
+      "bytes": 869531,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_12/portrait.png",
+      "sha256": "385f8394b52fcc6be4ed606dc8c4ee9b5339e4bb93deaa637750b1b4b11db689",
+      "bytes": 58425,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/anims.res",
+      "sha256": "776ad1168b2f4440161b67cf90862e251f2c5022cb4ad62f6aa4d0f5fa785e07",
+      "bytes": 423528,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/body_color.jpg",
+      "sha256": "c4b193c49fe0cccb81592b81ffc948a3080fb828f52eedc0cc2d34dec55d91e4",
+      "bytes": 168389,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/body_normal.png",
+      "sha256": "744b2a7ad07a1c018e8d6bcb0ba7bb15d871a0bcb1270f8c0b9571508e9ff648",
+      "bytes": 909570,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/body_spec.jpg",
+      "sha256": "d517445a9a6ed8a6a0501548117bc1a0d2dec0a8d144222af4f259b1f975adb9",
+      "bytes": 63614,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/head_color.jpg",
+      "sha256": "b6b6313e826e546772f9691c9455552d85d43f32f58f618139530f10f26d3eaa",
+      "bytes": 286430,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/head_normal.png",
+      "sha256": "b9577934fe8a20a5857808c312adbbf4b36dbaeb7ce1fba433203a95066ffac9",
+      "bytes": 1147087,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/head_spec.jpg",
+      "sha256": "f51cb82254742e0b7bb01a7e998489354f30656e4187e63a465ff8316ba09b5f",
+      "bytes": 104229,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/human.scn",
+      "sha256": "16a5146e29f132109f2474fe67d38b6d578f1e3b19b5f48bb7acf416bd608767",
+      "bytes": 266717,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/opacity.png",
+      "sha256": "19368c6a830469c8eadabcd005fc454d991fdd07affe1f85ca1ab653a0a91b14",
+      "bytes": 1004419,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_15/portrait.png",
+      "sha256": "4f6bbf3c1f6231fc4aae71763899b847cffd629e83fc31f321145da38f5cc732",
+      "bytes": 66510,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/anims.res",
+      "sha256": "f3d07ec62af51244a4b65cbf7ad8d81c7d4bccab9117b0518c93f9c0a6d5c188",
+      "bytes": 423906,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/body_color.jpg",
+      "sha256": "64a185352b4b09316e652651ab756d5eb33798f362495036e6270c5949ed4606",
+      "bytes": 211318,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/body_normal.png",
+      "sha256": "1aa7f652f4ad525a953270f3f9fbc4a4bdf8594ab99cdb1ff1123c0c7c2b84ae",
+      "bytes": 931633,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/body_spec.jpg",
+      "sha256": "19fdf1ce725e08f9817df2b4ae37a4e2b17ee30118629bf8bac83db5c8cae261",
+      "bytes": 52869,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/head_color.jpg",
+      "sha256": "98eee1194fdbcde9bfe0d3f1710855022e13b7043701c07715fb26531e7c912b",
+      "bytes": 216027,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/head_normal.png",
+      "sha256": "0c639e38640d6101ed87e8e25ec0789ce9b142f6e856cfe144a08f3a42cd715b",
+      "bytes": 1094402,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/head_spec.jpg",
+      "sha256": "7cdd52bc6f7ae38979c85552d42740cb273c513c321c42578119d5d788721c33",
+      "bytes": 87568,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/human.scn",
+      "sha256": "49133cd416099e0119dec7352e109ac2681097d9de20a8ccb6a2439d10b172a5",
+      "bytes": 228242,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/opacity.png",
+      "sha256": "bd56c460fcac4fc8ff7545e1185480f564590e403167ba8468e8122734818fa6",
+      "bytes": 1382655,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Adult_17/portrait.png",
+      "sha256": "d99e85db0fd4a67bf97a23da525872d8a177e97ed53272750d8598a23a9c7bbb",
+      "bytes": 54925,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/anims.res",
+      "sha256": "65cee431eccb1fe12b44a4acd9d498cb099ff999431be9fc81fcde243615e9ce",
+      "bytes": 423528,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/body_color.jpg",
+      "sha256": "878d9ba9e1ccea1d0d07ebfb8ce48ca87802b86565d537eb962a208aa85823c1",
+      "bytes": 170216,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/body_normal.png",
+      "sha256": "6b22990441e567fad654d43fe1e5d5aa83b41c7fe228ae0a026a8d92aca2f130",
+      "bytes": 706403,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/body_spec.jpg",
+      "sha256": "bbaab5453f404654bbdad415c46e8d50aff2b720fd7d6f93b06ce5ddcd56f734",
+      "bytes": 60325,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/head_color.jpg",
+      "sha256": "7c7d450717b2c716ac187c2b06f3b9f6ff1a96959335ec1fbf40b54a01484a79",
+      "bytes": 271312,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/head_normal.png",
+      "sha256": "da8a346503ba90d2de133ed6a9a8c9e3b1a34d1155d513199509be74b7beb1e1",
+      "bytes": 1101485,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/head_spec.jpg",
+      "sha256": "5227e0a95ede260bcf8ff70146d8679cf2003e04bf72808a6c5163c54c30ddc9",
+      "bytes": 73799,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/human.scn",
+      "sha256": "6fad89a16cd671473c98e831b66732215b67a7ccb8a3afbdc4c147ef07ac2796",
+      "bytes": 295322,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/opacity.png",
+      "sha256": "2c3f1d22a6dbe4244006087a0e1a1cbf88c5486d849c0594426226c6dc5f0e69",
+      "bytes": 1236112,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_01/portrait.png",
+      "sha256": "f22b0e759b0e43bfb6f86beba011de84128fdc8d1949f805c50264c2f35baa9d",
+      "bytes": 51154,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/anims.res",
+      "sha256": "467d32d61ad17df2062c162258933f92d936dcf317c084809f61e9b5757f501d",
+      "bytes": 424288,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/body_color.jpg",
+      "sha256": "cdd9df9a943f0c20f62e7291a37ff2c6ee46c612f3376f5c1426672e84d00c1a",
+      "bytes": 292275,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/body_normal.png",
+      "sha256": "1b01395e6d2949663a03abb8cf838f10e7dc637658bf32da87285d943fc0c4ea",
+      "bytes": 1017839,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/body_spec.jpg",
+      "sha256": "357bb6cb4b352fa8e938d6f30d3ffc01190f9380acc094a2b1dcb487bacb111a",
+      "bytes": 61148,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/head_color.jpg",
+      "sha256": "0692a4958aac57145350acb123432a59d17f76938345ec04da5c1c6b2c2f587c",
+      "bytes": 279452,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/head_normal.png",
+      "sha256": "89663681d2bd8bca3a98cd86947cbd51b046ddf6892a6a169a92295f5ed2cce8",
+      "bytes": 1476575,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/head_spec.jpg",
+      "sha256": "899ab45f904152d3a6af8fa2141558ffc11e93f7490d4b9047bdca8eb3ea6371",
+      "bytes": 66868,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/human.scn",
+      "sha256": "58c9ea5800fa675bf932386c74e6d5b17a89fa789d91c4fbe9ae92dd4cec48f8",
+      "bytes": 266005,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/opacity.png",
+      "sha256": "3c5e820cc3fb41e6b6d11b660e0019a564611d6347f6d7da305fd1502bf0c681",
+      "bytes": 1081346,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Female_Party_02/portrait.png",
+      "sha256": "4f9efe877584fcc5c19d84753ec8b133bcdb0f00b6df33a5eaad380c950a98d9",
+      "bytes": 82640,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/anims.res",
+      "sha256": "3d1708b7d3256919f484469ec553334a81bf39a1bf4746eee0ab15e3dee11187",
+      "bytes": 423193,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/body_color.jpg",
+      "sha256": "22b4211357d44090e2b50e1078362376489598b3c9e2cc630fe43cde33748193",
+      "bytes": 193621,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/body_normal.png",
+      "sha256": "02fe7143c05f566e725dd9d075b473e27e6e2fb9df1c3fe715918a5d69a4ed36",
+      "bytes": 1060351,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/body_spec.jpg",
+      "sha256": "2a401c1c94bb7952e61a8c594f00226b1d46dd9a5e7d307ce11a1c4c41f5de4a",
+      "bytes": 99130,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/head_color.jpg",
+      "sha256": "4ff06a346cf1db91713279bc98d900e7eb35841400c43a7fd5c6eecd54f39b14",
+      "bytes": 190711,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/head_normal.png",
+      "sha256": "ad099c22cde66fc7e5917cc166b081bc2686fd3205d67910e4a4ef8ec8d90ac0",
+      "bytes": 1066585,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/head_spec.jpg",
+      "sha256": "321936ab5d355a104dbc34745b892783a70a5a6057c9a120c47b0eb348829788",
+      "bytes": 69342,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/helmet_color.jpg",
+      "sha256": "3cd339de40f92b209a3a7418ef5431dfe80a01924709ad5e83d9c6830d3bc950",
+      "bytes": 151403,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/helmet_normal.png",
+      "sha256": "ab1a778feae7625d5ae59df04ec8b1df3bb24e32c15fcaab1611f5cbb67b8930",
+      "bytes": 605724,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/helmet_spec.jpg",
+      "sha256": "cb5347e30c5ccfd05bb7f4687c536d2b2863e4845fdf5e0b48ae262f3550fd53",
+      "bytes": 78383,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/human.scn",
+      "sha256": "6910507552093a50c25481dce4dd063c3ed949ddf4d75088463ba5676511c6e4",
+      "bytes": 233628,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Fire_Male_01/portrait.png",
+      "sha256": "4cc1233aa7ee07be05296c8a22e293bdddf1065878814f419a467e2342ceb3fd",
+      "bytes": 73616,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/anims.res",
+      "sha256": "c5e74e02013f167a4511c1461a8562104e6ab3864348cd354c8436e0a5e24541",
+      "bytes": 422869,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/body_color.jpg",
+      "sha256": "e508f7f0b4089a2c10d90d7bc5687f973d0ce43304709ee32087572040b1d2ea",
+      "bytes": 250136,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/body_normal.png",
+      "sha256": "8d6788db746588f8e0c6c760022453cb794f3864fb4838ce36a2e09396413ac3",
+      "bytes": 933285,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/body_spec.jpg",
+      "sha256": "98625014a8c9a55912e336ce44a6f63c1b1f5aa7aeb74b01de20aa3d644c7ae7",
+      "bytes": 59314,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/head_color.jpg",
+      "sha256": "d75f1fbc8a964313d73a1ea7ba09a664fca3a68136bd439f946f8612f3c4eefe",
+      "bytes": 183274,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/head_normal.png",
+      "sha256": "df1e27b48ecc6c36213c6011127712a79839b04e1c1aa3dad8b406113ea2405d",
+      "bytes": 901156,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/head_spec.jpg",
+      "sha256": "9f811207d9a564851b346e0c8c2cdd40752e9f5e206a16c2792d57e9f82dfc6b",
+      "bytes": 105699,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/human.scn",
+      "sha256": "0c19671ee5807f401d2214f51cffb9738ebcc0c6f628eed9b853e92adf6f0032",
+      "bytes": 202716,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/opacity.png",
+      "sha256": "b890063a1e9df4051e0a734cc594b491bb2b60ab51e6b3f068900a3d5d68c232",
+      "bytes": 1165330,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_01/portrait.png",
+      "sha256": "ef0394def5f4e22e178df40b44072fb0a30f2012e5aa4f743b661cc79441da2a",
+      "bytes": 71298,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/anims.res",
+      "sha256": "e21163f7242d83738abeed05fa03564a27168da7a0329554594a95349ed33280",
+      "bytes": 422898,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/body_color.jpg",
+      "sha256": "787ee193ade4f44bc8fa46ad66b156e532a6fe92f30be12811f486b91bd67af7",
+      "bytes": 216986,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/body_normal.png",
+      "sha256": "6894de43c1bedc85c13861709262e004a91afc4a0f4c56791d18617b6350c9b2",
+      "bytes": 1113835,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/body_spec.jpg",
+      "sha256": "5ab128f93f95d0943ba894b20702bb4b5a8d45eec31e9c1cd68c1a7c046d84f8",
+      "bytes": 54613,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/head_color.jpg",
+      "sha256": "8aa2837a9dcc7cfca8d491e76544d557561292825ac8702d38bb1d775a42e190",
+      "bytes": 193736,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/head_normal.png",
+      "sha256": "ffbf3744f761f8c28dd783573009e922fd49a816a243aeb4eaac20dd503be0ef",
+      "bytes": 1131689,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/head_spec.jpg",
+      "sha256": "465c040adf08aae2b99c87163b89f7b3e08f76cea51087a26b426014f6227f15",
+      "bytes": 112478,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/human.scn",
+      "sha256": "bb2789ba4ff680c02dd7aea8a882c743650d8fd5353d9ac611448445347b6f95",
+      "bytes": 198380,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/opacity.png",
+      "sha256": "2035ee18f4efb5d000b6f68dc02e171d12a5b29076cc4108aaa7527eda5ceab9",
+      "bytes": 1356545,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_06/portrait.png",
+      "sha256": "8c312e335423cde8aef616edb69813a57f1d3e65be5aca7553332e28b09037c7",
+      "bytes": 67488,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/anims.res",
+      "sha256": "1ddecddbd39beb77718cb9236615af0b7f12cdaa267aecd3943d6365f2d8e1c1",
+      "bytes": 423097,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/body_color.jpg",
+      "sha256": "bedc9177d887b4e5c4f818e31a37a0976a4317e220e1645a5921e164fce85511",
+      "bytes": 168972,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/body_normal.png",
+      "sha256": "ef8477bfb47379c4780be9433b65b604d50cf6c575bfb5d55326431f8bd1aa5c",
+      "bytes": 980512,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/body_spec.jpg",
+      "sha256": "24ce3f58c94b5e98efccc2cce38072d5a82c1aa7b215885d1adc65c6b0f586c8",
+      "bytes": 44791,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/head_color.jpg",
+      "sha256": "9d3a9c0094688e4916485d38678ac136f697dce44307f59ac38b3eecda76a01d",
+      "bytes": 190502,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/head_normal.png",
+      "sha256": "f8dca052ef104330d9a306f9e80861181fcf4b736ef17c01d865e900a27db248",
+      "bytes": 1022233,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/head_spec.jpg",
+      "sha256": "d85a2f7abef794584915f5ae41fd705ad069dea14e5de86fd1a406ea1ebaef50",
+      "bytes": 162725,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/human.scn",
+      "sha256": "fdf6a1a08c6110ba9b69a22d6428566a9af5c8494e4e6f4849a96a094c7f336c",
+      "bytes": 194938,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/opacity.png",
+      "sha256": "80d8018b5339357ae199268b44db72a4f785cccdd064e2b1e1d10be35863011d",
+      "bytes": 1142394,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_08/portrait.png",
+      "sha256": "c78d9e8b16b3675ef2ec8155480627c58b78e7518007f50ad8bbfe6476e526b9",
+      "bytes": 58258,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/anims.res",
+      "sha256": "68864ffd02a7f072409e077612a7375eb41ec3eb8ca54bcec4588482667556fc",
+      "bytes": 423313,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/body_color.jpg",
+      "sha256": "dafdb0f554a87b1f88ed78b5404bc7befaa01dd0420f364e23bafd3caa42cb7a",
+      "bytes": 171334,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/body_normal.png",
+      "sha256": "e89820a0343c0744e19aa6fb78c53d2120070626020a00201198102958b4681d",
+      "bytes": 1127337,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/body_spec.jpg",
+      "sha256": "006b7a1365649df97ea42ffce0fc07bd7ff3425448c561bc3cc11cb171dad28b",
+      "bytes": 49757,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/head_color.jpg",
+      "sha256": "c7f330bf1ebb8d8ccc3bf8d60a89dcbadf37e3fe4eda072b28b232ba0023336c",
+      "bytes": 161625,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/head_normal.png",
+      "sha256": "201788e4ed9a5b83dd64fe08788b94e10f862d086a155cd391d384f1480eea2c",
+      "bytes": 994739,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/head_spec.jpg",
+      "sha256": "fdc01fdcc581238575f34db8af7fe8c0a8996902ea08527c1690671ecddd8fdd",
+      "bytes": 84209,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/human.scn",
+      "sha256": "5bad2366ecb9fdb377911b2a8638640bff9d745014989b7d196b5122ffc293ff",
+      "bytes": 205833,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/opacity.png",
+      "sha256": "eaadc6d00a5fda1456280fc8bfea6fcacaeb37c063381221a778308ed5cabff0",
+      "bytes": 1134719,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_10/portrait.png",
+      "sha256": "411c6148701bce8d2bf2ad31ed1bfb41884a41c455436885679734d422c73cf3",
+      "bytes": 63373,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/anims.res",
+      "sha256": "0e2c2eb96f0dcb668d5061a8aa4af6244bf2faddb9bdcb691f6206794a9ae7df",
+      "bytes": 422867,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/body_color.jpg",
+      "sha256": "3284ab62d109ce135d5a01abb9418f653f5aa491a2cdbe58149e9a2c7ea73884",
+      "bytes": 323930,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/body_normal.png",
+      "sha256": "a929f73a2256bd062e6b118c8b853aabb977ca05f9a44f02598d446ca716db5d",
+      "bytes": 1285221,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/body_spec.jpg",
+      "sha256": "b4b7f515ca084782229ab4541e3ce41941e732fc12e2f3563ed6f40783fc02c6",
+      "bytes": 57923,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/head_color.jpg",
+      "sha256": "0597940d749e582b821dc1cac9870055a3e291d53c7b49e10eb7c1dc2ade30bd",
+      "bytes": 180757,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/head_normal.png",
+      "sha256": "bda7186ee9bf89b22a11894bbb7b51abd11160db6162132263acc9a925380b21",
+      "bytes": 893933,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/head_spec.jpg",
+      "sha256": "a2114c330a908471a121515c7872700b9861c8e64ae5620ecd06063a9717b7b2",
+      "bytes": 136889,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/human.scn",
+      "sha256": "effba00cca00473687653616f9be40ae4c88d2ec23a76ecddb73e28954118843",
+      "bytes": 182775,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_12/portrait.png",
+      "sha256": "95551012ee12f6d72195b94107962089fed2f70c90cc7c840a3e89695258d0b5",
+      "bytes": 72624,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/anims.res",
+      "sha256": "928a08985f115f02bd35b4b17242e33f179dd1ed9884fbc9b18132437f623a22",
+      "bytes": 422869,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/body_color.jpg",
+      "sha256": "6bb61d521a585f4d8ee9b4b47cc54cfe823d2b7ee5566e45270072e6eb7182cf",
+      "bytes": 265361,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/body_normal.png",
+      "sha256": "f751c19127902b78d3a17fa70ee8b7951dad5faa242568489fafecb83359439e",
+      "bytes": 1109052,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/body_spec.jpg",
+      "sha256": "c4d8ca6078cee99c9e6e91fc2874ed71da98ce0fda5ea3754558b4b4bd74ca6c",
+      "bytes": 45199,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/head_color.jpg",
+      "sha256": "19ed7c7f9dc22309d27be401717aebf4bf9202b8d9b9cb6c0746b279aad699cf",
+      "bytes": 190013,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/head_normal.png",
+      "sha256": "91cd9422c574fc19e63b5802b26aa41b97817cefc5e6f181483bfc53f23ed873",
+      "bytes": 1092045,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/head_spec.jpg",
+      "sha256": "9f858040380285cebff9b8cface55809169b3bb07bb4983b2b643ca0241108e5",
+      "bytes": 96855,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/human.scn",
+      "sha256": "ec6f32868c263fdc80a0f6fb418d08846abc69380df19f98823312d4baa3c50a",
+      "bytes": 184641,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_13/portrait.png",
+      "sha256": "50dbc8ff767bbbeb8f1083dc6189204f3961d00303f780466fa996a573abbca4",
+      "bytes": 66015,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/anims.res",
+      "sha256": "2e9207fdda22bfca05f41d5ad2a319de44ee95e9e62120e3dad0b3a0f31465db",
+      "bytes": 423421,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/body_color.jpg",
+      "sha256": "be674e269b8aa3c58764df14e3c91f8a3c703e2b47ccfea0721ae127b154c0e7",
+      "bytes": 240625,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/body_normal.png",
+      "sha256": "9c488db3745cac57feb82b05e774ab178ef4570335fd12ab5c96aa168104dbff",
+      "bytes": 935195,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/body_spec.jpg",
+      "sha256": "f5dd9db0c2f7f6bcdbd8ab0d992d0acf3e4f0118699b54079986407fc57bdbf6",
+      "bytes": 42867,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/head_color.jpg",
+      "sha256": "c99569aeb7f898e9eb648c57f63309d81acf89e28d76ff7024cff20bff6da9c0",
+      "bytes": 194246,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/head_normal.png",
+      "sha256": "a692b705135b44433676d789ae3751bb1d4b569d75c173f5c3c64ae6da65c509",
+      "bytes": 1024590,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/head_spec.jpg",
+      "sha256": "0c5ded41393beaf34275e315b8e5a502e32f14c70fcaf46677639dbb1c402331",
+      "bytes": 145943,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/human.scn",
+      "sha256": "434ac04fa161e5a58e616f357cd348529eef8b6fd972e2f0d553fbca650f8ae9",
+      "bytes": 192610,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_16/portrait.png",
+      "sha256": "150f8c0bf29dcfe8e8a89cecaf893687d1734b3f4414a49ef21cd83971960431",
+      "bytes": 64845,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/anims.res",
+      "sha256": "3e752175aa4b7ffedc5456e71399c7fd5b410fa1bbdd5f88030bda59c702bb5b",
+      "bytes": 422725,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/body_color.jpg",
+      "sha256": "0ed33bb576212ae0b88a35b206f14b25e4a960630cddce664830c95c3012489a",
+      "bytes": 237777,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/body_normal.png",
+      "sha256": "2d9554b56afab5598e41e626b3f055a4e62c6d11f463de7eec3a0c28e597612a",
+      "bytes": 1241167,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/body_spec.jpg",
+      "sha256": "ac12e4a3a39ab8ef13f32396b5044a2d726fb311341b8a8f4be82148790b9d9e",
+      "bytes": 62817,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/head_color.jpg",
+      "sha256": "9b94db3cc51cd5022622bf7889d87859d68874d94100a0530664b3c8d38dbdef",
+      "bytes": 192292,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/head_normal.png",
+      "sha256": "741120ed041e20a61e231b854a8bc41ff8d6fe394ad154bfd14f7fa377866dd5",
+      "bytes": 1294301,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/head_spec.jpg",
+      "sha256": "62eed79c6dfecfbc02af53b56248aab64a6bca2bff7349e6ee24e1e3cb26a9f5",
+      "bytes": 109137,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/human.scn",
+      "sha256": "ba855f9e781df1e6a62d9e06a18acf0b9764a32c2a62afe525dfd6de68931cfb",
+      "bytes": 188495,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Male_Adult_17/portrait.png",
+      "sha256": "c06b02a02dc9480afaeae7a50d6c1cacb3a6289e7ca8daa24f79241987194900",
+      "bytes": 63670,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/anims.res",
+      "sha256": "273308d1113106b233cbe80aa1dc38be67e5cd3797b8d382ee3cad047f887062",
+      "bytes": 422518,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/body_color.jpg",
+      "sha256": "92e3b2a9fbaf80d54dde53e10e47675813d36b1ea78ba6776b8e1db504720a95",
+      "bytes": 170479,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/body_normal.png",
+      "sha256": "0774f1571c1c85838bf0d280e619962c258d2956dc670c82b5a27a0c982f9897",
+      "bytes": 1095656,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/body_spec.jpg",
+      "sha256": "afd0a5dbeb7bbe8f2fa4ccdbbc6a4c67ebe81859a7b623c9884bd47c6728abd5",
+      "bytes": 52346,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/equipment_color.jpg",
+      "sha256": "065aee206e4109e3f8f210a7d5a00e4ab17a4936dd7059c06962254fc3df8250",
+      "bytes": 99132,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/equipment_normal.png",
+      "sha256": "670541f43494cb96e305cd135ccbe3991bee4975df0187bbe0abee00fffcefad",
+      "bytes": 678416,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/equipment_spec.jpg",
+      "sha256": "27170ef46e68c3f1bbeb6d3092fd9f7a4d1aa25f0cc6d5c5c8ba2f5ba4aa9c8a",
+      "bytes": 44034,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/head_color.jpg",
+      "sha256": "d2cc8e4936f2618d1e88dbfd843f1bcc87232e47df4126a7c23148ceabc79e71",
+      "bytes": 211184,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/head_normal.png",
+      "sha256": "92c1ac92bb38b7638903e00220e20c6281fd11da08a3ecb6c8214d4143826f5e",
+      "bytes": 1445384,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/head_spec.jpg",
+      "sha256": "8825a0a966b04ea4487a0687408145c9dd42a928784ce3f50479824bc6b76750",
+      "bytes": 99674,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/human.scn",
+      "sha256": "214f3c5fc3a886bf1a605e6254762e303fc38e6986ddbf0bea49dd0c8073a534",
+      "bytes": 216590,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Police_Male_01/portrait.png",
+      "sha256": "920acd905bcf16b607cbc48687cc6bcd11169eb3f69822a608dfb5736db79782",
+      "bytes": 63394,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/roster.json",
+      "sha256": "f2f50a49628b7243c25c4f4186d194b10b0bdc8626d37199b70c4661803c545d",
+      "bytes": 2528,
+      "author": "Last Bell",
+      "source": "tools/humans/roster.json",
+      "license": "LicenseRef-LastBell",
+      "license_file": ""
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/anims.res",
+      "sha256": "bdb397685648868f1531e16f308b85a30305edbc63bc4e9e72d8ca92bd8bce82",
+      "bytes": 423647,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/body_color.jpg",
+      "sha256": "27988f6dcc9fcf6c740fe0ae916a13178463012d02a7e7cb0c62388b28eb3a3e",
+      "bytes": 162581,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/body_normal.png",
+      "sha256": "fe32607068ebb2b92df603d7e78559b2ca98b10711d8235948d1e9909196722a",
+      "bytes": 1028682,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/body_spec.jpg",
+      "sha256": "f2c8409a86ed1544601454abbc28516fb28591e5236a292f264b09f80490b4b0",
+      "bytes": 54458,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/head_color.jpg",
+      "sha256": "245f5c7ff08ffdefaef2fa62b662e23eec00e8fa63c0ebaf8e7542608bb87cda",
+      "bytes": 176248,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/head_normal.png",
+      "sha256": "b2d709aa035d58f107642122794fedc7a38b52b4003470d34dbec294b0d67535",
+      "bytes": 1152169,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/head_spec.jpg",
+      "sha256": "d2323c222d0b72ce33ab58862eb4c4b17bf02d13981d1b8dc5820ea9863123d0",
+      "bytes": 107015,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/human.scn",
+      "sha256": "519afc45776c9c148d7a04f3f810c610cf240f875e68f6a22852851a13a341ee",
+      "bytes": 231304,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/opacity.png",
+      "sha256": "9f9af4f8e72012b30f708a4c4e0baa23017a5be3333afbd5051aea13032ac24c",
+      "bytes": 931772,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Female_02/portrait.png",
+      "sha256": "be741114e613bcd675699187d76bf88f58b463d1f710dcb47f1a66cbbff868ce",
+      "bytes": 50068,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/anims.res",
+      "sha256": "8a151e6b7d763caf22273bbba1dbef570ceedbfa0b7cc479fc35053f66a4b65c",
+      "bytes": 422812,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/body_color.jpg",
+      "sha256": "b7b94c7d4caac6c6a5edf73456b94d8effc6b921a15b8fe8db86d85c5396c5c8",
+      "bytes": 205762,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/body_normal.png",
+      "sha256": "2f67bc23f8c4e08a004331b9a23427d977a157fd2837414f8cdd00469b90b567",
+      "bytes": 1017132,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/body_spec.jpg",
+      "sha256": "c1c4ca95e0cec3a1767239116cf71f95cb5e599998eb8af25caa17fa7e1f5bd7",
+      "bytes": 51251,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/head_color.jpg",
+      "sha256": "cfca4075418b952dcd2559e24c7d386d233b9249d513cef1275f57c5c34c9410",
+      "bytes": 192427,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/head_normal.png",
+      "sha256": "518a2aab22be4887f4ed8ba38729c6392f6bfb77781baef35a4a28a315742908",
+      "bytes": 1047805,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/head_spec.jpg",
+      "sha256": "6e65907fa813108408fc455e6faa54dac9a8dd20579e07cf372c05a5f1150825",
+      "bytes": 100999,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/human.scn",
+      "sha256": "43df7875e9d3beed959a69d32b8699b73b88e831e8fad5ae469e49005b85ab99",
+      "bytes": 217469,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_02/portrait.png",
+      "sha256": "ee39a6f866dd470d835cc04f3dc47a6e7c9b3e60b7dd3a7303d3a4ec605b3030",
+      "bytes": 60717,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/anims.res",
+      "sha256": "ad6f4167e78079df940c1c987a8ee2031fc1d609cb73e384918725f53320966c",
+      "bytes": 423090,
+      "author": "Quaternius (clips) / Microsoft (skeleton)",
+      "source": "https://quaternius.itch.io/universal-animation-library",
+      "license": "CC0-1.0 AND MIT",
+      "license_file": "assets/licenses/quaternius-universal-animation-library.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/body_color.jpg",
+      "sha256": "9751ce9bccd2d50be168df62df993585b51752118ec95e2726b1b1aa7208db0b",
+      "bytes": 194260,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/body_normal.png",
+      "sha256": "5a27fe6d847bf7d70e028581504b8cef6f6eba3053ddb361a00e0aead300c1c7",
+      "bytes": 1061188,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/body_spec.jpg",
+      "sha256": "055b8d3979fd07a75999a34d5597d0bfd568aaed094d3b7f15bc0afe561f7653",
+      "bytes": 65792,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/head_color.jpg",
+      "sha256": "c5f435fc6575e362f5f5b5555f2a15c51b065bb931c8c733ff18242bf4ec8526",
+      "bytes": 199633,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/head_normal.png",
+      "sha256": "385dd74d410ae3482a10f011355186871157f03bd1471a9d497f573cf3da2b71",
+      "bytes": 1177488,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/head_spec.jpg",
+      "sha256": "233f1468ea89e67403a58ee9d9fdbb582d9f90d87aa2927b0b5f28ad5d2ca39f",
+      "bytes": 95004,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/human.scn",
+      "sha256": "acbbc3a9753bced66edac36694da0f328a0f398b680be11522d9d01628ecbc5b",
+      "bytes": 196973,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/humans/Sports_Male_04/portrait.png",
+      "sha256": "20829e437835f0b8d1690e23f2042e1fb3c654b79eb08e08a6949ef41b57379f",
+      "bytes": 54556,
+      "author": "Microsoft (Rocketbox Avatar Library)",
+      "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "license": "MIT",
+      "license_file": "assets/licenses/microsoft-rocketbox.txt"
+    },
+    {
+      "path": "assets/game/nature/cactus_short.glb",
+      "sha256": "81ac9fc4c66eacceaf4aebcb6df3468ea450a2f5081151bb11400282efbc51bd",
+      "bytes": 8844,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/flower_yellowA.glb",
+      "sha256": "8a3b08cd2ca411c21f9c581d5bda651d78b13c50cba45ad8fa0389398ead6d1d",
+      "bytes": 7120,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/grass_large.glb",
+      "sha256": "af49a595624abca7249824eeefb944d4baf974abeeb5b16110d175da3563d6cd",
+      "bytes": 18504,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/plant_bushSmall.glb",
+      "sha256": "a9620a7d1fb165ae68d323676f80dbb2a9e3aafb21110d18d18d90b07026b91d",
+      "bytes": 3212,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/rock_largeA.glb",
+      "sha256": "6dd15390fd96501dcd1454765a17ba61dbbd8d47705dfe5149c8dd92b353ce25",
+      "bytes": 7552,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/tree_blocks.glb",
+      "sha256": "cb74bda3024bbe396c01b3d5b381a93e6d7c73241079868c19ac420ad52e475c",
+      "bytes": 10128,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/nature/tree_cone.glb",
+      "sha256": "90be4d214ee2cbf79d317677cb87fc11dac9873b73e446b75e8c12825a374272",
+      "bytes": 10924,
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/sky/industrial_sunset_puresky.hdr",
+      "sha256": "799e6fa9a58dfbec1426d62486aa87fa097a85cf16bb121c79f9ee1125a54288",
+      "bytes": 4344656,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/kloofendal_48d_partly_cloudy_puresky.hdr",
+      "sha256": "5244534e9cf5b606f2ff513aa00ddb161b0a4826ffd88a0d3bd03ac29247d198",
+      "bytes": 5451493,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/qwantani_dusk_2_puresky.hdr",
+      "sha256": "440d1b5d29c79bea0985a13777642df6829e80399602a9d5f39bc20203ae6d1b",
+      "bytes": 4612798,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/qwantani_puresky.hdr",
+      "sha256": "2759431583bc32ae741f276c10b0d7993375c81ca050c87cde844975bb9c0ea3",
+      "bytes": 4584320,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/suns.json",
+      "sha256": "393c3a9404ffceb4476fee7c2ffbb36e23376bdf57b5d34b72450d8a73b1c215",
+      "bytes": 992,
+      "author": "Last Bell",
+      "source": "tools/hdri_sun.gd",
+      "license": "LicenseRef-LastBell",
+      "license_file": ""
+    },
+    {
+      "path": "assets/game/surfaces/albedo.jpg",
+      "sha256": "f979cb32fbafb7b1263cf7069709649df6b72f6ed29fe642cdf07d5e90a5ffbb",
+      "bytes": 10096158,
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/ambientcg.txt"
+    },
+    {
+      "path": "assets/game/surfaces/layers.json",
+      "sha256": "a83ae1ba6f959eb5b4234e91f8678c0bbb1edc89af80f830a4ef941f4f62bf28",
+      "bytes": 322,
+      "author": "Last Bell",
+      "source": "tools/build_surface_textures.py",
+      "license": "LicenseRef-LastBell",
+      "license_file": ""
+    },
+    {
+      "path": "assets/game/surfaces/normal.jpg",
+      "sha256": "08672eb098249fecbcaca4a138a7ea72234326668a556cdf61756a59f73c0fe6",
+      "bytes": 20874808,
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/ambientcg.txt"
+    },
+    {
+      "path": "assets/game/surfaces/orm.jpg",
+      "sha256": "dba46342a4ffb7f0310f0d41a5b948fd0992e74c5eae45fcdacef0461137cfc3",
+      "bytes": 10969762,
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/ambientcg.txt"
+    }
+  ]
+}

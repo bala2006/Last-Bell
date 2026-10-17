@@ -180,7 +180,7 @@ func test_room_code_round_trips_and_checks_typoes() -> void:
 	assert_true(Code.decode("HELLO").has("error"))
 
 
-func test_navigation_avoids_walls_and_lava_ground() -> void:
+func test_navigation_avoids_walls_and_keeps_ground_routes() -> void:
 	var world = VW.new()
 	track(world)
 	world.fill(Vector3i(-4, -1, -4), Vector3i(4, -1, 4), VW.STONE)
@@ -192,8 +192,7 @@ func test_navigation_avoids_walls_and_lava_ground() -> void:
 	assert_true(route.size() > 2)
 	for point in route:
 		assert_false(floori(point.x) == 0 and point.y < 5.0 and absf(point.z) < 2.5)
-	nav.set_lava(true)
-	var safe_route = nav.route(Vector3(-2.5, 1, 3.5), Vector3(2.5, 1, 3.5))
-	assert_true(safe_route.size() > 1)
-	for point in safe_route:
-		assert_true(point.y >= 0.9)
+	var ground_route = nav.route(Vector3(-2.5, 0, -3.5), Vector3(2.5, 0, -3.5))
+	assert_true(ground_route.size() > 1)
+	for point in ground_route:
+		assert_true(point.y < 0.9)

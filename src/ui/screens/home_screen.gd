@@ -21,66 +21,69 @@ var _rank_bar: ProgressBar
 var _daily_chip: Button
 var _missions_dot: Control
 var _play: Button
+var _solo_label: Label
+var _daily_margin: MarginContainer
 
 
 func build() -> void:
 	title = ""
 	can_go_back = false
 	showcase = "home"
-	var m = content(92, 44, 26)
+	var m = content(88, 40, 24)
 	var scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	scroll.custom_minimum_size.x = 470
+	scroll.custom_minimum_size.x = 480
 	m.add_child(scroll)
-	var layout = UiKit.vbox(14)
-	layout.custom_minimum_size.x = 470
+	var layout = UiKit.vbox(10)
+	layout.custom_minimum_size.x = 480
 	layout.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	scroll.add_child(layout)
 	var logo_row = UiKit.hbox(12)
 	layout.add_child(logo_row)
-	var bell = UiKit.icon("bell", 64, UiKit.GOLD)
+	var bell = UiKit.icon("bell", 56, UiKit.GOLD)
 	logo_row.add_child(bell)
-	var logo_col = UiKit.vbox(-6)
+	var logo_col = UiKit.vbox(-3)
 	logo_row.add_child(logo_col)
-	logo_col.add_child(UiKit.title_label("LAST BELL", 54, UiKit.GOLD))
-	logo_col.add_child(UiKit.label("SCHOOLYARD PARTY ROYALE", 17, UiKit.TEXT, 600, 0))
+	logo_col.add_child(UiKit.title_label("LAST BELL", 48, UiKit.GOLD))
+	logo_col.add_child(UiKit.label("THE PLAYGROUND MAKES THE RULES", 14, UiKit.MUTED, 500))
 	layout.add_child(_player_card())
 	layout.add_child(_mode_card())
-	_play = UiKit.button("PLAY", UiKit.GOLD, Vector2(0, 78), "play", 40)
+	_play = UiKit.button("PLAY SOLO", UiKit.GOLD, Vector2(0, 68), "play", 30)
 	_play.add_theme_color_override("font_color", Color("#2a1a04"))
 	_play.add_theme_color_override("font_hover_color", Color("#2a1a04"))
 	_play.add_theme_color_override("font_pressed_color", Color("#2a1a04"))
 	_play.icon = UiKit.Icon.texture("play", 64, Color("#2a1a04"))
 	_play.pressed.connect(func() -> void: g.start_mode(Modes.ORDER[_mode_index]))
 	layout.add_child(_play)
-	var arena_note = UiKit.label("RANDOM ARENA · A fresh playground every match", 14, UiKit.MUTED)
+	var arena_note = UiKit.label("Four arenas. A new rule at every bell.", 14, UiKit.MUTED, 500)
 	arena_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(arena_note)
-	var online = UiKit.button("PLAY WITH FRIENDS", UiKit.BLUE.darkened(0.1), Vector2(0, 54), "wifi", 20)
+	var online = UiKit.button("FRIENDS  ·  LOCAL WI-FI", UiKit.PANEL_LIGHT, Vector2(0, 48), "wifi", 18)
+	online.tooltip_text = "Host or join a room on the same network"
 	online.pressed.connect(func() -> void: menu.show_screen("play"))
 	layout.add_child(online)
-	layout.add_child(UiKit.spacer(0, 0, true))
-	var nav = UiKit.hbox(10)
+	var nav = UiKit.hbox(8)
 	layout.add_child(nav)
-	for spec in [["SHOP", "cart", "shop", UiKit.PINK], ["LOCKER", "shirt", "locker", UiKit.PURPLE], ["RANKS", "rank", "ranks", UiKit.CYAN.darkened(0.25)], ["MISSIONS", "missions", "missions", UiKit.GREEN.darkened(0.25)]]:
-		var b = UiKit.button(spec[0], spec[3], Vector2(108, 64), spec[1], 16)
+	for spec in [["SHOP", "cart", "shop"], ["LOCKER", "shirt", "locker"], ["RANKS", "rank", "ranks"], ["MISSIONS", "missions", "missions"]]:
+		var b = UiKit.button(spec[0], UiKit.PANEL, Vector2(114, 64), spec[1], 14)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_constant_override("icon_max_width", 26)
+		b.add_theme_constant_override("icon_max_width", 23)
 		var target: String = spec[2]
 		b.pressed.connect(func() -> void: menu.show_screen(target))
 		nav.add_child(b)
 		if target == "missions":
 			_missions_dot = _dot()
 			b.add_child(_missions_dot)
-	_daily_chip = UiKit.button("DAILY GIFT  ·  CLAIM", UiKit.PANEL, Vector2(0, 50), "gift", 18)
+	_daily_chip = UiKit.button("DAILY GIFT  ·  CLAIM", UiKit.PANEL, Vector2(0, 48), "gift", 17)
 	_daily_chip.pressed.connect(func() -> void: menu.show_screen("missions"))
-	add_child(_daily_chip)
-	_daily_chip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)
-	_daily_chip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_daily_chip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_daily_chip.position += Vector2(-40, -36)
+	_daily_margin = content(0, 40, 24)
+	_daily_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_daily_chip.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_daily_chip.size_flags_vertical = Control.SIZE_SHRINK_END
+	_daily_margin.add_child(_daily_chip)
 
 
 func _dot() -> Control:
@@ -88,19 +91,21 @@ func _dot() -> Control:
 	dot.add_theme_stylebox_override("panel", UiKit.style(UiKit.RED, 99, 3, UiKit.TEXT, 0))
 	dot.custom_minimum_size = Vector2(18, 18)
 	dot.size = Vector2(18, 18)
-	dot.position = Vector2(92, -6)
+	dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	dot.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	dot.position += Vector2(-4, 5)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return dot
 
 
 func _player_card() -> Control:
-	var card = UiKit.panel(UiKit.PANEL, 20, 16, 2)
-	var row = UiKit.hbox(14)
+	var card = UiKit.panel(UiKit.PANEL_SOFT, 18, 14, 1)
+	var row = UiKit.hbox(12)
 	card.add_child(row)
 	var level = Panel.new()
-	level.custom_minimum_size = Vector2(64, 64)
-	level.add_theme_stylebox_override("panel", UiKit.style(UiKit.BLUE.darkened(0.25), 99, 2, UiKit.CYAN, 0))
-	_level_label = UiKit.label("1", 30, UiKit.TEXT, 700)
+	level.custom_minimum_size = Vector2(52, 52)
+	level.add_theme_stylebox_override("panel", UiKit.style(UiKit.BLUE.darkened(0.5), 16, 1, UiKit.CYAN, 0))
+	_level_label = UiKit.label("1", 25, UiKit.TEXT, 650)
 	_level_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -109,52 +114,60 @@ func _player_card() -> Control:
 	var col = UiKit.vbox(4)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	_name_label = UiKit.label("YOU", 24, UiKit.TEXT, 700)
+	_name_label = UiKit.label("YOU", 20, UiKit.TEXT, 600)
+	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_name_label.custom_minimum_size.x = 150
 	col.add_child(_name_label)
-	_xp_bar = UiKit.progress(UiKit.CYAN, 12)
+	_xp_bar = UiKit.progress(UiKit.CYAN, 7)
 	col.add_child(_xp_bar)
-	_xp_label = UiKit.label("0 / 120 XP", 14, UiKit.MUTED)
+	_xp_label = UiKit.label("0 / 120 XP", 12, UiKit.MUTED, 500)
 	col.add_child(_xp_label)
 	var rank = UiKit.vbox(2)
 	rank.custom_minimum_size.x = 120
 	row.add_child(rank)
 	var rank_top = UiKit.hbox(6)
 	rank.add_child(rank_top)
-	_rank_icon = UiKit.icon("rank", 30, UiKit.GOLD)
+	_rank_icon = UiKit.icon("rank", 24, UiKit.GOLD)
 	rank_top.add_child(_rank_icon)
-	_rank_label = UiKit.label("ROOKIE", 16, UiKit.TEXT, 700)
+	_rank_label = UiKit.label("ROOKIE", 14, UiKit.TEXT, 600)
 	_rank_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rank_top.add_child(_rank_label)
-	_rank_bar = UiKit.progress(UiKit.GOLD, 8)
+	_rank_bar = UiKit.progress(UiKit.GOLD, 6)
 	rank.add_child(_rank_bar)
 	return card
 
 
 func _mode_card() -> Control:
-	var card = UiKit.panel(UiKit.PANEL_SOFT, 20, 14, 2)
+	var card = UiKit.panel(UiKit.PANEL, 20, 14, 1)
+	var stack = UiKit.vbox(7)
+	card.add_child(stack)
+	var eyebrow = UiKit.hbox(8)
+	stack.add_child(eyebrow)
+	_solo_label = UiKit.label("SOLO · 49 BOTS", 12, UiKit.MUTED, 500)
+	_solo_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eyebrow.add_child(_solo_label)
+	_mode_tag = UiKit.label("RANKED", 12, UiKit.GOLD, 600)
+	eyebrow.add_child(_mode_tag)
 	var row = UiKit.hbox(10)
-	card.add_child(row)
-	var prev = UiKit.button("", UiKit.PANEL_LIGHT, Vector2(48, 64), "back", 18)
+	stack.add_child(row)
+	var prev = UiKit.button("", UiKit.PANEL_LIGHT, Vector2(46, 48), "back", 16)
+	prev.tooltip_text = "Previous mode"
 	prev.pressed.connect(func() -> void: _cycle(-1))
 	row.add_child(prev)
-	_mode_icon = UiKit.icon("crown", 48, UiKit.GOLD)
+	_mode_icon = UiKit.icon("crown", 32, UiKit.GOLD)
 	row.add_child(_mode_icon)
 	var col = UiKit.vbox(0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	var title_row = UiKit.hbox(8)
-	col.add_child(title_row)
-	_mode_name = UiKit.label("SURVIVAL", 24, UiKit.TEXT, 700)
-	title_row.add_child(_mode_name)
-	_mode_tag = UiKit.label("RANKED", 13, UiKit.GOLD, 700)
-	_mode_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(_mode_tag)
-	_mode_desc = UiKit.label("", 15, UiKit.MUTED)
-	_mode_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_mode_desc)
-	var next = UiKit.button("", UiKit.PANEL_LIGHT, Vector2(48, 64), "play", 18)
+	_mode_name = UiKit.label("SURVIVAL RECESS", 22, UiKit.TEXT, 650)
+	col.add_child(_mode_name)
+	var next = UiKit.button("", UiKit.PANEL_LIGHT, Vector2(46, 48), "play", 16)
+	next.tooltip_text = "Next mode"
 	next.pressed.connect(func() -> void: _cycle(1))
 	row.add_child(next)
+	_mode_desc = UiKit.label("", 14, UiKit.MUTED, 500)
+	_mode_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(_mode_desc)
 	return card
 
 
@@ -170,6 +183,7 @@ func _refresh_mode() -> void:
 	_mode_icon.set("color", Color(mode["color"]))
 	_mode_name.text = mode["name"]
 	_mode_desc.text = mode["desc"]
+	_solo_label.text = "SOLO · %d BOTS" % (mode["players"] - 1)
 	_mode_tag.text = "RANKED" if mode["ranked"] else "PRACTICE"
 	_mode_tag.add_theme_color_override("font_color", UiKit.GOLD if mode["ranked"] else UiKit.GREEN)
 

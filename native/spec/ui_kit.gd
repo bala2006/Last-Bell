@@ -4,12 +4,12 @@ extends RefCounted
 const Icon = preload("res://src/ui/icon.gd")
 const FONT_PATH := "res://assets/fonts/Fredoka.ttf"
 
-const BG := Color("#211a36")
-const PANEL := Color(0.15, 0.12, 0.27, 0.97)
-const PANEL_SOFT := Color(0.15, 0.12, 0.27, 0.94)
-const PANEL_LIGHT := Color("#44376c")
-const DARK := Color("#19132a")
-const INK := Color("#110d20")
+const BG := Color("#1c172b")
+const PANEL := Color(0.125, 0.105, 0.205, 0.98)
+const PANEL_SOFT := Color(0.125, 0.105, 0.205, 0.96)
+const PANEL_LIGHT := Color("#3c3159")
+const DARK := Color("#171222")
+const INK := Color("#100c1a")
 const PAPER := Color("#fff4df")
 const GOLD := Color("#ffd05b")
 const ORANGE := Color("#efa35d")
@@ -20,7 +20,7 @@ const CYAN := Color("#57d5ec")
 const PURPLE := Color("#b397ea")
 const PINK := Color("#ed93c2")
 const TEXT := Color("#fff4df")
-const MUTED := Color("#c0b7d7")
+const MUTED := Color("#bbb2ce")
 
 static var _fonts: Dictionary = {}
 static var _theme: Theme
@@ -57,15 +57,15 @@ static func style(color: Color, radius := 16, border := 0, border_color := Color
 static func sticker(color: Color, radius := 14, padding := 12, border := 1, border_color := MUTED) -> StyleBoxFlat:
 	var edge = Color(border_color, minf(border_color.a, 0.55))
 	var s = style(color, radius, mini(border, 2), edge, padding)
-	s.shadow_color = Color(INK, 0.16 * color.a)
-	s.shadow_size = 2
+	s.shadow_color = Color(INK, 0.22 * color.a)
+	s.shadow_size = 4
 	s.shadow_offset = Vector2(0, 2)
 	return s
 
 
 static func button_style(color: Color, pressed := false, radius := 14) -> StyleBoxFlat:
-	var s = style(color.darkened(0.08) if pressed else color, radius, 2, INK, 18)
-	s.border_width_bottom = 2 if pressed else 5
+	var s = style(color.darkened(0.08) if pressed else color, radius, 1, Color(PAPER, 0.13), 16)
+	s.border_width_bottom = 1 if pressed else 3
 	s.content_margin_top = 12 + (1 if pressed else 0)
 	s.content_margin_bottom = 12 - (1 if pressed else 0)
 	return s
@@ -197,7 +197,7 @@ static func paint_button(b: Button, color: Color) -> void:
 	b.add_theme_stylebox_override("normal", button_style(color))
 	b.add_theme_stylebox_override("hover", button_style(color.lightened(0.06)))
 	b.add_theme_stylebox_override("pressed", button_style(color, true))
-	var focus = style(Color.TRANSPARENT, 14, 2, PAPER, 18)
+	var focus = style(Color.TRANSPARENT, 14, 2, GOLD, 16)
 	b.add_theme_stylebox_override("focus", focus)
 	b.add_theme_stylebox_override("disabled", button_style(PANEL_LIGHT.darkened(0.2)))
 	var text_color = INK if color.get_luminance() > 0.38 else TEXT

@@ -8,61 +8,9 @@ var instance_count = 0
 var draw_batches = 0
 
 
-func build(world: VW, info: Dictionary = {}) -> void: ## info = map_info (bunting, nets).
+func build(world: VW, info: Dictionary = {}) -> void:
 	name = "ArenaDetails"
-	var rng = RandomNumberGenerator.new()
-	rng.seed = 4815
-	_build_resources()
-	# Replace cube canopies with folded leaves. Collision/navigation retain the tree.
-	var leaves = 0
-	var leaves_per_block = clampi(60000 / maxi(1, world.cells.count(VW.LEAVES)), 4, 18)
-	for i in world.cells.size():
-		if world.cells[i] != VW.LEAVES:
-			continue
-		var x = i % VW.SIZE.x + VW.ORIGIN.x
-		var z = (i / VW.SIZE.x) % VW.SIZE.z + VW.ORIGIN.z
-		var y = i / (VW.SIZE.x * VW.SIZE.z) + VW.ORIGIN.y
-		for j in leaves_per_block:
-			var pos = Vector3(x, y, z) + Vector3(rng.randf(), rng.randf(), rng.randf())
-			var scale = Vector3.ONE * rng.randf_range(0.9, 1.5)
-			var tint = Color("#3e722a").lerp(Color("#729639"), rng.randf() * 0.6).darkened(rng.randf() * 0.3)
-			_instance("leaf", pos, scale, Vector3(rng.randf_range(-0.8, 0.8), rng.randf() * TAU, rng.randf_range(-1, 1)), tint)
-			leaves += 1
-	for tree in world.trees:
-		var start: Vector3 = tree["position"]
-		var height: float = tree["height"]
-		_instance("trunk", start + Vector3(0, height * 0.5, 0), Vector3(0.92, height, 0.92), Vector3.ZERO, Color.WHITE)
-		for side in [-1, 1]:
-			var a = start + Vector3(0, height - 1.8, 0)
-			var b = start + Vector3(side * 1.2, height - 0.4, 0.4)
-			var offset = b - a
-			var basis = Basis(Quaternion(Vector3.UP, offset.normalized()))
-			_instance("trunk", (a + b) * 0.5, Vector3(0.24, offset.length(), 0.24), basis.get_euler(), Color.WHITE)
-	for x in range(VW.ORIGIN.x + 2, VW.ORIGIN.x + VW.SIZE.x - 2):
-		for z in range(VW.ORIGIN.z + 2, VW.ORIGIN.z + VW.SIZE.z - 2):
-			var y = world.top_surface(x, z)
-			var block = world.get_block(x, y - 1, z)
-			if y > 7 or block not in [VW.GRASS, VW.PATH, VW.GRAVEL]:
-				continue
-			var pos = Vector3(x + rng.randf(), y + 0.02, z + rng.randf())
-			var path_edge = false
-			for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				if world.get_block(x + direction.x, y - 1, z + direction.y) == VW.PATH:
-					path_edge = true
-					break
-			if block == VW.GRASS and rng.randf() < (0.8 if path_edge else 0.34):
-				var scale = rng.randf_range(0.55, 1.1)
-				_instance("grass", pos, Vector3.ONE * scale, Vector3(0, rng.randf() * TAU, 0), Color("#849549").darkened(rng.randf() * 0.25))
-				if rng.randf() < (0.4 if path_edge else 0.15):
-					var kind: String = ["white_flower", "gold_flower", "red_flower"][rng.randi_range(0, 2)]
-					_instance(kind, pos + Vector3(0.2, 0, 0.1), Vector3.ONE * rng.randf_range(0.65, 1.2), Vector3(0, rng.randf() * TAU, 0), Color.WHITE)
-			if block in [VW.PATH, VW.GRAVEL] and rng.randf() < 0.2:
-				_instance("pebble", pos, Vector3(rng.randf_range(0.1, 0.24), rng.randf_range(0.04, 0.09), rng.randf_range(0.1, 0.2)), Vector3(0, rng.randf() * TAU, 0), Color("#aaa08a").darkened(rng.randf() * 0.25))
-	for span: Array in info.get("bunting", []):
-		_bunting(span[0], span[1])
-	for center: Vector3 in info.get("nets", []):
-		_net(center)
-	_flush()
+	add_child(preload("res://src/world/forest_art.gd").build(world))
 
 
 func _build_resources() -> void:
@@ -83,9 +31,7 @@ void fragment() {
 """
 	var foliage = ShaderMaterial.new()
 	foliage.shader = shader
-	_meshes["leaf"] = _leaf_mesh()
 	_meshes["grass"] = _grass_mesh()
-	_materials["leaf"] = foliage
 	_materials["grass"] = foliage
 	for kind in ["white_flower", "gold_flower", "red_flower"]:
 		var color = Color("#fff3da") if kind == "white_flower" else (Color("#e9bd37") if kind == "gold_flower" else Color("#db5a4b"))
@@ -101,22 +47,6 @@ void fragment() {
 	stone.vertex_color_use_as_albedo = true
 	stone.roughness = 0.95
 	_materials["pebble"] = stone
-	var trunk = CylinderMesh.new()
-	trunk.top_radius = 0.36
-	trunk.bottom_radius = 0.5
-	trunk.height = 1.0
-	trunk.radial_segments = 10
-	_meshes["trunk"] = trunk
-	var bark = StandardMaterial3D.new()
-	bark.albedo_texture = preload("res://src/world/material_library.gd").tile(7)
-	bark.normal_enabled = true
-	bark.normal_texture = preload("res://src/world/material_library.gd").tile(7, "normal")
-	bark.normal_scale = 0.5
-	bark.uv1_triplanar = true
-	bark.vertex_color_use_as_albedo = true
-	bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	bark.roughness = 0.86
-	_materials["trunk"] = bark
 	var rope = CylinderMesh.new()
 	rope.top_radius = 0.5
 	rope.bottom_radius = 0.5
@@ -134,20 +64,6 @@ void fragment() {
 	flag.generate_normals()
 	_meshes["flag"] = flag.commit()
 	_materials["flag"] = foliage
-
-
-func _leaf_mesh() -> ArrayMesh:
-	var builder = SurfaceTool.new()
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var tip = Vector3(0, 0.3, 0)
-	var base = Vector3.ZERO
-	var fold = Vector3(0, 0.15, 0.04)
-	var left = Vector3(-0.1, 0.15, 0)
-	var right = Vector3(0.1, 0.15, 0)
-	for points in [[base, left, fold], [fold, left, tip], [base, fold, right], [fold, tip, right]]:
-		_triangle(builder, points[0], points[1], points[2], Color.WHITE)
-	builder.generate_normals()
-	return builder.commit()
 
 
 func _grass_mesh() -> ArrayMesh:

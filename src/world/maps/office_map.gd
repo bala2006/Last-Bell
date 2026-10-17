@@ -78,6 +78,8 @@ static func dress(p: Node3D) -> void:
 	p.animate(func(clock: float, _delta: float) -> void:
 		beacon_mat.emission_energy_multiplier = 6.0 if fmod(clock, 1.6) < 0.25 else 0.4)
 
+	preload("res://src/world/arena_dressing.gd").build(p, "office")
+
 
 # --------------------------------------------------------------- roads ---
 

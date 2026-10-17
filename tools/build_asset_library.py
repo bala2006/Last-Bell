@@ -16,6 +16,9 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import filecmp
+import json
+import struct
 import pathlib
 import shutil
 import sys
@@ -25,68 +28,17 @@ SOURCE = ROOT / "assets" / "external"
 TARGET = ROOT / "assets" / "game"
 
 # Each family is a reviewed subset. Patterns are fnmatch globs matched against the
-# model basename. Keep these small: every added family is material and draw-call cost
-# inside a frame that already ships 123 unique materials.
+# model basename. Keep these small and batch imported models through AssetLibrary.
 FAMILIES: dict[str, dict[str, object]] = {
-    # KayKit Block Bits - voxel building blocks. One shared 1024 atlas, one material.
-    "blocks": {
-        "pack": "kaykit/block-bits",
-        "include": [
-            "bricks_A", "bricks_B", "dirt", "dirt_with_grass", "glass", "grass",
-            "gravel", "gravel_with_grass", "metal", "sand_A", "sand_B", "stone",
-            "stone_dark", "stone_with_copper", "stone_with_gold", "wood",
-            "colored_block_*", "decorative_block_*", "striped_block_*", "tree",
-            "water", "lava", "prototype",
-        ],
-        "note": "Structural blocks and colour accents for every arena.",
-    },
-    # KayKit Furniture Bits - interiors. Shared atlas with blocks.
-    "furniture": {
-        "pack": "kaykit/furniture-bits",
-        "include": [
-            "chair_A", "chair_B", "chair_C", "chair_stool", "chair_stool_wood",
-            "chair_A_wood", "chair_B_wood", "table_low", "table_medium",
-            "table_medium_long", "table_small", "shelf_A_small", "shelf_A_big",
-            "shelf_B_small", "shelf_B_large", "shelf_B_large_decorated",
-            "cabinet_small", "cabinet_small_decorated", "cabinet_medium",
-            "cabinet_medium_decorated", "book_set", "book_single",
-            "couch", "couch_pillows", "armchair", "bed_single_A", "bed_single_B",
-            "lamp_table", "lamp_standing", "pictureframe_*", "rug_*",
-            "pillow_A", "pillow_B", "plant_*",
-        ],
-        "note": "School classrooms, office cubicles, prison cells, stadium rooms.",
-    },
-    # KayKit City Builder Bits - urban dressing. Shared atlas with blocks.
-    "city": {
-        "pack": "kaykit/city-builder-bits",
-        "include": [
-            "building_A", "building_B", "building_C", "building_D", "building_E",
-            "building_F", "building_G", "building_H",
-            "base", "bench", "bush", "car_hatchback", "car_police", "car_sedan",
-            "car_stationwagon", "car_taxi", "dumpster", "firehydrant",
-            "streetlight", "trafficlight_A", "trafficlight_B", "trafficlight_C",
-            "trash_A", "trash_B", "watertower", "box_A", "box_B",
-            "road_corner", "road_corner_curved", "road_junction", "road_straight",
-            "road_straight_crossing", "road_tsplit",
-        ],
-        "note": "Office skyline and parking, schoolyard bus loop, prison access road.",
-    },
-    # Kenney Nature Kit - voxel foliage and rock. Flat colours, 62 materials in the
-    # raw pack, so only the highest-value shapes are taken and they must be batched
-    # into MultiMesh by the arena builders.
-    "nature": {
-        "pack": "kenney/nature-kit",
-        "include": [
-            "tree_*", "log_*", "stump_*", "bush_*", "rock_*", "rockFlat_*",
-            "plant_*", "flower_*", "grass_*", "mushroom_*", "cliff_*",
-            "sign_*", "fence_*", "bench_*", "campfire_*", "cactus_*",
-            "water_*", "bridge_wood*", "bridge_stone*",
-        ],
-        "note": "Foliage and terrain dressing. Batch into MultiMesh; never individual nodes.",
-    },
+    "blocks": {"pack": "kaykit/block-bits", "include": ["metal", "grass", "dirt", "stone", "wood", "sand_A", "gravel", "bricks_A", "glass", "colored_block_yellow", "colored_block_blue", "colored_block_red", "colored_block_green"], "note": "All arena surfaces, props and rooftop machinery."},
+    "furniture": {"pack": "kaykit/furniture-bits", "include": ["book_set", "shelf_A_small", "pillow_A", "table_small", "table_medium_long", "chair_A", "bed_single_A"], "note": "Classroom, cubicle and cell details."},
+    "city": {"pack": "kaykit/city-builder-bits", "include": ["bench", "car_sedan", "car_police", "box_A", "building_A", "building_C", "building_F", "streetlight", "trash_A", "watertower", "dumpster"], "note": "Skyline, seating, lights and utilities."},
+    "nature": {"pack": "kenney/nature-kit", "include": ["tree_blocks", "tree_cone", "grass_large", "flower_yellowA", "plant_bushSmall", "cactus_short", "rock_largeA"], "note": "Trees at authoritative tree positions and exterior plants."},
 }
+# Characters are Rocketbox avatars and animation clips built by tools/humans/bake_humans.gd
+# into assets/game/humans/. They are not curated from a pack here, so a family entry would
+# write models that no licence rule in tools/verify_asset_manifest.py covers.
 
-# Files that belong with a model: its textures and any sidecar glTF buffers.
 SIDECAR_SUFFIXES = (".png", ".jpg", ".bin")
 
 
@@ -106,11 +58,20 @@ def collect(pack_dir: pathlib.Path, patterns: list[str]) -> list[pathlib.Path]:
     )
     keep: set[pathlib.Path] = set(models)
     for model in models:
-        if model.suffix.lower() == ".gltf":
-            # .gltf references its buffers and images by relative name.
-            for sibling in model.parent.iterdir():
-                if sibling.is_file() and sibling.suffix.lower() in SIDECAR_SUFFIXES:
-                    keep.add(sibling)
+        if model.suffix.lower() in (".gltf", ".glb"):
+            if model.suffix.lower() == ".glb":
+                data = model.read_bytes()
+                size = struct.unpack_from("<I", data, 12)[0]
+                document = json.loads(data[20:20 + size])
+            else:
+                document = json.loads(model.read_text())
+            for resource in document.get("buffers", []) + document.get("images", []):
+                uri = resource.get("uri", "")
+                if uri and not uri.startswith("data:"):
+                    sidecar = (model.parent / uri).resolve()
+                    if not sidecar.is_relative_to(model.parent.resolve()) or not sidecar.is_file():
+                        raise ValueError(f"Invalid sidecar in {model}: {uri}")
+                    keep.add(sidecar)
     return sorted(keep)
 
 
@@ -145,11 +106,22 @@ def main() -> int:
 
         if args.apply:
             out = TARGET / family
-            if out.exists():
-                shutil.rmtree(out)
+            if out.is_symlink() or (out.exists() and not out.resolve().is_relative_to(TARGET.resolve())):
+                raise ValueError(f"Unsafe runtime destination: {out}")
             out.mkdir(parents=True, exist_ok=True)
-            for path in files:
-                shutil.copy2(path, out / path.name)
+            model_base = next(iter(sorted(models))).parent
+            destinations = {out / path.relative_to(model_base): path for path in files}
+            for existing in sorted(out.rglob("*"), reverse=True):
+                if existing.is_file() and existing not in destinations:
+                    source_file = pathlib.Path(str(existing).removesuffix(".import"))
+                    if not (existing.suffix == ".import" and source_file in destinations):
+                        existing.unlink()
+                elif existing.is_dir() and not any(existing.iterdir()):
+                    existing.rmdir()
+            for destination, path in destinations.items():
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if not destination.exists() or not filecmp.cmp(path, destination, shallow=False):
+                    shutil.copy2(path, destination)
 
     print(f"\ntotal: {total_files} files, {total_bytes / 1024 / 1024:.2f} MB")
     if missing:

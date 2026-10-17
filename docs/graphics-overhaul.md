@@ -1,215 +1,79 @@
-# Last Bell — Graphics Overhaul
+# Graphics overhaul
 
-Art direction, asset integration rules, and the rendering budget that governs both.
-Companion to `docs/asset-manifest.md` (provenance/licensing) and
-`docs/graphics-performance-report.md` (measurements).
+All four arenas now render through the imported asset pipeline. The former baked visual scenes, noisy terrain PBR atlas, folded leaf cards, cloud meshes and procedural avatar bodies are absent from the playable rendering path. Authoritative voxel cells, collision shapes, navigation, movement, combat, networking, progression and UI placement remain in place.
 
----
+## Art direction
 
-## 1. Visual direction
+The palette uses warm cream and clay for Schoolyard, cool cyan and slate for Office Park, desaturated security metal for Iron Gate Prison, and green with team-color accents for Stadium. Faceted Kenney foliage, KayKit gradients, rough matte materials, received shadows and reduced internal ink edges provide a consistent toy-like presentation. The original bell landmarks remain recognizable.
 
-**Premium stylized toy-box 3D.** Chunky, confident silhouettes; a small, disciplined
-palette per arena; one material contract applied everywhere; and a thin ink outline
-that holds every object to the same visual weight.
+Representative engine captures compared strong internal outlines against reduced normal-edge ink. The chosen settings keep silhouette outlines with `normal_strength=0.35` and `thickness=1.05`; stronger internal edges made the imported furniture and foliage noisy. The final four-arena comparisons are linked in the [performance report](graphics-performance-report.md).
 
-Reference feel: the read-at-a-glance legibility of a party game, the surface confidence
-of a commercial mobile title, and the chunky proportions of a voxel world — **not** a
-mashup of whichever free packs happened to be convenient.
+## Arena changes
 
-Three non-negotiables:
-
-1. **Legible at gameplay distance.** The camera is third-person and the arena is 160×160
-   voxels. Anything that cannot be identified in one glance at ~25 m does not ship.
-2. **One light model.** Every surface in the game responds to light the same way, or it
-   is not in the game. Third-party assets get retinted and re-surfaced to match — never
-   dropped in raw.
-3. **The ink outline is the identity.** `src/game/game.gd:_build_ink_pass()` owns the
-   silhouette language. Every new mesh must read correctly *with* the outline on.
-
----
-
-## 2. The palette system already exists — extend it, don't replace it
-
-`src/data/arenas.gd` already defines a complete per-arena theme: sun rotation, sun
-colour/energy, ambient, exposure, zenith/horizon/glow, fog, ground, hills, trees, skyline,
-clouds, stars. All four arenas are fully art-directed today.
-
-This is the single most valuable asset in the repository for this task. The brief asks
-for "a central palette and material system so assets look like they belong in one
-game" — **that system is `ARENAS[*]["theme"]`.** The work is to teach imported
-assets to read from it.
-
-### 2.1 Rule: every imported asset resolves its colour through the theme
-
-An imported KayKit tree must not arrive with its own baked green. It resolves its tint
-from the active arena theme at build time. Concretely, the theme gains a `props`
-sub-dictionary consumed by the material factory (§3):
-
-| Theme key added | Purpose |
+| Arena | Actual imported visuals |
 |---|---|
-| `props.foliage` | Tint for vegetation from third-party packs |
-| `props.foliage_alt` | Second foliage tint, for variation without extra meshes |
-| `props.stone`, `props.metal`, `props.wood` | The three structural families |
-| `props.ink` | Outline colour sampled from the arena accent |
+| Schoolyard | KayKit structural surfaces, cream cornices and blue window frames, bell-tower crown, fitted classroom tables and chairs, shelves and books, faceted Kenney trees and planters |
+| Office Park | Cyan glass and slate facades, modular window bands, imported cubicle desks and chairs, sedan/police vehicles in the garage, City Builder skyline, lobby plants and roof equipment |
+| Iron Gate Prison | Metal/stone surfaces, open bar grilles, guard-tower caps and security bands, imported bunks, utility water tower and dumpster, rocks and cacti beyond the boundary |
+| Last Bell Stadium | New field/stand palette, imported seating and lamps, team banners, trophy-podium trim and a merged distant crowd silhouette |
 
-Existing keys (`hills`, `trees`, `skyline`) already serve the procedural skyline and
-foliage; the new keys cover *imported* geometry so the two never drift apart.
+New decorative geometry has no collider. Imported furniture and cars replace the visible voxel furniture within its established footprint while the original collision remains authoritative. Objects that animate with gameplay, including the stoplight, retain their functional node and material references. Glass keeps its transparent surface; prison bars remain visibly open.
 
-### 2.2 The four arena identities must stay distinct
+## Rendering ownership
 
-| Arena | Key | Light | Feel |
-|---|---|---|---|
-| Schoolyard | `#ffc93c` amber | Warm low sun, 1.85 | Inviting, midday, safe |
-| Office Park | `#4ee6ff` cyan | Cool bright, 1.75 | Clinical, glassy, corporate |
-| Iron Gate Prison | `#ff8a3d` orange | Low raking sun, 1.55, stars 0.25 | Oppressive, last light |
-| Last Bell Stadium | `#3ddc84` green | Dim floodlit, 0.95, stars 0.9 | Night event, theatrical |
+- `src/world/asset_library.gd` loads shared baked meshes, creates palette materials, and groups repeated models into MultiMesh batches in 32-meter cells. Nested source transforms and every source surface are retained in the baker. No imported scene resource is modified in place.
+- `src/world/asset_surfaces.gd` maps voxel block types to simplified KayKit templates. `native/src/arena_mesh.cpp` emits only exposed faces into at most 25 opaque chunk meshes plus glass. This is a visual replacement; `build_native_collision` and authoritative voxel data are unchanged.
+- `src/world/imported_interiors.gd` records render-only hidden furniture/car cells and their imported replacements. It does not edit `world.cells`.
+- `src/world/forest_art.gd` uses the original tree positions, with two imported canopy shapes fitted to the previous dimensions. Ground plants are deterministic and sparse. No gameplay RNG is consumed.
+- `src/world/arena_dressing.gd` assembles arena-specific imported props and merged architectural trim. `prop_assets.gd` replaces remaining box prop geometry and strips legacy terrain texture maps while preserving animated references.
+- `assets/shaders/toy_sky.gdshader` replaces the old textured sky/cloud presentation. The previous cloud and horizon mesh nodes are hidden. SSR, SSIL and volumetric fog are disabled; the existing ink pass remains bounded by the quality profile.
 
-An imported asset that cannot be re-tinted convincingly into all four is the wrong
-asset for this project.
+## Characters and animation
 
----
+The old body/face boxes and four-box distant avatar were removed from the native avatar specification. Seven Kenney human models provide actual torso, head, arms and legs, with source facial features. `avatar_assets.gd` attaches these to the established pivots at the existing size/facing and supplies a single merged distant body per model. Meshes and materials are cached per model; shirt, pants, skin, hair and protection glow use instance shader parameters. Existing hats, emblems, backpacks, trails, ghost transparency, protection bubbles and saved look dictionaries remain supported.
 
-## 3. The material contract
+Native visual poses retain their movement, attack, windup, recoil, freeze and airborne states, adding exponential pose smoothing, a small movement lean and landing squash. The typed update in `art_fast.cpp` avoids Variant property dispatch; `avatar_animation_parity.gd` drives both implementations and compares run, jump, landing, windup, tag, hurt, freeze, head tracking, wings, propeller and trail behavior. Animation never moves the CharacterBody or alters a gameplay timer. Imported source clips remain in the source models but are not played or retargeted; there is no claim that Quaternius animation was integrated.
 
-All third-party geometry is funnelled through one factory so it cannot arrive looking
-foreign. The contract every surface must satisfy:
+## Effects and sound
 
-| Property | Value | Reason |
-|---|---|---|
-| `roughness` | 0.75–1.0 | No glossy PBR — it fights the flat stylized read |
-| `metallic` | 0.0 except explicit accents | Same |
-| `texture_filter` | Nearest w/ mipmaps for pixel-art, Linear w/ mipmaps otherwise | Matches existing terrain choice |
-| `vertex_color_use_as_albedo` | `true` | Lets the baked AO/tint pipeline tint anything uniformly |
-| Normal map | Only where the asset is hero-scale and near the camera | Costs a texture fetch per pixel |
-| Outline compatibility | Must pass the ink pass | Silhouette identity |
+Tag and impact bursts reuse a bounded CPU-particle pool with the selected Kenney star image. Low/Medium retain eight emitters, higher tiers twelve; each burst has at most 24 particles. The handwritten typed C++ path matches `native/spec/fx.gd` and avoids unsafe dynamically constructed particle resources. Two licensed OGG samples replace the hit and landing cues in the existing voice pool. Music and other cues keep their existing behavior.
 
-**Retinting rule.** Third-party albedo textures are multiplied into the theme's `props.*`
-colour via `vertex_color_use_as_albedo`, so one material family covers an entire pack.
-This is what converts five different art styles into one game, and it costs zero extra
-draw calls or textures.
+The standalone character gallery also exposed a pre-existing native singleton lifetime issue: a dynamic `Engine.get_singleton` lookup created a Time binding without registering it for godot-cpp shutdown. Idle-only fixtures could call its free callback after the DLL unloaded. `runtime.cpp` now resolves the supported singleton types through their canonical typed accessors, so godot-cpp registers their shutdown lifecycle. Every previously failing isolated case subsequently exited normally.
 
-**Atlas rule.** One material per structural family per arena (≈4 families), not one per
-model. Target ≤ 16 unique materials per arena. The current build sits at **123** unique
-materials, which is itself a performance bug — see `docs/graphics-performance-report.md`.
+## Quality profiles
 
----
+`Settings.profile_for(level, mobile)` extends the current settings system. Gameplay budgets are unchanged.
 
-## 4. Environment constraint: hybrid, never a voxel replacement
+| Setting | Low | Medium | High | Ultra |
+|---|---:|---:|---:|---:|
+| Render scale | 0.70 | 0.85 | 1.00 | 1.00 |
+| Imported prop range (meters) | 55 | 75 | 100 | 130 |
+| Detailed avatar range (meters) | 14 | 18 | 22 | 30 |
+| Shadows | Off | On | On | On |
+| Desktop MSAA | Off | Off | 2x | 4x |
+| Mobile MSAA | Off | Off | Off | 2x |
 
-The brief is explicit and so is the engineering reality: **authoritative collision and
-navigation must not move.**
+Mobile SSAO is disabled and shadow distance is capped at 45 meters. Mobile Low/Medium use precolored unshaded terrain and imported props; desktop Medium and above receive lighting. Higher desktop profiles retain existing SSAO/glow choices. No extra SSR, SSIL or volumetric pass is enabled. Actual Android frame rate remains unverified without a connected phone.
 
-`native/src/voxel_kernel.cpp` owns both — `build_native_mesh` (greedy-meshed chunks with
-baked per-vertex AO) and `build_native_collision` (greedy 3D box merge). These stay
-exactly as they are.
+## Build and verification
 
-Upgrades therefore land in three layers:
+The declarations in `native/spec/` remain the source of generated behavior. `tools/native_codegen.py` writes changed output only and sorts static-field generation. Native mesh construction, audio and the typed particle pool remain handwritten hot paths. Both Windows and Android libraries were rebuilt.
 
-1. **Surface presentation** — the voxel terrain keeps its geometry and collision, but the
-   material moves to the §3 contract (done: `terrain_lit` in `src/core/settings.gd`).
-2. **Architectural accents** — facades, towers, gantries, stands. Decorative only:
-   they never carry collision. They are spawned by the map scripts and batched.
-3. **Decorative dressing** — benches, planters, signage, clutter. Batch-only, never
-   individual `MeshInstance3D`.
+From the project root:
 
-**Node-count discipline.** The arena must not gain thousands of `MeshInstance3D` nodes.
-Existing precedent: `native/src/art_fast.cpp` already scatters arena art into MultiMesh.
-All imported dressing follows that pattern. Target: added nodes **< 200 per arena**,
-added draw calls **< 40 per arena**.
-
----
-
-## 5. Characters
-
-`native/spec/blocky_avatar.gd` + `src/characters/cosmetics.gd` build the player rig
-procedurally. They already render **unshaded** (`cosmetics.gd:39`) with
-`vertex_color_use_as_albedo` — exactly the §3 contract.
-
-Replacing the body mesh is acceptable. Replacing anything else is not:
-
-- Collision, movement, ledge assist, ice friction → `native/src/simulation_fast.cpp`. **Untouched.**
-- Network identity and cosmetics ownership/save format → **must stay compatible.**
-- IT status bubble, protection bubble, hazard and power indicators → **must stay visible.**
-- Distant representation → keep a cheap silhouette at distance (animation LOD).
-
-Animation is **visual only**. Retargeting must never alter hitboxes, timing, movement
-speed, cooldowns or network sync. The authoritative tick never reads an animation
-value.
-
-**Draw-call discipline for 50 players.** One shared body mesh, material variants via
-`MeshInstance3D.set_instance_shader_parameter` (per-instance colour) rather than
-duplicating `StandardMaterial3D`. Skin selection is per-instance data, not per-material
-resource.
-
----
-
-## 6. Rendering budget — quality is a budget, not a wish
-
-The measured situation (see the performance report for current numbers): the frame was
-**fill-rate bound at roughly 88 ms of GPU time against 2 ms of CPU**. Every character
-was already native C++; the CPU was never the problem.
-
-Therefore:
-
-- **Every visual upgrade must be costed before it ships.** An effect that costs more
-  than 1 ms of GPU time for a subtle improvement is cut, not justified.
-- **Quality scales, gameplay never does.** Low profiles drop resolution, cascades,
-  glow levels and lighting model — never collision, hitboxes, rules, or map extent.
-- Prefer **one** well-designed effect over several overlapping ones. The existing
-  full-screen ink pass already costs real fill rate; it is not free and must be earned.
-
-### Android vs Windows
-
-Separate profiles, via the existing `Settings.quality_profile()` table
-(`src/core/settings.gd`). Two distinct concerns, deliberately separated:
-
-- **Windows** — Forward+, shadows on, terrain lit, full glow, MSAA. Spend freely.
-- **Android** — Mobile renderer, one shadow cascade, 1024² map, terrain unshaded from
-  baked vertex AO, glow levels 1–2, `min_scale` wired to real resolution scaling.
-
-### Renderer note
-
-`project.godot` ships Vulkan (`forward_plus` / `mobile`). `gl_compatibility` is
-available for A/B by setting both `renderer/rendering_method` keys to
-`"gl_compatibility"`, but it is **not** the default because: it reports no GPU frame
-time (disabling ablation attribution), it falls back to RGBA8 low dynamic range with
-no debanding — which bands on this game's gradient skies — and it caps omni lights at
-8 per mesh while the arenas place 69. Re-measure before adopting it.
-
----
-
-## 7. Integration pipeline
-
-```
-assets/external/<publisher>/<pack>/     staged, licensed, source of truth
-        │
-        ▼  deterministic import, one script, no manual editor steps
-.res/ imported with fixed LOD chain + mipmaps + mobile texture compression
-        │
-        ▼  material factory reads ARENAS[*]["theme"]["props"]
-theme-resolved materials
-        │
-        ▼  art_fast.cpp batches into MultiMesh
-runtime: < 200 nodes / < 40 draws added per arena
+```powershell
+python tools/verify_asset_manifest.py
+# Rebuild cached static meshes after changing curated source models:
+& $Godot --headless --path . --script res://tools/bake_graphics.gd
+# After reviewing new assets, refresh their exact hashes:
+python tools/verify_asset_manifest.py --write
+& tools/build_native.ps1 -Target both -Compiler $Clang -Sdk $AndroidSdk
+& tools/verify_graphics.ps1 -Godot $Godot
+& tools/verify_experience.ps1 -Godot $Godot -Visual -Ui
+& $Godot --headless --path . --export-release 'Windows Desktop' build/windows/LastBell.exe
+& tools/export_android.ps1 -Mode Debug -Godot $Godot
 ```
 
-Rules:
-- Imports must be **deterministic** — regenerate from script, never by hand in the editor.
-- Authoritative gameplay data stays in `native/spec/`; `tools/native_codegen.py` regenerates
-  C++. Generated artifacts are never hand-edited as the source of a change.
-- Both Windows and Android binaries are rebuilt after any native change, and
-  `tests/terrain_parity.gd` must stay green — it is the byte-level guarantee that
-  visible geometry never silently changed.
+Runtime meshes and character palette keys are baked before platform texture compression; no Android texture readback is required. Export filters omit raw staging, legacy visual scenes/material textures, compiler output, tests and documentation. The `.bin` authoritative arena data and raw character palette JSON are explicitly included in both presets. Build directories contain `.gdignore` files so compiler `.obj` files cannot be mistaken for Wavefront models.
 
----
-
-## 8. Rejected approaches
-
-| Approach | Why not |
-|---|---|
-| Replacing the voxel world with imported meshes | Destroys authoritative collision + navigation, and the baked vertex-AO pipeline. |
-| One `StandardMaterial3D` per imported model | 123 unique materials is already a measured cost. See §3 atlas rule. |
-| Raw third-party textures, untinted | Produces exactly the "unrelated free asset" look the brief forbids. |
-| Adding SSAO/SSR/volumetrics for "premium" feel | Unsupported on the Mobile renderer, expensive, and contradicts the fill-rate finding. |
-| Per-player material duplicates | 50 players × N materials is a draw-call explosion. Use per-instance parameters. |
-| Dynamic resolution as a silent default | It changes the image *during play*. Must be opt-in and visible, not automatic. |
+All tests and actual limitations are listed in the [performance report](graphics-performance-report.md). Simulated phone captures verify layout and touch behavior on Windows; they are not phone performance evidence.

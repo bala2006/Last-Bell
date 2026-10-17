@@ -1,2 +1,2 @@
 extends LastBellActor
-const Avatar = preload("res://src/characters/blocky_avatar.gd")
+const Avatar = preload("res://src/characters/human_avatar.gd")

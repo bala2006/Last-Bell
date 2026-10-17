@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Phone/tablet controls: anchored joystick (left), drag-to-look (right), and thumb
-## buttons for jump, tag, pass, both powers and pause. Buttons drive the same input
+## buttons for jump, tag, both powers and pause. Buttons drive the same input
 ## actions as the keyboard, so gameplay code has a single input path.
 
 const UiKit = preload("res://src/ui/ui_kit.gd")
@@ -24,7 +24,6 @@ var _look_index = -1
 var _look = Vector2.ZERO
 var _buttons: Array[TouchButton] = []
 var _power_slots: Array = []
-var _pass: TouchButton
 var _pause: TouchButton
 var _run: TouchButton
 var _run_latched = false
@@ -43,12 +42,11 @@ func build(game: Node3D) -> void:
 	_stick = Stick.new()
 	_stick.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(_stick)
-	for spec in [["jump", "jump", UiKit.BLUE], ["hit", "tag", UiKit.RED], ["pass_potato", "pass", Color("#f7b32b")]]:
+	for spec in [["jump", "jump", UiKit.BLUE], ["hit", "tag", UiKit.RED]]:
 		var b = TouchButton.new()
 		b.setup(spec[0], spec[1], spec[2])
 		root.add_child(b)
 		_buttons.append(b)
-	_pass = _buttons[2]
 	_run = TouchButton.new()
 	_run.setup("", "run", UiKit.CYAN)
 	root.add_child(_run)
@@ -72,8 +70,6 @@ func _layout() -> void:
 	var br = Vector2(view.x - insets.y, view.y)
 	_place(_buttons[0], br + Vector2(-120, -270) * _scale, 48)
 	_place(_buttons[1], br + Vector2(-120, -110) * _scale, 66)
-	_place(_buttons[2], br + Vector2(-380, -108) * _scale, 42)
-	_buttons[2].visible = false ## Hot potato is retired; the PASS button stays hidden.
 	_place(_power_slots[0], br + Vector2(-266, -244) * _scale, 44)
 	_place(_power_slots[1], br + Vector2(-270, -102) * _scale, 44)
 	_place(_pause, Vector2(view.x - insets.y - 158.0 - 26.0 * _scale, 14.0 + 26.0 * _scale), 26)
@@ -130,12 +126,6 @@ func _process(_delta: float) -> void:
 	var alive: bool = g.match_state.is_alive(player.id)
 	for i in 2:
 		_power_slots[i].set_state(g.powers.ready_fraction(player, i) if alive else 0.0, 0.0)
-	var dimmed: bool = g.potato_holder != player.id
-	if _pass.dimmed != dimmed:
-		_pass.dimmed = dimmed
-		_pass.queue_redraw()
-
-
 func _hit_button(pos: Vector2) -> Variant:
 	if pos.distance_to(_run.position + _run.size * 0.5) <= _run.size.x * 0.62:
 		return _run

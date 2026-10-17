@@ -62,6 +62,14 @@ const StringName &sn(const char *text) {
 }
 V script(const char *path) {auto found=script_cache.find(path);if(found==script_cache.end())found=script_cache.emplace(path,ResourceLoader::get_singleton()->load(path)).first;return found->second;}
 V symbol(const char *name) {
+    // Typed access registers each binding under its canonical class name for
+    // shutdown. Engine.get_singleton() alone leaves bindings alive after unload.
+    if(name_is(name,"Time"))return Time::get_singleton();
+    if(name_is(name,"Input"))return Input::get_singleton();
+    if(name_is(name,"OS"))return OS::get_singleton();
+    if(name_is(name,"Engine"))return Engine::get_singleton();
+    if(name_is(name,"ResourceLoader"))return ResourceLoader::get_singleton();
+    if(name_is(name,"ClassDB"))return ClassDBSingleton::get_singleton();
     if(Engine::get_singleton()->has_singleton(name))return Engine::get_singleton()->get_singleton(name);
     return String("@class:")+name;
 }

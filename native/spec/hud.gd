@@ -57,9 +57,6 @@ var _objective: PanelContainer
 var _objective_style: StyleBoxFlat
 var _objective_label: Label
 var _objective_icon: Control
-var _fuse: PanelContainer
-var _fuse_bar: ProgressBar
-var _fuse_label: Label
 var _alerts: VBoxContainer
 var _alert_items = []
 var _feed: VBoxContainer
@@ -74,7 +71,6 @@ var _combo_bar: ProgressBar
 var _actions_panel: Control
 var _power_slots: Array = []
 var _power_row: HBoxContainer
-var _pass_hint: PanelContainer
 var _countdown: Label
 var _countdown_time = 0.0
 var _eliminated: PanelContainer
@@ -286,19 +282,6 @@ func _build_objective() -> void:
 	row.add_child(_objective_label)
 	_objective.visible = false
 	_place(_objective)
-	_fuse = UiKit.panel(Color("#3a1606"), 12, 8, 2, Color("#f7b32b"))
-	var frow = UiKit.hbox(8)
-	_fuse.add_child(frow)
-	frow.add_child(UiKit.icon("potato", 22, Color("#f7b32b")))
-	frow.add_child(UiKit.label("PASS IT!", 15, Color("#f7b32b"), 700))
-	_fuse_bar = UiKit.progress(Color("#f7b32b"), 10, 16.0)
-	_fuse_bar.custom_minimum_size.x = 150
-	_fuse_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	frow.add_child(_fuse_bar)
-	_fuse_label = UiKit.label("10", 18, Color.WHITE, 700)
-	frow.add_child(_fuse_label)
-	_fuse.visible = false
-	_place(_fuse)
 
 
 func _build_right_column() -> void:
@@ -354,10 +337,6 @@ func _build_bottom_left() -> void:
 func _build_bottom_right() -> void:
 	var column = UiKit.vbox(10)
 	column.alignment = BoxContainer.ALIGNMENT_END
-	_pass_hint = UiKit.chip("PASS  [%s]" % Settings.binding_name("pass_potato"), Color("#c46a12"), "pass", Color.WHITE, 16)
-	_pass_hint.visible = false
-	_pass_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(_pass_hint)
 	_power_row = UiKit.hbox(14)
 	_power_row.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(_power_row)
@@ -466,7 +445,6 @@ func reset() -> void:
 	_power_row.visible = not _touch
 	_status_panel.visible = not _touch
 	_mini_stats.visible = _touch
-	_pass_hint.visible = false
 	for i in 2:
 		var id: String = g.player.powers[i]
 		var key = Settings.binding_name("power_%d" % (i + 1))
@@ -527,12 +505,10 @@ func update(delta: float) -> void:
 	vignette.it = move_toward(vignette.it, 1.0 if alive and g.is_it(player.id) else 0.0, delta * 3.0)
 	vignette.red = move_toward(vignette.red, 1.0 if g.red_active() else 0.0, delta * 6.0)
 	vignette.amber = move_toward(vignette.amber, 1.0 if amber else 0.0, delta * 6.0)
-	vignette.lava = move_toward(vignette.lava, 1.0 if g.lava_hot() and alive and player.body.global_position.y < 0.9 else (0.35 if g.lava_hot() else 0.0), delta * 3.0)
 	vignette.ice = move_toward(vignette.ice, 1.0 if g.rules.has("ICE FLOOR") else 0.0, delta * 2.0)
 	_update_crosshair(alive)
 	_update_combo(player)
 	_update_powers(player, alive)
-	_update_fuse(player, alive)
 	if _fresh_time > 0.0 and _rule_rows.has(_fresh_rule):
 		var fresh = _rule_rows[_fresh_rule]
 		var pulse = 0.5 + 0.5 * sin(_clock * 9.0)
@@ -610,7 +586,7 @@ func _update_next(bell_seconds: int) -> void:
 	_next_bar.modulate = Color.WHITE
 
 
-## Live status lines for each rule row (red light state, potato holder, IT count).
+## Live status lines for each rule row (red light state and IT count).
 func _update_rule_rows() -> void:
 	if g == null or g.player == null:
 		return
@@ -647,13 +623,6 @@ func _update_rule_rows() -> void:
 				else:
 					text = "GREEN  ·  KEEP MOVING"
 					color = UiKit.GREEN
-			"HOT POTATO":
-				dynamic = true
-				if g.potato_holder == g.player.id:
-					text = "YOU HAVE IT!  %.1fs" % maxf(0.0, g.potato_timer)
-					color = Color("#f7b32b")
-				elif g.potato_holder >= 0 and g.potato_holder < g.actors.size():
-					text = "%s  ·  %.1fs" % [g.actors[g.potato_holder].display_name, maxf(0.0, g.potato_timer)]
 		sub.text = text
 		sub.add_theme_color_override("font_color", color)
 		sub.visible = dynamic or not _touch
@@ -701,18 +670,6 @@ func _update_powers(player, alive: bool) -> void:
 	for i in 2:
 		var slot = _power_slots[i]
 		slot.set_state(g.powers.ready_fraction(player, i) if alive else 0.0, maxf(player.shield_t, maxf(player.magnet_t, player.sneak_t)) if player.powers[i] in ["shield", "magnet", "sneak"] else 0.0)
-	_pass_hint.visible = alive and g.potato_holder == player.id and not _touch
-
-
-func _update_fuse(player, alive: bool) -> void:
-	var holding: bool = alive and g.potato_holder == player.id and g.rules.has("HOT POTATO")
-	if _fuse.visible != holding:
-		_fuse.visible = holding
-		_layout()
-	if holding:
-		_fuse_bar.value = g.potato_timer
-		_fuse_label.text = "%.1f" % maxf(0.0, g.potato_timer)
-		_fuse_label.add_theme_color_override("font_color", UiKit.RED if g.potato_timer < 4.0 else UiKit.GOLD)
 
 
 func _update_objective(player, alive: bool, frozen: bool) -> void:
@@ -733,22 +690,10 @@ func _update_objective(player, alive: bool, frozen: bool) -> void:
 		text = "STOP SOON!  AMBER LIGHT"
 		icon = "red_light"
 		color = UiKit.GOLD
-	elif g.potato_holder == player.id and not g.rules.has("HOT POTATO"):
-		text = "PASS THE POTATO!"
-		icon = "potato"
-		color = Color("#f7b32b")
-	elif g.lava_hot() and player.body.global_position.y < 0.9:
-		text = "GET OFF THE GROUND!"
-		icon = "lava"
-		color = Color("#ff7b2e")
 	elif player.outside_time > 0.0:
 		text = "BACK INSIDE THE RING  %.1fs" % maxf(0.0, Balance.outside_grace(g.match_state.sudden_death) - player.outside_time)
 		icon = "eliminated"
 		color = UiKit.PINK
-	elif g.rules.has("FLOOR IS LAVA") and g.hazard_recovery > 0.0:
-		text = "LAVA IN %ds  ·  CLIMB NOW" % ceili(g.hazard_recovery)
-		icon = "lava"
-		color = Color("#ff7b2e")
 	elif g.is_it(player.id):
 		text = "PASS IT!  %.1fs" % maxf(0.0, player.tag_timer)
 		icon = "tag"
@@ -1052,8 +997,6 @@ func _layout() -> void:
 	var extras = []
 	if _objective.visible:
 		extras.append(_objective)
-	if _fuse.visible:
-		extras.append(_fuse)
 	var pill = _fit(_clock_panel)
 	_clock_panel.position = Vector2((view.x - pill.x) * 0.5, top)
 	var prize = _fit(_prize_chip)

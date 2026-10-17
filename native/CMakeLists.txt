@@ -6,7 +6,7 @@ set(GODOTCPP_CUSTOM_API_FILE "${CMAKE_CURRENT_SOURCE_DIR}/extension_api.json" CA
 set(GODOTCPP_API_VERSION "4.7" CACHE STRING "" FORCE)
 set(GODOTCPP_BUILD_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/build_profile.json" CACHE FILEPATH "" FORCE)
 add_subdirectory(godot-cpp)
-add_library(lastbell_native SHARED src/runtime.cpp src/generated/gameplay.cpp src/voxel_kernel.cpp src/navigation_fast.cpp src/navigation_bake.cpp src/simulation_fast.cpp src/bot_fast.cpp src/audio.cpp src/textures.cpp src/art_fast.cpp src/mesh_kit.cpp src/register.cpp)
+add_library(lastbell_native SHARED src/runtime.cpp src/generated/gameplay.cpp src/voxel_kernel.cpp src/arena_mesh.cpp src/navigation_fast.cpp src/navigation_bake.cpp src/simulation_fast.cpp src/bot_fast.cpp src/audio.cpp src/fx_pool.cpp src/textures.cpp src/art_fast.cpp src/mesh_kit.cpp src/human.cpp src/environment.cpp src/register.cpp)
 target_link_libraries(lastbell_native PRIVATE godot::cpp)
 target_compile_options(lastbell_native PRIVATE -O2 -fno-fast-math)
 set_target_properties(lastbell_native PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")

@@ -2,6 +2,7 @@
 // The generated Variant code for these loops was slower than GDScript (100k+ instances).
 #include "generated/gameplay.hpp"
 #include "voxel_kernel.hpp"
+#include "human.hpp"
 #include <godot_cpp/classes/multi_mesh.hpp>
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/classes/random_number_generator.hpp>
@@ -10,6 +11,7 @@
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/character_body3d.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include <godot_cpp/classes/cpu_particles3d.hpp>
 
 namespace lastbell {
 Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig *cam) {
@@ -20,17 +22,12 @@ Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig *cam) {
         auto actor = Object::cast_to<LastBellActor>((Object *)game->f_actors[i]);
         auto body = Object::cast_to<CharacterBody3D>((Object *)actor->f_body);
         if (!body->is_visible()) continue;
-        auto rig = Object::cast_to<LastBellAvatar>((Object *)actor->f_rig);
+        auto rig = Object::cast_to<LastBellHuman>((Object *)actor->f_rig);
+        if (!rig) continue;
         const double scale = actor->f_giant ? 1.6 : 1.0;
         const double distance = camera_position.distance_to(body->get_global_position() + Vector3(0, 1.3 * scale, 0));
-        const bool faded = distance < 1.6 * scale;
-        if (rig->f__camera_faded != faded) rig->m_set_camera_faded(faded);
-        auto root = Object::cast_to<Node3D>((Object *)rig->f__root);
-        const bool detailed = distance < rig->f_detail_distance;
-        if (root->is_visible() != detailed) {
-            root->set_visible(detailed);
-            Object::cast_to<Node3D>((Object *)rig->f__distant)->set_visible(!detailed);
-        }
+        rig->set_camera_faded(distance < 1.6 * scale);
+        rig->update_lod(distance);
     }
     return Variant();
 }
@@ -59,15 +56,6 @@ Variant fast_minimap__draw_map(LastBellMinimap *map) {
             canvas->draw_arc(ring, radius + size.x * 1.5, 0, Math::TAU, 96, Color(0.75, 0.05, 0.2, 0.38), size.x * 3.0, true);
             canvas->draw_arc(ring, radius, 0, Math::TAU, 128, ink, 5.0, true);
             canvas->draw_arc(ring, radius, 0, Math::TAU, 128, Color::html("#ff7ac3"), 3.0, true);
-        }
-    }
-    if (bool(game->m_lava_hot())) {
-        Array spots = game->f_map_info.get("safe_spots", Array());
-        for (int i = 0; i < spots.size(); ++i) {
-            Vector2 p = point(spots[i]);
-            if (!visible(p, 5)) continue;
-            canvas->draw_circle(p, 4.5, ink);
-            canvas->draw_circle(p, 3.2, Color::html("#44d397"));
         }
     }
     auto pickups = Object::cast_to<LastBellPickups>((Object *)game->f_pickups);
@@ -209,79 +197,13 @@ Variant fast_arena_art__flush(LastBellArenaArt *art) {
     return Variant();
 }
 
-// Mirrors arena_art.gd build(): folded leaves, trunk branches and ground scatter.
+// Mirrors the imported forest path declared in arena_art.gd.
 Variant fast_arena_art_build(LastBellArenaArt *art, Variant world_value, Variant info_value) {
-    auto world = Object::cast_to<LastBellVoxelKernel>((Object *)world_value);
-    Dictionary info = info_value;
     art->set_name("ArenaDetails");
-    Ref<RandomNumberGenerator> rng; rng.instantiate(); rng->set_seed(4815);
-    art->m__build_resources();
-    if (!world) return Variant();
-    PackedByteArray cells = world->get_cells();
-    const uint8_t *raw = cells.ptr();
-    int leaf_count = 0;
-    for (int i = 0; i < cells.size(); ++i) if (raw[i] == LEAVES) ++leaf_count;
-    const int per_block = std::clamp(60000 / std::max(1, leaf_count), 4, 18);
-    const Color leaf_a = Color::html("#3e722a"), leaf_b = Color::html("#729639");
-    for (int i = 0; i < cells.size(); ++i) {
-        if (raw[i] != LEAVES) continue;
-        int x = i % SX + OX, z = (i / SX) % SZ + OZ, y = i / (SX * SZ) + OY;
-        for (int j = 0; j < per_block; ++j) {
-            double px = rng->randf(), py = rng->randf(), pz = rng->randf();
-            Vector3 pos = Vector3(x, y, z) + Vector3(px, py, pz);
-            double s = rng->randf_range(0.9, 1.5);
-            double mix = rng->randf() * 0.6, dark = rng->randf() * 0.3;
-            Color tint = leaf_a.lerp(leaf_b, mix).darkened(dark);
-            double rx = rng->randf_range(-0.8, 0.8), ry = rng->randf() * Math::TAU, rz = rng->randf_range(-1, 1);
-            Vector3 rot(rx, ry, rz);
-            add(art, "leaf", pos, Vector3(s, s, s), rot, tint);
-        }
-    }
-    Array trees = world->get("trees");
-    for (int i = 0; i < trees.size(); ++i) {
-        Dictionary tree = trees[i];
-        Vector3 start = tree["position"]; double height = tree["height"];
-        add(art, "trunk", start + Vector3(0, height * 0.5, 0), Vector3(0.92, height, 0.92), Vector3(), Color(1, 1, 1));
-        for (int side : {-1, 1}) {
-            Vector3 a = start + Vector3(0, height - 1.8, 0), b = start + Vector3(side * 1.2, height - 0.4, 0.4), offset = b - a;
-            Basis basis(Quaternion(Vector3(0, 1, 0), offset.normalized()));
-            add(art, "trunk", (a + b) * 0.5, Vector3(0.24, offset.length(), 0.24), basis.get_euler(), Color(1, 1, 1));
-        }
-    }
-    const Color grass = Color::html("#849549"), pebble = Color::html("#aaa08a");
-    const char *flowers[3] = {"white_flower", "gold_flower", "red_flower"};
-    for (int x = OX + 2; x < OX + SX - 2; ++x) for (int z = OZ + 2; z < OZ + SZ - 2; ++z) {
-        int y = int(world->top_surface(x, z));
-        int block = int(world->get_block(x, y - 1, z));
-        if (y > 7 || (block != GRASS && block != PATH && block != GRAVEL)) continue;
-        double jx = rng->randf(), jz = rng->randf();
-        Vector3 pos(x + jx, y + 0.02, z + jz);
-        bool path_edge = world->get_block(x - 1, y - 1, z) == PATH || world->get_block(x + 1, y - 1, z) == PATH ||
-                         world->get_block(x, y - 1, z - 1) == PATH || world->get_block(x, y - 1, z + 1) == PATH;
-        if (block == GRASS && rng->randf() < (path_edge ? 0.8 : 0.34)) {
-            double s = rng->randf_range(0.55, 1.1);
-            double yaw = rng->randf() * Math::TAU;
-            Color tint = grass.darkened(rng->randf() * 0.25);
-            add(art, "grass", pos, Vector3(s, s, s), Vector3(0, yaw, 0), tint);
-            if (rng->randf() < (path_edge ? 0.4 : 0.15)) {
-                const char *kind = flowers[rng->randi_range(0, 2)];
-                double f = rng->randf_range(0.65, 1.2);
-                double yaw = rng->randf() * Math::TAU;
-                add(art, kind, pos + Vector3(0.2, 0, 0.1), Vector3(f, f, f), Vector3(0, yaw, 0), Color(1, 1, 1));
-            }
-        }
-        if ((block == PATH || block == GRAVEL) && rng->randf() < 0.2)
-        {
-            double sx = rng->randf_range(0.1, 0.24), sy = rng->randf_range(0.04, 0.09), sz = rng->randf_range(0.1, 0.2);
-            double yaw = rng->randf() * Math::TAU;
-            Color tint = pebble.darkened(rng->randf() * 0.25);
-            add(art, "pebble", pos, Vector3(sx, sy, sz), Vector3(0, yaw, 0), tint);
-        }
-    }
-    Array bunting = info.get("bunting", Array());
-    for (int i = 0; i < bunting.size(); ++i) { Array span = bunting[i]; art->m__bunting(span[0], span[1]); }
-    Array nets = info.get("nets", Array());
-    for (int i = 0; i < nets.size(); ++i) art->m__net(nets[i]);
-    return fast_arena_art__flush(art);
+    Variant forest = invoke(script("res://src/world/forest_art.gd"), "build", {world_value});
+    if (auto node = Object::cast_to<Node>((Object *)forest)) art->add_child(node);
+    return {};
 }
+
+
 }

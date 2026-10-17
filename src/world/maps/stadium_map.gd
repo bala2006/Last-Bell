@@ -100,6 +100,8 @@ static func dress(p: Node3D) -> void:
 	p.facing_label("HOME", Vector3(-30.5, 10.0, -40.9), 0.0, Color("#ff5a4e"), 0.02)
 	p.facing_label("AWAY", Vector3(30.5, 10.0, 41.9), PI, Color("#4e8bff"), 0.02)
 
+	preload("res://src/world/arena_dressing.gd").build(p, "stadium")
+
 
 # --------------------------------------------------------------- pitch ---
 

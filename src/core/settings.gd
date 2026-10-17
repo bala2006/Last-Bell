@@ -9,7 +9,7 @@ const QUALITY_NAMES := ["LOW", "MEDIUM", "HIGH", "ULTRA"]
 const FPS_OPTIONS := [30, 60, 90, 120, 0]
 const REMAPPABLE := {
 	"move_forward": "Forward", "move_back": "Back", "move_left": "Left", "move_right": "Right",
-	"jump": "Jump", "hit": "Tag / Hit", "pass_potato": "Pass Potato", "power_1": "Power 1", "power_2": "Power 2",
+	"jump": "Jump", "hit": "Tag / Hit", "power_1": "Power 1", "power_2": "Power 2",
 }
 
 var quality = -1 ## -1 picks automatically from the device.
@@ -63,14 +63,25 @@ func quality_name() -> String:
 ## one texture fetch per pixel instead of full PBR plus every light and both shadow
 ## cascades. Low profiles read that bake instead of re-lighting it per pixel.
 func quality_profile() -> Dictionary:
-	match effective_quality():
-		0:
-			return {"shadows": false, "shadow_distance": 0.0, "ssao": false, "glow": false, "msaa": Viewport.MSAA_DISABLED, "scale": 0.7, "min_scale": 0.5, "detail": 14.0, "foliage": 38.0, "trees": 70.0, "fx": 0.5, "trails": false, "terrain_lit": false}
-		1:
-			return {"shadows": true, "shadow_distance": 45.0, "ssao": false, "glow": true, "msaa": Viewport.MSAA_DISABLED, "scale": 0.85, "min_scale": 0.6, "detail": 18.0, "foliage": 55.0, "trees": 85.0, "fx": 0.75, "trails": true, "terrain_lit": false}
-		2:
-			return {"shadows": true, "shadow_distance": 75.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_2X, "scale": 1.0, "min_scale": 0.7, "detail": 22.0, "foliage": 72.0, "trees": 105.0, "fx": 1.0, "trails": true, "terrain_lit": true}
-	return {"shadows": true, "shadow_distance": 100.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_4X, "scale": 1.0, "min_scale": 0.85, "detail": 30.0, "foliage": 95.0, "trees": 135.0, "fx": 1.0, "trails": true, "terrain_lit": true}
+	return profile_for(effective_quality(), is_mobile())
+
+
+func profile_for(level: int, _mobile := false) -> Dictionary:
+	# Desktop rendering tiers. "level" drives shadow atlas, filter and effect quality in
+	# LastBellSky; ssil/ssr/sdfgi/volumetric are Forward+ global-illumination features.
+	var tiers := [
+		{"shadows": true, "shadow_distance": 60.0, "ssao": false, "ssil": false, "ssr": false, "sdfgi": false, "volumetric": false, "glow": true, "taa": false, "scale": 0.8, "min_scale": 0.6, "detail": 18.0, "foliage": 45.0, "trees": 90.0, "fx": 0.6, "trails": false},
+		{"shadows": true, "shadow_distance": 90.0, "ssao": true, "ssil": false, "ssr": false, "sdfgi": false, "volumetric": false, "glow": true, "taa": false, "scale": 0.9, "min_scale": 0.7, "detail": 24.0, "foliage": 65.0, "trees": 130.0, "fx": 0.8, "trails": true},
+		{"shadows": true, "shadow_distance": 120.0, "ssao": true, "ssil": true, "ssr": true, "sdfgi": false, "volumetric": false, "glow": true, "taa": true, "scale": 1.0, "min_scale": 0.75, "detail": 30.0, "foliage": 85.0, "trees": 170.0, "fx": 1.0, "trails": true},
+		{"shadows": true, "shadow_distance": 150.0, "ssao": true, "ssil": true, "ssr": true, "sdfgi": true, "volumetric": true, "glow": true, "taa": true, "scale": 1.0, "min_scale": 0.85, "detail": 40.0, "foliage": 110.0, "trees": 220.0, "fx": 1.0, "trails": true},
+	]
+	var profile: Dictionary = tiers[clampi(level, 0, 3)].duplicate()
+	profile["level"] = clampi(level, 0, 3)
+	profile["msaa"] = Viewport.MSAA_DISABLED
+	profile["prop_distance"] = [70.0, 100.0, 140.0, 180.0][clampi(level, 0, 3)]
+	profile["prop_lit"] = true
+	profile["terrain_lit"] = true
+	return profile
 
 
 func use_touch() -> bool:
@@ -115,19 +126,19 @@ func apply() -> void:
 	changed.emit()
 
 
-func save_settings() -> void:
+func save_settings(path := PATH) -> void:
 	var config = ConfigFile.new()
 	for key in ["quality", "dynamic_resolution", "adaptive_frame_pacing", "fps_limit", "look_sensitivity", "touch_look_sensitivity", "invert_y", "camera_shake", "master_volume", "music_volume", "sfx_volume", "haptics", "touch_mode", "show_fps"]:
 		config.set_value("settings", key, get(key))
 	for action: String in REMAPPABLE:
 		if InputMap.has_action(action):
 			config.set_value("controls", action, InputMap.action_get_events(action))
-	config.save(PATH)
+	config.save(path)
 
 
-func load_settings() -> void:
+func load_settings(path := PATH) -> void:
 	var config = ConfigFile.new()
-	if config.load(PATH) != OK:
+	if config.load(path) != OK:
 		return
 	var keys: PackedStringArray = config.get_section_keys("settings") if config.has_section("settings") else PackedStringArray()
 	for key in keys:
@@ -142,7 +153,7 @@ func load_settings() -> void:
 			continue
 		InputMap.action_erase_events(action)
 		for event in events:
-			if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+			if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 				InputMap.action_add_event(action, event)
 
 

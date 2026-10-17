@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://xo6ppp1137ro"
+path.s3tc="res://.godot/imported/orm.jpg-08c383b6b69da0d58b33a6ebeab7c1ca.s3tc.ctexarray"
+path.etc2="res://.godot/imported/orm.jpg-08c383b6b69da0d58b33a6ebeab7c1ca.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/game/surfaces/orm.jpg"
+dest_files=["res://.godot/imported/orm.jpg-08c383b6b69da0d58b33a6ebeab7c1ca.s3tc.ctexarray", "res://.godot/imported/orm.jpg-08c383b6b69da0d58b33a6ebeab7c1ca.etc2.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=7
+slices/vertical=3

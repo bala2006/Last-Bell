@@ -16,6 +16,13 @@ LOCALS = set()
 GLOBAL_CONSTANTS = {}
 
 
+def write_generated(path: Path, content: str) -> None:
+    # Unchanged generated headers must not invalidate native translation units.
+    if path.exists() and path.read_text(encoding="utf-8") == content:
+        return
+    path.write_text(content, encoding="utf-8")
+
+
 def split_top(text, delimiter=","):
     result, start, depth, quote = [], 0, 0, None
     for i, char in enumerate(text):
@@ -423,7 +430,7 @@ def read_class(stem, native, base, selected=None, excluded=()):
             continue
         i += 1
     CLASSES[stem] = model
-    model["static_fields"] = {key:model["fields"].pop(key) for key in static_fields}
+    model["static_fields"] = {key:model["fields"].pop(key) for key in sorted(static_fields)}
     return model
 
 
@@ -440,7 +447,7 @@ def generate():
         ("bot_brain", "LastBellBotBrain", "RefCounted", None, ()),
         ("power_system", "LastBellPowerSystem", "RefCounted", None, ()),
         ("pickups", "LastBellPickups", "Node3D", None, ("build", "_glow_mat", "_build_coins")),
-        ("game", "LastBellSimulation", "Node3D", set("set_giant balance_time _physics_process _countdown_tick _threat_audio _update_actor _control_wish _player_wish cam_forward camera_actor cycle_spectator is_it it_actors is_frozen red_active lava_hot _rebuild_nearby nearby nearby_count nearest_it nearest_target clear_line spawn_clear attack _resolve_attack _aimed_target _clear_contact _hit _set_it _repair_roles _start_tag_round _update_tag_round player_number opening_goal_available _rule_break _teleport_safe _eliminate_actor on_remote_elimination _check_milestones on_coin on_checkpoint add_combo ring_bell _plan_next_rule _deactivate_rule _activate_rule _update_rules _shuffle_rules _give_potato try_pass_potato _transfer_potato _spawn_potato _update_potato _update_props".split()), ()),
+        ("game", "LastBellSimulation", "Node3D", set("set_giant balance_time _physics_process _countdown_tick _threat_audio _update_actor _control_wish _player_wish cam_forward camera_actor cycle_spectator is_it it_actors is_frozen red_active _rebuild_nearby nearby nearby_count nearest_it nearest_target clear_line spawn_clear attack _resolve_attack _aimed_target _clear_contact _hit _set_it _repair_roles _start_tag_round _update_tag_round player_number opening_goal_available _rule_break _teleport_safe _eliminate_actor on_remote_elimination _check_milestones on_coin on_checkpoint add_combo ring_bell _plan_next_rule _deactivate_rule _activate_rule _update_rules _shuffle_rules _update_props".split()), ()),
         ("power_slot", "LastBellPowerSlot", "Control", None, ()),
         ("crosshair", "LastBellCrosshair", "Control", None, ()),
         ("vignette", "LastBellVignette", "Control", None, ()),
@@ -463,7 +470,11 @@ def generate():
             headers.append(" Ref<PhysicsRayQueryParameters3D> ray_query;")
         constructor = [f"{name}::{name}() {{", " register_native(this,this);"]
         for field, (typ, value) in model.get("static_fields",{}).items():
-            headers.append(f" static V& s_{field}() {{static V *value=new V({emit(parse(value))});return *value;}}")
+            headers.append(f" static V*& p_{field}() {{static V *value=nullptr;return value;}}")
+            headers.append(f" static V& s_{field}() {{auto &value=p_{field}();if(!value)value=new V({emit(parse(value))});return *value;}}")
+        if model.get("static_fields"):
+            release = "".join(f"auto &value_{field}=p_{field}();if(value_{field}){{delete value_{field};value_{field}=nullptr;}}" for field in model["static_fields"])
+            headers.append(f" static void clear_static_resources() {{{release}}}")
         for field, (typ, value) in model["fields"].items():
             redraw = "queue_redraw();" if model["stem"] == "icon" and field in ["kind", "color"] else ""
             headers.append(f" {typ} f_{field};\n Variant get_{field}() const {{ return f_{field}; }}\n void set_{field}(Variant value) {{ f_{field} = {cast(typ, 'value')}; {redraw} }}")
@@ -492,7 +503,7 @@ def generate():
             signature = ", ".join("Variant l_" + arg[0] for arg in info["args"])
             definitions.append(f"Variant {name}::m_{method}({signature}) {{")
             definitions.append(f' NativeTimer timer("{model["stem"]}.{method}");')
-            fast = {"arena_art": {"build","_instance","_flush"}, "minimap": {"terrain_image", "_draw_map"}, "camera_rig": {"_update_actor_visuals"}, "game": {"nearby","_rebuild_nearby","_update_actor","nearest_it","nearest_target","clear_line"},"pickups":{"_refresh_coin_mesh","_update_coins"},"power_system":{"tick"}, "schoolyard_navigation": {"set_lava"}}
+            fast = {"fx": {"poof"}, "arena_art": {"build","_instance","_flush"}, "minimap": {"terrain_image", "_draw_map"}, "camera_rig": {"_update_actor_visuals"}, "game": {"nearby","_rebuild_nearby","_update_actor","nearest_it","nearest_target","clear_line"},"pickups":{"_refresh_coin_mesh","_update_coins"},"power_system":{"tick"}}
             if info.get("special") == "restore_bake":
                 definitions.append("return restore_navigation_bake(this,l_data);")
             elif model["stem"] == "bot_brain" and method == "wish":
@@ -576,11 +587,13 @@ def generate():
             definitions.append(" } return false;\n}")
     helpers = r"(?<![:\w])(get|set|index|put|invoke|mutate|builtin|binary|unary|truth|iterate|symbol|script|autoload|array|dictionary|sn)\("
     qualify = lambda text: re.sub(helpers, r"lastbell::\1(", text)
-    forward = "class LastBellNavigation;class LastBellSimulation;class LastBellPickups;class LastBellPowerSystem;\nVariant fast_bot_wish(Variant,Variant,Variant);\nVariant fast_bot_goal(Variant,Variant,Variant);\nVariant build_navigation_fast(LastBellNavigation*,Variant);\nVariant closest_navigation_fast(LastBellNavigation*,Variant,Variant);\nVariant restore_navigation_bake(LastBellNavigation*,Variant);\nVariant fast_schoolyard_navigation_set_lava(LastBellNavigation*,Variant);\nVariant fast_game_nearest_it(LastBellSimulation*,Variant,Variant);\nVariant fast_game_nearest_target(LastBellSimulation*,Variant);\nVariant fast_game_clear_line(LastBellSimulation*,Variant,Variant,Variant);\nVariant fast_game_nearby(LastBellSimulation*,Variant,Variant);\nVariant fast_game__rebuild_nearby(LastBellSimulation*);\nVariant fast_game__update_actor(LastBellSimulation*,Variant,Variant);\nVariant fast_pickups__update_coins(LastBellPickups*,Variant);\nVariant fast_pickups__refresh_coin_mesh(LastBellPickups*);\nVariant fast_power_system_tick(LastBellPowerSystem*,Variant,Variant);\nclass LastBellArenaArt;Variant fast_arena_art_build(LastBellArenaArt*,Variant,Variant);Variant fast_arena_art__instance(LastBellArenaArt*,Variant,Variant,Variant,Variant,Variant);Variant fast_arena_art__flush(LastBellArenaArt*);\nclass LastBellMinimap;Variant fast_minimap_terrain(Variant,Variant);inline Variant fast_minimap_terrain_image(LastBellMinimap*,Variant w,Variant p){return fast_minimap_terrain(w,p);}\n"
+    forward = "class LastBellNavigation;class LastBellSimulation;class LastBellPickups;class LastBellPowerSystem;\nVariant fast_bot_wish(Variant,Variant,Variant);\nVariant fast_bot_goal(Variant,Variant,Variant);\nVariant build_navigation_fast(LastBellNavigation*,Variant);\nVariant closest_navigation_fast(LastBellNavigation*,Variant,Variant);\nVariant restore_navigation_bake(LastBellNavigation*,Variant);\nVariant fast_game_nearest_it(LastBellSimulation*,Variant,Variant);\nVariant fast_game_nearest_target(LastBellSimulation*,Variant);\nVariant fast_game_clear_line(LastBellSimulation*,Variant,Variant,Variant);\nVariant fast_game_nearby(LastBellSimulation*,Variant,Variant);\nVariant fast_game__rebuild_nearby(LastBellSimulation*);\nVariant fast_game__update_actor(LastBellSimulation*,Variant,Variant);\nVariant fast_pickups__update_coins(LastBellPickups*,Variant);\nVariant fast_pickups__refresh_coin_mesh(LastBellPickups*);\nVariant fast_power_system_tick(LastBellPowerSystem*,Variant,Variant);\nclass LastBellArenaArt;Variant fast_arena_art_build(LastBellArenaArt*,Variant,Variant);Variant fast_arena_art__instance(LastBellArenaArt*,Variant,Variant,Variant,Variant,Variant);Variant fast_arena_art__flush(LastBellArenaArt*);\nclass LastBellMinimap;Variant fast_minimap_terrain(Variant,Variant);inline Variant fast_minimap_terrain_image(LastBellMinimap*,Variant w,Variant p){return fast_minimap_terrain(w,p);}\n"
     forward += "class LastBellCameraRig;Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig*);Variant fast_minimap__draw_map(LastBellMinimap*);\n"
-    (OUT / "gameplay.hpp").write_text('#pragma once\n#include "../runtime.hpp"\nnamespace lastbell {\n' + forward + qualify("\n".join(headers)) + "\n}\n", encoding="utf-8")
-    (OUT / "gameplay.cpp").write_text('// Generated by tools/native_codegen.py. Edit native/spec, then regenerate.\n#include "gameplay.hpp"\nnamespace lastbell {\n' + qualify("\n".join(definitions)) + "\n}\n", encoding="utf-8")
-    (OUT / "register.inc").write_text("\n".join(f"ClassDB::register_class<{model['name']}>();" for model in CLASSES.values()), encoding="utf-8")
+    forward += "class LastBellFx;Variant fast_fx_poof(LastBellFx*,Variant,Variant,Variant);\n"
+    write_generated(OUT / "gameplay.hpp", '#pragma once\n#include "../runtime.hpp"\nnamespace lastbell {\n' + forward + qualify("\n".join(headers)) + "\n}\n")
+    write_generated(OUT / "gameplay.cpp", '// Generated by tools/native_codegen.py. Edit native/spec, then regenerate.\n#include "gameplay.hpp"\nnamespace lastbell {\n' + qualify("\n".join(definitions)) + "\n}\n")
+    write_generated(OUT / "register.inc", "\n".join(f"ClassDB::register_class<{model['name']}>();" for model in CLASSES.values()))
+    write_generated(OUT / "static_cleanup.inc", "\n".join(f"{model['name']}::clear_static_resources();" for model in reversed(list(CLASSES.values())) if model.get("static_fields")))
     print(f"Generated {len(CLASSES)} native classes and {sum(len(m['methods']) for m in CLASSES.values())} gameplay methods")
     api = json.loads((ROOT / "native/extension_api.json").read_text(encoding="utf-8"))
     types = {"bool": "bool", "int": "int64_t", "float": "double", "String": "String", "Variant": "Variant", "Object": "Object*"}
@@ -595,7 +608,7 @@ def generate():
             arguments = ",".join("static_cast<" + types.get(argument["type"], argument["type"]) + ">(args[" + str(i) + "])" for i, argument in enumerate(function.get("arguments", [])))
         body = f"UtilityFunctions::{name}({arguments})"
         utilities.append(f'if(name_is(name,"{name}")){{' + (f"{body};return V();" if "return_type" not in function else f"return V({body});") + "}")
-    (OUT / "utilities.inc").write_text("\n".join(utilities), encoding="utf-8")
+    write_generated(OUT / "utilities.inc", "\n".join(utilities))
     builtin_types, constants = [], []
     for cls in api["builtin_classes"]:
         name = cls["name"]
@@ -608,8 +621,8 @@ def generate():
             except ValueError:
                 continue
             constants.append(f'if(LB_CLASS_IS("{name}")&&name_is(name,"{constant["name"]}"))return {value};')
-    (OUT / "builtin_types.inc").write_text("\n".join(builtin_types), encoding="utf-8")
-    (OUT / "constants.inc").write_text("\n".join(constants), encoding="utf-8")
+    write_generated(OUT / "builtin_types.inc", "\n".join(builtin_types))
+    write_generated(OUT / "constants.inc", "\n".join(constants))
 
 
 if __name__ == "__main__":

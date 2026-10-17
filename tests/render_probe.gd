@@ -69,14 +69,14 @@ func _run() -> void:
 			"avatar_animate_50": _per_call(func() -> void:
 				for a in scene.actors:
 					a.rig.animate(dt, 6.0, true, false), 200),
-			"sky_set_mood": _per_call(func() -> void: scene.sky.set_mood(0.4, 0.2, dt), 200),
+			"sky_set_mood": _per_call(func() -> void: scene.sky.set_mood(0.4, dt), 200),
 			"hud_update": _per_call(func() -> void: scene.hud.update(dt), 200),
 			"minimap_draw": _per_call(func() -> void: scene.hud.minimap._draw_map(), 60),
 			"minimap_overlay": _per_call(func() -> void: scene.hud.minimap._draw_overlay(), 60),
 			"pickups_update": _per_call(func() -> void: scene.pickups._update_coins(dt), 200),
 			"props_update": _per_call(func() -> void: scene.props._process(dt), 200),
 			"cross_mesh": _per_call(func() -> void: scene.world.build_cross_mesh(scene.world.plants, null, 0.95, 4), 3),
-			"avatar_build": _per_call(func() -> void: scene.actors[0].rig.build_look(scene.actors[0].look, scene.cloth_tex), 3),
+			"avatar_build": _per_call(func() -> void: scene.actors[0].rig.build_look(scene.actors[0].look, null), 3),
 		},
 		"tick_ms_median": _tick_ms(scene, dt),
 	}

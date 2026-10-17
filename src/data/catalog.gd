@@ -1,9 +1,10 @@
 extends RefCounted
 ## Cosmetic catalog for the Recess Shop. Everything is bought with in-game Bells
-## earned by playing; there is no real-money store in this build.
+## earned by playing; there is no real-money store in this build. Outfits select a
+## complete realistic character; trails add a particle effect behind the feet.
 
-const SLOTS := ["outfit", "hat", "pack", "trail"]
-const SLOT_NAMES := {"outfit": "OUTFITS", "hat": "HATS", "pack": "BACKPACKS", "trail": "TRAILS"}
+const SLOTS := ["outfit", "trail"]
+const SLOT_NAMES := {"outfit": "OUTFITS", "trail": "TRAILS"}
 const RARITY_ORDER := ["common", "rare", "epic", "legendary"]
 const RARITY := {
 	"common": {"name": "COMMON", "color": "#9fb3c8", "refund": 40},
@@ -12,46 +13,32 @@ const RARITY := {
 	"legendary": {"name": "LEGENDARY", "color": "#ffb52e", "refund": 600},
 }
 
-const SKIN_TONES := ["#f1c27d", "#ffdbac", "#e0ac69", "#c68642", "#8d5524", "#5c3a21"]
-const HAIR_COLORS := ["#3b2a1a", "#1c1c1c", "#e0b040", "#b5452b", "#7a4f2a", "#d9d9e6", "#ff7eb6", "#4aa3ff"]
-
 const ITEMS := {
-	# Outfits: shirt / pants / accent band / chest emblem.
-	"outfit_teal": {"slot": "outfit", "name": "Recess Teal", "rarity": "common", "price": 0, "shirt": "#2fb6a3", "pants": "#30407a", "accent": "", "emblem": ""},
-	"outfit_varsity": {"slot": "outfit", "name": "Varsity Red", "rarity": "common", "price": 160, "shirt": "#d94845", "pants": "#2b2b40", "accent": "#f4f1e8", "emblem": ""},
-	"outfit_sky": {"slot": "outfit", "name": "Sky Day", "rarity": "common", "price": 160, "shirt": "#5aa9ff", "pants": "#34406e", "accent": "#ffd166", "emblem": ""},
-	"outfit_lime": {"slot": "outfit", "name": "Lime Sprout", "rarity": "common", "price": 160, "shirt": "#8bd346", "pants": "#3a2d1f", "accent": "", "emblem": "star"},
-	"outfit_sunset": {"slot": "outfit", "name": "Sunset Hoodie", "rarity": "rare", "price": 420, "shirt": "#ff8a3d", "pants": "#5b2a86", "accent": "#ffd166", "emblem": "star"},
-	"outfit_crown_red": {"slot": "outfit", "name": "Crown Captain", "rarity": "rare", "price": 460, "shirt": "#d94845", "pants": "#263043", "accent": "#ffffff", "emblem": "crown"},
-	"outfit_midnight": {"slot": "outfit", "name": "Midnight Bolt", "rarity": "rare", "price": 420, "shirt": "#263b6b", "pants": "#1b1f2e", "accent": "#4ee6ff", "emblem": "bolt"},
-	"outfit_bubblegum": {"slot": "outfit", "name": "Bubblegum", "rarity": "rare", "price": 440, "shirt": "#ff7eb6", "pants": "#6b3fa0", "accent": "#ffffff", "emblem": "heart"},
-	"outfit_galaxy": {"slot": "outfit", "name": "Galaxy Jumper", "rarity": "epic", "price": 950, "shirt": "#3b2a7a", "pants": "#151530", "accent": "#b26bff", "emblem": "star"},
-	"outfit_lava": {"slot": "outfit", "name": "Lava Runner", "rarity": "epic", "price": 980, "shirt": "#ff5a1f", "pants": "#3a1210", "accent": "#ffd166", "emblem": "bolt"},
-	"outfit_frost": {"slot": "outfit", "name": "Frost Byte", "rarity": "epic", "price": 950, "shirt": "#bfeaff", "pants": "#4060a0", "accent": "#ffffff", "emblem": "star"},
-	"outfit_golden": {"slot": "outfit", "name": "Golden Ticket", "rarity": "legendary", "price": 2200, "shirt": "#ffc93c", "pants": "#7a4b12", "accent": "#fff3b0", "emblem": "crown"},
-	"outfit_principal": {"slot": "outfit", "name": "The Principal", "rarity": "legendary", "price": 2400, "shirt": "#2c2c3a", "pants": "#1a1a24", "accent": "#ffc93c", "emblem": "bell"},
-	# Hats
-	"hat_none": {"slot": "hat", "name": "No Hat", "rarity": "common", "price": 0, "kind": "", "color": "#ffffff"},
-	"hat_cap_blue": {"slot": "hat", "name": "Blue Cap", "rarity": "common", "price": 180, "kind": "cap", "color": "#3d8bff"},
-	"hat_beanie_yellow": {"slot": "hat", "name": "Sunny Beanie", "rarity": "common", "price": 180, "kind": "beanie", "color": "#ffc93c"},
-	"hat_beanie_blue": {"slot": "hat", "name": "Ocean Beanie", "rarity": "common", "price": 180, "kind": "beanie", "color": "#3a6fd8"},
-	"hat_cap_red": {"slot": "hat", "name": "Crown Cap", "rarity": "rare", "price": 380, "kind": "crown_cap", "color": "#e04848"},
-	"hat_headphones": {"slot": "hat", "name": "Beat Phones", "rarity": "rare", "price": 400, "kind": "headphones", "color": "#ff4d5e"},
-	"hat_propeller": {"slot": "hat", "name": "Propeller", "rarity": "rare", "price": 420, "kind": "propeller", "color": "#4ee6ff"},
-	"hat_bunny": {"slot": "hat", "name": "Bunny Ears", "rarity": "epic", "price": 820, "kind": "bunny", "color": "#ffffff"},
-	"hat_cat": {"slot": "hat", "name": "Cat Ears", "rarity": "epic", "price": 800, "kind": "cat", "color": "#2b2b30"},
-	"hat_wizard": {"slot": "hat", "name": "Detention Wizard", "rarity": "epic", "price": 900, "kind": "wizard", "color": "#5b3fd0"},
-	"hat_cone": {"slot": "hat", "name": "Cone Head", "rarity": "epic", "price": 860, "kind": "cone", "color": "#ff7a1a"},
-	"hat_crown": {"slot": "hat", "name": "Recess Crown", "rarity": "legendary", "price": 2000, "kind": "crown", "color": "#ffc93c"},
-	"hat_halo": {"slot": "hat", "name": "Hall Monitor Halo", "rarity": "legendary", "price": 2200, "kind": "halo", "color": "#fff3a0"},
-	# Backpacks
-	"pack_none": {"slot": "pack", "name": "No Backpack", "rarity": "common", "price": 0, "kind": "", "color": "#ffffff"},
-	"pack_school": {"slot": "pack", "name": "School Bag", "rarity": "common", "price": 200, "kind": "bag", "color": "#26324f"},
-	"pack_red": {"slot": "pack", "name": "Cherry Bag", "rarity": "common", "price": 200, "kind": "bag", "color": "#d94845"},
-	"pack_turtle": {"slot": "pack", "name": "Turtle Shell", "rarity": "rare", "price": 460, "kind": "turtle", "color": "#4f9a3a"},
-	"pack_jetpack": {"slot": "pack", "name": "Toy Jetpack", "rarity": "epic", "price": 1000, "kind": "jetpack", "color": "#c9d6e3"},
-	"pack_wings": {"slot": "pack", "name": "Paper Wings", "rarity": "epic", "price": 1100, "kind": "wings", "color": "#fffaf0"},
-	"pack_bell": {"slot": "pack", "name": "Last Bell", "rarity": "legendary", "price": 2400, "kind": "bell", "color": "#ffc93c"},
+	# Outfits are complete characters (Microsoft Rocketbox, MIT). Free outfits are owned by everyone.
+	"outfit_maya": {"slot": "outfit", "name": "MAYA", "rarity": "common", "price": 0, "avatar": "Female_Adult_01", "color": "#e86fa0"},
+	"outfit_priya": {"slot": "outfit", "name": "PRIYA", "rarity": "common", "price": 0, "avatar": "Female_Adult_03", "color": "#9a4fd0"},
+	"outfit_amara": {"slot": "outfit", "name": "AMARA", "rarity": "common", "price": 0, "avatar": "Female_Adult_11", "color": "#7a4a2e"},
+	"outfit_jess": {"slot": "outfit", "name": "JESS", "rarity": "common", "price": 0, "avatar": "Female_Adult_12", "color": "#4b5a7a"},
+	"outfit_lena": {"slot": "outfit", "name": "LENA", "rarity": "common", "price": 0, "avatar": "Female_Adult_15", "color": "#3f62b8"},
+	"outfit_zoe": {"slot": "outfit", "name": "ZOE", "rarity": "common", "price": 0, "avatar": "Female_Adult_17", "color": "#3fbf8f"},
+	"outfit_nina": {"slot": "outfit", "name": "NINA", "rarity": "common", "price": 0, "avatar": "Female_Party_02", "color": "#c9a079"},
+	"outfit_kim": {"slot": "outfit", "name": "KIM", "rarity": "common", "price": 0, "avatar": "Sports_Female_02", "color": "#d8d8d8"},
+	"outfit_sam": {"slot": "outfit", "name": "SAM", "rarity": "common", "price": 0, "avatar": "Male_Adult_01", "color": "#e9e2d2"},
+	"outfit_leo": {"slot": "outfit", "name": "LEO", "rarity": "common", "price": 0, "avatar": "Male_Adult_06", "color": "#d23a3a"},
+	"outfit_tom": {"slot": "outfit", "name": "TOM", "rarity": "common", "price": 0, "avatar": "Male_Adult_08", "color": "#8cc4ea"},
+	"outfit_ravi": {"slot": "outfit", "name": "RAVI", "rarity": "common", "price": 0, "avatar": "Male_Adult_10", "color": "#a8312f"},
+	"outfit_kofi": {"slot": "outfit", "name": "KOFI", "rarity": "common", "price": 0, "avatar": "Male_Adult_12", "color": "#3a4458"},
+	"outfit_ben": {"slot": "outfit", "name": "BEN", "rarity": "common", "price": 0, "avatar": "Male_Adult_13", "color": "#5a5a66"},
+	"outfit_dan": {"slot": "outfit", "name": "DAN", "rarity": "common", "price": 0, "avatar": "Male_Adult_16", "color": "#4f86c6"},
+	"outfit_marcus": {"slot": "outfit", "name": "MARCUS", "rarity": "common", "price": 0, "avatar": "Male_Adult_17", "color": "#1f3f9a"},
+	"outfit_striker": {"slot": "outfit", "name": "STRIKER", "rarity": "common", "price": 420, "avatar": "Sports_Male_02", "color": "#f2f2f2"},
+	"outfit_sprinter": {"slot": "outfit", "name": "SPRINTER", "rarity": "common", "price": 420, "avatar": "Sports_Male_04", "color": "#2a5bd7"},
+	"outfit_party_night": {"slot": "outfit", "name": "PARTY NIGHT", "rarity": "rare", "price": 950, "avatar": "Female_Party_01", "color": "#f4f0ea"},
+	"outfit_head_chef": {"slot": "outfit", "name": "HEAD CHEF", "rarity": "rare", "price": 950, "avatar": "Chef_Female_01", "color": "#ffffff"},
+	"outfit_site_boss": {"slot": "outfit", "name": "SITE BOSS", "rarity": "rare", "price": 950, "avatar": "Construction_Male_07", "color": "#f27a1f"},
+	"outfit_the_principal": {"slot": "outfit", "name": "THE PRINCIPAL", "rarity": "epic", "price": 1700, "avatar": "Business_Male_01", "color": "#22232c"},
+	"outfit_hall_monitor": {"slot": "outfit", "name": "HALL MONITOR", "rarity": "epic", "price": 1700, "avatar": "Police_Male_01", "color": "#2e4a7a"},
+	"outfit_fire_drill": {"slot": "outfit", "name": "FIRE DRILL", "rarity": "legendary", "price": 2600, "avatar": "Fire_Male_01", "color": "#e8c020"},
 	# Trails
 	"trail_none": {"slot": "trail", "name": "No Trail", "rarity": "common", "price": 0, "kind": "", "colors": []},
 	"trail_dust": {"slot": "trail", "name": "Chalk Dust", "rarity": "common", "price": 160, "kind": "dust", "colors": ["#ffffff", "#e8e0d0"]},
@@ -62,7 +49,7 @@ const ITEMS := {
 	"trail_rainbow": {"slot": "trail", "name": "Rainbow Run", "rarity": "legendary", "price": 2200, "kind": "rainbow", "colors": ["#ff4d5e", "#ffc93c", "#3ddc84", "#4ea8ff", "#a66bff"]},
 }
 
-const DEFAULT_EQUIPPED := {"outfit": "outfit_teal", "hat": "hat_none", "pack": "pack_none", "trail": "trail_none"}
+const DEFAULT_EQUIPPED := {"outfit": "outfit_sam", "trail": "trail_none"}
 
 const BOXES := {
 	"box_bell": {"name": "BELL BOX", "price": 300, "color": "#ffc93c", "odds": {"common": 60, "rare": 28, "epic": 10, "legendary": 2}},
@@ -124,32 +111,36 @@ static func roll_box(box_id: String, rng: RandomNumberGenerator) -> String:
 	return pool[rng.randi_range(0, pool.size() - 1)]
 
 
+## Every free outfit, owned by all profiles from the start.
+static func free_items() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in ITEMS:
+		if int(ITEMS[id]["price"]) == 0:
+			ids.append(id)
+	ids.sort()
+	return ids
+
+
 ## Merges equipped items into the look dictionary consumed by the avatar builder.
-static func look_for(equipped: Dictionary, skin := 0, hair := 0) -> Dictionary:
-	var outfit = item(equipped.get("outfit", "outfit_teal"))
-	if outfit.is_empty():
-		outfit = ITEMS["outfit_teal"]
-	var hat = item(equipped.get("hat", "hat_none"))
-	var pack = item(equipped.get("pack", "pack_none"))
+## "shirt" carries the outfit's identity colour for markers, minimap and UI accents.
+static func look_for(equipped: Dictionary) -> Dictionary:
+	var outfit = item(equipped.get("outfit", DEFAULT_EQUIPPED["outfit"]))
+	if outfit.is_empty() or outfit["slot"] != "outfit":
+		outfit = ITEMS[DEFAULT_EQUIPPED["outfit"]]
 	var trail = item(equipped.get("trail", "trail_none"))
+	if trail.is_empty() or trail["slot"] != "trail":
+		trail = ITEMS["trail_none"]
 	return {
-		"shirt": outfit["shirt"], "pants": outfit["pants"], "accent": outfit["accent"], "emblem": outfit["emblem"],
-		"skin": SKIN_TONES[clampi(skin, 0, SKIN_TONES.size() - 1)],
-		"hair": HAIR_COLORS[clampi(hair, 0, HAIR_COLORS.size() - 1)],
-		"hat": hat.get("kind", ""), "hat_color": hat.get("color", "#ffffff"),
-		"pack": pack.get("kind", ""), "pack_color": pack.get("color", "#ffffff"),
+		"avatar": outfit["avatar"], "shirt": outfit["color"],
 		"trail": trail.get("kind", ""), "trail_colors": trail.get("colors", []),
 	}
 
 
-## Bots get varied, catalogue-consistent looks so the yard reads like a real lobby.
+## Bots wear the whole roster, premium outfits included, so the yard looks like a real lobby.
 static func random_look(rng: RandomNumberGenerator) -> Dictionary:
-	var equipped = {}
-	for slot: String in SLOTS:
-		var ids = items_for_slot(slot)
-		var chance = 1.0 if slot == "outfit" else (0.55 if slot == "hat" else (0.35 if slot == "pack" else 0.0))
-		equipped[slot] = ids[rng.randi_range(0, ids.size() - 1)] if rng.randf() < chance else DEFAULT_EQUIPPED[slot]
-	var look = look_for(equipped, rng.randi_range(0, SKIN_TONES.size() - 1), rng.randi_range(0, 5))
-	if rng.randf() < 0.6:
-		look["shirt"] = Color.from_hsv(rng.randf(), rng.randf_range(0.45, 0.75), rng.randf_range(0.7, 0.95)).to_html(false)
-	return look
+	var outfits := items_for_slot("outfit")
+	var trails := items_for_slot("trail")
+	var equipped := {"outfit": outfits[rng.randi_range(0, outfits.size() - 1)], "trail": "trail_none"}
+	if rng.randf() < 0.2:
+		equipped["trail"] = trails[rng.randi_range(0, trails.size() - 1)]
+	return look_for(equipped)

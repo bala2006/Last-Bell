@@ -10,6 +10,7 @@ var top_bar = true
 var showcase = "home"
 var overlay = false
 var can_go_back = true
+var _content_frames: Array[Dictionary] = []
 
 
 func setup(controller: Node, game: Node3D) -> void:
@@ -18,6 +19,7 @@ func setup(controller: Node, game: Node3D) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build()
+	get_viewport().size_changed.connect(_refresh_content_margins)
 
 
 func build() -> void:
@@ -36,13 +38,21 @@ func on_hide() -> void:
 func content(top := 96, side := 40, bottom := 28) -> MarginContainer:
 	var m = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	m.add_theme_constant_override("margin_left", side)
-	m.add_theme_constant_override("margin_right", side)
-	m.add_theme_constant_override("margin_top", top)
-	m.add_theme_constant_override("margin_bottom", bottom)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(m)
+	_content_frames.append({"node": m, "top": top, "side": side, "bottom": bottom})
+	_refresh_content_margins()
 	return m
+
+
+func _refresh_content_margins() -> void:
+	var safe: Vector4 = menu.safe_insets()
+	for frame in _content_frames:
+		var margin: MarginContainer = frame["node"]
+		margin.add_theme_constant_override("margin_left", frame["side"] + ceili(safe.x))
+		margin.add_theme_constant_override("margin_top", frame["top"] + ceili(safe.y))
+		margin.add_theme_constant_override("margin_right", frame["side"] + ceili(safe.z))
+		margin.add_theme_constant_override("margin_bottom", frame["bottom"] + ceili(safe.w))
 
 
 func tab_bar(names: Array, on_select: Callable, selected := 0) -> HBoxContainer:

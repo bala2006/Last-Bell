@@ -8,8 +8,16 @@ var suffix = "-phone" if "--phone" in OS.get_cmdline_user_args() else ""
 func _initialize() -> void:
 	_run.call_deferred()
 
+func _check(name: String, passed: bool) -> void:
+	if not passed:
+		failures += 1
+	print("UI_BEHAVIOR ", name, ": ", "PASS" if passed else "FAIL")
+
 func _capture(g: Node3D, id: String) -> void:
 	for i in 24:
+		# Frozen fixtures still need the live HUD's layout pass after text wraps.
+		if not g.is_processing() and g.match_state.phase == g.MatchState.Phase.PLAYING:
+			g.hud.update(1.0 / 60.0)
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var path = "res://.audit/ui-redesign/visual/" + id + suffix + ".png"
@@ -24,6 +32,12 @@ func _capture(g: Node3D, id: String) -> void:
 		failures += 1
 	captures.append({"name": id, "saved": error == OK, "outside": outside})
 	print("UI_VISUAL ", id, ": ", "PASS" if ok else "FAIL", " ", outside)
+
+func _check_touch_rules(g: Node3D, label: String) -> void:
+	var panel: Control = g.hud._rules_panel
+	var joystick_top: float = g.touch._stick.rest.y - g.touch._stick.radius
+	_check(label + " clears the joystick", panel.get_global_rect().end.y + 12.0 <= joystick_top)
+	_check(label + " fits wrapped content", panel.size.y <= panel.get_combined_minimum_size().y + 2.0)
 
 func _inside_scroll(node: Node) -> bool:
 	var parent = node.get_parent()
@@ -43,6 +57,21 @@ func _press(screen: Control, text: String) -> void:
 	failures += 1
 	push_error("Missing UI button: " + text)
 
+func _click(view: Viewport, button: Button) -> void:
+	var point = button.get_global_rect().get_center()
+	var motion = InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	view.push_input(motion, true)
+	for down in [true, false]:
+		var event = InputEventMouseButton.new()
+		event.position = point
+		event.global_position = point
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		view.push_input(event, true)
+		await process_frame
+
 func _run() -> void:
 	root.get_node("Profile").suppress_save = true
 	DirAccess.make_dir_recursive_absolute("res://.audit/ui-redesign/visual")
@@ -53,10 +82,23 @@ func _run() -> void:
 	for id in ["home", "play", "shop", "locker", "ranks", "missions", "settings"]:
 		g.menu.show_screen(id)
 		await _capture(g, id)
-	for spec in [["shop", 6], ["locker", 6], ["settings", 4]]:
-		g.menu.show_screen(spec[0])
-		var screen: Control = g.menu.screens[spec[0]]
-		for tab in range(1, spec[1]):
+	var home: Control = g.menu.screens["home"]
+	_check("Home identifies solo play and bot opponents", home._play.text == "PLAY SOLO" and home._solo_label.text == "SOLO · 49 BOTS")
+	g.menu.show_screen("home")
+	var gift_visible: bool = home._daily_chip.visible
+	home._daily_chip.visible = true
+	await _capture(g, "home-daily-gift")
+	for button in home.find_children("*", "Button", true, false):
+		if button.text == "MISSIONS":
+			await _click(g.get_viewport(), button)
+			break
+	_check("Daily gift overlay leaves navigation clickable", g.menu.current == "missions")
+	home._daily_chip.visible = gift_visible
+	for name in ["shop", "locker", "settings"]:
+		g.menu.show_screen(name)
+		var screen: Control = g.menu.screens[name]
+		var spec := [name]
+		for tab in range(1, screen.TABS.size()):
 			_press(screen, screen.TABS[tab])
 			await _capture(g, "%s-tab-%d" % [spec[0], tab])
 	g.menu.show_screen("play")
@@ -79,11 +121,20 @@ func _run() -> void:
 	g.hud.update(0.0)
 	g.menu.show_screen("pause")
 	await _capture(g, "pause")
+	_check("Pause hides gameplay HUD behind its panel", not g.hud.root.visible)
+	_press(g.menu.screens["pause"], "SETTINGS")
+	await _capture(g, "settings-in-match")
+	_check("In-match settings has a visible touch exit", g.menu._back.is_visible_in_tree() and g.menu.screens["settings"]._return.is_visible_in_tree() and g.menu.screens["settings"]._return.text == "BACK TO PAUSE")
+	_check("Settings header does not overlap gameplay HUD", not g.hud.root.visible)
+	_press(g.menu.screens["settings"], "BACK TO PAUSE")
+	_check("Settings exit returns to the pause menu", g.menu.current == "pause")
+	_press(g.menu.screens["pause"], "RESUME")
+	_check("Resume restores gameplay HUD", g.menu.current == "" and g.hud.root.visible)
 	g.menu.show_standings()
 	await _capture(g, "standings")
-	g.rules.assign(["TAG", "RED LIGHT", "FLOOR IS LAVA", "GIANT", "ICE FLOOR", "DARKNESS"])
+	g.rules.assign(["TAG", "RED LIGHT", "GIANT", "ICE FLOOR", "DARKNESS"])
 	g.menu.show_screen("pause")
-	await _capture(g, "pause-six-rules")
+	await _capture(g, "pause-five-rules")
 	g.rules.assign(["TAG"])
 	g.menu.hide_all()
 	root.get_node("Settings").touch_mode = 1
@@ -93,6 +144,19 @@ func _run() -> void:
 		g.hud.update(1.0 / 60.0)
 		await process_frame
 	await _capture(g, "touch")
+	g.rules.assign(["TAG", "RED LIGHT"])
+	g.hud.bell_rang("RED LIGHT", "")
+	g.hud.announce("RULE CHECK", "Keep the playground clear.", Color.GOLD, 3, "bell")
+	await _capture(g, "touch-rule-update")
+	_check_touch_rules(g, "Two-rule update panel")
+	var view = g.get_viewport().get_visible_rect()
+	_check("Rule updates stay at the side of the arena", g.hud._update_title.text == "RED LIGHT" and g.hud._rules_panel.get_global_rect().end.x < view.size.x * 0.35)
+	_check("Gameplay alerts stay under the right minimap", g.hud._alerts.get_global_rect().position.x > view.size.x * 0.6)
+	g.rules.assign(["TAG", "RED LIGHT", "GIANT", "ICE FLOOR", "DARKNESS"])
+	g.hud.bell_rang("DARKNESS", "")
+	await _capture(g, "touch-max-rules")
+	_check("Touch panel includes TAG and four modifiers", g.hud._rule_rows.size() == 5)
+	_check_touch_rules(g, "Five-rule update panel")
 	g.player.coins = 40
 	g.player.last_penalty = "STILL IT AT ZERO!"
 	g.match_state.eliminate(0)

@@ -323,8 +323,6 @@ func _snapshot() -> Dictionary:
 		"rigs": rigs,
 		"env": _env_state(),
 		"view": _view_state(),
-		"ink": g.ink_pass != null and g.ink_pass.visible,
-		"clouds": g.sky.clouds != null and g.sky.clouds.visible,
 		"details": g.details != null and g.details.visible,
 		"voxel": _voxel() != null and _voxel().visible,
 		"hud": g.hud != null and g.hud.visible,
@@ -363,8 +361,6 @@ func _restore(snapshot: Dictionary) -> void:
 		env.background_mode = snapshot["env"]["background"]
 	_vp().screen_space_aa = snapshot["view"]["aa"]
 	_vp().scaling_3d_scale = snapshot["view"]["scale"]
-	_set_visible(g.ink_pass, snapshot["ink"])
-	_set_visible(g.sky.clouds, snapshot["clouds"])
 	_set_visible(g.details, snapshot["details"])
 	_set_visible(_voxel(), snapshot["voxel"])
 	_set_visible(g.hud, snapshot["hud"])
@@ -419,8 +415,6 @@ func _ablations() -> Array:
 		{"id": "no_fog", "disable": func() -> void: _set_fog(false)},
 		{"id": "no_sky_background", "disable": func() -> void: _set_sky_background(false)},
 		{"id": "no_glow", "disable": func() -> void: _set_glow(false)},
-		{"id": "no_ink_pass", "disable": func() -> void: _set_visible(g.ink_pass, false)},
-		{"id": "no_clouds", "disable": func() -> void: _set_visible(g.sky.clouds, false)},
 		{"id": "no_fxaa", "disable": func() -> void: _vp().screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED},
 		{"id": "scale_060", "disable": func() -> void: _vp().scaling_3d_scale = 0.6},
 		{"id": "scale_045", "disable": func() -> void: _vp().scaling_3d_scale = 0.45},
@@ -431,8 +425,6 @@ func _ablations() -> Array:
 			_set_glow(false)
 			_set_fog(false)
 			_set_sky_background(false)
-			_set_visible(g.ink_pass, false)
-			_set_visible(g.sky.clouds, false)
 			_vp().screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 			_vp().scaling_3d_scale = 0.5},
 	]

@@ -57,8 +57,6 @@ def extract_lambdas(source):
 PORTS = {
     "hud": ("LastBellHud", "CanvasLayer", "ui"),
     "camera_rig": ("LastBellCameraRig", "RefCounted", "game"),
-    "blocky_avatar": ("LastBellAvatar", "Node3D", "characters"),
-    "sky_environment": ("LastBellSky", "Node3D", "world"),
     "fx": ("LastBellFx", "Node3D", "game"),
     "minimap": ("LastBellMinimap", "Control", "ui"),
     "touch_controls": ("LastBellTouchControls", "CanvasLayer", "ui"),

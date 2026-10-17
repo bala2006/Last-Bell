@@ -115,10 +115,12 @@ func run(g: Node3D) -> Dictionary:
 	g.red_timer = 0.5
 	g.hud._update_objective(g.player, true, false)
 	_check("Amber instruction takes priority over the opening goal", g.hud._objective_label.text.contains("STOP SOON"))
-	g.rules.assign(["TAG", "FLOOR IS LAVA"])
+	g.rules.assign(["TAG", "ICE FLOOR"])
+	g._set_it(g.player.id, -1, false)
+	g.player.tag_timer = 12.0
 	g.hazard_recovery = 3.0
 	g.hud._update_objective(g.player, true, false)
-	_check("Lava warning explains the action before activation", g.hud._objective_label.text == "LAVA IN 3s  ·  CLIMB NOW")
+	_check("IT stays the objective while a bell modifier recovers", g.hud._objective_label.text == "PASS IT!  12.0s")
 	g.hud.penalty("STILL IT AT ZERO!", 0)
 	var expiry = g.hud._alert_items.filter(func(item): return item["title"] == "STILL IT AT ZERO!")
 	var expiry_text = ""
@@ -137,7 +139,7 @@ func run(g: Node3D) -> Dictionary:
 	g.player.combo_max = 19
 	g.player.opening_claimed = true
 	var packet: PackedByteArray = Snapshot.pack(g)
-	_check("Worst-case 50-player packet with 49 eliminations is exactly 1293 bytes", packet.size() == 1293)
+	_check("Worst-case 50-player packet with 49 eliminations is exactly 1289 bytes", packet.size() == 1289)
 	g.prize_pool = 0
 	g.player.coins = 0
 	g.player.tags = 0
@@ -152,15 +154,20 @@ func run(g: Node3D) -> Dictionary:
 	Snapshot.apply(g, Snapshot.for_player(packet, g, 1))
 	_check("Another recipient's packet cannot change this player's state", g.prize_pool == 77 and g.last_snapshot == -1 and g.match_state.scores[0] == 2)
 
+	var obsolete = packet.duplicate()
+	obsolete[0] = 0
+	Snapshot.apply(g, obsolete)
+	_check("Incompatible wire versions cannot alter the match", g.prize_pool == 77 and g.last_snapshot == -1 and g.match_state.scores[0] == 2)
+
 	_fresh(g)
 	g.player.coins = 40
-	g.player.last_penalty = "TOUCHED THE LAVA!"
+	g.player.last_penalty = "STILL IT AT ZERO!"
 	g.match_state.eliminate(0)
 	g._eliminate_actor(g.player)
 	var matches: int = Profile.model.data["stats"]["matches"]
 	var arena: String = g.arena_id
 	var replay: Button = g.hud._eliminated.find_child("Replay", true, false)
-	_check("Elimination shows cause and an immediate replay button", replay.visible and not replay.disabled and (g.hud._eliminated.find_child("Cause", true, false) as Label).text == "TOUCHED THE LAVA!")
+	_check("Elimination shows cause and an immediate replay button", replay.visible and not replay.disabled and (g.hud._eliminated.find_child("Cause", true, false) as Label).text == "STILL IT AT ZERO!")
 	replay.pressed.emit()
 	_check("Replay settles once and starts the loaded arena immediately", Profile.model.data["stats"]["matches"] == matches + 1 and g.arena_id == arena and g.match_state.alive_count() == 50 and g.countdown == 3.0 and not g.results_shown)
 	g.play_again()

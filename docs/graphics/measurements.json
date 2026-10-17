@@ -1,0 +1,852 @@
+{
+  "date": "2026-10-17",
+  "baseline_revision": "ccb65ee",
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "ram_bytes": 25463480320,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "os": "Microsoft Windows NT 10.0.26300.0"
+  },
+  "configuration": {
+    "godot": "4.7.2 stable ed1daf0bf",
+    "renderer": "Forward+",
+    "resolution": [
+      1280,
+      720
+    ],
+    "quality": "Medium (1)",
+    "render_scale": 0.85,
+    "mode": "survival",
+    "players": 50,
+    "seed": 90210,
+    "fps_cap": 0,
+    "msaa": 0,
+    "screen_space_aa": "FXAA",
+    "audio": "Dummy",
+    "vsync": "existing setting, unchanged",
+    "sample_seconds": [
+      5,
+      15
+    ],
+    "settle_seconds": 2
+  },
+  "benchmarks": {
+    "baseline-15": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "schoolyard",
+      "arena_timings": {
+        "baked_resources": 160,
+        "details": 92,
+        "navigation": 429,
+        "props": 380,
+        "world": 179
+      },
+      "boot_ms": 5138,
+      "cpu_tick_ms": {
+        "max": 68.516,
+        "mean": 9.2139691289967,
+        "median": 6.527,
+        "p95": 27.768,
+        "p99": 31.094
+      },
+      "draw_calls": {
+        "max": 935.0,
+        "median": 818.0,
+        "p95": 921.0,
+        "p99": 932.0
+      },
+      "fps": 83.6605653735714,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 118.856,
+        "median": 9.769,
+        "p95": 37.776,
+        "p99": 69.581
+      },
+      "gpu_ms": {
+        "max": 7.98699998855591,
+        "median": 2.15899991989136,
+        "p95": 4.01700019836426,
+        "p99": 6.42600011825562
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": 276.031293869019,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 69.049,
+        "median": 30.536,
+        "p95": 48.967,
+        "p99": 69.049
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 1256,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 7.81361727183513
+    },
+    "baseline-5": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "schoolyard",
+      "arena_timings": {
+        "baked_resources": 160,
+        "details": 119,
+        "navigation": 284,
+        "props": 382,
+        "world": 163
+      },
+      "boot_ms": 4723,
+      "cpu_tick_ms": {
+        "max": 46.867,
+        "mean": 7.04594155844156,
+        "median": 6.275,
+        "p95": 10.76,
+        "p99": 28.064
+      },
+      "draw_calls": {
+        "max": 849.0,
+        "median": 790.0,
+        "p95": 818.0,
+        "p99": 849.0
+      },
+      "fps": 123.799964018139,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 68.103,
+        "median": 6.021,
+        "p95": 15.972,
+        "p99": 27.148
+      },
+      "gpu_ms": {
+        "max": 3.41000008583069,
+        "median": 2.06699991226196,
+        "p95": 2.75200009346008,
+        "p99": 3.00099992752075
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": 274.752048492432,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 47.395,
+        "median": 12.841,
+        "p95": 47.395,
+        "p99": 47.395
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 620,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 5.64850831353919
+    },
+    "source-15": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "schoolyard",
+      "arena_timings": {
+        "baked_resources": 207,
+        "details": 40,
+        "navigation": 290,
+        "props": 299,
+        "world": 226
+      },
+      "boot_ms": 4614,
+      "cpu_tick_ms": {
+        "max": 49.999,
+        "mean": 9.19178634361233,
+        "median": 6.593,
+        "p95": 27.699,
+        "p99": 31.806
+      },
+      "draw_calls": {
+        "max": 796.0,
+        "median": 721.0,
+        "p95": 781.0,
+        "p99": 790.0
+      },
+      "fps": 85.7397033139993,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 104.061,
+        "median": 9.518,
+        "p95": 38.579,
+        "p99": 71.878
+      },
+      "gpu_ms": {
+        "max": 5.15999984741211,
+        "median": 1.91100001335144,
+        "p95": 3.80599999427795,
+        "p99": 4.24599981307983
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": 264.746108055115,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 50.545,
+        "median": 28.309,
+        "p95": 49.76,
+        "p99": 50.545
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 1288,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 2.87899607843137
+    },
+    "source-5": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "schoolyard",
+      "arena_timings": {
+        "baked_resources": 199,
+        "details": 14,
+        "navigation": 264,
+        "props": 301,
+        "world": 203
+      },
+      "boot_ms": 4571,
+      "cpu_tick_ms": {
+        "max": 52.401,
+        "mean": 6.54871753246753,
+        "median": 6.002,
+        "p95": 10.124,
+        "p99": 27.219
+      },
+      "draw_calls": {
+        "max": 753.0,
+        "median": 701.0,
+        "p95": 751.0,
+        "p99": 753.0
+      },
+      "fps": 135.362233936732,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 56.486,
+        "median": 4.513,
+        "p95": 15.212,
+        "p99": 30.728
+      },
+      "gpu_ms": {
+        "max": 2.58400011062622,
+        "median": 1.90799999237061,
+        "p95": 2.08899998664856,
+        "p99": 2.15100002288818
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": 263.744476318359,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 52.956,
+        "median": 27.877,
+        "p95": 52.956,
+        "p99": 52.956
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 677,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 2.23669047619048
+    },
+    "windows-office-5": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "office",
+      "arena_timings": {
+        "baked_resources": 416,
+        "details": 7,
+        "navigation": 435,
+        "props": 409,
+        "world": 435
+      },
+      "boot_ms": 3357,
+      "cpu_tick_ms": {
+        "max": 30.74,
+        "mean": 6.86668181818181,
+        "median": 6.343,
+        "p95": 10.572,
+        "p99": 13.196
+      },
+      "draw_calls": {
+        "max": 669.0,
+        "median": 620.0,
+        "p95": 649.0,
+        "p99": 669.0
+      },
+      "fps": 132.350104010788,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 55.889,
+        "median": 5.032,
+        "p95": 15.344,
+        "p99": 23.548
+      },
+      "gpu_ms": {
+        "max": 3.15700006484985,
+        "median": 1.83700001239777,
+        "p95": 2.29900002479553,
+        "p99": 2.47199988365173
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": null,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 33.369,
+        "median": 12.235,
+        "p95": 33.369,
+        "p99": 33.369
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 662,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 2.20153271028037
+    },
+    "windows-prison-5": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "prison",
+      "arena_timings": {
+        "baked_resources": 356,
+        "details": 21,
+        "navigation": 524,
+        "props": 377,
+        "world": 374
+      },
+      "boot_ms": 3206,
+      "cpu_tick_ms": {
+        "max": 45.769,
+        "mean": 7.67622077922078,
+        "median": 6.422,
+        "p95": 15.878,
+        "p99": 22.305
+      },
+      "draw_calls": {
+        "max": 622.0,
+        "median": 595.0,
+        "p95": 614.0,
+        "p99": 622.0
+      },
+      "fps": 115.978938224818,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 53.932,
+        "median": 7.058,
+        "p95": 19.623,
+        "p99": 30.318
+      },
+      "gpu_ms": {
+        "max": 2.63100004196167,
+        "median": 2.0220000743866,
+        "p95": 2.44600009918213,
+        "p99": 2.49399995803833
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": null,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 46.17,
+        "median": 15.122,
+        "p95": 28.016,
+        "p99": 46.17
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 580,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 2.39835046728972
+    },
+    "windows-schoolyard-15": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "schoolyard",
+      "arena_timings": {
+        "baked_resources": 181,
+        "details": 25,
+        "navigation": 218,
+        "props": 278,
+        "world": 200
+      },
+      "boot_ms": 3405,
+      "cpu_tick_ms": {
+        "max": 46.607,
+        "mean": 8.59800330396475,
+        "median": 6.049,
+        "p95": 27.356,
+        "p99": 30.793
+      },
+      "draw_calls": {
+        "max": 796.0,
+        "median": 726.0,
+        "p95": 783.0,
+        "p99": 790.0
+      },
+      "fps": 98.2951089365361,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 78.357,
+        "median": 7.796,
+        "p95": 32.639,
+        "p99": 56.575
+      },
+      "gpu_ms": {
+        "max": 5.31500005722046,
+        "median": 1.83299994468689,
+        "p95": 3.4909999370575,
+        "p99": 3.97099995613098
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": null,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 47.056,
+        "median": 30.112,
+        "p95": 45.552,
+        "p99": 47.056
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 1477,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 2.39365490196078
+    },
+    "windows-schoolyard-5": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "schoolyard",
+      "arena_timings": {
+        "baked_resources": 180,
+        "details": 55,
+        "navigation": 216,
+        "props": 276,
+        "world": 199
+      },
+      "boot_ms": 3527,
+      "cpu_tick_ms": {
+        "max": 55.051,
+        "mean": 6.49078571428572,
+        "median": 5.843,
+        "p95": 10.175,
+        "p99": 26.512
+      },
+      "draw_calls": {
+        "max": 753.0,
+        "median": 701.0,
+        "p95": 751.0,
+        "p99": 753.0
+      },
+      "fps": 134.816703210315,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 59.013,
+        "median": 5.036,
+        "p95": 15.245,
+        "p99": 22.714
+      },
+      "gpu_ms": {
+        "max": 2.7590000629425,
+        "median": 1.65699994564056,
+        "p95": 2.12199997901917,
+        "p99": 2.43499994277954
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": null,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 55.52,
+        "median": 27.045,
+        "p95": 55.52,
+        "p99": 55.52
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 675,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 2.06834679334917
+    },
+    "windows-stadium-5": {
+      "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "alive_at_end": 50,
+      "arena": "stadium",
+      "arena_timings": {
+        "baked_resources": 277,
+        "details": 24,
+        "navigation": 227,
+        "props": 393,
+        "world": 296
+      },
+      "boot_ms": 3426,
+      "cpu_tick_ms": {
+        "max": 29.633,
+        "mean": 6.50191883116883,
+        "median": 6.107,
+        "p95": 10.672,
+        "p99": 12.779
+      },
+      "draw_calls": {
+        "max": 612.0,
+        "median": 567.0,
+        "p95": 581.0,
+        "p99": 612.0
+      },
+      "fps": 137.933626339006,
+      "fps_cap": 0,
+      "frame_ms": {
+        "max": 54.336,
+        "median": 4.635,
+        "p95": 15.183,
+        "p99": 19.152
+      },
+      "gpu_ms": {
+        "max": 5.86100006103516,
+        "median": 1.83200001716614,
+        "p95": 2.59899997711182,
+        "p99": 3.59899997711182
+      },
+      "gpu_timing_available": true,
+      "gpu_timing_note": "gpu_ms is measured GPU frame time.",
+      "memory_static_mb": null,
+      "mode": "survival",
+      "msaa": 0,
+      "native": true,
+      "physics_ms": {
+        "max": 31.084,
+        "median": 13.313,
+        "p95": 31.084,
+        "p99": 31.084
+      },
+      "platform": "Windows",
+      "players": 50,
+      "quality": 1,
+      "renderer": "forward_plus",
+      "samples": 690,
+      "scale": 0.850000023841858,
+      "screen_space_aa": 1,
+      "seed": 90210,
+      "viewport": "(1280.0, 720.0)",
+      "avatar_animate_us": 1.97975700934579
+    }
+  },
+  "fixed_camera_before": [
+    {
+      "arena": "schoolyard",
+      "arena_timings_ms": {
+        "baked_resources": 160,
+        "details": 84,
+        "navigation": 282,
+        "props": 381,
+        "world": 161
+      },
+      "draw_calls": 340.0,
+      "players": 50,
+      "rendered_objects": 340.0,
+      "rendered_primitives": 544424.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 361,
+      "static_memory_mb": 272.703148841858,
+      "unique_materials": 111
+    },
+    {
+      "arena": "office",
+      "arena_timings_ms": {
+        "baked_resources": 278,
+        "details": 220,
+        "navigation": 476,
+        "props": 477,
+        "world": 282
+      },
+      "draw_calls": 178.0,
+      "players": 50,
+      "rendered_objects": 178.0,
+      "rendered_primitives": 477252.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 300,
+      "static_memory_mb": 277.069742202759,
+      "unique_materials": 71
+    },
+    {
+      "arena": "prison",
+      "arena_timings_ms": {
+        "baked_resources": 378,
+        "details": 118,
+        "navigation": 546,
+        "props": 559,
+        "world": 382
+      },
+      "draw_calls": 120.0,
+      "players": 50,
+      "rendered_objects": 120.0,
+      "rendered_primitives": 377672.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 228,
+      "static_memory_mb": 281.428862571716,
+      "unique_materials": 65
+    },
+    {
+      "arena": "stadium",
+      "arena_timings_ms": {
+        "baked_resources": 321,
+        "details": 187,
+        "navigation": 418,
+        "props": 547,
+        "world": 324
+      },
+      "draw_calls": 235.0,
+      "players": 50,
+      "rendered_objects": 235.0,
+      "rendered_primitives": 379688.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 229,
+      "static_memory_mb": 274.714734077454,
+      "unique_materials": 74
+    }
+  ],
+  "fixed_camera_after": [
+    {
+      "arena": "schoolyard",
+      "arena_timings_ms": {
+        "baked_resources": 212,
+        "details": 35,
+        "navigation": 423,
+        "props": 308,
+        "world": 213
+      },
+      "draw_calls": 218.0,
+      "players": 50,
+      "rendered_objects": 348.0,
+      "rendered_primitives": 184546.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 324,
+      "static_memory_mb": 261.724846839905,
+      "unique_materials": 72
+    },
+    {
+      "arena": "office",
+      "arena_timings_ms": {
+        "baked_resources": 418,
+        "details": 7,
+        "navigation": 506,
+        "props": 450,
+        "world": 421
+      },
+      "draw_calls": 170.0,
+      "players": 50,
+      "rendered_objects": 207.0,
+      "rendered_primitives": 206316.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 344,
+      "static_memory_mb": 269.343566894531,
+      "unique_materials": 56
+    },
+    {
+      "arena": "prison",
+      "arena_timings_ms": {
+        "baked_resources": 501,
+        "details": 4,
+        "navigation": 546,
+        "props": 457,
+        "world": 504
+      },
+      "draw_calls": 111.0,
+      "players": 50,
+      "rendered_objects": 120.0,
+      "rendered_primitives": 294532.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 221,
+      "static_memory_mb": 275.945323944092,
+      "unique_materials": 52
+    },
+    {
+      "arena": "stadium",
+      "arena_timings_ms": {
+        "baked_resources": 284,
+        "details": 3,
+        "navigation": 337,
+        "props": 424,
+        "world": 286
+      },
+      "draw_calls": 152.0,
+      "players": 50,
+      "rendered_objects": 220.0,
+      "rendered_primitives": 225064.0,
+      "saved": true,
+      "scene_visible_mesh_instances": 240,
+      "static_memory_mb": 268.012114524841,
+      "unique_materials": 62
+    }
+  ],
+  "validation": [
+    {
+      "suite": "asset_library_check",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "asset_geometry",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "graphics_integration",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "imported_characters",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "avatar_animation_parity",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "arena_lifecycle",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "fx_pool",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "run_headless",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "native_controls",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "cosmetics_parity",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "network_host_run",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    },
+    {
+      "suite": "native_export",
+      "passed": true,
+      "exit": 0,
+      "runtime_fault": false,
+      "verdict": true
+    }
+  ],
+  "rendered_ui_suites": [
+    "experience_visual",
+    "ui_visual",
+    "ui_visual_phone"
+  ],
+  "warm_arena_cycle_growth_mb": 0.01663970947266,
+  "android": {
+    "bytes": 42215668,
+    "sha256": "2b3fd71cf545b66c9a9006931aa8c39b85588a5b733c5abb7c694d261dc7b46e",
+    "arm64_library_matches": true,
+    "palette_matches": true,
+    "baked_meshes": 38,
+    "legacy_graphics_entries": 0,
+    "package": "com.lastbell.game",
+    "versionCode": 2,
+    "versionName": "1.1.0",
+    "minSdk": 24,
+    "targetSdk": 36,
+    "device_tested": false
+  },
+  "windows": {
+    "bytes": 162653832,
+    "sha256": "1bcf93d13422f2b1d42a9bf565bfabcd66e3040c9cb0bcb4c22db9f497408ebc",
+    "native_sha256": "e70b5fd67e31b3e03f6fff962553fbd89a56822b25f2ea1bca9fb959227bd0ae"
+  }
+}

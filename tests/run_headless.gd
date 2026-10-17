@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless verification: unit suites plus in-engine gameplay checks.
 ## godot --headless --path . -s res://tests/run_headless.gd
 
-const SUITES := ["res://tests/test_match_state.gd", "res://tests/test_profile_model.gd"]
+const SUITES := ["res://tests/test_match_state.gd", "res://tests/test_profile_model.gd", "res://tests/test_settings.gd"]
 
 
 func _initialize() -> void:

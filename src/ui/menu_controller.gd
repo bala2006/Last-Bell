@@ -63,6 +63,8 @@ func build(game: Node3D) -> void:
 	_toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toasts.position.y -= 110
 	Profile.changed.connect(_refresh_top)
+	get_viewport().size_changed.connect(_layout_chrome)
+	_layout_chrome()
 	hide_all()
 
 
@@ -72,9 +74,10 @@ func _side_gradient() -> ShaderMaterial:
 	shader.code = """
 shader_type canvas_item;
 void fragment() {
-	float left = (1.0 - smoothstep(0.30, 0.68, UV.x)) * 0.65;
-	float top = (1.0 - smoothstep(0.0, 0.16, UV.y)) * 0.3;
-	COLOR = vec4(0.055, 0.04, 0.10, max(left, top));
+	float left = (1.0 - smoothstep(0.32, 0.72, UV.x)) * 0.78;
+	float top = (1.0 - smoothstep(0.0, 0.2, UV.y)) * 0.34;
+	float bottom = smoothstep(0.78, 1.0, UV.y) * 0.22;
+	COLOR = vec4(0.055, 0.04, 0.10, max(max(left, top), bottom));
 }
 """
 	var material = ShaderMaterial.new()
@@ -118,6 +121,24 @@ func _refresh_top() -> void:
 	UiKit.chip_text(_level, "LV %d" % Profile.model.level())
 
 
+func safe_insets() -> Vector4:
+	if not Settings.is_mobile():
+		return Vector4.ZERO
+	var safe = DisplayServer.get_display_safe_area()
+	var screen_size = DisplayServer.screen_get_size()
+	if screen_size.x <= 0 or screen_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
+		return Vector4.ZERO
+	var view = root.get_viewport_rect().size
+	return Vector4(safe.position.x * view.x / screen_size.x, safe.position.y * view.y / screen_size.y, (screen_size.x - safe.end.x) * view.x / screen_size.x, (screen_size.y - safe.end.y) * view.y / screen_size.y)
+
+
+func _layout_chrome() -> void:
+	var safe = safe_insets()
+	_top.add_theme_constant_override("margin_left", 32 + ceili(safe.x))
+	_top.add_theme_constant_override("margin_right", 32 + ceili(safe.z))
+	_top.add_theme_constant_override("margin_top", 18 + ceili(safe.y))
+
+
 # -------------------------------------------------------------- navigation ---
 
 func show_screen(id: String, args := {}, remember := true) -> void:
@@ -138,14 +159,16 @@ func show_screen(id: String, args := {}, remember := true) -> void:
 	screen.visible = true
 	screen.on_show(args)
 	var in_match: bool = g.match_state.phase in [g.MatchState.Phase.PLAYING, g.MatchState.Phase.PAUSED]
+	g.hud.set_game_visible(false)
 	_shade.visible = not in_match
-	_top.visible = screen.top_bar and id not in ["pause", "standings"] and not (id == "settings" and in_match)
+	_top.visible = screen.top_bar and id not in ["pause", "standings"]
 	_back.visible = screen.can_go_back and id != "home"
 	_title.text = screen.title
 	_coins.visible = not in_match
 	_level.visible = not in_match
 	_settings.visible = id not in ["settings", "results"] and not in_match
 	_refresh_top()
+	_layout_chrome()
 	if not in_match:
 		g.set_showcase(screen.showcase)
 	screen.modulate.a = 0.0
@@ -185,6 +208,7 @@ func hide_all() -> void:
 	current = ""
 	_history.clear()
 	visible = false
+	g.hud.set_game_visible(g.match_state.phase in [g.MatchState.Phase.PLAYING, g.MatchState.Phase.PAUSED])
 
 
 func is_blocking() -> bool:

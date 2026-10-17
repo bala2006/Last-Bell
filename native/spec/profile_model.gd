@@ -10,7 +10,10 @@ const Missions = preload("res://src/data/missions.gd")
 const Modes = preload("res://src/data/modes.gd")
 const Arenas = preload("res://src/data/arenas.gd")
 
-const VERSION := 1
+const VERSION := 2
+## Version 2 replaced block cosmetics with realistic characters. Retired items owned by
+## a version 1 profile are refunded at their full shop price.
+const LEGACY_REFUNDS := {"outfit_varsity": 160, "outfit_sky": 160, "outfit_lime": 160, "outfit_sunset": 420, "outfit_crown_red": 460, "outfit_midnight": 420, "outfit_bubblegum": 440, "outfit_galaxy": 950, "outfit_lava": 980, "outfit_frost": 950, "outfit_golden": 2200, "outfit_principal": 2400, "hat_cap_blue": 180, "hat_beanie_yellow": 180, "hat_beanie_blue": 180, "hat_cap_red": 380, "hat_headphones": 400, "hat_propeller": 420, "hat_bunny": 820, "hat_cat": 800, "hat_wizard": 900, "hat_cone": 860, "hat_crown": 2000, "hat_halo": 2200, "pack_school": 200, "pack_red": 200, "pack_turtle": 460, "pack_jetpack": 1000, "pack_wings": 1100, "pack_bell": 2400}
 const START_COINS := 300
 
 var data: Dictionary = {}
@@ -23,8 +26,7 @@ func _init() -> void:
 static func default_data() -> Dictionary:
 	return {
 		"version": VERSION, "name": "YOU", "coins": START_COINS, "xp": 0, "level": 1, "rp": 0, "best_rp": 0,
-		"skin": 0, "hair": 0,
-		"owned": ["outfit_teal", "hat_none", "pack_none", "trail_none"],
+		"owned": Catalog.free_items(),
 		"equipped": Catalog.DEFAULT_EQUIPPED.duplicate(),
 		"loadout": ["dash", "pogo"],
 		"power_levels": {},
@@ -45,18 +47,32 @@ func load_from(saved: Dictionary) -> void:
 	for key: String in default_data()["stats"]:
 		if not fresh["stats"].has(key):
 			fresh["stats"][key] = default_data()["stats"][key]
+	var saved_version = int(saved.get("version", 1))
 	var owned: Array = []
+	var refund = 0
 	for id in fresh["owned"]:
 		if Catalog.ITEMS.has(str(id)) and not owned.has(str(id)):
 			owned.append(str(id))
+		elif saved_version < 2 and LEGACY_REFUNDS.has(str(id)):
+			refund += int(LEGACY_REFUNDS[str(id)])
+	fresh["coins"] = int(fresh["coins"]) + refund
+	fresh["version"] = VERSION
+	for id: String in Catalog.free_items():
+		if not owned.has(id):
+			owned.append(id)
 	for id: String in Catalog.DEFAULT_EQUIPPED.values():
 		if not owned.has(id):
 			owned.append(id)
 	fresh["owned"] = owned
+	var equipped = {}
 	for slot: String in Catalog.SLOTS:
 		var id = str(fresh["equipped"].get(slot, ""))
-		if not owned.has(id) or Catalog.item(id).get("slot", "") != slot:
-			fresh["equipped"][slot] = Catalog.DEFAULT_EQUIPPED[slot]
+		equipped[slot] = id if owned.has(id) and Catalog.item(id).get("slot", "") == slot else Catalog.DEFAULT_EQUIPPED[slot]
+	fresh["equipped"] = equipped
+	# Migrate the retired rule mission without losing progress or claimed rewards.
+	for entry in fresh["missions"]["list"]:
+		if entry.get("id", "") == "potato_3":
+			entry["id"] = "tag_rounds_3"
 	data = fresh
 	data["loadout"] = loadout()
 
@@ -113,7 +129,7 @@ func rank() -> Dictionary:
 
 
 func look() -> Dictionary:
-	return Catalog.look_for(data["equipped"], int(data["skin"]), int(data["hair"]))
+	return Catalog.look_for(data["equipped"])
 
 
 static func xp_needed(at_level: int) -> int:
@@ -174,11 +190,6 @@ func equip(id: String) -> bool:
 		return false
 	data["equipped"][entry["slot"]] = id
 	return true
-
-
-func set_appearance(skin: int, hair: int) -> void:
-	data["skin"] = clampi(skin, 0, Catalog.SKIN_TONES.size() - 1)
-	data["hair"] = clampi(hair, 0, Catalog.HAIR_COLORS.size() - 1)
 
 
 ## Opens a Bell Box. Duplicates are converted to Bells so a box is never wasted.
@@ -403,7 +414,7 @@ func apply_match(report: Dictionary, today: String) -> Dictionary:
 	track("checkpoint", checkpoints)
 	track("power", int(report.get("powers_used", 0)))
 	track("red_light", int(report.get("red_lights", 0)))
-	track("potato", int(report.get("tag_rounds", 0)))
+	track("tag_round", int(report.get("tag_rounds", 0)))
 	track("survive", int(survived))
 	if ranked:
 		track("top10", 1 if place <= 10 else 0)

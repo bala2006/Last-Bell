@@ -47,7 +47,7 @@ func _run() -> void:
 		g.hud.reset()
 		g.hud.update(0.0)
 		await _capture(g, "opening-" + mode[1])
-		g.rules.assign(["TAG", "RED LIGHT", "FLOOR IS LAVA"])
+		g.rules.assign(["TAG", "RED LIGHT", "ICE FLOOR"])
 		g.red_light = false
 		g.red_timer = 0.5
 		g.hazard_recovery = 0.0

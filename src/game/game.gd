@@ -8,11 +8,10 @@ const Materials = preload("res://src/world/material_library.gd")
 const ArenaArt = preload("res://src/world/arena_art.gd")
 const ArenaProps = preload("res://src/world/arena_props.gd")
 const SkyEnvironment = preload("res://src/world/sky_environment.gd")
-var ink_pass: MeshInstance3D
 const VoxelWorld = preload("res://src/world/voxel_world.gd")
 const Arenas = preload("res://src/data/arenas.gd")
 const Navigation = preload("res://src/world/schoolyard_navigation.gd")
-const Avatar = preload("res://src/characters/blocky_avatar.gd")
+const Avatar = preload("res://src/characters/human_avatar.gd")
 const Actor = preload("res://src/game/actor.gd")
 const MatchState = preload("res://src/game/match_state.gd")
 const Balance = preload("res://src/game/match_balance.gd")
@@ -62,7 +61,7 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 	rng.randomize()
 	_forward_plus = RenderingServer.get_current_rendering_method() == "forward_plus"
-	cloth_tex = Materials.cloth()
+	cloth_tex = null # Imported character atlases replace the legacy cloth bitmap.
 	var first = resolve_arena(Profile.model.arena_choice())
 	_set_loading(loading, "Building %s..." % Arenas.get_arena(first)["name"], 0.15)
 	await get_tree().process_frame
@@ -85,13 +84,11 @@ func _ready() -> void:
 	camera.current = true
 	add_child(camera)
 	fx.camera = camera
-	_build_ink_pass()
 	cam = CameraRig.new(self, camera)
 	powers = PowerSystem.new(self)
 	_set_loading(loading, "Waking up 50 classmates...", 0.8)
 	await get_tree().process_frame
 	_build_actors()
-	LastBellTextures.stylize(self)
 	network = MatchNetwork.new()
 	network.name = "ArenaNetwork"
 	add_child(network)
@@ -148,29 +145,6 @@ func _ready() -> void:
 		if arg.begins_with("--hud-capture="):
 			add_child(load("res://tools/hud_capture.gd").new())
 
-## Comic ink outlines: a full-screen quad parented to the camera (see ink_outline.gdshader).
-func _build_ink_pass() -> void:
-	var shader = Shader.new()
-	var code: String = (load("res://assets/shaders/ink_outline.gdshader") as Shader).code
-	if _forward_plus:
-		code = code.replace("shader_type spatial;", "shader_type spatial;\n#define USE_NORMALS")
-	shader.code = code
-	var material = ShaderMaterial.new()
-	material.shader = shader
-	material.render_priority = 127
-	var quad = QuadMesh.new()
-	quad.size = Vector2(2, 2)
-	quad.flip_faces = true
-	ink_pass = MeshInstance3D.new()
-	ink_pass.name = "InkPass"
-	ink_pass.mesh = quad
-	ink_pass.material_override = material
-	ink_pass.extra_cull_margin = 16384.0
-	ink_pass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ink_pass.position = Vector3(0, 0, -0.5)
-	camera.add_child(ink_pass)
-
-
 # --------------------------------------------------------------- loading ---
 
 func _loading_screen() -> CanvasLayer:
@@ -205,7 +179,7 @@ func _loading_screen() -> CanvasLayer:
 	caption.name = "Caption"
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(caption)
-	var tips = ["Every bell adds a new rule. Watch the top of the screen!", "Bells you collect buy outfits and Bell Boxes.", "Chain pickups and tags for a Bell combo.", "Red light? Freeze. Even bots get caught.", "POGO onto roofs when the floor turns to lava."]
+	var tips = ["Every bell adds a new rule. Watch the top of the screen!", "Bells you collect buy outfits and Bell Boxes.", "Chain pickups and tags for a Bell combo.", "Red light? Freeze. Even bots get caught.", "POGO onto roofs to escape a chase."]
 	var tip = UiKit.label("TIP: " + tips[randi() % tips.size()], 16, UiKit.CYAN)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tip)
@@ -239,6 +213,8 @@ func _build_arena(id: String) -> void:
 	props = ArenaProps.new()
 	add_child(props)
 	props.build(self)
+	preload("res://src/world/imported_interiors.gd").build(props, world, arena_id)
+	preload("res://src/world/prop_assets.gd").replace(props, arena_id)
 	clock = _time_stage("props", clock)
 	details = ArenaArt.new()
 	add_child(details)
@@ -291,7 +267,6 @@ func load_arena(id: String) -> void:
 	apply_quality()
 	arena_ready = was_ready
 	arena_loading = false
-	LastBellTextures.stylize(self)
 	if cam.mode == "menu":
 		_arrange_showcase()
 	reset_physics_interpolation()
@@ -306,8 +281,7 @@ func _build_world() -> void:
 	add_child(world)
 	var clock = Time.get_ticks_msec()
 	var baked_data = "res://assets/baked/%s.bin" % arena_id
-	var baked_scene = "res://assets/baked/%s.scn" % arena_id
-	if "--bake-arenas" not in OS.get_cmdline_user_args() and FileAccess.file_exists(baked_data) and ResourceLoader.exists(baked_scene):
+	if "--bake-arenas" not in OS.get_cmdline_user_args() and FileAccess.file_exists(baked_data):
 		var file = FileAccess.open(baked_data, FileAccess.READ)
 		_arena_bake = file.get_var(false)
 		file.close()
@@ -317,12 +291,6 @@ func _build_world() -> void:
 		world.trees.assign(_arena_bake["trees"])
 		world.tree_logs = _arena_bake["tree_logs"]
 		map_info = _arena_bake["map_info"]
-		var geometry = (load(baked_scene) as PackedScene).instantiate()
-		for child in geometry.get_children():
-			_clear_bake_owner(child)
-			geometry.remove_child(child)
-			world.add_child(child)
-		geometry.free()
 		var collision = StaticBody3D.new()
 		collision.name = "VoxelCollision"
 		for box in _arena_bake["collision"]:
@@ -332,6 +300,7 @@ func _build_world() -> void:
 			collision.shape_owner_add_shape(owner_id, shape)
 			collision.shape_owner_set_transform(owner_id, box["transform"])
 		world.add_child(collision)
+		preload("res://src/world/asset_surfaces.gd").build(world, arena_id)
 		_time_stage("baked_resources", clock)
 		return
 	map_info = arena_map.generate(world)
@@ -339,57 +308,10 @@ func _build_world() -> void:
 	var edges = {VoxelWorld.PATH: VoxelWorld.COBBLE, VoxelWorld.GRAVEL: VoxelWorld.COBBLE, VoxelWorld.ASPHALT: VoxelWorld.CONCRETE_GREY, VoxelWorld.LINE_YELLOW: VoxelWorld.CONCRETE_GREY, VoxelWorld.TRACK: VoxelWorld.CONCRETE_WHITE, VoxelWorld.SAND: VoxelWorld.STONE_BRICK}
 	world.organize_ground(VoxelWorld.GRASS, edges, VoxelWorld.GRAVEL)
 	clock = _time_stage("generate", clock)
-	var atlas = Materials.atlas("albedo")
-	var opaque = StandardMaterial3D.new()
-	opaque.albedo_texture = atlas
-	opaque.vertex_color_use_as_albedo = true
-	opaque.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	opaque.alpha_scissor_threshold = 0.5
-	if Settings.quality_profile()["terrain_lit"]:
-		opaque.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		opaque.roughness = 1.0
-		opaque.roughness_texture = Materials.atlas("orm")
-		opaque.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-		opaque.metallic = 1.0
-		opaque.metallic_texture = Materials.atlas("orm")
-		opaque.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-		opaque.normal_enabled = true
-		opaque.normal_texture = Materials.atlas("normal")
-		opaque.normal_scale = 0.6
-	else:
-		# The mesher already wrote ambient occlusion and face shading into the vertex
-		# colours, so an unshaded terrain reproduces the same depth cues from one
-		# texture fetch instead of paying for PBR, every omni light and both shadow
-		# cascades on the surface that covers most of the screen.
-		opaque.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var glass = StandardMaterial3D.new()
-	glass.albedo_texture = atlas
-	glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	glass.vertex_color_use_as_albedo = true
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.roughness = 0.05
-	world.build_mesh(opaque, glass)
+	preload("res://src/world/asset_surfaces.gd").build(world, arena_id)
 	clock = _time_stage("mesh", clock)
 	world.build_collision()
 	_time_stage("collision", clock)
-	var plant_tex = ImageTexture.create_from_image(Tex.build_plant_atlas())
-	var plant_mat = StandardMaterial3D.new()
-	plant_mat.albedo_texture = plant_tex
-	plant_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	plant_mat.vertex_color_use_as_albedo = true
-	plant_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	plant_mat.alpha_scissor_threshold = 0.5
-	plant_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	plant_mat.roughness = 1.0
-	world.build_cross_mesh(world.plants, plant_mat, 0.95, 4)
-	var fire_mat = plant_mat.duplicate() as StandardMaterial3D
-	fire_mat.emission_enabled = true
-	fire_mat.emission_texture = plant_tex
-	fire_mat.emission_energy_multiplier = 2.6
-	var fire_entries: Array = []
-	for f in world.fires:
-		fire_entries.append([f, Tex.P.FIRE])
-	world.build_cross_mesh(fire_entries, fire_mat, 1.15, 4)
 
 
 func _collect_match_spots() -> void:
@@ -418,15 +340,24 @@ func apply_quality() -> void:
 	var viewport = get_viewport()
 	viewport.msaa_3d = profile["msaa"]
 	var level = Settings.effective_quality()
-	# FXAA and SMAA do not exist in the Compatibility (OpenGL) renderer, so they are
-	# only ever requested on the RenderingDevice backends that actually implement them.
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 and _forward_plus else Viewport.SCREEN_SPACE_AA_DISABLED)
-	viewport.use_debanding = _forward_plus and level >= 2
-	viewport.fsr_sharpness = 0.35
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if _forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
+	# Temporal AA resolves foliage, hair cards and fine scan detail. FSR 2 is itself a
+	# temporal resolve (and upscaler), so it replaces TAA rather than stacking on it.
+	var temporal: bool = _forward_plus and profile["taa"]
+	var fsr2: bool = _forward_plus and (temporal or profile["scale"] < 0.999)
+	viewport.use_taa = false
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fsr2 else (Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus else Viewport.SCREEN_SPACE_AA_DISABLED)
+	viewport.use_debanding = _forward_plus
+	viewport.fsr_sharpness = 0.25
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if fsr2 else Viewport.SCALING_3D_MODE_BILINEAR
 	_render_scale = profile["scale"]
 	viewport.scaling_3d_scale = _render_scale
 	fx.budget = profile["fx"]
+	preload("res://src/world/asset_surfaces.gd").apply_quality(world, profile)
+	AssetLibrary.apply_quality(props.get_node_or_null("CuratedDressing"), profile)
+	AssetLibrary.apply_quality(props.get_node_or_null("ImportedInteriors"), profile)
+	var forest_profile: Dictionary = profile.duplicate()
+	forest_profile["prop_distance"] = profile["trees"]
+	AssetLibrary.apply_quality(details.get_node_or_null("ImportedForest"), forest_profile)
 	var detail: float = profile["detail"]
 	for a in actors:
 		a.rig.detail_distance = detail
@@ -501,7 +432,7 @@ func _make_actor(i: int, display_name: String, look: Dictionary, spawn: Vector3)
 	body.add_child(shape)
 	var rig = Avatar.new()
 	rig.name = "Avatar"
-	rig.build_look(look, cloth_tex)
+	rig.build_look(look, null)
 	body.add_child(rig)
 	var badge = Label3D.new()
 	badge.text = display_name
@@ -534,7 +465,6 @@ func _make_actor(i: int, display_name: String, look: Dictionary, spawn: Vector3)
 func apply_player_look() -> void:
 	player.look = Profile.model.look()
 	player.rig.apply_look(player.look)
-	LastBellTextures.stylize(player.rig)
 	player.display_name = Profile.model.data["name"]
 	player.badge.text = player.display_name
 
@@ -564,9 +494,7 @@ func enter_menu(screen = "home") -> void:
 	tag_break = 0.0
 	tag_round = 0
 	pickups.hide_all()
-	props.potato.visible = false
 	props.ice_plane.visible = false
-	props.set_lava_level(-0.6, false)
 	darkness = 0.0
 	hud.set_game_visible(false)
 	touch.set_active(false)
@@ -621,7 +549,7 @@ func _menu_tick(delta: float) -> void:
 		a.rig.rotation.y = atan2(-tangent.x, -tangent.z)
 		a.rig.animate(delta, 5.5, true, false)
 	props.update(delta)
-	sky.set_mood(0.0, 0.0, delta)
+	sky.set_mood(0.0, delta)
 	cam.update(delta)
 
 
@@ -663,12 +591,11 @@ func _start_match(with_countdown = true) -> void:
 	match_state.start(match_count, float(mode["duration"]))
 	_result_complete = false
 	rules.assign(["TAG"])
-	rule_pool.assign(["RED LIGHT", "FLOOR IS LAVA", "GIANT", "ICE FLOOR", "DARKNESS"])
+	rule_pool.assign(Rules.ORDER.slice(1))
 	prize_pool = 0
 	rounds_survived = 0
 	props.add_prize(0, 0.0)
 	_shuffle_rules()
-	navigation.set_lava(false)
 	bell_count = 0
 	bell_timer = Balance.bell_interval(0.0)
 	round_clock = 0.0
@@ -679,11 +606,6 @@ func _start_match(with_countdown = true) -> void:
 	red_timer = 5.0
 	red_grace = 0.0
 	amber_warned = false
-	lava_level = -0.6
-	potato_holder = -1
-	potato_timer = 0.0
-	props.potato.visible = false
-	props.set_lava_level(lava_level, false)
 	props.ice_plane.visible = false
 	darkness = 0.0
 	spectator_id = -1
@@ -820,7 +742,7 @@ func finish_match() -> void:
 		"mode": mode_id, "place": place, "players": match_count, "won": won, "complete": _result_complete,
 		"tags": player.tags, "coins": player.coins, "checkpoints": player.checkpoints,
 		"mistakes": match_state.mistakes[player.id] if player.id < match_state.mistakes.size() else 0,
-		"survived": survived, "powers_used": player.powers_used, "potato_passes": player.potato_passes,
+		"survived": survived, "powers_used": player.powers_used,
 		"red_lights": player.red_survived, "combo_max": player.combo_max,
 		"winner": actors[winners[0]].display_name if not winners.is_empty() else "",
 		"tag_rounds": player.tag_rounds,
@@ -887,14 +809,13 @@ func _process(delta: float) -> void:
 
 # -------------------------------------------------------------- queries ---
 
-## Closest valid prey for IT or the potato holder. Sneaking and bubbled players are ignored.
+## Closest valid prey for IT. Sneaking and bubbled players are ignored.
 # --------------------------------------------------------------- combat ---
 
 # ---------------------------------------------------- pickups and combos ---
 
 # ---------------------------------------------------------------- rules ---
 
-# --------------------------------------------------------------- potato ---
 
 # ---------------------------------------------------------------- props ---
 
@@ -1049,8 +970,7 @@ func _client_tick(delta: float) -> void:
 	var input: Vector2 = touch.movement_input() if active else Vector2.ZERO
 	var jump: bool = active and Input.is_action_just_pressed("jump")
 	var hit: bool = active and Input.is_action_just_pressed("hit")
-	var pass_pressed: bool = active and Input.is_action_just_pressed("pass_potato")
-	network.send_input(delta, input, cam.yaw, jump, hit, pass_pressed, -cam.pitch, active and Input.is_action_pressed("jump"))
+	network.send_input(delta, input, cam.yaw, jump, hit, -cam.pitch, active and Input.is_action_pressed("jump"))
 	countdown = maxf(0.0, countdown - delta)
 	match_state.elapsed += delta
 	round_clock += delta
@@ -1104,9 +1024,6 @@ func _client_tick(delta: float) -> void:
 		a.rig.animate(delta, minf(12.0, speed), a.body.is_on_floor(), is_frozen())
 		a.rig.set_protected(a.protection > 0.0)
 	pickups.update(delta)
-	if potato_holder >= 0 and potato_holder < actors.size():
-		props.potato.position = actors[potato_holder].body.global_position + Vector3(0, 2.8, 0)
-		props.potato_label.text = str(ceili(potato_timer))
 	_update_props(delta)
 	cam.update(delta)
 	hud.update(delta)
@@ -1116,3 +1033,10 @@ func _physics_process(delta: float) -> void:
 	simulate_tick(delta)
 	if benchmark_sampling:
 		benchmark_cpu_ms.append((Time.get_ticks_usec() - started) / 1000.0)
+
+
+func _exit_tree() -> void:
+	AssetLibrary.clear_cache()
+	LastBellHuman.clear_cache()
+	preload("res://src/world/asset_surfaces.gd").clear_cache()
+	preload("res://src/world/prop_assets.gd").clear_cache()

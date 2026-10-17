@@ -112,6 +112,7 @@ static func dress(p: Node3D) -> void:
 	p.box(Vector3(0.1, 2.6, 0.1), Vector3(14.5, 1.3, 23.5), p.flat_mat(Color("#9aa0a6"), 0.0, 0.3))
 	var stop: Label3D = p.label3d("BUS", Vector3(14.5, 2.75, 23.5), Color("#ffc93c"), 0.01, true, 64)
 	stop.outline_modulate = Color("#1b2a4a")
+	preload("res://src/world/arena_dressing.gd").build(p, "schoolyard")
 
 
 static func _tunnel(p: Node3D, at: Vector3) -> void:

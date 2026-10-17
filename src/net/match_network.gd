@@ -11,6 +11,8 @@ const Code = preload("res://src/net/room_code.gd")
 const Snapshot = preload("res://src/net/snapshot.gd")
 const PORT := 26731
 const INPUT_RATE := 30.0
+const PROTOCOL_VERSION := 2
+const ARENA_LOAD_TIMEOUT := 30.0
 
 var mode = "offline"
 var room_code = ""
@@ -29,6 +31,7 @@ var loading_round = false
 var _round_id = 0
 var _round_data: Dictionary = {}
 var _waiting_for_arena: Dictionary = {}
+var _arena_load_deadline = 0.0
 
 
 func _ready() -> void:
@@ -113,17 +116,35 @@ func leave() -> void:
 	_round_id = 0
 	_round_data.clear()
 	_waiting_for_arena.clear()
+	_arena_load_deadline = 0.0
 
 
 func _process(_delta: float) -> void:
-	if _awaiting_room and Time.get_ticks_msec() / 1000.0 >= _connect_deadline:
+	var now := Time.get_ticks_msec() / 1000.0
+	if _awaiting_room and now >= _connect_deadline:
 		_connection_failed()
+	if mode == "host" and loading_round and _arena_load_deadline > 0.0 and now >= _arena_load_deadline:
+		_expire_arena_waiters()
+
+
+func _expire_arena_waiters() -> void:
+	_arena_load_deadline = 0.0
+	for id in _waiting_for_arena.keys():
+		var peer_id := int(id)
+		if peer_id == 1:
+			continue
+		if peer_id in multiplayer.get_peers():
+			_rejected.rpc_id(peer_id, "Arena loading took too long. Rejoin the room to try again.")
+			var transport := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+			transport.get_peer(peer_id).peer_disconnect_later()
+		_disconnected(peer_id)
 
 
 func start_room(seed_value: int, arena: String) -> void:
 	if mode != "host" or loading_round:
 		return
 	loading_round = true
+	_arena_load_deadline = Time.get_ticks_msec() / 1000.0 + ARENA_LOAD_TIMEOUT
 	_round_id += 1
 	_waiting_for_arena.clear()
 	for peer_id in members:
@@ -148,11 +169,14 @@ func _commit_when_ready() -> void:
 	if not loading_round or not _waiting_for_arena.is_empty():
 		return
 	loading_round = false
+	_arena_load_deadline = 0.0
 	started = true
 	inputs.clear()
 	var data = _round_data
 	_round_data = {}
-	_begin_round.rpc(data["roster"], capacity, data["seed"], data["arena"])
+	for peer_id in members:
+		if int(peer_id) > 1:
+			_begin_round.rpc_id(int(peer_id), data["roster"], capacity, data["seed"], data["arena"])
 	match_requested.emit(data["roster"], data["seed"], data["arena"])
 
 
@@ -170,37 +194,34 @@ func peer_for_slot(slot: int) -> int:
 	return 0
 
 
-func send_input(delta: float, wish: Vector2, yaw: float, jump: bool, hit: bool, pass_pressed: bool, pitch := 0.0, jump_held := false) -> void:
+func send_input(delta: float, wish: Vector2, yaw: float, jump: bool, hit: bool, pitch := 0.0, jump_held := false) -> void:
 	if mode != "client" or not started:
 		return
 	_input_budget += delta
-	var pending: Dictionary = inputs.get(-1, {"jump": false, "hit": false, "pass": false})
+	var pending: Dictionary = inputs.get(-1, {"jump": false, "hit": false})
 	pending["jump"] = pending["jump"] or jump
 	pending["hit"] = pending["hit"] or hit
-	pending["pass"] = pending["pass"] or pass_pressed
 	inputs[-1] = pending
 	if _input_budget < 1.0 / INPUT_RATE:
 		return
 	_input_budget = 0.0
 	_sequence += 1
-	_submit_input.rpc_id(1, _sequence, wish, yaw, pending["jump"], pending["hit"], pending["pass"], pitch, jump_held)
+	_submit_input.rpc_id(1, _sequence, wish, yaw, pending["jump"], pending["hit"], pitch, jump_held)
 	inputs.erase(-1)
 
 
 func consume_input(slot: int) -> Dictionary:
 	var data: Dictionary = inputs.get(slot, {})
 	if data.is_empty():
-		return {"wish": Vector2.ZERO, "yaw": 0.0, "pitch": 0.0, "jump": false, "hit": false, "pass": false, "jump_held": false}
+		return {"wish": Vector2.ZERO, "yaw": 0.0, "pitch": 0.0, "jump": false, "hit": false, "jump_held": false}
 	var result = data.duplicate()
 	if Time.get_ticks_msec() - int(data["time"]) > 350:
 		result["wish"] = Vector2.ZERO
 		result["jump"] = false
 		result["hit"] = false
-		result["pass"] = false
 		result["jump_held"] = false
 	data["jump"] = false
 	data["hit"] = false
-	data["pass"] = false
 	return result
 
 
@@ -226,17 +247,20 @@ func send_feedback(slot: int, title: String, detail: String, color: Color) -> vo
 
 
 func _connected() -> void:
-	_register.rpc_id(1, _name, _nonce)
+	_register.rpc_id(1, _name, _nonce, PROTOCOL_VERSION)
 
 
 @rpc("any_peer", "call_remote", "reliable", 0)
-func _register(display_name: String, nonce: int) -> void:
+func _register(display_name: String, nonce: int, protocol: int) -> void:
 	if mode != "host":
 		return
 	var peer_id = multiplayer.get_remote_sender_id()
 	if members.has(peer_id):
 		return
-	if nonce != _nonce or started or members.size() >= capacity:
+	if protocol != PROTOCOL_VERSION:
+		_rejected.rpc_id(peer_id, "Game versions differ. Update both players to the same version.")
+		return
+	if nonce != _nonce or started or loading_round or members.size() >= capacity:
 		_rejected.rpc_id(peer_id, "This room has started, is full, or the code has expired.")
 		return
 	var taken: Array = members.values().map(func(info: Dictionary) -> int: return int(info["slot"]))
@@ -280,7 +304,7 @@ func _prepare_round(round_id: int, arena: String) -> void:
 @rpc("any_peer", "call_remote", "reliable", 0)
 func _arena_loaded(round_id: int) -> void:
 	var peer_id = multiplayer.get_remote_sender_id()
-	if mode != "host" or round_id != _round_id or not members.has(peer_id):
+	if mode != "host" or not loading_round or round_id != _round_id or not members.has(peer_id):
 		return
 	_waiting_for_arena.erase(peer_id)
 	_commit_when_ready()
@@ -288,6 +312,8 @@ func _arena_loaded(round_id: int) -> void:
 
 @rpc("authority", "call_remote", "reliable", 0)
 func _begin_round(roster: Dictionary, size: int, seed_value: int, arena: String) -> void:
+	if mode != "client" or not loading_round:
+		return
 	loading_round = false
 	started = true
 	capacity = size
@@ -297,7 +323,7 @@ func _begin_round(roster: Dictionary, size: int, seed_value: int, arena: String)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
-func _submit_input(sequence: int, wish: Vector2, yaw: float, jump: bool, hit: bool, pass_pressed: bool, pitch := 0.0, jump_held := false) -> void:
+func _submit_input(sequence: int, wish: Vector2, yaw: float, jump: bool, hit: bool, pitch := 0.0, jump_held := false) -> void:
 	if mode != "host" or not started or not wish.is_finite() or not is_finite(yaw) or not is_finite(pitch):
 		return
 	var peer_id = multiplayer.get_remote_sender_id()
@@ -307,7 +333,7 @@ func _submit_input(sequence: int, wish: Vector2, yaw: float, jump: bool, hit: bo
 	var old: Dictionary = inputs.get(slot, {})
 	if sequence <= int(old.get("sequence", -1)):
 		return
-	inputs[slot] = {"sequence": sequence, "wish": wish.limit_length(1.45), "yaw": wrapf(yaw, -PI, PI), "pitch": clampf(pitch, -0.8, 0.8), "jump": jump or old.get("jump", false), "hit": hit or old.get("hit", false), "pass": pass_pressed or old.get("pass", false), "jump_held": jump_held, "time": Time.get_ticks_msec()}
+	inputs[slot] = {"sequence": sequence, "wish": wish.limit_length(1.45), "yaw": wrapf(yaw, -PI, PI), "pitch": clampf(pitch, -0.8, 0.8), "jump": jump or old.get("jump", false), "hit": hit or old.get("hit", false), "jump_held": jump_held, "time": Time.get_ticks_msec()}
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)

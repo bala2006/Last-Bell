@@ -21,6 +21,7 @@ public:
     int64_t organize_ground(int64_t soft,Dictionary edges,int64_t foundation);
     Node3D *build_native_mesh(Ref<Material> opaque,Ref<Material> glass,PackedInt32Array tiles,PackedByteArray solid,PackedByteArray occludes,Array corners,Array uvs,Array aos,Dictionary tree_logs);
     StaticBody3D *build_native_collision();
+    Node3D *build_asset_mesh(Array templates, Ref<Material> opaque, Ref<Material> glass, Dictionary tree_logs);
     bool native_get(const StringName&,Variant&) const override;
     bool native_set(const StringName&,const Variant&) override;
     bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override;

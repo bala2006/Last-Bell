@@ -3,7 +3,7 @@
 
 namespace lastbell {
 Variant restore_navigation_bake(LastBellNavigation *nav,Variant data_value){
-    Dictionary data=data_value;nav->f_cells=data["cells"];nav->f__room=data["room"];nav->f__safe_buckets=data["safe_buckets"];nav->f__lava=false;
+    Dictionary data=data_value;nav->f_cells=data["cells"];nav->f__room=data["room"];nav->f__safe_buckets=data["safe_buckets"];
     // Reserve the node capacity up front: AStar3D grows its internal hash maps as points are
     // added, and rehashing a multi-thousand-point graph dominates arena load time otherwise.
     auto restore=[](AStar3D *graph,Dictionary saved){graph->clear();PackedInt64Array ids=saved["ids"];PackedVector3Array positions=saved["positions"];Array connections=saved["connections"];graph->reserve_space(ids.size());for(int i=0;i<ids.size();++i)graph->add_point(ids[i],positions[i]);for(int i=0;i<ids.size();++i){PackedInt64Array neighbors=connections[i];for(int j=0;j<neighbors.size();++j)graph->connect_points(ids[i],neighbors[j],false);}};
