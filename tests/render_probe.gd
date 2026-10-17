@@ -76,7 +76,7 @@ func _run() -> void:
 			"pickups_update": _per_call(func() -> void: scene.pickups._update_coins(dt), 200),
 			"props_update": _per_call(func() -> void: scene.props._process(dt), 200),
 			"cross_mesh": _per_call(func() -> void: scene.world.build_cross_mesh(scene.world.plants, null, 0.95, 4), 3),
-			"avatar_build": _per_call(func() -> void: scene.actors[0].rig.build_look(scene.actors[0].look, scene.cloth_tex), 3),
+			"avatar_build": _per_call(func() -> void: scene.actors[0].rig.build_look(scene.actors[0].look, null), 3),
 		},
 		"tick_ms_median": _tick_ms(scene, dt),
 	}

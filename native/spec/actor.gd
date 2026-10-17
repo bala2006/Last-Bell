@@ -1,7 +1,7 @@
 extends RefCounted
 ## One competitor (human, remote human or bot): physics body, avatar and match state.
 
-const Avatar = preload("res://src/characters/blocky_avatar.gd")
+const Avatar = preload("res://src/characters/human_avatar.gd")
 
 var id := 0
 var display_name := ""

@@ -94,10 +94,11 @@ func _run() -> void:
 			break
 	_check("Daily gift overlay leaves navigation clickable", g.menu.current == "missions")
 	home._daily_chip.visible = gift_visible
-	for spec in [["shop", 6], ["locker", 6], ["settings", 4]]:
-		g.menu.show_screen(spec[0])
-		var screen: Control = g.menu.screens[spec[0]]
-		for tab in range(1, spec[1]):
+	for name in ["shop", "locker", "settings"]:
+		g.menu.show_screen(name)
+		var screen: Control = g.menu.screens[name]
+		var spec := [name]
+		for tab in range(1, screen.TABS.size()):
 			_press(screen, screen.TABS[tab])
 			await _capture(g, "%s-tab-%d" % [spec[0], tab])
 	g.menu.show_screen("play")

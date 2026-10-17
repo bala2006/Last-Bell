@@ -1,33 +1,61 @@
-"""Check runtime asset hashes and retained license files. --write records a reviewed set."""
+"""Check runtime asset hashes and retained license files. --write records a reviewed set.
+
+Every runtime asset under assets/game/ must match exactly one source rule below; an
+unmatched file fails the check, so nothing ships without a recorded licence.
+"""
 import argparse
+import fnmatch
 import hashlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/game/manifest.json"
-SOURCES = {
-    "characters": ("Kenney", "https://kenney.nl/assets/blocky-characters", "kenney-blocky-characters"),
-    "blocks": ("Kay Lousberg", "https://kaylousberg.com/game-assets/block-bits", "kaykit-block-bits"),
-    "furniture": ("Kay Lousberg", "https://kaylousberg.com/game-assets/furniture-bits", "kaykit-furniture-bits"),
-    "city": ("Kay Lousberg", "https://kaylousberg.com/game-assets/city-builder-bits", "kaykit-city-builder-bits"),
-    "nature": ("Kenney", "https://kenney.nl/assets/nature-kit", "kenney-nature-kit"),
-    "effects": ("Kenney", "https://kenney.nl/assets/particle-pack", "kenney-particle-pack"),
-    "audio": ("Kenney", "https://kenney.nl/assets/impact-sounds", "kenney-impact-sounds"),
-}
+TRACKED = {".gltf", ".glb", ".bin", ".png", ".jpg", ".ogg", ".res", ".scn", ".json", ".hdr", ".exr"}
+IGNORED = {"assets/game/manifest.json"}
+# (glob, author, source URL, SPDX licence, licence file in assets/licenses/, text that must appear in it)
+RULES = [
+    ("assets/game/humans/roster.json", "Last Bell", "tools/humans/roster.json", "LicenseRef-LastBell", "", ""),
+    ("assets/game/humans/*/anims.res", "Quaternius (clips) / Microsoft (skeleton)", "https://quaternius.itch.io/universal-animation-library", "CC0-1.0 AND MIT", "quaternius-universal-animation-library.txt", "CC0"),
+    ("assets/game/humans/*", "Microsoft (Rocketbox Avatar Library)", "https://github.com/microsoft/Microsoft-Rocketbox", "MIT", "microsoft-rocketbox.txt", "MIT License"),
+    ("assets/game/blocks/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/block-bits", "CC0-1.0", "kaykit-block-bits.txt", "CC0"),
+    ("assets/game/cache/blocks/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/block-bits", "CC0-1.0", "kaykit-block-bits.txt", "CC0"),
+    ("assets/game/furniture/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/furniture-bits", "CC0-1.0", "kaykit-furniture-bits.txt", "CC0"),
+    ("assets/game/cache/furniture/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/furniture-bits", "CC0-1.0", "kaykit-furniture-bits.txt", "CC0"),
+    ("assets/game/city/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/city-builder-bits", "CC0-1.0", "kaykit-city-builder-bits.txt", "CC0"),
+    ("assets/game/cache/city/*", "Kay Lousberg", "https://kaylousberg.com/game-assets/city-builder-bits", "CC0-1.0", "kaykit-city-builder-bits.txt", "CC0"),
+    ("assets/game/nature/*", "Kenney", "https://kenney.nl/assets/nature-kit", "CC0-1.0", "kenney-nature-kit.txt", "CC0"),
+    ("assets/game/cache/nature/*", "Kenney", "https://kenney.nl/assets/nature-kit", "CC0-1.0", "kenney-nature-kit.txt", "CC0"),
+    ("assets/game/effects/*", "Kenney", "https://kenney.nl/assets/particle-pack", "CC0-1.0", "kenney-particle-pack.txt", "CC0"),
+    ("assets/game/audio/*", "Kenney", "https://kenney.nl/assets/impact-sounds", "CC0-1.0", "kenney-impact-sounds.txt", "CC0"),
+]
+
+
+def rule_for(relative: str):
+    for rule in RULES:
+        if fnmatch.fnmatch(relative, rule[0]):
+            return rule
+    return None
 
 
 def inventory():
-    rows = []
-    for family, (author, url, license_name) in SOURCES.items():
-        license_path = ROOT / "assets/licenses" / (license_name + ".txt")
-        assert "CC0" in license_path.read_text(encoding="utf-8-sig"), license_path
-        paths = list((ROOT / "assets/game" / family).rglob("*"))
-        paths += list((ROOT / "assets/game/cache" / family).rglob("*.res"))
-        for path in sorted(paths):
-            if path.suffix not in {".gltf", ".glb", ".bin", ".png", ".ogg", ".res", ".json"}:
-                continue
-            rows.append({"path": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size, "author": author, "source": url, "license": "CC0-1.0", "license_file": license_path.relative_to(ROOT).as_posix()})
+    rows, unmatched = [], []
+    for path in sorted((ROOT / "assets/game").rglob("*")):
+        relative = path.relative_to(ROOT).as_posix()
+        if not path.is_file() or path.suffix not in TRACKED or relative in IGNORED:
+            continue
+        rule = rule_for(relative)
+        if rule is None:
+            unmatched.append(relative)
+            continue
+        _, author, url, spdx, license_file, marker = rule
+        if license_file:
+            license_path = ROOT / "assets/licenses" / license_file
+            assert marker in license_path.read_text(encoding="utf-8-sig"), license_path
+        rows.append({"path": relative, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size,
+                     "author": author, "source": url, "license": spdx,
+                     "license_file": ("assets/licenses/" + license_file) if license_file else ""})
+    assert not unmatched, "Assets without a licence rule: " + ", ".join(unmatched)
     return rows
 
 
@@ -37,7 +65,7 @@ def main():
     args = parser.parse_args()
     rows = inventory()
     if args.write:
-        MANIFEST.write_text(json.dumps({"version": 1, "files": rows}, indent=2) + "\n", encoding="utf-8", newline="\n")
+        MANIFEST.write_text(json.dumps({"version": 2, "files": rows}, indent=2) + "\n", encoding="utf-8", newline="\n")
     assert json.loads(MANIFEST.read_text())["files"] == rows, "Runtime files differ from the reviewed manifest"
     print(f"ASSET_MANIFEST_PASS files={len(rows)} bytes={sum(row['bytes'] for row in rows)}")
 

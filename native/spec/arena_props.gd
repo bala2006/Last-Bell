@@ -669,7 +669,7 @@ func _update_it_markers(delta: float) -> void:
 		marker.visible = a.body.visible
 		marker.global_position = a.body.global_position
 		var crown = marker.get_node("Crown") as Node3D
-		crown.position.y = 2.18 * s + 0.08 * sin(_clock * 4.0 + i) + (0.5 if a.rig.look.get("hat", "") != "" else 0.0)
+		crown.position.y = (a.rig.get_height() + 0.42) * s + 0.08 * sin(_clock * 4.0 + i)
 		crown.scale = Vector3.ONE * s
 		crown.rotation.y += delta * 1.8
 		var tag = marker.get_node("Tag") as Label3D

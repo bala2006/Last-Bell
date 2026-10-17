@@ -6,8 +6,8 @@ const Catalog = preload("res://src/data/catalog.gd")
 const ItemThumb = preload("res://src/ui/item_thumb.gd")
 const BoxReveal = preload("res://src/ui/box_reveal.gd")
 
-const TABS := ["FEATURED", "BOXES", "OUTFITS", "HATS", "BACKPACKS", "TRAILS"]
-const TAB_SLOTS := {2: "outfit", 3: "hat", 4: "pack", 5: "trail"}
+const TABS := ["FEATURED", "BOXES", "CHARACTERS", "TRAILS"]
+const TAB_SLOTS := {2: "outfit", 3: "trail"}
 
 var _tab = 0
 var _grid: GridContainer
@@ -202,14 +202,8 @@ func _select(id: String, price: int) -> void:
 	var look: Dictionary = Profile.model.look()
 	match item["slot"]:
 		"outfit":
-			for key in ["shirt", "pants", "accent", "emblem"]:
-				look[key] = item[key]
-		"hat":
-			look["hat"] = item["kind"]
-			look["hat_color"] = item["color"]
-		"pack":
-			look["pack"] = item["kind"]
-			look["pack_color"] = item["color"]
+			look["avatar"] = item["avatar"]
+			look["shirt"] = item["color"]
 		"trail":
 			look["trail"] = item["kind"]
 			look["trail_colors"] = item["colors"]

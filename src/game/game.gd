@@ -12,7 +12,7 @@ var ink_pass: MeshInstance3D
 const VoxelWorld = preload("res://src/world/voxel_world.gd")
 const Arenas = preload("res://src/data/arenas.gd")
 const Navigation = preload("res://src/world/schoolyard_navigation.gd")
-const Avatar = preload("res://src/characters/blocky_avatar.gd")
+const Avatar = preload("res://src/characters/human_avatar.gd")
 const Actor = preload("res://src/game/actor.gd")
 const MatchState = preload("res://src/game/match_state.gd")
 const Balance = preload("res://src/game/match_balance.gd")
@@ -491,7 +491,6 @@ func _make_actor(i: int, display_name: String, look: Dictionary, spawn: Vector3)
 func apply_player_look() -> void:
 	player.look = Profile.model.look()
 	player.rig.apply_look(player.look)
-	LastBellTextures.stylize(player.rig)
 	player.display_name = Profile.model.data["name"]
 	player.badge.text = player.display_name
 
@@ -1064,6 +1063,6 @@ func _physics_process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	AssetLibrary.clear_cache()
-	preload("res://src/characters/avatar_assets.gd").clear_cache()
+	LastBellHuman.clear_cache()
 	preload("res://src/world/asset_surfaces.gd").clear_cache()
 	preload("res://src/world/prop_assets.gd").clear_cache()

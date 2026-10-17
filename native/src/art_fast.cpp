@@ -2,6 +2,7 @@
 // The generated Variant code for these loops was slower than GDScript (100k+ instances).
 #include "generated/gameplay.hpp"
 #include "voxel_kernel.hpp"
+#include "human.hpp"
 #include <godot_cpp/classes/multi_mesh.hpp>
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/classes/random_number_generator.hpp>
@@ -21,17 +22,12 @@ Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig *cam) {
         auto actor = Object::cast_to<LastBellActor>((Object *)game->f_actors[i]);
         auto body = Object::cast_to<CharacterBody3D>((Object *)actor->f_body);
         if (!body->is_visible()) continue;
-        auto rig = Object::cast_to<LastBellAvatar>((Object *)actor->f_rig);
+        auto rig = Object::cast_to<LastBellHuman>((Object *)actor->f_rig);
+        if (!rig) continue;
         const double scale = actor->f_giant ? 1.6 : 1.0;
         const double distance = camera_position.distance_to(body->get_global_position() + Vector3(0, 1.3 * scale, 0));
-        const bool faded = distance < 1.6 * scale;
-        if (rig->f__camera_faded != faded) rig->m_set_camera_faded(faded);
-        auto root = Object::cast_to<Node3D>((Object *)rig->f__root);
-        const bool detailed = distance < rig->f_detail_distance;
-        if (root->is_visible() != detailed) {
-            root->set_visible(detailed);
-            Object::cast_to<Node3D>((Object *)rig->f__distant)->set_visible(!detailed);
-        }
+        rig->set_camera_faded(distance < 1.6 * scale);
+        rig->update_lod(distance);
     }
     return Variant();
 }
@@ -209,79 +205,5 @@ Variant fast_arena_art_build(LastBellArenaArt *art, Variant world_value, Variant
     return {};
 }
 
-// Mirrors blocky_avatar.gd animate(); poses remain independent of simulation.
-Variant fast_blocky_avatar_animate(LastBellAvatar *rig, Variant delta_value, Variant speed_value, Variant floor_value, Variant frozen_value) {
-    const double delta = delta_value, speed = speed_value;
-    const bool on_floor = floor_value, frozen = frozen_value;
-    auto node = [](Variant value) { return Object::cast_to<Node3D>((Object *)value); };
-    auto root = node(rig->f__root);
-    if (auto trail = Object::cast_to<CPUParticles3D>((Object *)rig->f__trail))
-        trail->set_emitting(rig->f_trail_enabled && on_floor && speed > 2.0 && rig->is_visible());
-    if (auto spinner = node(rig->f__spinner)) {
-        Vector3 rotation = spinner->get_rotation();
-        rotation.y += delta * (6.0 + speed * 3.0);
-        spinner->set_rotation(rotation);
-    }
-    const double ticks = Time::get_singleton()->get_ticks_msec();
-    if (auto wings = node(rig->f__wings)) {
-        const double flap = std::sin(ticks * (on_floor ? 0.004 : 0.02)) * (on_floor ? 0.15 : 0.55);
-        for (int i = 0; i < wings->get_child_count(); ++i) {
-            auto wing = Object::cast_to<Node3D>(wings->get_child(i));
-            Vector3 rotation = wing->get_rotation();
-            rotation.y = flap * (wing->get_name() == StringName("L") ? 1.0 : -1.0);
-            wing->set_rotation(rotation);
-        }
-    }
-    if (on_floor && !rig->f__was_grounded) rig->f__landing = 1.0;
-    rig->f__was_grounded = on_floor;
-    rig->f__landing = std::max(rig->f__landing - delta * 5.5, 0.0);
-    if (!root->is_visible()) return {};
-    const double moving = std::clamp(speed / 6.5, 0.0, 1.0);
-    if (on_floor && !frozen) rig->f__phase += delta * (5.0 + speed * 1.5);
-    const double leg = std::sin(rig->f__phase) * 0.95 * moving;
-    double hip_l = leg, hip_r = -leg, arm_l = -leg * 0.85, arm_r = leg * 0.85, arm_out = 0.06;
-    rig->f__windup = std::max(rig->f__windup - delta, 0.0);
-    if (rig->f__windup > 0.0) arm_r = -1.25;
-    if (!on_floor) { hip_l = 0.45; hip_r = -0.25; arm_l = arm_r = -0.6; arm_out = 0.45; }
-    if (frozen) { hip_l = hip_r = arm_l = arm_r = 0.0; arm_out = 1.35; }
-    if (moving < 0.05 && on_floor && !frozen && rig->f__windup <= 0.0) {
-        const double idle = std::sin(ticks * 0.0021 + uint64_t(rig->get_instance_id()) % 7);
-        arm_l = idle * 0.05; arm_r = -idle * 0.05;
-    }
-    rig->f__swing = std::max(rig->f__swing - delta * 4.5, 0.0);
-    const double swing = std::sin(rig->f__swing * Math::PI) * 2.1;
-    const double k = 1.0 - std::exp(-delta * 14.0);
-    auto limb = [&](Variant value, double x, double z, bool snap_x) {
-        auto part = node(value);
-        Vector3 rotation = part->get_rotation();
-        rotation.x = snap_x ? x : Math::lerp(double(rotation.x), x, k);
-        rotation.z = Math::lerp(double(rotation.z), z, k);
-        part->set_rotation(rotation);
-    };
-    // Hip Z is not animated; retain it exactly as the declarative rig does.
-    limb(rig->f__hip_l, hip_l, node(rig->f__hip_l)->get_rotation().z, false);
-    limb(rig->f__hip_r, hip_r, node(rig->f__hip_r)->get_rotation().z, false);
-    limb(rig->f__shoulder_l, arm_l, -arm_out, false);
-    limb(rig->f__shoulder_r, arm_r + (rig->f__swing > 0.0 ? swing : 0.0), arm_out, rig->f__swing > 0.0);
-    auto head = node(rig->f__head);
-    Vector3 rotation = head->get_rotation();
-    rotation.x = Math::lerp(double(rotation.x), rig->f__tracking_look ? rig->f__look_pitch : (on_floor ? -0.12 * moving : 0.15), k);
-    rotation.y = Math::lerp_angle(double(rotation.y), rig->f__tracking_look ? rig->f__look_yaw : 0.0, k);
-    head->set_rotation(rotation);
-    double bob = on_floor ? std::abs(std::sin(rig->f__phase)) * 0.06 * moving : 0.0;
-    if (frozen) bob = std::sin(ticks * 0.06) * 0.01;
-    else if (moving < 0.05 && on_floor) bob = std::sin(ticks * 0.0042) * 0.012;
-    Vector3 position = root->get_position();
-    position.y = bob - std::sin(rig->f__landing * Math::PI) * 0.06;
-    root->set_position(position);
-    rotation = root->get_rotation();
-    rotation.x = Math::lerp(double(rotation.x), on_floor && !frozen ? -0.08 * moving : 0.0, k);
-    rotation.z = Math::lerp(double(rotation.z), on_floor && !frozen ? std::sin(rig->f__phase) * 0.035 * moving : 0.0, k);
-    root->set_rotation(rotation);
-    rig->f__hurt = std::max(rig->f__hurt - delta * 4.0, 0.0);
-    const double squash = std::sin(rig->f__hurt * Math::PI) * 0.22 + std::sin(rig->f__landing * Math::PI) * 0.12;
-    root->set_scale(Vector3(1.0 + squash, 1.0 - squash, 1.0 + squash));
-    return {};
-}
 
 }

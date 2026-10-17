@@ -6,5 +6,5 @@ const Ranks = preload("res://src/data/ranks.gd")
 const Missions = preload("res://src/data/missions.gd")
 const Modes = preload("res://src/data/modes.gd")
 const Arenas = preload("res://src/data/arenas.gd")
-const VERSION := 1
+const VERSION := 2
 const START_COINS := 300

@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$Godot,
-    [string[]]$Suites = @('asset_library_check', 'asset_geometry', 'arena_surface_checks', 'arena_dressing_checks', 'graphics_integration', 'imported_characters', 'avatar_animation_parity', 'arena_lifecycle', 'fx_pool', 'run_headless', 'native_controls', 'cosmetics_parity', 'network_host_run', 'network_timeout', 'native_export')
+    [string[]]$Suites = @('asset_library_check', 'asset_geometry', 'arena_surface_checks', 'arena_dressing_checks', 'graphics_integration', 'arena_lifecycle', 'fx_pool', 'run_headless', 'native_controls', 'network_host_run', 'network_timeout', 'native_export')
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'verification_verdicts.ps1')

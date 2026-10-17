@@ -1,13 +1,13 @@
 extends "res://src/ui/screens/screen.gd"
-## Locker: equip owned cosmetics, choose and upgrade two powers, and set your look.
+## Locker: choose your character and trail, choose and upgrade two powers, and set your name.
 
 const Catalog = preload("res://src/data/catalog.gd")
 const Powers = preload("res://src/data/powers.gd")
 const ItemThumb = preload("res://src/ui/item_thumb.gd")
 const MatchNetwork = preload("res://src/net/match_network.gd")
 
-const TABS := ["OUTFITS", "HATS", "BACKPACKS", "TRAILS", "POWERS", "LOOK"]
-const SLOTS := ["outfit", "hat", "pack", "trail"]
+const TABS := ["CHARACTERS", "TRAILS", "POWERS", "PROFILE"]
+const SLOTS := ["outfit", "trail"]
 
 var _tab = 0
 var _body: VBoxContainer
@@ -40,9 +40,9 @@ func on_show(_args: Dictionary) -> void:
 
 func _render() -> void:
 	clear(_body)
-	if _tab < 4:
+	if _tab < SLOTS.size():
 		_render_items(SLOTS[_tab])
-	elif _tab == 4:
+	elif _tab == SLOTS.size():
 		_render_powers()
 	else:
 		_render_look()
@@ -191,30 +191,3 @@ func _render_look() -> void:
 		menu.toast("Name saved!", UiKit.GREEN, "check"))
 	field.text_submitted.connect(func(_t: String) -> void: save.pressed.emit())
 	name_row.add_child(save)
-	for spec in [["SKIN TONE", Catalog.SKIN_TONES, "skin"], ["HAIR COLOUR", Catalog.HAIR_COLORS, "hair"]]:
-		var panel = UiKit.panel(UiKit.PANEL, 18, 16, 2)
-		_body.add_child(panel)
-		var col = UiKit.vbox(10)
-		panel.add_child(col)
-		col.add_child(UiKit.label(spec[0], 18, UiKit.MUTED, 700))
-		var row = UiKit.hbox(10)
-		col.add_child(row)
-		var colors: Array = spec[1]
-		var key: String = spec[2]
-		for i in colors.size():
-			var swatch = Button.new()
-			swatch.custom_minimum_size = Vector2(64, 64)
-			var selected = int(model.data[key]) == i
-			for state in ["normal", "hover", "pressed", "focus"]:
-				swatch.add_theme_stylebox_override(state, UiKit.style(Color(colors[i]), 99, 5 if selected else 2, UiKit.TEXT if selected else Color(0, 0, 0, 0.4), 0))
-			var index = i
-			swatch.pressed.connect(func() -> void:
-				if key == "skin":
-					model.set_appearance(index, int(model.data["hair"]))
-				else:
-					model.set_appearance(int(model.data["skin"]), index)
-				Profile.commit()
-				g.apply_player_look()
-				Sfx.play("click")
-				_render())
-			row.add_child(swatch)

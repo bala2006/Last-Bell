@@ -1,81 +1,111 @@
 extends SceneTree
-## Render the actual native avatars and cosmetic/protection paths for inspection.
+## Renders realistic characters for review and bakes shop portraits.
+##   godot --path . --resolution 1600x900 --script res://tests/graphics_gallery.gd
+##   godot --path . --resolution 512x512 --script res://tests/graphics_gallery.gd -- --portraits
+
+const Human = preload("res://src/characters/human_avatar.gd")
+
+var _stage: Node3D
+var _camera: Camera3D
 
 func _initialize() -> void:
 	_run.call_deferred()
 
+func _light_stage(transparent: bool) -> void:
+	_stage = Node3D.new()
+	root.add_child(_stage)
+	var environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR if transparent else Environment.BG_COLOR
+	env.background_color = Color("#3a4250")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#c8d4e6")
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	environment.environment = env
+	_stage.add_child(environment)
+	for spec in [[Vector3(-28, -35, 0), 1.6, Color("#fff1de"), true], [Vector3(-12, 140, 0), 0.7, Color("#bcd2ff"), false], [Vector3(-5, 200, 0), 0.9, Color("#ffffff"), false]]:
+		var light := DirectionalLight3D.new()
+		light.rotation_degrees = spec[0]
+		light.light_energy = spec[1]
+		light.light_color = spec[2]
+		light.shadow_enabled = spec[3]
+		_stage.add_child(light)
+	_camera = Camera3D.new()
+	_stage.add_child(_camera)
+	_camera.current = true
+
+func _human(avatar: String, at: Vector3) -> Node3D:
+	var human = Human.new()
+	_stage.add_child(human)
+	human.build_look({"avatar": avatar, "shirt": "#ffffff"}, null)
+	human.position = at
+	human.rotation.y = 0.0
+	return human
+
 func _run() -> void:
 	root.get_node("Profile").suppress_save = true
-	var stage := Node3D.new()
-	root.add_child(stage)
-	var environment := WorldEnvironment.new()
-	var light := Environment.new()
-	light.background_mode = Environment.BG_COLOR
-	light.background_color = Color("#a8c9dc")
-	light.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	light.ambient_light_color = Color.WHITE
-	light.ambient_light_energy = 0.65
-	environment.environment = light
-	stage.add_child(environment)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -25, 0)
-	sun.light_energy = 1.1
-	sun.shadow_enabled = true
-	stage.add_child(sun)
-	var floor_mesh := MeshInstance3D.new()
-	floor_mesh.mesh = AssetLibrary.geometry("blocks", "colored_block_blue")
-	floor_mesh.material_override = AssetLibrary.material("blocks", {})
-	floor_mesh.scale = Vector3(15, 0.12, 10)
-	var floor_bounds := floor_mesh.mesh.get_aabb()
-	floor_mesh.position = -floor_bounds.get_center() * floor_mesh.scale
-	floor_mesh.position.y = -floor_bounds.end.y * floor_mesh.scale.y
-	stage.add_child(floor_mesh)
-	var names := ["RUN", "TAG", "JUMP", "HURT", "PROTECTION", "GIANT", "SNEAK", "COSMETICS"]
-	var catalog = load("res://src/data/catalog.gd")
-	for index in names.size():
-		var args := OS.get_cmdline_user_args()
-		if "--no-avatars" in args: continue
-		if args.size() > 0 and args[0].begins_with("--only=") and index != args[0].trim_prefix("--only=").to_int(): continue
-		var avatar = load("res://src/characters/blocky_avatar.gd").new()
-		stage.add_child(avatar)
-		var look: Dictionary = catalog.look_for(catalog.DEFAULT_EQUIPPED, index % catalog.SKIN_TONES.size(), index % catalog.HAIR_COLORS.size())
-		look["shirt"] = ["#52b6ce", "#ee684b", "#825ac7", "#e3af3e"][index % 4]
-		if index == 7:
-			look["hat"] = "crown"
-			look["hat_color"] = "#ffc93c"
-		avatar.build_look(look, null)
-		avatar.position = Vector3((index % 4 - 1.5) * 3.1, 0, (index / 4 - 0.5) * 4.6)
-		avatar.rotation.y = PI
-		if index == 1: avatar.swing()
-		if index == 3: avatar.hurt()
+	var portraits := "--portraits" in OS.get_cmdline_user_args()
+	root.transparent_bg = portraits
+	_light_stage(portraits)
+	var roster: PackedStringArray = LastBellHuman.roster()
+	if portraits:
+		var failures := 0
+		_camera.fov = 22.0
+		# The first pass warms shader compilation; its frame is discarded.
+		var queue: Array = [roster[0]]
+		queue.append_array(roster)
+		for index in queue.size():
+			var avatar: String = queue[index]
+			var human = _human(avatar, Vector3.ZERO)
+			human.rotation.y = PI + 0.35
+			for i in (30 if index == 0 else 6):
+				human.animate(1.0 / 30.0, 0.0, true, false)
+				await process_frame
+			var head: float = human.get_height()
+			_camera.position = Vector3(0.0, head - 0.2, 2.15)
+			_camera.look_at(Vector3(0.0, head - 0.32, 0.0))
+			await RenderingServer.frame_post_draw
+			var image := root.get_texture().get_image()
+			image.resize(256, 256, Image.INTERPOLATE_LANCZOS)
+			if index > 0 and image.save_png("res://assets/game/humans/%s/portrait.png" % avatar) != OK: failures += 1
+			human.free()
+		print("PORTRAITS=", roster.size(), " PORTRAIT_FAILURES=", failures)
+		quit(failures)
+		return
+	var poses := ["RUN", "TAG", "JUMP", "HURT", "PROTECTION", "GIANT", "SNEAK", "TRAIL"]
+	var humans: Array = []
+	for index in poses.size():
+		var human = _human(roster[index * 3 % roster.size()], Vector3((index % 4 - 1.5) * 2.2, 0, (index / 4) * -3.4))
+		human.rotation.y = PI * 1.15
+		humans.append(human)
 		if index == 4:
-			avatar.set_protected(true)
-			avatar.set_bubble(true)
-		if index == 5: avatar.scale *= 1.6
-		if index == 6: avatar.set_ghost(0.7)
-		avatar.animate(0.08, 6.0 if index == 0 else 0.0, index != 2, false)
+			human.set_protected(true)
+			human.set_bubble(true)
+		if index == 5: human.scale *= 1.6
+		if index == 6: human.set_ghost(0.6)
 		var label := Label3D.new()
-		label.text = names[index]
-		label.position = Vector3(avatar.position.x, 3.9 if index == 5 else 2.6, avatar.position.z)
+		label.text = poses[index]
+		label.position = human.position + Vector3(0, 2.9 if index == 5 else 2.15, 0)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size = 54
-		label.pixel_size = 0.006
-		stage.add_child(label)
-	var camera := Camera3D.new()
-	stage.add_child(camera)
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 8.5
-	camera.position = Vector3(0, 10, 14)
-	camera.look_at(Vector3(0, 1.2, 0))
-	camera.current = true
-	await create_timer(0.8).timeout
+		label.font_size = 48
+		label.pixel_size = 0.005
+		_stage.add_child(label)
+	for frame in 24:
+		for index in humans.size():
+			var human = humans[index]
+			if frame == 10 and index == 1: human.swing()
+			if frame == 10 and index == 3: human.hurt()
+			human.animate(1.0 / 30.0, 6.5 if index in [0, 7] else 0.0, index != 2, false)
+		await process_frame
+	_camera.fov = 40.0
+	_camera.position = Vector3(0, 3.2, 7.5)
+	_camera.look_at(Vector3(0, 1.0, -1.6))
+	await create_timer(0.3).timeout
 	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute("res://.audit/graphics/after")
 	var error := root.get_texture().get_image().save_png("res://.audit/graphics/after/characters.png")
 	print("GALLERY_SAVED=", error == OK)
-	stage.queue_free()
-	await process_frame
-	await process_frame
-	AssetLibrary.clear_cache()
-	load("res://src/characters/avatar_assets.gd").clear_cache()
+	_stage.queue_free()
 	await process_frame
 	quit(error)

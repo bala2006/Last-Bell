@@ -44,21 +44,27 @@ func _run() -> void:
 		var mobile: Dictionary = settings.profile_for(level, true)
 		check("mobile quality %d" % level, not mobile["ssao"] and mobile["shadow_distance"] <= 45.0)
 	var rig = game.player.rig
-	check("Kenney replaces every body part", rig._meshes.size() == 6 and String(rig._meshes[0].name).begins_with("Kenney_"))
+	check("realistic character built", rig is LastBellHuman and rig.get_meshes().size() >= 1 and rig.get_skeleton() != null and rig.get_animation_tree() != null)
+	check("character surfaces use PBR materials", rig.get_meshes()[0].get_surface_override_material(0) is ShaderMaterial)
+	check("character height fits the capsule", rig.get_height() > 1.5 and rig.get_height() < 1.85)
 	var landscape_visible: bool = not settings.is_mobile() and settings.effective_quality() >= 1
 	check("landscape follows quality budget", game.sky.horizon.visible == landscape_visible)
 	check("authored clouds follow arena weather", game.sky.clouds.visible == (landscape_visible and float(game.sky.theme.get("clouds", 0.55)) > 0.05))
 	var before: Vector3 = game.player.body.position
 	rig.reset_pose()
-	rig.animate(0.016, 6.0, false, false)
-	rig.animate(0.016, 6.0, true, false)
-	check("landing pose reacts without moving body", rig._landing > 0.0 and game.player.body.position == before)
+	rig.animate(0.5, 0.0, false, false)
+	rig.animate(0.016, 0.0, true, false)
+	check("landing reacts without moving body", rig.get_landing() > 0.0 and game.player.body.position == before)
 	rig.swing()
 	rig.hurt()
 	rig.animate(0.016, 6.0, true, false)
-	check("hit and recoil animate", rig._swing > 0.0 and rig._hurt > 0.0)
+	check("tag and hurt reactions fire", rig.get_swing() > 0.0 and rig.get_hurt() > 0.0)
 	rig.reset_pose()
-	check("pose reset clears landing", rig._landing == 0.0 and rig._root.scale == Vector3.ONE)
+	check("pose reset clears reactions", rig.get_landing() == 0.0 and rig.get_swing() == 0.0)
+	rig.update_lod(80.0)
+	check("distant characters animate at a reduced rate", rig.get_animation_divisor() > 1)
+	rig.update_lod(5.0)
+	check("near characters animate every frame", rig.get_animation_divisor() == 1)
 	game.fx.camera = null
 	game.fx.budget = 0.5
 	for i in 100:

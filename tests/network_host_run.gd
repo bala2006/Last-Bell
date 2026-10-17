@@ -78,7 +78,7 @@ func _run() -> void:
 	_check("Host start fills 48 empty slots with bots", game.actors.filter(func(a) -> bool: return a.peer_id == 0).size() == 48 and game.match_state.alive_count() == 50)
 	await _wait_for(func() -> bool: return _read("network-client-moving").has("joined"))
 	_check("Remote input moves the server's human actor", game.actors[1].body.global_position.distance_to(start) > 2.0)
-	_check("Remote camera pitch reaches the host avatar", absf(game.actors[1].control_pitch + 0.32) < 0.01 and absf(game.actors[1].rig._head.rotation.x + 0.32) < 0.03)
+	_check("Remote camera pitch reaches the host avatar", absf(game.actors[1].control_pitch + 0.32) < 0.01 and absf(game.actors[1].rig.get_head_pitch() + 0.32) < 0.03)
 	_check("Client receives host-authoritative points", _read("network-client-moving").get("score", -1) == 13)
 	_check("Client receives the real pot and its own earned stats", _read("network-client-moving").get("coins", -1) == 73 and _read("network-client-moving").get("tags", -1) == 3 and _read("network-client-moving").get("pot", -1) == 1707)
 	game.pause_match()

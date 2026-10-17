@@ -179,16 +179,39 @@ func test_practice_is_unranked_and_capped() -> void:
 
 func test_saved_profile_is_sanitised_on_load() -> void:
 	var m = ProfileModel.new()
-	m.load_from({"coins": 1234.0, "level": "bad", "owned": ["outfit_teal", "fake_item", "outfit_teal"],
-		"equipped": {"outfit": "fake_item", "hat": "outfit_teal"}, "loadout": ["stomp", "dash"]})
+	m.load_from({"version": 2, "coins": 1234.0, "level": "bad", "owned": ["outfit_striker", "fake_item", "outfit_striker"],
+		"equipped": {"outfit": "fake_item", "trail": "outfit_striker"}, "loadout": ["stomp", "dash"]})
 	assert_eq(m.coins(), 1234)
 	assert_eq(typeof(m.data["coins"]), TYPE_INT)
 	assert_eq(m.level(), 1)
 	assert_false(m.owns("fake_item"))
-	assert_eq(m.data["owned"].count("outfit_teal"), 1)
+	assert_eq(m.data["owned"].count("outfit_striker"), 1)
 	assert_eq(m.data["equipped"]["outfit"], Catalog.DEFAULT_EQUIPPED["outfit"])
-	assert_eq(m.data["equipped"]["hat"], Catalog.DEFAULT_EQUIPPED["hat"])
+	assert_eq(m.data["equipped"]["trail"], Catalog.DEFAULT_EQUIPPED["trail"])
 	assert_eq(m.loadout(), ["dash", "pogo"] as Array[String])
+
+
+func test_version_one_profile_migrates_with_refunds() -> void:
+	var m = ProfileModel.new()
+	m.load_from({"version": 1, "coins": 100.0, "skin": 2, "hair": 3,
+		"owned": ["outfit_teal", "outfit_galaxy", "hat_crown", "pack_school", "trail_dust"],
+		"equipped": {"outfit": "outfit_galaxy", "hat": "hat_crown", "pack": "pack_school", "trail": "trail_dust"}})
+	assert_eq(m.coins(), 100 + 950 + 2000 + 200)
+	assert_eq(int(m.data["version"]), ProfileModel.VERSION)
+	assert_false(m.owns("hat_crown"))
+	assert_true(m.owns("trail_dust"))
+	assert_eq(m.data["equipped"]["trail"], "trail_dust")
+	assert_eq(m.data["equipped"]["outfit"], Catalog.DEFAULT_EQUIPPED["outfit"])
+	assert_false(m.data["equipped"].has("hat"))
+	assert_false(m.data.has("skin"))
+	for id in Catalog.free_items():
+		assert_true(m.owns(id))
+	# A migrated profile is not refunded twice.
+	var saved: Dictionary = m.data.duplicate(true)
+	var again = ProfileModel.new()
+	again.load_from(saved)
+	assert_eq(again.coins(), m.coins())
+	assert_true(LastBellHuman.roster().has(again.look()["avatar"]))
 
 
 func test_arena_choice_persists_and_rejects_unknown_ids() -> void:

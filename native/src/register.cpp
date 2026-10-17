@@ -3,6 +3,7 @@
 #include "audio.hpp"
 #include "textures.hpp"
 #include "mesh_kit.hpp"
+#include "human.hpp"
 using namespace godot;
 using namespace lastbell;
 void initialize_lastbell(ModuleInitializationLevel level) {
@@ -12,6 +13,7 @@ void initialize_lastbell(ModuleInitializationLevel level) {
     ClassDB::register_class<LastBellVoxelKernel>();
     ClassDB::register_class<LastBellTextures>();
     ClassDB::register_class<LastBellMeshKit>();
+    ClassDB::register_class<LastBellHuman>();
 }
 void terminate_lastbell(ModuleInitializationLevel level) {
     if(level!=MODULE_INITIALIZATION_LEVEL_SCENE)return;

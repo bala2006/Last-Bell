@@ -2,6 +2,8 @@
 #include "textures.hpp"
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
+#include "human.hpp"
+#include "human.hpp"
 #include <godot_cpp/core/class_db.hpp>
 #include <algorithm>
 #include <chrono>
@@ -378,6 +380,7 @@ void LastBellAudio::_exit_tree() {
     if (rendering.valid()) rendering.wait();
     // Release cached GPU textures while the rendering server still exists.
     LastBellTextures::clear_cache();
+    LastBellHuman::clear_cache();
 }
 
 void LastBellAudio::play(String cue, double pitch, double volume_db) {

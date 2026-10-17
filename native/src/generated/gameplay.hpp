@@ -20,7 +20,6 @@ class LastBellArenaArt;Variant fast_arena_art_build(LastBellArenaArt*,Variant,Va
 class LastBellMinimap;Variant fast_minimap_terrain(Variant,Variant);inline Variant fast_minimap_terrain_image(LastBellMinimap*,Variant w,Variant p){return fast_minimap_terrain(w,p);}
 class LastBellCameraRig;Variant fast_camera_rig__update_actor_visuals(LastBellCameraRig*);Variant fast_minimap__draw_map(LastBellMinimap*);
 class LastBellFx;Variant fast_fx_poof(LastBellFx*,Variant,Variant,Variant);
-class LastBellAvatar;Variant fast_blocky_avatar_animate(LastBellAvatar*,Variant,Variant,Variant,Variant);
 class LastBellActor : public RefCounted, public NativeAccess {
  GDCLASS(LastBellActor, RefCounted);
 protected:
@@ -262,7 +261,7 @@ public:
  double f_network_yaw;
  Variant get_network_yaw() const { return f_network_yaw; }
  void set_network_yaw(Variant value) { f_network_yaw = static_cast<double>(value);  }
- static V c_Avatar() { return lastbell::script("res://src/characters/blocky_avatar.gd"); }
+ static V c_Avatar() { return lastbell::script("res://src/characters/human_avatar.gd"); }
  Variant m_reset_match_state();
  Variant m_position();
  Variant m_forward();
@@ -698,7 +697,7 @@ public:
  static V c_VoxelWorld() { return lastbell::script("res://src/world/voxel_world.gd"); }
  static V c_Arenas() { return lastbell::script("res://src/data/arenas.gd"); }
  static V c_Navigation() { return lastbell::script("res://src/world/schoolyard_navigation.gd"); }
- static V c_Avatar() { return lastbell::script("res://src/characters/blocky_avatar.gd"); }
+ static V c_Avatar() { return lastbell::script("res://src/characters/human_avatar.gd"); }
  static V c_Actor() { return lastbell::script("res://src/game/actor.gd"); }
  static V c_MatchState() { return lastbell::script("res://src/game/match_state.gd"); }
  static V c_Balance() { return lastbell::script("res://src/game/match_balance.gd"); }
@@ -1305,129 +1304,6 @@ public:
  bool native_set(const StringName&,const Variant&) override;
  bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override;
 };
-class LastBellAvatar : public Node3D, public NativeAccess {
- GDCLASS(LastBellAvatar, Node3D);
-protected:
- static void _bind_methods();
-public:
- LastBellAvatar();
- ~LastBellAvatar() { unregister_native(this); }
- static V*& p__bubble_material() {static V *value=nullptr;return value;}
- static V& s__bubble_material() {auto &value=p__bubble_material();if(!value)value=new V(V());return *value;}
- static void clear_static_resources() {auto &value__bubble_material=p__bubble_material();if(value__bubble_material){delete value__bubble_material;value__bubble_material=nullptr;}}
- double f_detail_distance;
- Variant get_detail_distance() const { return f_detail_distance; }
- void set_detail_distance(Variant value) { f_detail_distance = static_cast<double>(value);  }
- Dictionary f_look;
- Variant get_look() const { return f_look; }
- void set_look(Variant value) { f_look = static_cast<Dictionary>(value);  }
- bool f_trail_enabled;
- Variant get_trail_enabled() const { return f_trail_enabled; }
- void set_trail_enabled(Variant value) { f_trail_enabled = static_cast<bool>(value);  }
- Variant f__root;
- Variant get__root() const { return f__root; }
- void set__root(Variant value) { f__root = value;  }
- Variant f__hip_l;
- Variant get__hip_l() const { return f__hip_l; }
- void set__hip_l(Variant value) { f__hip_l = value;  }
- Variant f__hip_r;
- Variant get__hip_r() const { return f__hip_r; }
- void set__hip_r(Variant value) { f__hip_r = value;  }
- Variant f__shoulder_l;
- Variant get__shoulder_l() const { return f__shoulder_l; }
- void set__shoulder_l(Variant value) { f__shoulder_l = value;  }
- Variant f__shoulder_r;
- Variant get__shoulder_r() const { return f__shoulder_r; }
- void set__shoulder_r(Variant value) { f__shoulder_r = value;  }
- Variant f__head;
- Variant get__head() const { return f__head; }
- void set__head(Variant value) { f__head = value;  }
- double f__phase;
- Variant get__phase() const { return f__phase; }
- void set__phase(Variant value) { f__phase = static_cast<double>(value);  }
- double f__swing;
- Variant get__swing() const { return f__swing; }
- void set__swing(Variant value) { f__swing = static_cast<double>(value);  }
- double f__hurt;
- Variant get__hurt() const { return f__hurt; }
- void set__hurt(Variant value) { f__hurt = static_cast<double>(value);  }
- double f__landing;
- Variant get__landing() const { return f__landing; }
- void set__landing(Variant value) { f__landing = static_cast<double>(value);  }
- bool f__was_grounded;
- Variant get__was_grounded() const { return f__was_grounded; }
- void set__was_grounded(Variant value) { f__was_grounded = static_cast<bool>(value);  }
- Variant f__cloth;
- Variant get__cloth() const { return f__cloth; }
- void set__cloth(Variant value) { f__cloth = value;  }
- double f__windup;
- Variant get__windup() const { return f__windup; }
- void set__windup(Variant value) { f__windup = static_cast<double>(value);  }
- bool f__protected;
- Variant get__protected() const { return f__protected; }
- void set__protected(Variant value) { f__protected = static_cast<bool>(value);  }
- bool f__camera_faded;
- Variant get__camera_faded() const { return f__camera_faded; }
- void set__camera_faded(Variant value) { f__camera_faded = static_cast<bool>(value);  }
- double f__ghost;
- Variant get__ghost() const { return f__ghost; }
- void set__ghost(Variant value) { f__ghost = static_cast<double>(value);  }
- Array f__meshes;
- Variant get__meshes() const { return f__meshes; }
- void set__meshes(Variant value) { f__meshes = static_cast<Array>(value);  }
- Array f__extra_meshes;
- Variant get__extra_meshes() const { return f__extra_meshes; }
- void set__extra_meshes(Variant value) { f__extra_meshes = static_cast<Array>(value);  }
- Variant f__distant;
- Variant get__distant() const { return f__distant; }
- void set__distant(Variant value) { f__distant = value;  }
- Variant f__spinner;
- Variant get__spinner() const { return f__spinner; }
- void set__spinner(Variant value) { f__spinner = value;  }
- Variant f__wings;
- Variant get__wings() const { return f__wings; }
- void set__wings(Variant value) { f__wings = value;  }
- Variant f__trail;
- Variant get__trail() const { return f__trail; }
- void set__trail(Variant value) { f__trail = value;  }
- Variant f__bubble;
- Variant get__bubble() const { return f__bubble; }
- void set__bubble(Variant value) { f__bubble = value;  }
- double f__look_yaw;
- Variant get__look_yaw() const { return f__look_yaw; }
- void set__look_yaw(Variant value) { f__look_yaw = static_cast<double>(value);  }
- double f__look_pitch;
- Variant get__look_pitch() const { return f__look_pitch; }
- void set__look_pitch(Variant value) { f__look_pitch = static_cast<double>(value);  }
- bool f__tracking_look;
- Variant get__tracking_look() const { return f__tracking_look; }
- void set__tracking_look(Variant value) { f__tracking_look = static_cast<bool>(value);  }
- static V c_Cosmetics() { return lastbell::script("res://src/characters/cosmetics.gd"); }
- static V c_PX() { static V value = V(0.06); return value; }
- static V c_BUBBLE_SHADER() { static V value = V(String::utf8("\nshader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_never, blend_add, shadows_disabled;\nuniform vec4 tint : source_color = vec4(0.66, 0.45, 1.0, 1.0);\nvoid fragment() {\n\tfloat rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.4);\n\tfloat bands = 0.5 + 0.5 * sin(TIME * 5.0 + UV.y * 36.0);\n\tALBEDO = tint.rgb * (0.06 + rim * (1.4 + bands * 0.5));\n}\n")); return value; }
- Variant m_build(Variant l_shirt, Variant l_pants, Variant l_skin, Variant l_hair, Variant l_cloth);
- Variant m_build_look(Variant l_new_look, Variant l_cloth);
- Variant m_apply_look(Variant l_new_look);
- Variant m__build_cosmetics();
- Variant m__pivot(Variant l_pos_px);
- Variant m_swing();
- Variant m_prepare_attack(Variant l_duration);
- Variant m_set_protected(Variant l_enabled);
- Variant m__all_meshes();
- Variant m__apply_transparency();
- Variant m_set_camera_faded(Variant l_enabled);
- Variant m_set_ghost(Variant l_amount);
- Variant m_set_bubble(Variant l_enabled);
- Variant m_update_lod(Variant l_distance);
- Variant m_reset_pose();
- Variant m_look_toward(Variant l_yaw, Variant l_pitch);
- Variant m_stop_looking();
- Variant m_hurt();
- Variant m_animate(Variant l_delta, Variant l_speed, Variant l_on_floor, Variant l_frozen);
- bool native_get(const StringName&,Variant&) const override;
- bool native_set(const StringName&,const Variant&) override;
- bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override;
-};
 class LastBellSky : public Node3D, public NativeAccess {
  GDCLASS(LastBellSky, Node3D);
 protected:
@@ -1825,7 +1701,8 @@ public:
  static V c_Missions() { return lastbell::script("res://src/data/missions.gd"); }
  static V c_Modes() { return lastbell::script("res://src/data/modes.gd"); }
  static V c_Arenas() { return lastbell::script("res://src/data/arenas.gd"); }
- static V c_VERSION() { static V value = V(int64_t(1)); return value; }
+ static V c_VERSION() { static V value = V(int64_t(2)); return value; }
+ static V c_LEGACY_REFUNDS() { static V value = lastbell::dictionary({{V(String::utf8("outfit_varsity")), V(int64_t(160))}, {V(String::utf8("outfit_sky")), V(int64_t(160))}, {V(String::utf8("outfit_lime")), V(int64_t(160))}, {V(String::utf8("outfit_sunset")), V(int64_t(420))}, {V(String::utf8("outfit_crown_red")), V(int64_t(460))}, {V(String::utf8("outfit_midnight")), V(int64_t(420))}, {V(String::utf8("outfit_bubblegum")), V(int64_t(440))}, {V(String::utf8("outfit_galaxy")), V(int64_t(950))}, {V(String::utf8("outfit_lava")), V(int64_t(980))}, {V(String::utf8("outfit_frost")), V(int64_t(950))}, {V(String::utf8("outfit_golden")), V(int64_t(2200))}, {V(String::utf8("outfit_principal")), V(int64_t(2400))}, {V(String::utf8("hat_cap_blue")), V(int64_t(180))}, {V(String::utf8("hat_beanie_yellow")), V(int64_t(180))}, {V(String::utf8("hat_beanie_blue")), V(int64_t(180))}, {V(String::utf8("hat_cap_red")), V(int64_t(380))}, {V(String::utf8("hat_headphones")), V(int64_t(400))}, {V(String::utf8("hat_propeller")), V(int64_t(420))}, {V(String::utf8("hat_bunny")), V(int64_t(820))}, {V(String::utf8("hat_cat")), V(int64_t(800))}, {V(String::utf8("hat_wizard")), V(int64_t(900))}, {V(String::utf8("hat_cone")), V(int64_t(860))}, {V(String::utf8("hat_crown")), V(int64_t(2000))}, {V(String::utf8("hat_halo")), V(int64_t(2200))}, {V(String::utf8("pack_school")), V(int64_t(200))}, {V(String::utf8("pack_red")), V(int64_t(200))}, {V(String::utf8("pack_turtle")), V(int64_t(460))}, {V(String::utf8("pack_jetpack")), V(int64_t(1000))}, {V(String::utf8("pack_wings")), V(int64_t(1100))}, {V(String::utf8("pack_bell")), V(int64_t(2400))}}); return value; }
  static V c_START_COINS() { static V value = V(int64_t(300)); return value; }
  Variant m__init();
  static Variant m_default_data();
@@ -1846,7 +1723,6 @@ public:
  Variant m_owns(Variant l_id);
  Variant m_buy(Variant l_id, Variant l_price = lastbell::unary("-", V(int64_t(1))));
  Variant m_equip(Variant l_id);
- Variant m_set_appearance(Variant l_skin, Variant l_hair);
  Variant m_open_box(Variant l_box_id, Variant l_rng, Variant l_free = V(false));
  Variant m_power_level(Variant l_id);
  Variant m_unlocked_powers();
@@ -2020,14 +1896,15 @@ public:
  double f__clock;
  Variant get__clock() const { return f__clock; }
  void set__clock(Variant value) { f__clock = static_cast<double>(value);  }
+ Dictionary f__portraits;
+ Variant get__portraits() const { return f__portraits; }
+ void set__portraits(Variant value) { f__portraits = static_cast<Dictionary>(value);  }
  static V c_Catalog() { return lastbell::script("res://src/data/catalog.gd"); }
  static V c_Icon() { return lastbell::script("res://src/ui/icon.gd"); }
  Variant m__init();
  Variant m__process(Variant l_delta);
+ Variant m__portrait(Variant l_avatar);
  Variant m__draw();
- Variant m__r(Variant l_o, Variant l_s, Variant l_x, Variant l_y, Variant l_w, Variant l_h, Variant l_color);
- Variant m__draw_kid(Variant l_o, Variant l_s, Variant l_look, Variant l_focus);
- Variant m__draw_hat(Variant l_o, Variant l_s, Variant l_kind, Variant l_color);
  Variant m__draw_trail(Variant l_o, Variant l_s, Variant l_colors);
  bool native_get(const StringName&,Variant&) const override;
  bool native_set(const StringName&,const Variant&) override;
