@@ -1,0 +1,1323 @@
+{
+	"adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+	"alive_at_end": 20,
+	"arena": "schoolyard",
+	"arena_timings": {
+		"baked_resources": 224,
+		"details": 18,
+		"navigation": 237,
+		"props": 318,
+		"world": 240
+	},
+	"boot_ms": 4040,
+	"cpu_tick_ms": {
+		"max": 13.883,
+		"mean": 2.13568965517241,
+		"median": 1.883,
+		"p95": 3.403,
+		"p99": 4.599
+	},
+	"draw_calls": {
+		"max": 845.0,
+		"median": 803.0,
+		"p95": 843.0,
+		"p99": 843.0
+	},
+	"fps": 143.585540936028,
+	"fps_cap": 0,
+	"frame_ms": {
+		"max": 34.645,
+		"median": 6.935,
+		"p95": 10.789,
+		"p99": 12.222
+	},
+	"gpu_ms": {
+		"max": 2.35599994659424,
+		"median": 2.29399991035461,
+		"p95": 2.3199999332428,
+		"p99": 2.33400011062622
+	},
+	"gpu_timing_available": true,
+	"gpu_timing_note": "gpu_ms is measured GPU frame time.",
+	"memory_static_mb": 269.559499740601,
+	"mode": "quick",
+	"msaa": 0,
+	"native": true,
+	"native_profile": {
+		"actor.combo_multiplier": {
+			"average_us": 1.9984126984127,
+			"calls": 756,
+			"total_ms": 1.5108
+		},
+		"actor.forward": {
+			"average_us": 6.08333333333333,
+			"calls": 6,
+			"total_ms": 0.0365
+		},
+		"actor.reset_match_state": {
+			"average_us": 6.63,
+			"calls": 100,
+			"total_ms": 0.663
+		},
+		"actor.scale_factor": {
+			"average_us": 0.435197817189632,
+			"calls": 733,
+			"total_ms": 0.319
+		},
+		"arena_art.build": {
+			"average_us": 14637.3,
+			"calls": 1,
+			"total_ms": 14.6373
+		},
+		"arena_props._build_bell": {
+			"average_us": 22360.1,
+			"calls": 1,
+			"total_ms": 22.3601
+		},
+		"arena_props._build_hazards": {
+			"average_us": 17926.8,
+			"calls": 1,
+			"total_ms": 17.9268
+		},
+		"arena_props._build_it_marker": {
+			"average_us": 3217.03333333333,
+			"calls": 6,
+			"total_ms": 19.3022
+		},
+		"arena_props._build_prize_bank": {
+			"average_us": 23198.1,
+			"calls": 1,
+			"total_ms": 23.1981
+		},
+		"arena_props._build_shared": {
+			"average_us": 75037.8,
+			"calls": 1,
+			"total_ms": 75.0378
+		},
+		"arena_props._build_stoplight": {
+			"average_us": 352.1,
+			"calls": 1,
+			"total_ms": 0.3521
+		},
+		"arena_props._build_zone_wall": {
+			"average_us": 10043.8,
+			"calls": 1,
+			"total_ms": 10.0438
+		},
+		"arena_props._update_it_markers": {
+			"average_us": 81.0726141078838,
+			"calls": 723,
+			"total_ms": 58.6155
+		},
+		"arena_props._update_prize_visual": {
+			"average_us": 15.8758953168044,
+			"calls": 726,
+			"total_ms": 11.5259
+		},
+		"arena_props._update_zone_wall": {
+			"average_us": 10.0966804979253,
+			"calls": 723,
+			"total_ms": 7.2999
+		},
+		"arena_props.add_fire": {
+			"average_us": 1593.41428571429,
+			"calls": 7,
+			"total_ms": 11.1539
+		},
+		"arena_props.add_prize": {
+			"average_us": 45.45,
+			"calls": 2,
+			"total_ms": 0.0909
+		},
+		"arena_props.banner": {
+			"average_us": 3836.81666666667,
+			"calls": 6,
+			"total_ms": 23.0209
+		},
+		"arena_props.box": {
+			"average_us": 174.689677419355,
+			"calls": 155,
+			"total_ms": 27.0769
+		},
+		"arena_props.build": {
+			"average_us": 304802.3,
+			"calls": 1,
+			"total_ms": 304.8023
+		},
+		"arena_props.chalk_decal": {
+			"average_us": 3803.0,
+			"calls": 19,
+			"total_ms": 72.257
+		},
+		"arena_props.chalk_text": {
+			"average_us": 50.42,
+			"calls": 10,
+			"total_ms": 0.5042
+		},
+		"arena_props.cone": {
+			"average_us": 137.17,
+			"calls": 10,
+			"total_ms": 1.3717
+		},
+		"arena_props.facing_node": {
+			"average_us": 10.5846153846154,
+			"calls": 13,
+			"total_ms": 0.1376
+		},
+		"arena_props.flag": {
+			"average_us": 20171.4,
+			"calls": 1,
+			"total_ms": 20.1714
+		},
+		"arena_props.flat_mat": {
+			"average_us": 12.5625,
+			"calls": 40,
+			"total_ms": 0.5025
+		},
+		"arena_props.label3d": {
+			"average_us": 45.7571428571429,
+			"calls": 14,
+			"total_ms": 0.6406
+		},
+		"arena_props.paint_banner": {
+			"average_us": 131.528571428571,
+			"calls": 7,
+			"total_ms": 0.9207
+		},
+		"arena_props.puddle": {
+			"average_us": 3138.18333333333,
+			"calls": 6,
+			"total_ms": 18.8291
+		},
+		"arena_props.set_chalkboard": {
+			"average_us": 13.0936376210235,
+			"calls": 723,
+			"total_ms": 9.4667
+		},
+		"arena_props.tile_mat": {
+			"average_us": 24.4625,
+			"calls": 8,
+			"total_ms": 0.1957
+		},
+		"arena_props.update": {
+			"average_us": 158.369847856155,
+			"calls": 723,
+			"total_ms": 114.5014
+		},
+		"blocky_avatar._all_meshes": {
+			"average_us": 6.56666666666667,
+			"calls": 6,
+			"total_ms": 0.0394
+		},
+		"blocky_avatar._apply_transparency": {
+			"average_us": 27.9833333333333,
+			"calls": 6,
+			"total_ms": 0.1679
+		},
+		"blocky_avatar._build_cosmetics": {
+			"average_us": 744.771698113208,
+			"calls": 53,
+			"total_ms": 39.4729
+		},
+		"blocky_avatar._pivot": {
+			"average_us": 3.39660377358491,
+			"calls": 265,
+			"total_ms": 0.9001
+		},
+		"blocky_avatar.animate": {
+			"average_us": 1.72436199722607,
+			"calls": 14420,
+			"total_ms": 24.8653
+		},
+		"blocky_avatar.apply_look": {
+			"average_us": 6167.63333333333,
+			"calls": 3,
+			"total_ms": 18.5029
+		},
+		"blocky_avatar.build_look": {
+			"average_us": 5341.59056603774,
+			"calls": 53,
+			"total_ms": 283.1043
+		},
+		"blocky_avatar.hurt": {
+			"average_us": 0.266666666666667,
+			"calls": 3,
+			"total_ms": 0.0008
+		},
+		"blocky_avatar.look_toward": {
+			"average_us": 7.28432732316227,
+			"calls": 721,
+			"total_ms": 5.252
+		},
+		"blocky_avatar.prepare_attack": {
+			"average_us": 0.616666666666667,
+			"calls": 6,
+			"total_ms": 0.0037
+		},
+		"blocky_avatar.reset_pose": {
+			"average_us": 11.2386666666667,
+			"calls": 150,
+			"total_ms": 1.6858
+		},
+		"blocky_avatar.set_bubble": {
+			"average_us": 0.257,
+			"calls": 300,
+			"total_ms": 0.0771
+		},
+		"blocky_avatar.set_camera_faded": {
+			"average_us": 0.773529411764706,
+			"calls": 102,
+			"total_ms": 0.0789
+		},
+		"blocky_avatar.set_ghost": {
+			"average_us": 0.860526315789474,
+			"calls": 304,
+			"total_ms": 0.2616
+		},
+		"blocky_avatar.set_protected": {
+			"average_us": 0.376190803019904,
+			"calls": 14570,
+			"total_ms": 5.4811
+		},
+		"blocky_avatar.stop_looking": {
+			"average_us": 1.0,
+			"calls": 1,
+			"total_ms": 0.001
+		},
+		"blocky_avatar.swing": {
+			"average_us": 0.6,
+			"calls": 6,
+			"total_ms": 0.0036
+		},
+		"camera_rig._init": {
+			"average_us": 19.6,
+			"calls": 1,
+			"total_ms": 0.0196
+		},
+		"camera_rig._update_actor_visuals": {
+			"average_us": 34.4387275242047,
+			"calls": 723,
+			"total_ms": 24.8992
+		},
+		"camera_rig._update_follow": {
+			"average_us": 127.024619640387,
+			"calls": 723,
+			"total_ms": 91.8388
+		},
+		"camera_rig.reset_behind": {
+			"average_us": 18.55,
+			"calls": 2,
+			"total_ms": 0.0371
+		},
+		"camera_rig.update": {
+			"average_us": 131.348132780083,
+			"calls": 723,
+			"total_ms": 94.9647
+		},
+		"crosshair._draw": {
+			"average_us": 88.574231678487,
+			"calls": 1692,
+			"total_ms": 149.8676
+		},
+		"crosshair._init": {
+			"average_us": 4.1,
+			"calls": 1,
+			"total_ms": 0.0041
+		},
+		"crosshair._process": {
+			"average_us": 5.43073286052009,
+			"calls": 1692,
+			"total_ms": 9.1888
+		},
+		"fx._ready": {
+			"average_us": 3490.9,
+			"calls": 1,
+			"total_ms": 3.4909
+		},
+		"fx._visible_from_camera": {
+			"average_us": 1.88333333333333,
+			"calls": 6,
+			"total_ms": 0.0113
+		},
+		"fx.poof": {
+			"average_us": 3.25,
+			"calls": 2,
+			"total_ms": 0.0065
+		},
+		"fx.pop_text": {
+			"average_us": 2.1,
+			"calls": 2,
+			"total_ms": 0.0042
+		},
+		"fx.ring_wave": {
+			"average_us": 4.05,
+			"calls": 2,
+			"total_ms": 0.0081
+		},
+		"game._aimed_target": {
+			"average_us": 28.3666666666667,
+			"calls": 6,
+			"total_ms": 0.1702
+		},
+		"game._clear_contact": {
+			"average_us": 25.25,
+			"calls": 2,
+			"total_ms": 0.0505
+		},
+		"game._control_wish": {
+			"average_us": 53.6715672676838,
+			"calls": 721,
+			"total_ms": 38.6972
+		},
+		"game._deactivate_rule": {
+			"average_us": 4.86666666666667,
+			"calls": 3,
+			"total_ms": 0.0146
+		},
+		"game._hit": {
+			"average_us": 81.5,
+			"calls": 2,
+			"total_ms": 0.163
+		},
+		"game._plan_next_rule": {
+			"average_us": 19.4,
+			"calls": 2,
+			"total_ms": 0.0388
+		},
+		"game._player_wish": {
+			"average_us": 51.2334257975035,
+			"calls": 721,
+			"total_ms": 36.9393
+		},
+		"game._rebuild_nearby": {
+			"average_us": 64.0745504840941,
+			"calls": 723,
+			"total_ms": 46.3259
+		},
+		"game._repair_roles": {
+			"average_us": 13.4751037344398,
+			"calls": 723,
+			"total_ms": 9.7425
+		},
+		"game._resolve_attack": {
+			"average_us": 71.05,
+			"calls": 6,
+			"total_ms": 0.4263
+		},
+		"game._rule_break": {
+			"average_us": 33.8,
+			"calls": 1,
+			"total_ms": 0.0338
+		},
+		"game._set_it": {
+			"average_us": 7.72,
+			"calls": 5,
+			"total_ms": 0.0386
+		},
+		"game._shuffle_rules": {
+			"average_us": 9.65,
+			"calls": 2,
+			"total_ms": 0.0193
+		},
+		"game._start_tag_round": {
+			"average_us": 164.35,
+			"calls": 2,
+			"total_ms": 0.3287
+		},
+		"game._threat_audio": {
+			"average_us": 6.15367545076283,
+			"calls": 721,
+			"total_ms": 4.4368
+		},
+		"game._update_actor": {
+			"average_us": 20.4757226074896,
+			"calls": 36050,
+			"total_ms": 738.1498
+		},
+		"game._update_props": {
+			"average_us": 308.911479944675,
+			"calls": 723,
+			"total_ms": 223.343
+		},
+		"game._update_rules": {
+			"average_us": 2.94174757281553,
+			"calls": 721,
+			"total_ms": 2.121
+		},
+		"game._update_tag_round": {
+			"average_us": 24.1228848821082,
+			"calls": 721,
+			"total_ms": 17.3926
+		},
+		"game.add_combo": {
+			"average_us": 5.71764705882353,
+			"calls": 17,
+			"total_ms": 0.0972
+		},
+		"game.attack": {
+			"average_us": 6.124,
+			"calls": 75,
+			"total_ms": 0.4593
+		},
+		"game.balance_time": {
+			"average_us": 1.86897180438888,
+			"calls": 15357,
+			"total_ms": 28.7018
+		},
+		"game.camera_actor": {
+			"average_us": 4.05729627289956,
+			"calls": 1583,
+			"total_ms": 6.4227
+		},
+		"game.clear_line": {
+			"average_us": 17.3413333333333,
+			"calls": 150,
+			"total_ms": 2.6012
+		},
+		"game.is_frozen": {
+			"average_us": 0.357443718228032,
+			"calls": 15147,
+			"total_ms": 5.4142
+		},
+		"game.is_it": {
+			"average_us": 0.677349053233298,
+			"calls": 2799,
+			"total_ms": 1.8959
+		},
+		"game.it_actors": {
+			"average_us": 9.08745762711864,
+			"calls": 1770,
+			"total_ms": 16.0848
+		},
+		"game.nearby": {
+			"average_us": 2.7475988700565,
+			"calls": 708,
+			"total_ms": 1.9453
+		},
+		"game.nearby_count": {
+			"average_us": 6.425,
+			"calls": 100,
+			"total_ms": 0.6425
+		},
+		"game.nearest_it": {
+			"average_us": 2.67117296222664,
+			"calls": 1509,
+			"total_ms": 4.0308
+		},
+		"game.nearest_target": {
+			"average_us": 10.84,
+			"calls": 55,
+			"total_ms": 0.5962
+		},
+		"game.on_checkpoint": {
+			"average_us": 34.2,
+			"calls": 2,
+			"total_ms": 0.0684
+		},
+		"game.on_coin": {
+			"average_us": 11.6875,
+			"calls": 16,
+			"total_ms": 0.187
+		},
+		"game.opening_goal_available": {
+			"average_us": 9.77072671443193,
+			"calls": 977,
+			"total_ms": 9.546
+		},
+		"game.red_active": {
+			"average_us": 0.193792012653223,
+			"calls": 17703,
+			"total_ms": 3.4307
+		},
+		"game.simulate_tick": {
+			"average_us": 2038.43869680851,
+			"calls": 752,
+			"total_ms": 1532.9059
+		},
+		"game.spawn_clear": {
+			"average_us": 19.7509259259259,
+			"calls": 108,
+			"total_ms": 2.1331
+		},
+		"hud._build_bottom_left": {
+			"average_us": 1731.9,
+			"calls": 1,
+			"total_ms": 1.7319
+		},
+		"hud._build_bottom_right": {
+			"average_us": 162.5,
+			"calls": 1,
+			"total_ms": 0.1625
+		},
+		"hud._build_center": {
+			"average_us": 1158.6,
+			"calls": 1,
+			"total_ms": 1.1586
+		},
+		"hud._build_clock": {
+			"average_us": 1752.7,
+			"calls": 1,
+			"total_ms": 1.7527
+		},
+		"hud._build_eliminated": {
+			"average_us": 5773.5,
+			"calls": 1,
+			"total_ms": 5.7735
+		},
+		"hud._build_objective": {
+			"average_us": 295.1,
+			"calls": 1,
+			"total_ms": 0.2951
+		},
+		"hud._build_right_column": {
+			"average_us": 1009.4,
+			"calls": 1,
+			"total_ms": 1.0094
+		},
+		"hud._build_rules_panel": {
+			"average_us": 1694.4,
+			"calls": 1,
+			"total_ms": 1.6944
+		},
+		"hud._build_status_card": {
+			"average_us": 1899.9,
+			"calls": 1,
+			"total_ms": 1.8999
+		},
+		"hud._fit": {
+			"average_us": 4.81548611111111,
+			"calls": 1440,
+			"total_ms": 6.9343
+		},
+		"hud._ink_panel": {
+			"average_us": 46.4,
+			"calls": 5,
+			"total_ms": 0.232
+		},
+		"hud._layout": {
+			"average_us": 131.223423423423,
+			"calls": 111,
+			"total_ms": 14.5658
+		},
+		"hud._place": {
+			"average_us": 484.830769230769,
+			"calls": 13,
+			"total_ms": 6.3028
+		},
+		"hud._rule_row": {
+			"average_us": 655.025,
+			"calls": 4,
+			"total_ms": 2.6201
+		},
+		"hud._update_alerts": {
+			"average_us": 3.70331950207469,
+			"calls": 723,
+			"total_ms": 2.6775
+		},
+		"hud._update_combo": {
+			"average_us": 7.09419087136929,
+			"calls": 723,
+			"total_ms": 5.1291
+		},
+		"hud._update_crosshair": {
+			"average_us": 24.2726141078838,
+			"calls": 723,
+			"total_ms": 17.5491
+		},
+		"hud._update_next": {
+			"average_us": 45.5828571428571,
+			"calls": 105,
+			"total_ms": 4.7862
+		},
+		"hud._update_objective": {
+			"average_us": 100.293333333333,
+			"calls": 105,
+			"total_ms": 10.5308
+		},
+		"hud._update_powers": {
+			"average_us": 35.7614107883817,
+			"calls": 723,
+			"total_ms": 25.8555
+		},
+		"hud._update_rule_rows": {
+			"average_us": 89.8633027522936,
+			"calls": 109,
+			"total_ms": 9.7951
+		},
+		"hud.announce": {
+			"average_us": 529.0,
+			"calls": 2,
+			"total_ms": 1.058
+		},
+		"hud.build": {
+			"average_us": 15984.8,
+			"calls": 1,
+			"total_ms": 15.9848
+		},
+		"hud.refresh_rules": {
+			"average_us": 823.05,
+			"calls": 4,
+			"total_ms": 3.2922
+		},
+		"hud.reset": {
+			"average_us": 4087.95,
+			"calls": 2,
+			"total_ms": 8.1759
+		},
+		"hud.set_game_visible": {
+			"average_us": 23.9625,
+			"calls": 8,
+			"total_ms": 0.1917
+		},
+		"hud.update": {
+			"average_us": 204.926002766252,
+			"calls": 723,
+			"total_ms": 148.1615
+		},
+		"icon._arc": {
+			"average_us": 4.08333333333333,
+			"calls": 18,
+			"total_ms": 0.0735
+		},
+		"icon._circle": {
+			"average_us": 3.26181818181818,
+			"calls": 55,
+			"total_ms": 0.1794
+		},
+		"icon._draw": {
+			"average_us": 456.927642276423,
+			"calls": 123,
+			"total_ms": 56.2021
+		},
+		"icon._draw_shape": {
+			"average_us": 51.6047890535918,
+			"calls": 877,
+			"total_ms": 45.2574
+		},
+		"icon._line": {
+			"average_us": 5.13831775700935,
+			"calls": 214,
+			"total_ms": 1.0996
+		},
+		"icon._poly": {
+			"average_us": 4.13888888888889,
+			"calls": 72,
+			"total_ms": 0.298
+		},
+		"icon._rect": {
+			"average_us": 6.68709677419355,
+			"calls": 31,
+			"total_ms": 0.2073
+		},
+		"icon._ring": {
+			"average_us": 5.55,
+			"calls": 16,
+			"total_ms": 0.0888
+		},
+		"icon._shape_color": {
+			"average_us": 3.03389074693423,
+			"calls": 897,
+			"total_ms": 2.7214
+		},
+		"icon._star_points": {
+			"average_us": 20.25,
+			"calls": 4,
+			"total_ms": 0.081
+		},
+		"icon.shapes": {
+			"average_us": 26.8680555555556,
+			"calls": 144,
+			"total_ms": 3.869
+		},
+		"icon.texture": {
+			"average_us": 626.077777777778,
+			"calls": 45,
+			"total_ms": 28.1735
+		},
+		"match_state.alive_count": {
+			"average_us": 1.70081871345029,
+			"calls": 855,
+			"total_ms": 1.4542
+		},
+		"match_state.collect_checkpoint": {
+			"average_us": 6.6,
+			"calls": 2,
+			"total_ms": 0.0132
+		},
+		"match_state.is_alive": {
+			"average_us": 0.478348332451032,
+			"calls": 49114,
+			"total_ms": 23.4936
+		},
+		"match_state.is_full": {
+			"average_us": 1.24935897435897,
+			"calls": 156,
+			"total_ms": 0.1949
+		},
+		"match_state.penalize": {
+			"average_us": 6.3,
+			"calls": 1,
+			"total_ms": 0.0063
+		},
+		"match_state.rank": {
+			"average_us": 11.8466666666667,
+			"calls": 105,
+			"total_ms": 1.2439
+		},
+		"match_state.remaining": {
+			"average_us": 1.19809523809524,
+			"calls": 105,
+			"total_ms": 0.1258
+		},
+		"match_state.standings": {
+			"average_us": 9.97238095238095,
+			"calls": 105,
+			"total_ms": 1.0471
+		},
+		"match_state.start": {
+			"average_us": 29.9,
+			"calls": 2,
+			"total_ms": 0.0598
+		},
+		"match_state.tick": {
+			"average_us": 5.87739251040222,
+			"calls": 721,
+			"total_ms": 4.2376
+		},
+		"minimap._center": {
+			"average_us": 8.68232558139535,
+			"calls": 215,
+			"total_ms": 1.8667
+		},
+		"minimap._draw_map": {
+			"average_us": 411.462790697674,
+			"calls": 215,
+			"total_ms": 88.4645
+		},
+		"minimap._draw_overlay": {
+			"average_us": 328.836279069767,
+			"calls": 215,
+			"total_ms": 70.6998
+		},
+		"minimap._palette": {
+			"average_us": 103.9,
+			"calls": 1,
+			"total_ms": 0.1039
+		},
+		"minimap._pin": {
+			"average_us": 41.9190031152648,
+			"calls": 321,
+			"total_ms": 13.456
+		},
+		"minimap._process": {
+			"average_us": 1.61572104018913,
+			"calls": 1692,
+			"total_ms": 2.7338
+		},
+		"minimap._zone_active": {
+			"average_us": 10.2013953488372,
+			"calls": 430,
+			"total_ms": 4.3866
+		},
+		"minimap.build": {
+			"average_us": 857.0,
+			"calls": 1,
+			"total_ms": 0.857
+		},
+		"minimap.refresh_terrain": {
+			"average_us": 671.9,
+			"calls": 1,
+			"total_ms": 0.6719
+		},
+		"minimap.terrain_image": {
+			"average_us": 379.2,
+			"calls": 1,
+			"total_ms": 0.3792
+		},
+		"pickups._animate_checkpoints": {
+			"average_us": 53.5417704011065,
+			"calls": 723,
+			"total_ms": 38.7107
+		},
+		"pickups._checkpoint_position": {
+			"average_us": 123.683333333333,
+			"calls": 6,
+			"total_ms": 0.7421
+		},
+		"pickups._refresh_coin_mesh": {
+			"average_us": 48.6,
+			"calls": 1,
+			"total_ms": 0.0486
+		},
+		"pickups._spawn_group": {
+			"average_us": 56.85,
+			"calls": 10,
+			"total_ms": 0.5685
+		},
+		"pickups._update_checkpoints": {
+			"average_us": 112.633333333333,
+			"calls": 723,
+			"total_ms": 81.4339
+		},
+		"pickups._update_coins": {
+			"average_us": 80.8904299583911,
+			"calls": 721,
+			"total_ms": 58.322
+		},
+		"pickups._valid_coin_spot": {
+			"average_us": 6.79032258064516,
+			"calls": 31,
+			"total_ms": 0.2105
+		},
+		"pickups.coins_near": {
+			"average_us": 29.0139130434783,
+			"calls": 115,
+			"total_ms": 3.3366
+		},
+		"pickups.hide_all": {
+			"average_us": 115.0,
+			"calls": 1,
+			"total_ms": 0.115
+		},
+		"pickups.nearest_checkpoint": {
+			"average_us": 13.028125,
+			"calls": 96,
+			"total_ms": 1.2507
+		},
+		"pickups.reset": {
+			"average_us": 463.35,
+			"calls": 2,
+			"total_ms": 0.9267
+		},
+		"pickups.update": {
+			"average_us": 202.004993065187,
+			"calls": 721,
+			"total_ms": 145.6456
+		},
+		"power_slot._draw": {
+			"average_us": 233.7,
+			"calls": 2,
+			"total_ms": 0.4674
+		},
+		"power_slot._init": {
+			"average_us": 7.9,
+			"calls": 4,
+			"total_ms": 0.0316
+		},
+		"power_slot._process": {
+			"average_us": 2.32248817966903,
+			"calls": 6768,
+			"total_ms": 15.7186
+		},
+		"power_slot.set_state": {
+			"average_us": 1.71435376967688,
+			"calls": 4828,
+			"total_ms": 8.2769
+		},
+		"power_slot.setup": {
+			"average_us": 700.0125,
+			"calls": 8,
+			"total_ms": 5.6001
+		},
+		"power_system.blocked_reason": {
+			"average_us": 17.225,
+			"calls": 4,
+			"total_ms": 0.0689
+		},
+		"power_system.bot_think": {
+			"average_us": 2.09037155996788,
+			"calls": 13699,
+			"total_ms": 28.636
+		},
+		"power_system.clear": {
+			"average_us": 3.52866666666667,
+			"calls": 150,
+			"total_ms": 0.5293
+		},
+		"power_system.equip": {
+			"average_us": 3.598,
+			"calls": 100,
+			"total_ms": 0.3598
+		},
+		"power_system.ready_fraction": {
+			"average_us": 9.87881110190555,
+			"calls": 4828,
+			"total_ms": 47.6949
+		},
+		"power_system.use": {
+			"average_us": 83.925,
+			"calls": 4,
+			"total_ms": 0.3357
+		},
+		"profile_model._coerce": {
+			"average_us": 2.375,
+			"calls": 36,
+			"total_ms": 0.0855
+		},
+		"profile_model._init": {
+			"average_us": 83.0,
+			"calls": 1,
+			"total_ms": 0.083
+		},
+		"profile_model.arena_choice": {
+			"average_us": 54.6,
+			"calls": 1,
+			"total_ms": 0.0546
+		},
+		"profile_model.coins": {
+			"average_us": 1.8,
+			"calls": 1,
+			"total_ms": 0.0018
+		},
+		"profile_model.daily_state": {
+			"average_us": 11.3,
+			"calls": 1,
+			"total_ms": 0.0113
+		},
+		"profile_model.default_data": {
+			"average_us": 44.7333333333333,
+			"calls": 3,
+			"total_ms": 0.1342
+		},
+		"profile_model.ensure_day": {
+			"average_us": 4.05,
+			"calls": 2,
+			"total_ms": 0.0081
+		},
+		"profile_model.level": {
+			"average_us": 2.2,
+			"calls": 7,
+			"total_ms": 0.0154
+		},
+		"profile_model.load_from": {
+			"average_us": 304.7,
+			"calls": 1,
+			"total_ms": 0.3047
+		},
+		"profile_model.loadout": {
+			"average_us": 35.2666666666667,
+			"calls": 3,
+			"total_ms": 0.1058
+		},
+		"profile_model.look": {
+			"average_us": 29.975,
+			"calls": 4,
+			"total_ms": 0.1199
+		},
+		"profile_model.missions": {
+			"average_us": 47.0,
+			"calls": 1,
+			"total_ms": 0.047
+		},
+		"profile_model.power_level": {
+			"average_us": 1.75,
+			"calls": 4,
+			"total_ms": 0.007
+		},
+		"profile_model.rank": {
+			"average_us": 42.4,
+			"calls": 1,
+			"total_ms": 0.0424
+		},
+		"profile_model.rp": {
+			"average_us": 4.4,
+			"calls": 1,
+			"total_ms": 0.0044
+		},
+		"profile_model.unlocked_powers": {
+			"average_us": 22.2666666666667,
+			"calls": 3,
+			"total_ms": 0.0668
+		},
+		"profile_model.xp": {
+			"average_us": 1.25,
+			"calls": 2,
+			"total_ms": 0.0025
+		},
+		"profile_model.xp_needed": {
+			"average_us": 1.3,
+			"calls": 2,
+			"total_ms": 0.0026
+		},
+		"schoolyard_navigation._closest": {
+			"average_us": 14.2095652173913,
+			"calls": 230,
+			"total_ms": 3.2682
+		},
+		"schoolyard_navigation.restore_bake": {
+			"average_us": 212391.2,
+			"calls": 1,
+			"total_ms": 212.3912
+		},
+		"schoolyard_navigation.route": {
+			"average_us": 976.933913043478,
+			"calls": 115,
+			"total_ms": 112.3474
+		},
+		"sky_environment._build_clouds": {
+			"average_us": 11634.9,
+			"calls": 1,
+			"total_ms": 11.6349
+		},
+		"sky_environment._build_horizon": {
+			"average_us": 44560.6,
+			"calls": 1,
+			"total_ms": 44.5606
+		},
+		"sky_environment._color": {
+			"average_us": 1.91111111111111,
+			"calls": 9,
+			"total_ms": 0.0172
+		},
+		"sky_environment._glow_levels": {
+			"average_us": 7.3,
+			"calls": 3,
+			"total_ms": 0.0219
+		},
+		"sky_environment._ready": {
+			"average_us": 3.2,
+			"calls": 1,
+			"total_ms": 0.0032
+		},
+		"sky_environment.apply_quality": {
+			"average_us": 637.7,
+			"calls": 2,
+			"total_ms": 1.2754
+		},
+		"sky_environment.apply_theme": {
+			"average_us": 44656.0,
+			"calls": 1,
+			"total_ms": 44.656
+		},
+		"sky_environment.build": {
+			"average_us": 60046.5,
+			"calls": 1,
+			"total_ms": 60.0465
+		},
+		"sky_environment.set_mood": {
+			"average_us": 32.5085753803596,
+			"calls": 723,
+			"total_ms": 23.5037
+		},
+		"stick._draw": {
+			"average_us": 78.9,
+			"calls": 1,
+			"total_ms": 0.0789
+		},
+		"stick._init": {
+			"average_us": 6.8,
+			"calls": 1,
+			"total_ms": 0.0068
+		},
+		"touch_button._draw": {
+			"average_us": 201.6,
+			"calls": 4,
+			"total_ms": 0.8064
+		},
+		"touch_button.setup": {
+			"average_us": 813.6,
+			"calls": 4,
+			"total_ms": 3.2544
+		},
+		"touch_controls._layout": {
+			"average_us": 151.4,
+			"calls": 1,
+			"total_ms": 0.1514
+		},
+		"touch_controls._place": {
+			"average_us": 7.25,
+			"calls": 6,
+			"total_ms": 0.0435
+		},
+		"touch_controls._process": {
+			"average_us": 48.9192080378251,
+			"calls": 1692,
+			"total_ms": 82.7713
+		},
+		"touch_controls._release": {
+			"average_us": 7.76,
+			"calls": 10,
+			"total_ms": 0.0776
+		},
+		"touch_controls._release_all": {
+			"average_us": 27.22,
+			"calls": 5,
+			"total_ms": 0.1361
+		},
+		"touch_controls._safe_insets": {
+			"average_us": 50.5,
+			"calls": 1,
+			"total_ms": 0.0505
+		},
+		"touch_controls.build": {
+			"average_us": 3899.5,
+			"calls": 1,
+			"total_ms": 3.8995
+		},
+		"touch_controls.consume_look": {
+			"average_us": 16.2368421052632,
+			"calls": 1691,
+			"total_ms": 27.4565
+		},
+		"touch_controls.movement_input": {
+			"average_us": 16.5453536754508,
+			"calls": 721,
+			"total_ms": 11.9292
+		},
+		"touch_controls.set_active": {
+			"average_us": 53.925,
+			"calls": 4,
+			"total_ms": 0.2157
+		},
+		"ui_kit._circle_texture": {
+			"average_us": 2241.6,
+			"calls": 1,
+			"total_ms": 2.2416
+		},
+		"ui_kit.button": {
+			"average_us": 521.098,
+			"calls": 50,
+			"total_ms": 26.0549
+		},
+		"ui_kit.button_style": {
+			"average_us": 8.3072202166065,
+			"calls": 277,
+			"total_ms": 2.3011
+		},
+		"ui_kit.chip": {
+			"average_us": 115.333333333333,
+			"calls": 3,
+			"total_ms": 0.346
+		},
+		"ui_kit.chip_text": {
+			"average_us": 5.325,
+			"calls": 4,
+			"total_ms": 0.0213
+		},
+		"ui_kit.fade_in": {
+			"average_us": 26.9,
+			"calls": 1,
+			"total_ms": 0.0269
+		},
+		"ui_kit.font": {
+			"average_us": 14.8694711538462,
+			"calls": 416,
+			"total_ms": 6.1857
+		},
+		"ui_kit.format_number": {
+			"average_us": 8.56666666666667,
+			"calls": 3,
+			"total_ms": 0.0257
+		},
+		"ui_kit.format_time": {
+			"average_us": 5.71904761904762,
+			"calls": 105,
+			"total_ms": 0.6005
+		},
+		"ui_kit.hbox": {
+			"average_us": 11.6783333333333,
+			"calls": 60,
+			"total_ms": 0.7007
+		},
+		"ui_kit.icon": {
+			"average_us": 26.9,
+			"calls": 33,
+			"total_ms": 0.8877
+		},
+		"ui_kit.label": {
+			"average_us": 37.1324561403509,
+			"calls": 114,
+			"total_ms": 4.2331
+		},
+		"ui_kit.margin": {
+			"average_us": 25.15,
+			"calls": 8,
+			"total_ms": 0.2012
+		},
+		"ui_kit.paint_button": {
+			"average_us": 66.8191176470588,
+			"calls": 68,
+			"total_ms": 4.5437
+		},
+		"ui_kit.panel": {
+			"average_us": 42.0518518518519,
+			"calls": 27,
+			"total_ms": 1.1354
+		},
+		"ui_kit.pop": {
+			"average_us": 41.45,
+			"calls": 2,
+			"total_ms": 0.0829
+		},
+		"ui_kit.progress": {
+			"average_us": 75.0111111111111,
+			"calls": 9,
+			"total_ms": 0.6751
+		},
+		"ui_kit.slide_in": {
+			"average_us": 27.6,
+			"calls": 1,
+			"total_ms": 0.0276
+		},
+		"ui_kit.spacer": {
+			"average_us": 18.625,
+			"calls": 8,
+			"total_ms": 0.149
+		},
+		"ui_kit.sticker": {
+			"average_us": 24.1309523809524,
+			"calls": 42,
+			"total_ms": 1.0135
+		},
+		"ui_kit.style": {
+			"average_us": 6.73669064748201,
+			"calls": 417,
+			"total_ms": 2.8092
+		},
+		"ui_kit.theme": {
+			"average_us": 2593.1,
+			"calls": 3,
+			"total_ms": 7.7793
+		},
+		"ui_kit.title_label": {
+			"average_us": 52.6833333333333,
+			"calls": 12,
+			"total_ms": 0.6322
+		},
+		"ui_kit.vbox": {
+			"average_us": 12.7073529411765,
+			"calls": 68,
+			"total_ms": 0.8641
+		},
+		"vignette._draw": {
+			"average_us": 3.8,
+			"calls": 1,
+			"total_ms": 0.0038
+		},
+		"vignette._init": {
+			"average_us": 11.9,
+			"calls": 1,
+			"total_ms": 0.0119
+		},
+		"vignette._process": {
+			"average_us": 18.0764184397163,
+			"calls": 1692,
+			"total_ms": 30.5853
+		}
+	},
+	"physics_ms": {
+		"max": 14.328,
+		"median": 5.312,
+		"p95": 14.328,
+		"p99": 14.328
+	},
+	"platform": "Windows",
+	"players": 20,
+	"quality": 1,
+	"renderer": "forward_plus",
+	"samples": 1436,
+	"scale": 0.850000023841858,
+	"screen_space_aa": 1,
+	"seed": 90210,
+	"viewport": "(1280.0, 720.0)"
+}
