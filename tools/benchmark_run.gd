@@ -6,6 +6,9 @@ var _seconds = 15.0
 var _arena = "schoolyard"
 var _mode = "quick"
 var _quality = 1
+var _sample = 3.0
+var _settle = 0.4
+var _harness = "run"
 
 func configure(request: Dictionary) -> void:
 	_report_path = request.get("report", "user://benchmark.json")
@@ -16,17 +19,43 @@ func configure(request: Dictionary) -> void:
 
 
 func _ready() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--report="):
+	var user_args := OS.get_cmdline_user_args()
+	for index in user_args.size():
+		var arg: String = user_args[index]
+		if arg == "--harness" and index + 1 < user_args.size():
+			_harness = user_args[index + 1]
+		elif arg.begins_with("--harness="):
+			_harness = arg.trim_prefix("--harness=")
+		elif arg.begins_with("--report="):
 			_report_path = arg.trim_prefix("--report=")
 		elif arg.begins_with("--seconds="):
 			_seconds = float(arg.trim_prefix("--seconds="))
+		elif arg.begins_with("--sample="):
+			_sample = float(arg.trim_prefix("--sample="))
+		elif arg.begins_with("--settle="):
+			_settle = float(arg.trim_prefix("--settle="))
 		elif arg.begins_with("--arena="):
 			_arena = arg.trim_prefix("--arena=")
 		elif arg.begins_with("--mode="):
 			_mode = arg.trim_prefix("--mode=")
 		elif arg.begins_with("--quality="):
 			_quality = clampi(arg.trim_prefix("--quality=").to_int(), -1, 3)
+	# game.gd always instantiates this harness for `--benchmark`, so `--harness
+	# ablate` is honoured here and the ablation harness takes over.
+	if _harness == "ablate":
+		print("BENCHMARK_DISPATCH harness=ablate arena=", _arena, " quality=", _quality)
+		var fixture: Node = load("res://tools/benchmark_ablate.gd").new()
+		fixture.configure({
+			"report": _report_path,
+			"arena": _arena,
+			"mode": _mode,
+			"quality": _quality,
+			"sample": _sample,
+			"settle": _settle,
+		})
+		get_parent().add_child(fixture)
+		queue_free()
+		return
 	_run.call_deferred()
 
 
@@ -87,9 +116,16 @@ func _run() -> void:
 	result["cpu_tick_ms"] = _stats(g.benchmark_cpu_ms)
 	result["cpu_tick_ms"]["mean"] = _mean(g.benchmark_cpu_ms)
 	result["quality"] = settings.effective_quality()
+	result["msaa"] = root.msaa_3d
+	result["screen_space_aa"] = root.screen_space_aa
 	result["viewport"] = root.get_visible_rect().size
 	result["seed"] = 90210
 	result["alive_at_end"] = g.match_state.alive_count()
+	# gl_compatibility accepts the measurement request and then reports 0.0 every
+	# frame, so say outright whether the gpu_ms column holds anything.
+	var gpu_median: float = float((result["gpu_ms"] as Dictionary).get("median", 0.0))
+	result["gpu_timing_available"] = gpu_median > 0.0
+	result["gpu_timing_note"] = "gpu_ms is measured GPU frame time." if gpu_median > 0.0 else "gpu_ms is unavailable on this renderer (median 0.0); read frame_ms instead."
 	if g.has_method("native_profile"):
 		result["native_profile"] = g.native_profile()
 	report.store_string(JSON.stringify(result, "\t"))

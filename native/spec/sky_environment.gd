@@ -342,22 +342,27 @@ func _ready() -> void:
 		cloud_material.set_shader_parameter("sun_dir", sun.global_transform.basis.z)
 
 
-## Each glow level is one blur pass. The two widest levels are dropped on the low
-## quality profiles (mobile) instead of the whole halo, which saves fill-rate passes.
+## Each glow level is one blur pass. The low quality profiles (mobile) keep only
+## levels 1-2 — the tight core halo the eye actually reads — because every dropped
+## level is a full-screen blur the phone is still paying fill rate for.
 func _glow_levels(level: int) -> void:
+	var wide := level >= 2
 	env.set_glow_level(0, 0.0)
 	env.set_glow_level(1, 0.6)
 	env.set_glow_level(2, 1.0)
-	env.set_glow_level(3, 0.8)
-	env.set_glow_level(4, 0.5 if level >= 2 else 0.0)
-	env.set_glow_level(5, 0.25 if level >= 2 else 0.0)
+	env.set_glow_level(3, 0.8 if wide else 0.0)
+	env.set_glow_level(4, 0.5 if wide else 0.0)
+	env.set_glow_level(5, 0.25 if wide else 0.0)
 
 
 func apply_quality(profile: Dictionary, forward_plus: bool) -> void:
 	var level: int = Settings.effective_quality()
 	sun.shadow_enabled = profile["shadows"]
 	sun.directional_shadow_max_distance = maxf(20.0, profile["shadow_distance"])
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if float(profile["shadow_distance"]) > 60.0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	# Cascade count is a fill-rate multiplier, not a quality knob: every split means a
+	# second full rasterisation of every shadow caster. One split covers the 45 m
+	# profile outright, so the phone only ever pays for one.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if float(profile["shadow_distance"]) > 60.0 and level >= 2 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if level >= 2 else DirectionalLight3D.SHADOW_PARALLEL_1_SPLIT)
 	sun.shadow_blur = 1.4 if level >= 3 else 1.1
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if level >= 3 else (RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if level == 2 else RenderingServer.SHADOW_QUALITY_SOFT_LOW))
 	env.ssao_enabled = profile["ssao"] and forward_plus
