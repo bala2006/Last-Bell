@@ -4,6 +4,7 @@ extends SceneTree
 var output := "res://.audit/graphics/before"
 var only_arena := ""
 var soft_ink := false
+var quality := 1
 const CAMERAS := {
 	"schoolyard": [Vector3(14, 10, 28), Vector3(-13, 4, -10)],
 	"office": [Vector3(25, 13, 14), Vector3(0, 6, -24)],
@@ -32,12 +33,14 @@ func _initialize() -> void:
 			only_arena = arg.trim_prefix("--arena=")
 		elif arg == "--soft-ink":
 			soft_ink = true
+		elif arg.begins_with("--quality="):
+			quality = clampi(arg.trim_prefix("--quality=").to_int(), 0, 3)
 	_run.call_deferred()
 
 func _run() -> void:
 	root.get_node("Profile").suppress_save = true
 	var settings = root.get_node("Settings")
-	settings.quality = 1
+	settings.quality = quality
 	settings.fps_limit = 0
 	settings.touch_mode = 2
 	settings.adaptive_frame_pacing = false
@@ -70,6 +73,7 @@ func _run() -> void:
 		var census := {"instances": 0, "materials": {}}
 		material_census(game, census)
 		rows.append({"arena": arena, "saved": error == OK, "players": game.match_count,
+			"quality": quality, "renderer": RenderingServer.get_current_rendering_method(),
 			"scene_visible_mesh_instances": census["instances"], "unique_materials": census["materials"].size(),
 			"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			"rendered_objects": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),

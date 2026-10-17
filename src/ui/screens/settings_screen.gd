@@ -9,6 +9,7 @@ var _body: VBoxContainer
 var _binding_action = ""
 var _binding_buttons: Dictionary = {}
 var _confirm_reset = false
+var _return: Button
 
 
 func build() -> void:
@@ -22,19 +23,35 @@ func build() -> void:
 	col.add_child(tab_bar(TABS, func(i: int) -> void:
 		_tab = i
 		_render()))
+	var panel = UiKit.panel(UiKit.PANEL_SOFT, 22, 18, 1)
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(panel)
+	var panel_body = UiKit.vbox(12)
+	panel.add_child(panel_body)
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-	_body = UiKit.vbox(10)
+	panel_body.add_child(scroll)
+	_body = UiKit.vbox(8)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_body)
+	var footer = UiKit.hbox(14)
+	panel_body.add_child(footer)
+	var saved = UiKit.label("Changes save automatically", 14, UiKit.MUTED, 500)
+	saved.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(saved)
+	_return = UiKit.button("BACK", UiKit.PANEL_LIGHT, Vector2(190, 48), "back", 17)
+	_return.pressed.connect(menu.back)
+	footer.add_child(_return)
 
 
 func on_show(_args: Dictionary) -> void:
 	overlay = g.match_state.phase in [g.MatchState.Phase.PLAYING, g.MatchState.Phase.PAUSED]
+	_return.text = "BACK TO PAUSE" if overlay else "DONE"
 	_confirm_reset = false
 	_render()
+	_return.grab_focus()
 
 
 func on_hide() -> void:
@@ -42,16 +59,16 @@ func on_hide() -> void:
 
 
 func _row(label_text: String, hint := "") -> HBoxContainer:
-	var panel = UiKit.panel(UiKit.PANEL, 16, 14, 2)
+	var panel = UiKit.panel(UiKit.PANEL_LIGHT.darkened(0.28), 14, 14, 0)
 	_body.add_child(panel)
 	var row = UiKit.hbox(12)
 	panel.add_child(row)
 	var col = UiKit.vbox(0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	col.add_child(UiKit.label(label_text, 19, UiKit.TEXT, 700))
+	col.add_child(UiKit.label(label_text.capitalize(), 18, UiKit.TEXT, 600))
 	if hint != "":
-		var h = UiKit.label(hint, 14, UiKit.MUTED)
+		var h = UiKit.label(hint, 13, UiKit.MUTED, 500)
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(h)
 	return row
@@ -61,7 +78,7 @@ func _choice(row: HBoxContainer, options: Array, selected: int, on_pick: Callabl
 	var group = UiKit.hbox(6)
 	row.add_child(group)
 	for i in options.size():
-		var b = UiKit.button(str(options[i]), UiKit.GOLD.darkened(0.05) if i == selected else UiKit.PANEL_LIGHT, Vector2(0, 46), "", 16)
+		var b = UiKit.button(str(options[i]), UiKit.GOLD if i == selected else UiKit.PANEL_LIGHT, Vector2(0, 48), "", 15)
 		if i == selected:
 			b.add_theme_color_override("font_color", Color("#2a1a04"))
 		var index = i
@@ -103,9 +120,9 @@ func _render() -> void:
 	_binding_buttons.clear()
 	match _tab:
 		0:
-			var q = _row("QUALITY", "Now: %s. Auto picks LOW/MEDIUM on phones and HIGH on desktops." % Settings.quality_name())
+			var q = _row("QUALITY", "Current: %s. Auto matches your device." % Settings.quality_name())
 			_choice(q, ["AUTO", "LOW", "MED", "HIGH", "ULTRA"], Settings.quality + 1, func(i: int) -> void: Settings.quality = i - 1)
-			_toggle(_row("STEADY FRAME PACING", "Uses a steady 30 FPS cap if 60 cannot be sustained. Graphics stay unchanged."), Settings.adaptive_frame_pacing, func(v: bool) -> void: Settings.adaptive_frame_pacing = v)
+			_toggle(_row("STEADY FRAME PACING", "Use a steady 30 FPS when 60 FPS cannot be sustained."), Settings.adaptive_frame_pacing, func(v: bool) -> void: Settings.adaptive_frame_pacing = v)
 			var fps = _row("FRAME RATE LIMIT", "Lower limits save battery on phones.")
 			_choice(fps, ["30", "60", "90", "120", "MAX"], maxi(0, Settings.FPS_OPTIONS.find(Settings.fps_limit)), func(i: int) -> void: Settings.fps_limit = Settings.FPS_OPTIONS[i])
 			_toggle(_row("SHOW FPS"), Settings.show_fps, func(v: bool) -> void: Settings.show_fps = v)
@@ -163,7 +180,7 @@ func _render() -> void:
 					_confirm_reset = true
 				_render())
 			row.add_child(reset)
-			var about = UiKit.label("Last Bell · Godot %s · %s renderer" % [Engine.get_version_info()["string"], RenderingServer.get_current_rendering_method()], 14, UiKit.MUTED)
+			var about = UiKit.label("LAST BELL  ·  Schoolyard party royale", 14, UiKit.MUTED, 500)
 			_body.add_child(about)
 
 

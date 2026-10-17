@@ -15,6 +15,17 @@ const BLOCK_MODELS := {
 }
 static var _optimized := {}
 static var _palettes := {}
+static var _surface_materials := {}
+
+static func _surface_material(lit: bool) -> ShaderMaterial:
+	if not _surface_materials.has(lit):
+		var shader := Shader.new()
+		var source: Shader = preload("res://assets/shaders/arena_surface.gdshader")
+		shader.code = source.code if lit else "#define SIMPLE_SURFACE\n" + source.code.replace("render_mode diffuse_burley, specular_schlick_ggx;", "render_mode unshaded;")
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		_surface_materials[lit] = material
+	return _surface_materials[lit]
 
 static func build(world: Node3D, arena: String) -> Node3D:
 	var templates: Array = []
@@ -25,12 +36,10 @@ static func build(world: Node3D, arena: String) -> Node3D:
 		templates[block] = _palette(_optimized[name], block, arena)
 	templates[35] = _bars(templates[35])
 	templates[36] = templates[35]
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 0.95
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if not Settings.quality_profile()["terrain_lit"] else BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	var glass := material.duplicate() as StandardMaterial3D
+	var material := _surface_material(Settings.quality_profile()["terrain_lit"])
+	var glass := StandardMaterial3D.new()
+	glass.vertex_color_use_as_albedo = true
+	glass.vertex_color_is_srgb = true
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.albedo_color = Color(0.75, 0.94, 1.0, 0.3)
 	var records := preload("res://src/world/imported_interiors.gd").plan(world, arena)
@@ -83,7 +92,9 @@ static func _palette(source: ArrayMesh, block: int, arena: String) -> ArrayMesh:
 			11: tone = Color(props["brick"])
 			12: tone = Color("#9bc8da")
 			14, 24, 30, 44: tone = Color("#eec65c")
-			16, 28, 29, 34, 35, 36: tone = metal
+			16, 34, 35, 36: tone = metal
+			28: tone = stone.darkened(0.48)
+			29: tone = Color("#425261")
 			17, 23, 31, 42: tone = Color("#598cb7")
 			18, 20, 32, 33, 37, 43: tone = Color("#e3e0d3")
 			19: tone = Color("#da9a5b")
@@ -115,10 +126,14 @@ static func _bars(source: ArrayMesh) -> ArrayMesh:
 static func apply_quality(world: Node, profile: Dictionary) -> void:
 	for instance in world.find_children("*", "MeshInstance3D", true, false):
 		for surface in instance.mesh.get_surface_count():
-			var material := instance.mesh.surface_get_material(surface) as StandardMaterial3D
-			if material != null:
+			var material: Material = instance.mesh.surface_get_material(surface)
+			if material is ShaderMaterial:
+				instance.mesh.surface_set_material(surface, _surface_material(profile["terrain_lit"]))
+			elif material is StandardMaterial3D:
 				material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL if profile["terrain_lit"] else BaseMaterial3D.SHADING_MODE_UNSHADED
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if profile["shadows"] and profile["terrain_lit"] and instance.name != "Glass" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func clear_cache() -> void:
 	_optimized.clear()
 	_palettes.clear()
+	_surface_materials.clear()

@@ -10,12 +10,14 @@ struct AssetTriangle { Vector3 p[3], n[3]; Color c[3]; int face; };
 struct AssetSurface {
     PackedVector3Array positions, normals;
     PackedColorArray colors;
-    void append(const AssetTriangle &triangle, Vector3 origin) {
+    PackedVector2Array block_ids;
+    void append(const AssetTriangle &triangle, Vector3 origin, int block, const float *occlusion, float variation) {
         for (int k = 0; k < 3; ++k) {
             positions.append(triangle.p[k] + origin);
             normals.append(triangle.n[k]);
-            const float shade = 0.78f + 0.22f * std::max(0.0f, triangle.n[k].y);
+            const float shade = (0.82f + 0.18f * std::max(0.0f, triangle.n[k].y)) * occlusion[k] * variation;
             colors.append(triangle.c[k] * Color(shade, shade, shade));
+            block_ids.append(Vector2(block, 0));
         }
     }
 };
@@ -65,7 +67,28 @@ Node3D *LastBellVoxelKernel::build_asset_mesh(Array templates, Ref<Material> opa
         }
         if (!any) continue;
         int slot = block == 12 ? 25 : ((z+80)/32)*5 + (x+80)/32;
-        for (const auto &triangle : shapes[block]) if (visible[triangle.face]) surfaces[slot].append(triangle, Vector3(x,y,z));
+        for (const auto &triangle : shapes[block]) if (visible[triangle.face]) {
+            const int axis = triangle.face / 2;
+            const int tangent_a = (axis + 1) % 3, tangent_b = (axis + 2) % 3;
+            const auto &direction = directions[triangle.face];
+            float occlusion[3];
+            for (int k = 0; k < 3; ++k) {
+                int cell[3] = {x + direction[0], y + direction[1], z + direction[2]};
+                const int a = triangle.p[k][tangent_a] > 0.5f ? 1 : -1;
+                const int b = triangle.p[k][tangent_b] > 0.5f ? 1 : -1;
+                cell[tangent_a] += a;
+                const bool side_a = occludes(get_block(cell[0], cell[1], cell[2]));
+                cell[tangent_a] -= a;
+                cell[tangent_b] += b;
+                const bool side_b = occludes(get_block(cell[0], cell[1], cell[2]));
+                cell[tangent_a] += a;
+                const bool corner = occludes(get_block(cell[0], cell[1], cell[2]));
+                occlusion[k] = side_a && side_b ? 0.58f : 1.0f - 0.14f * (side_a + side_b + corner);
+            }
+            const unsigned hash = unsigned(x) * 73856093u ^ unsigned(y) * 19349663u ^ unsigned(z) * 83492791u;
+            const float variation = 0.96f + float(hash % 101) * 0.0008f;
+            surfaces[slot].append(triangle, Vector3(x,y,z), block, occlusion, variation);
+        }
     }
     auto root = memnew(Node3D);
     root->set_name("AssetArenaMesh");
@@ -77,6 +100,7 @@ Node3D *LastBellVoxelKernel::build_asset_mesh(Array templates, Ref<Material> opa
         arrays[Mesh::ARRAY_VERTEX] = surface.positions;
         arrays[Mesh::ARRAY_NORMAL] = surface.normals;
         arrays[Mesh::ARRAY_COLOR] = surface.colors;
+        arrays[Mesh::ARRAY_TEX_UV2] = surface.block_ids;
         Ref<ArrayMesh> mesh; mesh.instantiate();
         mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays);
         mesh->surface_set_material(0, slot == 25 ? glass : opaque);

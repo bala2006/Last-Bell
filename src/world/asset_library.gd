@@ -147,7 +147,9 @@ static func apply_quality(root: Node, profile: Dictionary) -> void:
 	for instance in root.find_children("*", "GeometryInstance3D", true, false):
 		instance.visibility_range_end = float(profile["prop_distance"])
 		if root.name == "ImportedForest":
-			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if profile["shadows"] and profile["prop_lit"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var ground: bool = instance.get_meta("foliage_layer", "tree") == "ground"
+			if ground: instance.visibility_range_end = float(profile["foliage"])
+			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not ground and profile["shadows"] and profile["prop_lit"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := instance.material_override as StandardMaterial3D
 		if mat != null: mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL if profile["prop_lit"] else BaseMaterial3D.SHADING_MODE_UNSHADED
 

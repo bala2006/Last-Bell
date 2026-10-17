@@ -141,7 +141,7 @@ func _build_clouds() -> void:
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 404
 	var transforms: Array[Transform3D] = []
-	for cluster in 34:
+	for cluster in 18:
 		var angle = rng.randf() * TAU
 		var radius = rng.randf_range(90.0, 330.0)
 		var center = Vector3(cos(angle) * radius, rng.randf_range(48.0, 85.0), sin(angle) * radius)
@@ -378,7 +378,11 @@ func apply_quality(profile: Dictionary, forward_plus: bool) -> void:
 	sky_material.set_shader_parameter("sun_direction", sun.global_transform.basis.z)
 	sky_material.set_shader_parameter("sun_colour", sun.light_color)
 	sky_material.set_shader_parameter("sun_energy", float(theme.get("sun_energy", 1.85)))
-	horizon.visible = false
+	clouds.visible = not Settings.is_mobile() and level >= 1 and float(theme.get("clouds", 0.55)) > 0.05
+	horizon.visible = not Settings.is_mobile() and level >= 1
+	# Distant land gives depth; imported trees and buildings own the silhouettes.
+	for index in range(2, horizon.get_child_count()):
+		horizon.get_child(index).visible = false
 
 
 ## Darkness dims the arena. Called every frame with smoothed values.

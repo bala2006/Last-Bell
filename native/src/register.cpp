@@ -13,7 +13,12 @@ void initialize_lastbell(ModuleInitializationLevel level) {
     ClassDB::register_class<LastBellTextures>();
     ClassDB::register_class<LastBellMeshKit>();
 }
-void terminate_lastbell(ModuleInitializationLevel level) {if(level==MODULE_INITIALIZATION_LEVEL_SCENE)clear_native_caches();}
+void terminate_lastbell(ModuleInitializationLevel level) {
+    if(level!=MODULE_INITIALIZATION_LEVEL_SCENE)return;
+    #include "generated/static_cleanup.inc"
+    LastBellTextures::clear_cache();
+    clear_native_caches();
+}
 extern "C" {
 GDExtensionBool GDE_EXPORT lastbell_library_init(GDExtensionInterfaceGetProcAddress get_proc,GDExtensionClassLibraryPtr library,GDExtensionInitialization *initialization) {
     GDExtensionBinding::InitObject init(get_proc,library,initialization);

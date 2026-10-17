@@ -9,7 +9,7 @@ const Powers = preload("res://src/data/powers.gd")
 var _place: Label
 var _place_sub: Label
 var _headline: Label
-var _stats: HBoxContainer
+var _stats: GridContainer
 var _coin_total: Label
 var _breakdown: VBoxContainer
 var _level: Label
@@ -32,7 +32,7 @@ var _report: Dictionary = {}
 
 func build() -> void:
 	title = ""
-	showcase = "home"
+	showcase = "wide"
 	can_go_back = false
 	top_bar = false
 	var m = content(30, 40, 24)
@@ -41,24 +41,30 @@ func build() -> void:
 	var left_frame = UiKit.vbox(12)
 	left_frame.custom_minimum_size.x = 500
 	row.add_child(left_frame)
+	var summary_panel = UiKit.panel(UiKit.PANEL_SOFT, 22, 18, 1)
+	summary_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_frame.add_child(summary_panel)
 	var summary = ScrollContainer.new()
 	summary.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	summary.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_frame.add_child(summary)
+	summary_panel.add_child(summary)
 	var left = UiKit.vbox(10)
-	left.custom_minimum_size.x = 500
-	left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.custom_minimum_size.x = 450
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	summary.add_child(left)
-	_headline = UiKit.label("", 22, UiKit.MUTED, 700, 8)
+	_headline = UiKit.label("", 16, UiKit.MUTED, 600)
 	left.add_child(_headline)
-	_place = UiKit.title_label("#1", 88, UiKit.GOLD)
+	_place = UiKit.title_label("#1", 78, UiKit.GOLD)
 	left.add_child(_place)
-	_place_sub = UiKit.label("", 18, UiKit.TEXT, 600)
+	_place_sub = UiKit.label("", 16, UiKit.TEXT, 500)
 	_place_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left.add_child(_place_sub)
-	_stats = UiKit.hbox(8)
+	_stats = GridContainer.new()
+	_stats.columns = 2
+	_stats.add_theme_constant_override("h_separation", 8)
+	_stats.add_theme_constant_override("v_separation", 6)
 	left.add_child(_stats)
-	var rewards = UiKit.panel(UiKit.PANEL, 22, 18, 2)
+	var rewards = UiKit.panel(UiKit.DARK, 18, 14, 0)
 	left.add_child(rewards)
 	var rcol = UiKit.vbox(10)
 	rewards.add_child(rcol)
@@ -74,7 +80,7 @@ func build() -> void:
 	rcol.add_child(xp_row)
 	var lvl = Panel.new()
 	lvl.custom_minimum_size = Vector2(52, 52)
-	lvl.add_theme_stylebox_override("panel", UiKit.style(UiKit.BLUE, 99, 3, UiKit.TEXT, 0))
+	lvl.add_theme_stylebox_override("panel", UiKit.style(UiKit.BLUE.darkened(0.45), 16, 1, UiKit.CYAN, 0))
 	_level = UiKit.label("1", 24, UiKit.TEXT, 700)
 	_level.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -108,26 +114,27 @@ func build() -> void:
 	left_frame.add_child(UiKit.spacer(0, 0, false))
 	var buttons = UiKit.hbox(12)
 	left_frame.add_child(buttons)
-	_again = UiKit.button("PLAY AGAIN", UiKit.GOLD, Vector2(260, 64), "play", 26)
+	_again = UiKit.button("PLAY AGAIN", UiKit.GOLD, Vector2(280, 60), "play", 23)
+	_again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_again.add_theme_color_override("font_color", Color("#2a1a04"))
 	_again.icon = UiKit.Icon.texture("play", 64, Color("#2a1a04"))
 	_again.pressed.connect(g.play_again)
 	buttons.add_child(_again)
-	_home = UiKit.button("HOME", UiKit.PANEL_LIGHT, Vector2(190, 64), "home", 22)
+	_home = UiKit.button("HOME", UiKit.PANEL_LIGHT, Vector2(190, 60), "home", 19)
 	_home.pressed.connect(func() -> void:
 		if g.network.mode != "offline":
 			g.leave_room()
 		else:
 			menu.show_screen("home"))
 	buttons.add_child(_home)
-	var right = UiKit.panel(UiKit.PANEL_SOFT, 22, 16, 2)
+	var right = UiKit.panel(UiKit.PANEL_SOFT, 22, 16, 1)
 	right.custom_minimum_size = Vector2(520, 0)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	var scol = UiKit.vbox(8)
 	right.add_child(scol)
-	_standings_title = UiKit.label("FINAL STANDINGS", 22, UiKit.TEXT, 600)
+	_standings_title = UiKit.label("FINAL STANDINGS", 19, UiKit.TEXT, 600)
 	scol.add_child(_standings_title)
 	scol.add_child(UiKit.margin(StandingsScreen.header_row(), 0, 0, 12, 0))
 	var scroll = ScrollContainer.new()
@@ -170,7 +177,7 @@ func on_show(args: Dictionary) -> void:
 		_place_sub.text += ("\nWINNER BONUS: %s BELLS" if won else "\nEARNED BELLS KEPT. WINNER'S POOL: %s") % UiKit.format_number(pot)
 	clear(_stats)
 	for spec in [["tag", "%d TAGS" % _report.get("tags", 0)], ["check", "%d CHECKPOINTS" % _report.get("checkpoints", 0)], ["timer", UiKit.format_time(float(_report.get("survived", 0.0)))], ["bolt", "x%d BEST COMBO" % (1 + int(_report.get("combo_max", 0)) / 3)]]:
-		_stats.add_child(UiKit.chip(spec[1], UiKit.PANEL_SOFT, spec[0], UiKit.CYAN, 15))
+		_stats.add_child(UiKit.chip(spec[1], UiKit.DARK, spec[0], UiKit.CYAN, 13))
 	clear(_breakdown)
 	for pair in rewards.get("breakdown", []):
 		if int(pair[1]) <= 0:
@@ -277,7 +284,13 @@ func on_hide() -> void:
 
 
 func _extra(text: String, color: Color, icon: String) -> void:
-	var chip = UiKit.chip(text, Color(color.darkened(0.5), 0.9), icon, UiKit.TEXT, 16)
-	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var chip = UiKit.panel(Color(color.darkened(0.65), 0.95), 12, 10, 0)
+	var row = UiKit.hbox(8)
+	chip.add_child(row)
+	row.add_child(UiKit.icon(icon, 22, color))
+	var label = UiKit.label(text, 14, UiKit.TEXT, 500)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
 	_extras.add_child(chip)
 	UiKit.pop(chip, 0.6, 0.3)

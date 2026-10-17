@@ -1279,12 +1279,18 @@ public:
  double f__boom_fraction;
  Variant get__boom_fraction() const { return f__boom_fraction; }
  void set__boom_fraction(Variant value) { f__boom_fraction = static_cast<double>(value);  }
+ bool f__menu_active;
+ Variant get__menu_active() const { return f__menu_active; }
+ void set__menu_active(Variant value) { f__menu_active = static_cast<bool>(value);  }
+ String f__last_showcase;
+ Variant get__last_showcase() const { return f__last_showcase; }
+ void set__last_showcase(Variant value) { f__last_showcase = static_cast<String>(value);  }
  static V c_Actor() { return lastbell::script("res://src/game/actor.gd"); }
  static V c_SHOULDER() { static V value = V(0.85); return value; }
  static V c_PITCH_MIN() { static V value = lastbell::unary("-", V(0.75)); return value; }
  static V c_PITCH_MAX() { static V value = V(1.25); return value; }
  static V c_MOUSE_SENSITIVITY() { static V value = V(0.0026); return value; }
- static V c_SHOWCASE() { static V value = lastbell::dictionary({{V(String::utf8("home")), lastbell::dictionary({{V(String::utf8("distance")), V(4.3)}, {V(String::utf8("height")), V(1.05)}, {V(String::utf8("offset")), lastbell::unary("-", V(1.05))}, {V(String::utf8("yaw")), V(0.35)}, {V(String::utf8("fov")), V(50.0)}})}, {V(String::utf8("locker")), lastbell::dictionary({{V(String::utf8("distance")), V(3.3)}, {V(String::utf8("height")), V(1.0)}, {V(String::utf8("offset")), lastbell::unary("-", V(0.75))}, {V(String::utf8("yaw")), V(0.0)}, {V(String::utf8("fov")), V(46.0)}})}, {V(String::utf8("shop")), lastbell::dictionary({{V(String::utf8("distance")), V(3.6)}, {V(String::utf8("height")), V(1.05)}, {V(String::utf8("offset")), V(0.95)}, {V(String::utf8("yaw")), lastbell::unary("-", V(0.25))}, {V(String::utf8("fov")), V(48.0)}})}, {V(String::utf8("wide")), lastbell::dictionary({{V(String::utf8("distance")), V(9.0)}, {V(String::utf8("height")), V(3.4)}, {V(String::utf8("offset")), V(0.0)}, {V(String::utf8("yaw")), V(0.6)}, {V(String::utf8("fov")), V(55.0)}})}}); return value; }
+ static V c_SHOWCASE() { static V value = lastbell::dictionary({{V(String::utf8("home")), lastbell::dictionary({{V(String::utf8("distance")), V(6.8)}, {V(String::utf8("height")), V(1.2)}, {V(String::utf8("offset")), lastbell::unary("-", V(1.9))}, {V(String::utf8("yaw")), V(0.35)}, {V(String::utf8("fov")), V(44.0)}})}, {V(String::utf8("locker")), lastbell::dictionary({{V(String::utf8("distance")), V(5.2)}, {V(String::utf8("height")), V(1.15)}, {V(String::utf8("offset")), lastbell::unary("-", V(2.05))}, {V(String::utf8("yaw")), V(0.0)}, {V(String::utf8("fov")), V(44.0)}})}, {V(String::utf8("shop")), lastbell::dictionary({{V(String::utf8("distance")), V(6.0)}, {V(String::utf8("height")), V(1.15)}, {V(String::utf8("offset")), lastbell::unary("-", V(1.8))}, {V(String::utf8("yaw")), lastbell::unary("-", V(0.25))}, {V(String::utf8("fov")), V(46.0)}})}, {V(String::utf8("wide")), lastbell::dictionary({{V(String::utf8("distance")), V(9.0)}, {V(String::utf8("height")), V(3.4)}, {V(String::utf8("offset")), V(0.0)}, {V(String::utf8("yaw")), V(0.6)}, {V(String::utf8("fov")), V(55.0)}})}}); return value; }
  Variant m__init(Variant l_game, Variant l_cam);
  Variant m_forward_flat();
  Variant m_reset_behind(Variant l_a);
@@ -1306,7 +1312,9 @@ protected:
 public:
  LastBellAvatar();
  ~LastBellAvatar() { unregister_native(this); }
- static V& s__bubble_material() {static V *value=new V(V());return *value;}
+ static V*& p__bubble_material() {static V *value=nullptr;return value;}
+ static V& s__bubble_material() {auto &value=p__bubble_material();if(!value)value=new V(V());return *value;}
+ static void clear_static_resources() {auto &value__bubble_material=p__bubble_material();if(value__bubble_material){delete value__bubble_material;value__bubble_material=nullptr;}}
  double f_detail_distance;
  Variant get_detail_distance() const { return f_detail_distance; }
  void set_detail_distance(Variant value) { f_detail_distance = static_cast<double>(value);  }
@@ -1902,16 +1910,19 @@ protected:
 public:
  LastBellUiKit();
  ~LastBellUiKit() { unregister_native(this); }
- static V& s__fonts() {static V *value=new V(lastbell::dictionary({}));return *value;}
- static V& s__theme() {static V *value=new V(V());return *value;}
+ static V*& p__fonts() {static V *value=nullptr;return value;}
+ static V& s__fonts() {auto &value=p__fonts();if(!value)value=new V(lastbell::dictionary({}));return *value;}
+ static V*& p__theme() {static V *value=nullptr;return value;}
+ static V& s__theme() {auto &value=p__theme();if(!value)value=new V(V());return *value;}
+ static void clear_static_resources() {auto &value__fonts=p__fonts();if(value__fonts){delete value__fonts;value__fonts=nullptr;}auto &value__theme=p__theme();if(value__theme){delete value__theme;value__theme=nullptr;}}
  static V c_Icon() { return lastbell::script("res://src/ui/icon.gd"); }
  static V c_FONT_PATH() { static V value = V(String::utf8("res://assets/fonts/Fredoka.ttf")); return value; }
- static V c_BG() { static V value = lastbell::builtin("Color", {V(String::utf8("#211a36"))}); return value; }
- static V c_PANEL() { static V value = lastbell::builtin("Color", {V(0.15), V(0.12), V(0.27), V(0.97)}); return value; }
- static V c_PANEL_SOFT() { static V value = lastbell::builtin("Color", {V(0.15), V(0.12), V(0.27), V(0.94)}); return value; }
- static V c_PANEL_LIGHT() { static V value = lastbell::builtin("Color", {V(String::utf8("#44376c"))}); return value; }
- static V c_DARK() { static V value = lastbell::builtin("Color", {V(String::utf8("#19132a"))}); return value; }
- static V c_INK() { static V value = lastbell::builtin("Color", {V(String::utf8("#110d20"))}); return value; }
+ static V c_BG() { static V value = lastbell::builtin("Color", {V(String::utf8("#1c172b"))}); return value; }
+ static V c_PANEL() { static V value = lastbell::builtin("Color", {V(0.125), V(0.105), V(0.205), V(0.98)}); return value; }
+ static V c_PANEL_SOFT() { static V value = lastbell::builtin("Color", {V(0.125), V(0.105), V(0.205), V(0.96)}); return value; }
+ static V c_PANEL_LIGHT() { static V value = lastbell::builtin("Color", {V(String::utf8("#3c3159"))}); return value; }
+ static V c_DARK() { static V value = lastbell::builtin("Color", {V(String::utf8("#171222"))}); return value; }
+ static V c_INK() { static V value = lastbell::builtin("Color", {V(String::utf8("#100c1a"))}); return value; }
  static V c_PAPER() { static V value = lastbell::builtin("Color", {V(String::utf8("#fff4df"))}); return value; }
  static V c_GOLD() { static V value = lastbell::builtin("Color", {V(String::utf8("#ffd05b"))}); return value; }
  static V c_ORANGE() { static V value = lastbell::builtin("Color", {V(String::utf8("#efa35d"))}); return value; }
@@ -1922,7 +1933,7 @@ public:
  static V c_PURPLE() { static V value = lastbell::builtin("Color", {V(String::utf8("#b397ea"))}); return value; }
  static V c_PINK() { static V value = lastbell::builtin("Color", {V(String::utf8("#ed93c2"))}); return value; }
  static V c_TEXT() { static V value = lastbell::builtin("Color", {V(String::utf8("#fff4df"))}); return value; }
- static V c_MUTED() { static V value = lastbell::builtin("Color", {V(String::utf8("#c0b7d7"))}); return value; }
+ static V c_MUTED() { static V value = lastbell::builtin("Color", {V(String::utf8("#bbb2ce"))}); return value; }
  static Variant m_font(Variant l_weight = V(int64_t(600)));
  static Variant m_style(Variant l_color, Variant l_radius = V(int64_t(16)), Variant l_border = V(int64_t(0)), Variant l_border_color = lastbell::builtin("Color", {V(int64_t(1)), V(int64_t(1)), V(int64_t(1)), V(0.1)}), Variant l_padding = V(int64_t(12)));
  static Variant m_sticker(Variant l_color, Variant l_radius = V(int64_t(14)), Variant l_padding = V(int64_t(12)), Variant l_border = V(int64_t(1)), Variant l_border_color = c_MUTED());
@@ -1961,7 +1972,9 @@ protected:
 public:
  LastBellIcon();
  ~LastBellIcon() { unregister_native(this); }
- static V& s__cache() {static V *value=new V(lastbell::dictionary({}));return *value;}
+ static V*& p__cache() {static V *value=nullptr;return value;}
+ static V& s__cache() {auto &value=p__cache();if(!value)value=new V(lastbell::dictionary({}));return *value;}
+ static void clear_static_resources() {auto &value__cache=p__cache();if(value__cache){delete value__cache;value__cache=nullptr;}}
  String f_kind;
  Variant get_kind() const { return f_kind; }
  void set_kind(Variant value) { f_kind = static_cast<String>(value); queue_redraw(); }

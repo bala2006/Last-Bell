@@ -1,5 +1,7 @@
 extends RefCounted
+## Fit imported block silhouettes while preserving authored flags and live lamp materials.
 const Library = preload("res://src/world/asset_library.gd")
+const Tex = preload("res://src/world/voxel_textures.gd")
 static var _fitted := {}
 
 static func replace(root: Node, arena: String) -> void:
@@ -7,18 +9,10 @@ static func replace(root: Node, arena: String) -> void:
 	var theme: Dictionary = preload("res://src/data/arenas.gd").get_arena(arena)["theme"]
 	if root is MeshInstance3D and root.mesh != null:
 		var old := root.material_override as StandardMaterial3D
-		if old != null:
-			old.albedo_texture = null
-			old.normal_enabled = false
-			old.normal_texture = null
-			old.roughness_texture = null
-			old.metallic_texture = null
-			old.emission_texture = null
-			old.metallic = 0.0
-			old.roughness = 0.9
-			if root.mesh is BoxMesh:
+		if old != null and old.albedo_texture == null and not old.emission_enabled:
+			if root.mesh is BoxMesh and root.mesh.size.x >= 0.28 and root.mesh.size.y >= 0.28 and root.mesh.size.z >= 0.28:
 				var bounds: AABB = root.mesh.get_aabb()
-				var tint := Color.WHITE if old.emission_enabled else old.albedo_color
+				var tint := old.albedo_color
 				var key := str(bounds) + tint.to_html()
 				if not _fitted.has(key):
 					var source := Library.geometry("blocks", "colored_block_yellow")
@@ -36,16 +30,16 @@ static func replace(root: Node, arena: String) -> void:
 					mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 					_fitted[key] = mesh
 				root.mesh = _fitted[key]
-				if not old.emission_enabled: root.material_override = Library.material("blocks", theme)
-		elif root.material_override is ShaderMaterial:
-			if root.material_override.get_shader_parameter("art") != null:
-				root.material_override = tile_material(0, 0.0)
+				root.material_override = Library.material("blocks", theme)
 	for child in root.get_children(): replace(child, arena)
 
 static func tile_material(tile: int, emission: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
-	var colors := [Color("#f3c653"), Color("#3a5668"), Color("#be8150"), Color("#e9dfca")]
-	material.albedo_color = colors[posmod(tile, colors.size())]
+	match tile:
+		Tex.T.GOLD: material.albedo_color = Color("#efc45b")
+		Tex.T.PLANKS, Tex.T.LOG_SIDE, Tex.T.LOG_TOP: material.albedo_color = Color("#b98551")
+		Tex.T.IRON, Tex.T.DARK_STONE: material.albedo_color = Color("#667782")
+		_: material.albedo_color = Color("#e9dfca")
 	material.roughness = 0.9
 	if emission > 0.0:
 		material.emission_enabled = true

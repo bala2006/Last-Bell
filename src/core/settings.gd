@@ -131,19 +131,19 @@ func apply() -> void:
 	changed.emit()
 
 
-func save_settings() -> void:
+func save_settings(path := PATH) -> void:
 	var config = ConfigFile.new()
 	for key in ["quality", "dynamic_resolution", "adaptive_frame_pacing", "fps_limit", "look_sensitivity", "touch_look_sensitivity", "invert_y", "camera_shake", "master_volume", "music_volume", "sfx_volume", "haptics", "touch_mode", "show_fps"]:
 		config.set_value("settings", key, get(key))
 	for action: String in REMAPPABLE:
 		if InputMap.has_action(action):
 			config.set_value("controls", action, InputMap.action_get_events(action))
-	config.save(PATH)
+	config.save(path)
 
 
-func load_settings() -> void:
+func load_settings(path := PATH) -> void:
 	var config = ConfigFile.new()
-	if config.load(PATH) != OK:
+	if config.load(path) != OK:
 		return
 	var keys: PackedStringArray = config.get_section_keys("settings") if config.has_section("settings") else PackedStringArray()
 	for key in keys:
@@ -158,7 +158,7 @@ func load_settings() -> void:
 			continue
 		InputMap.action_erase_events(action)
 		for event in events:
-			if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+			if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 				InputMap.action_add_event(action, event)
 
 

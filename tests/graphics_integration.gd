@@ -45,7 +45,9 @@ func _run() -> void:
 		check("mobile quality %d" % level, not mobile["ssao"] and mobile["shadow_distance"] <= 45.0)
 	var rig = game.player.rig
 	check("Kenney replaces every body part", rig._meshes.size() == 6 and String(rig._meshes[0].name).begins_with("Kenney_"))
-	check("old clouds and horizon absent", not game.sky.clouds.visible and not game.sky.horizon.visible)
+	var landscape_visible: bool = not settings.is_mobile() and settings.effective_quality() >= 1
+	check("landscape follows quality budget", game.sky.horizon.visible == landscape_visible)
+	check("authored clouds follow arena weather", game.sky.clouds.visible == (landscape_visible and float(game.sky.theme.get("clouds", 0.55)) > 0.05))
 	var before: Vector3 = game.player.body.position
 	rig.reset_pose()
 	rig.animate(0.016, 6.0, false, false)

@@ -4795,6 +4795,7 @@ Variant LastBellCameraRig::m_update(Variant l_delta) {
    m__update_menu(l_delta);
  }
  else {
+   f__menu_active = static_cast<bool>(V(false));
    m__update_follow(l_delta);
  }
  if (lastbell::truth(lastbell::binary(">", V(f__trauma), V(0.0)))) {
@@ -4855,12 +4856,18 @@ Variant LastBellCameraRig::m__update_menu(Variant l_delta) {
  V l_facing = lastbell::binary("+", lastbell::binary("+", lastbell::get(V(f_g), "showcase_yaw"), lastbell::index(l_frame, V(String::utf8("yaw")))), lastbell::binary("*", lastbell::builtin("sin", {lastbell::binary("*", V(f__menu_clock), V(0.25))}), V(0.08)));
  V l_boom = lastbell::binary("*", lastbell::invoke(lastbell::builtin("Vector3", {lastbell::unary("-", lastbell::builtin("sin", {l_facing})), V(0.18), lastbell::unary("-", lastbell::builtin("cos", {l_facing}))}), "normalized", {}), lastbell::builtin("float", {lastbell::index(l_frame, V(String::utf8("distance")))}));
  V l_wanted = lastbell::binary("+", l_target, l_boom);
- V l_k = lastbell::builtin("clampf", {lastbell::binary("*", l_delta, V(3.0)), V(0.0), V(1.0)});
+ V l_changed = V(lastbell::truth(V(!lastbell::truth(V(f__menu_active)))) || lastbell::truth(lastbell::binary("!=", V(f__last_showcase), V(f_showcase))));
+ V l_k = (lastbell::truth(l_changed) ? V(1.0) : lastbell::builtin("clampf", {lastbell::binary("-", V(1.0), lastbell::builtin("exp", {lastbell::binary("*", lastbell::unary("-", V(8.0)), l_delta)})), V(0.0), V(1.0)}));
  V l_current = (lastbell::truth(lastbell::binary("<", lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "distance_to", {l_wanted}), V(30.0))) ? lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "lerp", {l_wanted, l_k}) : l_wanted);
  f_camera = lastbell::set(V(f_camera), "global_position", l_current);
  lastbell::invoke(V(f_camera), "look_at", {l_target, lastbell::get(lastbell::symbol("Vector3"), "UP")});
  f_camera = lastbell::set(V(f_camera), "h_offset", lastbell::builtin("lerpf", {lastbell::get(V(f_camera), "h_offset"), lastbell::index(l_frame, V(String::utf8("offset"))), l_k}));
  f_camera = lastbell::set(V(f_camera), "fov", lastbell::builtin("lerpf", {lastbell::get(V(f_camera), "fov"), lastbell::index(l_frame, V(String::utf8("fov"))), l_k}));
+ if (lastbell::truth(l_changed)) {
+   lastbell::invoke(V(f_camera), "reset_physics_interpolation", {});
+ }
+ f__menu_active = static_cast<bool>(V(true));
+ f__last_showcase = static_cast<String>(V(f_showcase));
  for (V l_a : lastbell::iterate(lastbell::get(V(f_g), "actors"))) {
    if (lastbell::truth(lastbell::get(lastbell::get(l_a, "body"), "visible"))) {
      lastbell::invoke(lastbell::get(l_a, "rig"), "update_lod", {lastbell::invoke(lastbell::get(V(f_camera), "global_position"), "distance_to", {lastbell::get(lastbell::get(l_a, "body"), "global_position")})});
@@ -4886,6 +4893,8 @@ LastBellCameraRig::LastBellCameraRig() {
  f__rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
  f__query = lastbell::invoke(lastbell::symbol("PhysicsShapeQueryParameters3D"), "new", {});
  f__boom_fraction = static_cast<double>(V(1.0));
+ f__menu_active = static_cast<bool>(V(false));
+ f__last_showcase = static_cast<String>(V(String::utf8("")));
 }
 void LastBellCameraRig::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get_g"), &LastBellCameraRig::get_g); ClassDB::bind_method(D_METHOD("set_g","value"), &LastBellCameraRig::set_g); ADD_PROPERTY(PropertyInfo(Variant::NIL,"g",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set_g","get_g");
@@ -4903,6 +4912,8 @@ void LastBellCameraRig::_bind_methods() {
  ClassDB::bind_method(D_METHOD("get__rng"), &LastBellCameraRig::get__rng); ClassDB::bind_method(D_METHOD("set__rng","value"), &LastBellCameraRig::set__rng); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_rng",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__rng","get__rng");
  ClassDB::bind_method(D_METHOD("get__query"), &LastBellCameraRig::get__query); ClassDB::bind_method(D_METHOD("set__query","value"), &LastBellCameraRig::set__query); ADD_PROPERTY(PropertyInfo(Variant::NIL,"_query",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__query","get__query");
  ClassDB::bind_method(D_METHOD("get__boom_fraction"), &LastBellCameraRig::get__boom_fraction); ClassDB::bind_method(D_METHOD("set__boom_fraction","value"), &LastBellCameraRig::set__boom_fraction); ADD_PROPERTY(PropertyInfo(Variant::FLOAT,"_boom_fraction",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__boom_fraction","get__boom_fraction");
+ ClassDB::bind_method(D_METHOD("get__menu_active"), &LastBellCameraRig::get__menu_active); ClassDB::bind_method(D_METHOD("set__menu_active","value"), &LastBellCameraRig::set__menu_active); ADD_PROPERTY(PropertyInfo(Variant::BOOL,"_menu_active",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__menu_active","get__menu_active");
+ ClassDB::bind_method(D_METHOD("get__last_showcase"), &LastBellCameraRig::get__last_showcase); ClassDB::bind_method(D_METHOD("set__last_showcase","value"), &LastBellCameraRig::set__last_showcase); ADD_PROPERTY(PropertyInfo(Variant::STRING,"_last_showcase",PROPERTY_HINT_NONE,"",PROPERTY_USAGE_NIL_IS_VARIANT),"set__last_showcase","get__last_showcase");
  ClassDB::bind_method(D_METHOD("_init","game","cam"), &LastBellCameraRig::m__init);
  ClassDB::bind_method(D_METHOD("native_initialize"), &LastBellCameraRig::m__init);
  ClassDB::bind_method(D_METHOD("forward_flat"), &LastBellCameraRig::m_forward_flat);
@@ -4916,7 +4927,7 @@ void LastBellCameraRig::_bind_methods() {
  ClassDB::bind_method(D_METHOD("_update_menu","delta"), &LastBellCameraRig::m__update_menu);
 }
 bool LastBellCameraRig::native_get(const StringName &key,Variant &out) const {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("camera").hash(),1},{lastbell::sn("yaw").hash(),2},{lastbell::sn("pitch").hash(),3},{lastbell::sn("distance").hash(),4},{lastbell::sn("pivot").hash(),5},{lastbell::sn("mode").hash(),6},{lastbell::sn("showcase").hash(),7},{lastbell::sn("overhead").hash(),8},{lastbell::sn("_trauma").hash(),9},{lastbell::sn("_sphere").hash(),10},{lastbell::sn("_menu_clock").hash(),11},{lastbell::sn("_rng").hash(),12},{lastbell::sn("_query").hash(),13},{lastbell::sn("_boom_fraction").hash(),14}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("camera").hash(),1},{lastbell::sn("yaw").hash(),2},{lastbell::sn("pitch").hash(),3},{lastbell::sn("distance").hash(),4},{lastbell::sn("pivot").hash(),5},{lastbell::sn("mode").hash(),6},{lastbell::sn("showcase").hash(),7},{lastbell::sn("overhead").hash(),8},{lastbell::sn("_trauma").hash(),9},{lastbell::sn("_sphere").hash(),10},{lastbell::sn("_menu_clock").hash(),11},{lastbell::sn("_rng").hash(),12},{lastbell::sn("_query").hash(),13},{lastbell::sn("_boom_fraction").hash(),14},{lastbell::sn("_menu_active").hash(),15},{lastbell::sn("_last_showcase").hash(),16}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("g"))return false;out=get_g();return true;
@@ -4934,10 +4945,12 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(
  case 12:if(key!=lastbell::sn("_rng"))return false;out=get__rng();return true;
  case 13:if(key!=lastbell::sn("_query"))return false;out=get__query();return true;
  case 14:if(key!=lastbell::sn("_boom_fraction"))return false;out=get__boom_fraction();return true;
+ case 15:if(key!=lastbell::sn("_menu_active"))return false;out=get__menu_active();return true;
+ case 16:if(key!=lastbell::sn("_last_showcase"))return false;out=get__last_showcase();return true;
  } return false;
 }
 bool LastBellCameraRig::native_set(const StringName &key,const Variant &value) {
-static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("camera").hash(),1},{lastbell::sn("yaw").hash(),2},{lastbell::sn("pitch").hash(),3},{lastbell::sn("distance").hash(),4},{lastbell::sn("pivot").hash(),5},{lastbell::sn("mode").hash(),6},{lastbell::sn("showcase").hash(),7},{lastbell::sn("overhead").hash(),8},{lastbell::sn("_trauma").hash(),9},{lastbell::sn("_sphere").hash(),10},{lastbell::sn("_menu_clock").hash(),11},{lastbell::sn("_rng").hash(),12},{lastbell::sn("_query").hash(),13},{lastbell::sn("_boom_fraction").hash(),14}};
+static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(),0},{lastbell::sn("camera").hash(),1},{lastbell::sn("yaw").hash(),2},{lastbell::sn("pitch").hash(),3},{lastbell::sn("distance").hash(),4},{lastbell::sn("pivot").hash(),5},{lastbell::sn("mode").hash(),6},{lastbell::sn("showcase").hash(),7},{lastbell::sn("overhead").hash(),8},{lastbell::sn("_trauma").hash(),9},{lastbell::sn("_sphere").hash(),10},{lastbell::sn("_menu_clock").hash(),11},{lastbell::sn("_rng").hash(),12},{lastbell::sn("_query").hash(),13},{lastbell::sn("_boom_fraction").hash(),14},{lastbell::sn("_menu_active").hash(),15},{lastbell::sn("_last_showcase").hash(),16}};
  auto selected=lookup.find(key.hash());if(selected==lookup.end())return false;
  switch(selected->second){
  case 0:if(key!=lastbell::sn("g"))return false;set_g(value);return true;
@@ -4955,6 +4968,8 @@ static const std::unordered_map<uint64_t,int> lookup = {{lastbell::sn("g").hash(
  case 12:if(key!=lastbell::sn("_rng"))return false;set__rng(value);return true;
  case 13:if(key!=lastbell::sn("_query"))return false;set__query(value);return true;
  case 14:if(key!=lastbell::sn("_boom_fraction"))return false;set__boom_fraction(value);return true;
+ case 15:if(key!=lastbell::sn("_menu_active"))return false;set__menu_active(value);return true;
+ case 16:if(key!=lastbell::sn("_last_showcase"))return false;set__last_showcase(value);return true;
  } return false;
 }
 bool LastBellCameraRig::native_call(const StringName &key,const std::vector<Variant> &args,Variant &out) {
@@ -5483,7 +5498,7 @@ Variant LastBellSky::m__build_clouds() {
  V l_rng = lastbell::invoke(lastbell::symbol("RandomNumberGenerator"), "new", {});
  l_rng = lastbell::set(l_rng, "seed", V(int64_t(404)));
  V l_transforms = lastbell::array({});
- for (V l_cluster : lastbell::iterate(V(int64_t(34)))) {
+ for (V l_cluster : lastbell::iterate(V(int64_t(18)))) {
    V l_angle = lastbell::binary("*", lastbell::invoke(l_rng, "randf", {}), V(Math::TAU));
    V l_radius = lastbell::invoke(l_rng, "randf_range", {V(90.0), V(330.0)});
    V l_center = lastbell::builtin("Vector3", {lastbell::binary("*", lastbell::builtin("cos", {l_angle}), l_radius), lastbell::invoke(l_rng, "randf_range", {V(48.0), V(85.0)}), lastbell::binary("*", lastbell::builtin("sin", {l_angle}), l_radius)});
@@ -5707,7 +5722,11 @@ Variant LastBellSky::m_apply_quality(Variant l_profile, Variant l_forward_plus) 
  lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("sun_direction")), lastbell::get(lastbell::get(lastbell::get(V(f_sun), "global_transform"), "basis"), "z")});
  lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("sun_colour")), lastbell::get(V(f_sun), "light_color")});
  lastbell::invoke(V(f_sky_material), "set_shader_parameter", {V(String::utf8("sun_energy")), lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("sun_energy")), V(1.85)})})});
- f_horizon = lastbell::set(V(f_horizon), "visible", V(false));
+ f_clouds = lastbell::set(V(f_clouds), "visible", V(lastbell::truth(V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::autoload(this, "Settings"), "is_mobile", {})))) && lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(1)))))) && lastbell::truth(lastbell::binary(">", lastbell::builtin("float", {lastbell::invoke(V(f_theme), "get", {V(String::utf8("clouds")), V(0.55)})}), V(0.05)))));
+ f_horizon = lastbell::set(V(f_horizon), "visible", V(lastbell::truth(V(!lastbell::truth(lastbell::invoke(lastbell::autoload(this, "Settings"), "is_mobile", {})))) && lastbell::truth(lastbell::binary(">=", l_level, V(int64_t(1))))));
+ for (V l_index : lastbell::iterate(lastbell::builtin("range", {V(int64_t(2)), lastbell::invoke(V(f_horizon), "get_child_count", {})}))) {
+   lastbell::set(lastbell::invoke(V(f_horizon), "get_child", {l_index}), "visible", V(false));
+ }
  return V();
 }
 Variant LastBellSky::m_set_mood(Variant l_darkness, Variant l_delta) {
@@ -8648,16 +8667,16 @@ Variant LastBellUiKit::m_sticker(Variant l_color, Variant l_radius, Variant l_pa
  NativeTimer timer("ui_kit.sticker");
  V l_edge = lastbell::builtin("Color", {l_border_color, lastbell::builtin("minf", {lastbell::get(l_border_color, "a"), V(0.55)})});
  V l_s = m_style(l_color, l_radius, lastbell::builtin("mini", {l_border, V(int64_t(2))}), l_edge, l_padding);
- l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), lastbell::binary("*", V(0.16), lastbell::get(l_color, "a"))}));
- l_s = lastbell::set(l_s, "shadow_size", V(int64_t(2)));
+ l_s = lastbell::set(l_s, "shadow_color", lastbell::builtin("Color", {c_INK(), lastbell::binary("*", V(0.22), lastbell::get(l_color, "a"))}));
+ l_s = lastbell::set(l_s, "shadow_size", V(int64_t(4)));
  l_s = lastbell::set(l_s, "shadow_offset", lastbell::builtin("Vector2", {V(int64_t(0)), V(int64_t(2))}));
  return l_s;
  return V();
 }
 Variant LastBellUiKit::m_button_style(Variant l_color, Variant l_pressed, Variant l_radius) {
  NativeTimer timer("ui_kit.button_style");
- V l_s = m_style((lastbell::truth(l_pressed) ? lastbell::invoke(l_color, "darkened", {V(0.08)}) : l_color), l_radius, V(int64_t(2)), c_INK(), V(int64_t(18)));
- l_s = lastbell::set(l_s, "border_width_bottom", (lastbell::truth(l_pressed) ? V(int64_t(2)) : V(int64_t(5))));
+ V l_s = m_style((lastbell::truth(l_pressed) ? lastbell::invoke(l_color, "darkened", {V(0.08)}) : l_color), l_radius, V(int64_t(1)), lastbell::builtin("Color", {c_PAPER(), V(0.13)}), V(int64_t(16)));
+ l_s = lastbell::set(l_s, "border_width_bottom", (lastbell::truth(l_pressed) ? V(int64_t(1)) : V(int64_t(3))));
  l_s = lastbell::set(l_s, "content_margin_top", lastbell::binary("+", V(int64_t(12)), (lastbell::truth(l_pressed) ? V(int64_t(1)) : V(int64_t(0)))));
  l_s = lastbell::set(l_s, "content_margin_bottom", lastbell::binary("-", V(int64_t(12)), (lastbell::truth(l_pressed) ? V(int64_t(1)) : V(int64_t(0)))));
  return l_s;
@@ -8798,7 +8817,7 @@ Variant LastBellUiKit::m_paint_button(Variant l_b, Variant l_color) {
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("normal")), m_button_style(l_color)});
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("hover")), m_button_style(lastbell::invoke(l_color, "lightened", {V(0.06)}))});
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("pressed")), m_button_style(l_color, V(true))});
- V l_focus = m_style(lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(14)), V(int64_t(2)), c_PAPER(), V(int64_t(18)));
+ V l_focus = m_style(lastbell::get(lastbell::symbol("Color"), "TRANSPARENT"), V(int64_t(14)), V(int64_t(2)), c_GOLD(), V(int64_t(16)));
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("focus")), l_focus});
  lastbell::invoke(l_b, "add_theme_stylebox_override", {V(String::utf8("disabled")), m_button_style(lastbell::invoke(c_PANEL_LIGHT(), "darkened", {V(0.2)}))});
  V l_text_color = (lastbell::truth(lastbell::binary(">", lastbell::invoke(l_color, "get_luminance", {}), V(0.38))) ? c_INK() : c_TEXT());

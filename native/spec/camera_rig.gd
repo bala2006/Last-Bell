@@ -8,9 +8,9 @@ const PITCH_MIN := -0.75
 const PITCH_MAX := 1.25
 const MOUSE_SENSITIVITY := 0.0026
 const SHOWCASE := {
-	"home": {"distance": 4.3, "height": 1.05, "offset": -1.05, "yaw": 0.35, "fov": 50.0},
-	"locker": {"distance": 3.3, "height": 1.0, "offset": -0.75, "yaw": 0.0, "fov": 46.0},
-	"shop": {"distance": 3.6, "height": 1.05, "offset": 0.95, "yaw": -0.25, "fov": 48.0},
+	"home": {"distance": 6.8, "height": 1.2, "offset": -1.9, "yaw": 0.35, "fov": 44.0},
+	"locker": {"distance": 5.2, "height": 1.15, "offset": -2.05, "yaw": 0.0, "fov": 44.0},
+	"shop": {"distance": 6.0, "height": 1.15, "offset": -1.8, "yaw": -0.25, "fov": 46.0},
 	"wide": {"distance": 9.0, "height": 3.4, "offset": 0.0, "yaw": 0.6, "fov": 55.0},
 }
 
@@ -29,6 +29,8 @@ var _menu_clock = 0.0
 var _rng = RandomNumberGenerator.new()
 var _query = PhysicsShapeQueryParameters3D.new()
 var _boom_fraction = 1.0
+var _menu_active = false
+var _last_showcase = ""
 
 
 func _init(game: Node3D, cam: Camera3D) -> void:
@@ -69,6 +71,7 @@ func update(delta: float) -> void:
 	if mode == "menu":
 		_update_menu(delta)
 	else:
+		_menu_active = false
 		_update_follow(delta)
 	if _trauma > 0.0:
 		var s = _trauma * _trauma * 0.35
@@ -128,12 +131,17 @@ func _update_menu(delta: float) -> void:
 	var facing: float = g.showcase_yaw + frame["yaw"] + sin(_menu_clock * 0.25) * 0.08
 	var boom = Vector3(-sin(facing), 0.18, -cos(facing)).normalized() * float(frame["distance"])
 	var wanted = target + boom
-	var k = clampf(delta * 3.0, 0.0, 1.0)
+	var changed = not _menu_active or _last_showcase != showcase
+	var k = 1.0 if changed else clampf(1.0 - exp(-8.0 * delta), 0.0, 1.0)
 	var current = camera.global_position.lerp(wanted, k) if camera.global_position.distance_to(wanted) < 30.0 else wanted
 	camera.global_position = current
 	camera.look_at(target, Vector3.UP)
 	camera.h_offset = lerpf(camera.h_offset, frame["offset"], k)
 	camera.fov = lerpf(camera.fov, frame["fov"], k)
+	if changed:
+		camera.reset_physics_interpolation()
+	_menu_active = true
+	_last_showcase = showcase
 	for a: Actor in g.actors:
 		if a.body.visible:
 			a.rig.update_lod(camera.global_position.distance_to(a.body.global_position))

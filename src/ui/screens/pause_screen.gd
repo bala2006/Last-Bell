@@ -17,50 +17,61 @@ func build() -> void:
 	dim.color = Color(0.02, 0.04, 0.1, 0.62)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	var margins = content(28, 40, 28)
 	var center = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel = UiKit.panel(UiKit.PANEL, 28, 26, 3, UiKit.GOLD)
-	panel.custom_minimum_size = Vector2(520, 0)
+	margins.add_child(center)
+	var panel = UiKit.panel(UiKit.PANEL, 26, 24, 1)
+	panel.custom_minimum_size = Vector2(800, 0)
 	center.add_child(panel)
-	var col = UiKit.vbox(12)
+	var col = UiKit.vbox(16)
 	panel.add_child(col)
-	var head = UiKit.title_label("PAUSED", 48, UiKit.GOLD)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(head)
-	_note = UiKit.label("", 16, UiKit.MUTED)
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var header = UiKit.hbox(12)
+	col.add_child(header)
+	header.add_child(UiKit.icon("pause", 34, UiKit.GOLD))
+	header.add_child(UiKit.title_label("TAKE A BREATHER", 34, UiKit.TEXT))
+	_note = UiKit.label("", 15, UiKit.MUTED, 500)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_note)
-	col.add_child(UiKit.label("RULES IN PLAY", 16, UiKit.MUTED, 700))
+	var body = UiKit.hbox(20)
+	col.add_child(body)
+	var actions = UiKit.vbox(10)
+	actions.custom_minimum_size.x = 250
+	body.add_child(actions)
+	_resume = UiKit.button("RESUME", UiKit.GOLD, Vector2(0, 60), "play", 24)
+	_resume.pressed.connect(func() -> void: g.resume_match())
+	actions.add_child(_resume)
+	var settings = UiKit.button("SETTINGS", UiKit.PANEL_LIGHT, Vector2(0, 48), "gear", 17)
+	settings.pressed.connect(func() -> void: menu.show_screen("settings"))
+	actions.add_child(settings)
+	var standings = UiKit.button("STANDINGS", UiKit.PANEL_LIGHT, Vector2(0, 48), "podium", 17)
+	standings.pressed.connect(func() -> void: menu.show_standings())
+	actions.add_child(standings)
+	actions.add_child(UiKit.spacer(0, 8, true))
+	var quit = UiKit.button("LEAVE MATCH", UiKit.DARK, Vector2(0, 48), "home", 17)
+	quit.add_theme_color_override("font_color", UiKit.MUTED)
+	quit.pressed.connect(func() -> void: g.quit_to_menu())
+	actions.add_child(quit)
+	var recap = UiKit.panel(UiKit.DARK, 18, 16, 0)
+	recap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(recap)
+	var rules_col = UiKit.vbox(10)
+	recap.add_child(rules_col)
+	rules_col.add_child(UiKit.label("RULES IN PLAY", 13, UiKit.MUTED, 600))
 	_rules_box = UiKit.vbox(6)
 	_rules_scroll = ScrollContainer.new()
 	_rules_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(_rules_scroll)
+	_rules_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rules_col.add_child(_rules_scroll)
 	_rules_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rules_scroll.add_child(_rules_box)
-	_resume = UiKit.button("RESUME", UiKit.GOLD, Vector2(0, 64), "play", 26)
-	_resume.pressed.connect(func() -> void: g.resume_match())
-	col.add_child(_resume)
-	var row = UiKit.hbox(10)
-	col.add_child(row)
-	var standings = UiKit.button("STANDINGS", UiKit.PANEL_LIGHT, Vector2(0, 54), "podium", 18)
-	standings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	standings.pressed.connect(func() -> void: menu.show_standings())
-	row.add_child(standings)
-	var settings = UiKit.button("SETTINGS", UiKit.PANEL_LIGHT, Vector2(0, 54), "gear", 18)
-	settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings.pressed.connect(func() -> void: menu.show_screen("settings"))
-	row.add_child(settings)
-	var quit = UiKit.button("LEAVE MATCH", UiKit.PANEL_LIGHT, Vector2(0, 54), "home", 18)
-	quit.pressed.connect(func() -> void: g.quit_to_menu())
-	col.add_child(quit)
 
 
 func on_show(_args: Dictionary) -> void:
-	_note.text = "Online play keeps running while this menu is open." if g.network.mode != "offline" else "The match, bots and timers are paused. Leaving now gives no rewards."
+	_note.text = "Your room keeps playing while this menu is open." if g.network.mode != "offline" else "Your match is paused. Leave now to return home without match rewards."
 	clear(_rules_box)
-	_rules_scroll.custom_minimum_size.y = clampi(g.rules.size() * 56, 56, 200)
+	_rules_scroll.custom_minimum_size.y = clampi(g.rules.size() * 62, 200, 300)
+	if g.rules.is_empty():
+		_rules_box.add_child(UiKit.label("The next bell brings a new rule.", 16, UiKit.MUTED, 500))
 	for rule: String in g.rules:
 		var info = Rules.info(rule)
 		var chip = UiKit.panel(Color(Rules.color(rule), 0.18), 14, 10, 2, Rules.color(rule))
