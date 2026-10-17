@@ -37,7 +37,7 @@ def main():
     args = parser.parse_args()
     rows = inventory()
     if args.write:
-        MANIFEST.write_text(json.dumps({"version": 1, "files": rows}, indent=2) + "\n", encoding="utf-8")
+        MANIFEST.write_text(json.dumps({"version": 1, "files": rows}, indent=2) + "\n", encoding="utf-8", newline="\n")
     assert json.loads(MANIFEST.read_text())["files"] == rows, "Runtime files differ from the reviewed manifest"
     print(f"ASSET_MANIFEST_PASS files={len(rows)} bytes={sum(row['bytes'] for row in rows)}")
 

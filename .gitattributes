@@ -1,0 +1,4 @@
+# Provenance hashes refer to exact asset bytes, including GLTF/JSON line endings.
+assets/game/** -text
+# Some upstream GLTF documents use CRLF; the CR is their line terminator.
+assets/game/**/*.gltf whitespace=cr-at-eol

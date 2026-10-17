@@ -85,3 +85,5 @@ The signed Debug APK is 42,215,668 bytes. Packaged manifest: `com.lastbell.game`
 - Kenney source clips were inspected but native visual poses drive the object pivots. Quaternius skeletal animations were not retargeted or shipped.
 
 Full machine-readable metrics, exact artifact hashes, configuration and validation verdicts: [measurements.json](graphics/measurements.json). Raw logs and exploratory runs remain local under `.audit/graphics/` and are not committed.
+
+The primary Windows checkout was switched to this implementation after preserving local settings in a recovery stash. Its arena/character/animation checks and copied build hashes passed. The switch exposed Git line-ending conversion of source GLTF and palette JSON; runtime assets now retain exact bytes through `.gitattributes`, and every indexed asset blob was checked against its manifest hash. Old editor UID/filesystem caches were backed up and refreshed; a subsequent editor import completed without the initial stale-cache MD5 warnings.

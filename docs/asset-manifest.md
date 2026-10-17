@@ -4,6 +4,8 @@ The shipped replacement art uses the seven CC0 sources below. Commercial redistr
 
 The final library contains 45 selected models, 38 baked static meshes, seven character atlases, one particle image, two sound samples, and a character palette file: 128 source/cache files, 2,321,127 bytes (import metadata excluded). Unused raw packs and archives are excluded from version control and exports.
 
+`.gitattributes` disables line-ending conversion for runtime assets. This preserves upstream GLTF bytes and generated palette data exactly on Windows and Linux; the manifest generator itself writes canonical LF JSON. Hashes were checked against the Git index after switching the primary Windows checkout, as well as against the working files.
+
 | Source | Author | Selected content and use | Retained license |
 |---|---|---|---|
 | [Block Bits](https://kaylousberg.com/game-assets/block-bits) | Kay Lousberg | 13 GLTF models; every arena surface, fitted prop geometry, rooftop equipment | `kaykit-block-bits.txt` |
