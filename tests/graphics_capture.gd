@@ -3,7 +3,6 @@ extends SceneTree
 
 var output := "res://.audit/graphics/before"
 var only_arena := ""
-var soft_ink := false
 var quality := 1
 const CAMERAS := {
 	"schoolyard": [Vector3(14, 10, 28), Vector3(-13, 4, -10)],
@@ -31,8 +30,6 @@ func _initialize() -> void:
 			output = arg.trim_prefix("--out=")
 		elif arg.begins_with("--arena="):
 			only_arena = arg.trim_prefix("--arena=")
-		elif arg == "--soft-ink":
-			soft_ink = true
 		elif arg.begins_with("--quality="):
 			quality = clampi(arg.trim_prefix("--quality=").to_int(), 0, 3)
 	_run.call_deferred()
@@ -65,8 +62,6 @@ func _run() -> void:
 		game.camera.look_at(CAMERAS[arena][1])
 		game.camera.reset_physics_interpolation()
 		game.cam._update_actor_visuals()
-		if soft_ink:
-			game.ink_pass.material_override.set_shader_parameter("normal_strength", 0.35)
 		await create_timer(0.7).timeout
 		await RenderingServer.frame_post_draw
 		var error = root.get_texture().get_image().save_png(output.path_join(arena + ".png"))

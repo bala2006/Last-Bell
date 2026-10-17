@@ -1,0 +1,6 @@
+ambientCG materials
+https://docs.ambientcg.com/license/
+
+All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License:
+https://creativecommons.org/publicdomain/zero/1.0/
+You can copy, modify, distribute and perform the assets, even for commercial purposes, all without asking permission.

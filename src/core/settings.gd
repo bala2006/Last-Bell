@@ -66,26 +66,21 @@ func quality_profile() -> Dictionary:
 	return profile_for(effective_quality(), is_mobile())
 
 
-func profile_for(level: int, mobile: bool) -> Dictionary:
-	var profile: Dictionary
-	match clampi(level, 0, 3):
-		0:
-			profile = {"shadows": false, "shadow_distance": 0.0, "ssao": false, "glow": false, "msaa": Viewport.MSAA_DISABLED, "scale": 0.7, "min_scale": 0.5, "detail": 14.0, "foliage": 38.0, "trees": 70.0, "fx": 0.5, "trails": false, "terrain_lit": false}
-		1:
-			profile = {"shadows": true, "shadow_distance": 45.0, "ssao": false, "glow": true, "msaa": Viewport.MSAA_DISABLED, "scale": 0.85, "min_scale": 0.6, "detail": 18.0, "foliage": 55.0, "trees": 85.0, "fx": 0.75, "trails": true, "terrain_lit": false}
-		2:
-			profile = {"shadows": true, "shadow_distance": 75.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_2X, "scale": 1.0, "min_scale": 0.7, "detail": 22.0, "foliage": 72.0, "trees": 105.0, "fx": 1.0, "trails": true, "terrain_lit": true}
-		_:
-			profile = {"shadows": true, "shadow_distance": 100.0, "ssao": true, "glow": true, "msaa": Viewport.MSAA_4X, "scale": 1.0, "min_scale": 0.85, "detail": 30.0, "foliage": 95.0, "trees": 135.0, "fx": 1.0, "trails": true, "terrain_lit": true}
-
-	profile["prop_distance"] = [55.0, 75.0, 100.0, 130.0][clampi(level, 0, 3)]
-	profile["prop_lit"] = not mobile or level >= 2
-	if not mobile and level >= 1:
-		profile["terrain_lit"] = true
-	if mobile:
-		profile["ssao"] = false
-		profile["msaa"] = Viewport.MSAA_DISABLED if level < 3 else Viewport.MSAA_2X
-		profile["shadow_distance"] = minf(profile["shadow_distance"], 45.0)
+func profile_for(level: int, _mobile := false) -> Dictionary:
+	# Desktop rendering tiers. "level" drives shadow atlas, filter and effect quality in
+	# LastBellSky; ssil/ssr/sdfgi/volumetric are Forward+ global-illumination features.
+	var tiers := [
+		{"shadows": true, "shadow_distance": 60.0, "ssao": false, "ssil": false, "ssr": false, "sdfgi": false, "volumetric": false, "glow": true, "taa": false, "scale": 0.8, "min_scale": 0.6, "detail": 18.0, "foliage": 45.0, "trees": 90.0, "fx": 0.6, "trails": false},
+		{"shadows": true, "shadow_distance": 90.0, "ssao": true, "ssil": false, "ssr": false, "sdfgi": false, "volumetric": false, "glow": true, "taa": false, "scale": 0.9, "min_scale": 0.7, "detail": 24.0, "foliage": 65.0, "trees": 130.0, "fx": 0.8, "trails": true},
+		{"shadows": true, "shadow_distance": 120.0, "ssao": true, "ssil": true, "ssr": true, "sdfgi": false, "volumetric": false, "glow": true, "taa": true, "scale": 1.0, "min_scale": 0.75, "detail": 30.0, "foliage": 85.0, "trees": 170.0, "fx": 1.0, "trails": true},
+		{"shadows": true, "shadow_distance": 150.0, "ssao": true, "ssil": true, "ssr": true, "sdfgi": true, "volumetric": true, "glow": true, "taa": true, "scale": 1.0, "min_scale": 0.85, "detail": 40.0, "foliage": 110.0, "trees": 220.0, "fx": 1.0, "trails": true},
+	]
+	var profile: Dictionary = tiers[clampi(level, 0, 3)].duplicate()
+	profile["level"] = clampi(level, 0, 3)
+	profile["msaa"] = Viewport.MSAA_DISABLED
+	profile["prop_distance"] = [70.0, 100.0, 140.0, 180.0][clampi(level, 0, 3)]
+	profile["prop_lit"] = true
+	profile["terrain_lit"] = true
 	return profile
 
 

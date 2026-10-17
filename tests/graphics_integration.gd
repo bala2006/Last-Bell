@@ -34,22 +34,23 @@ func _run() -> void:
 		check(arena + " bounded draw budget", batches.size() > 0 and batches.size() <= 40)
 		for batch in batches:
 			check(arena + "/" + batch.name, batch.multimesh.instance_count > 0 and batch.multimesh.mesh.get_surface_count() == 1)
-		var low: Dictionary = settings.profile_for(0, true)
-		AssetLibrary.apply_quality(dressing, low)
-		check(arena + " mobile shading", batches[0].material_override.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED)
-		AssetLibrary.apply_quality(dressing, settings.profile_for(2, false))
+		AssetLibrary.apply_quality(dressing, settings.profile_for(0))
+		check(arena + " low tier stays lit", batches[0].material_override.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL)
+		AssetLibrary.apply_quality(dressing, settings.profile_for(2))
 		check(arena + " desktop shading", batches[0].material_override.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL)
 	check("all asset references resolve", AssetLibrary.missing().is_empty())
-	for level in 4:
-		var mobile: Dictionary = settings.profile_for(level, true)
-		check("mobile quality %d" % level, not mobile["ssao"] and mobile["shadow_distance"] <= 45.0)
+	for level in range(1, 4):
+		var lower: Dictionary = settings.profile_for(level - 1)
+		var tier: Dictionary = settings.profile_for(level)
+		check("quality %d is a superset of %d" % [level, level - 1], tier["shadow_distance"] > lower["shadow_distance"] and tier["scale"] >= lower["scale"] and (tier["ssao"] or not lower["ssao"]) and (tier["ssil"] or not lower["ssil"]) and (tier["sdfgi"] or not lower["sdfgi"]))
+	check("ultra enables global illumination", settings.profile_for(3)["sdfgi"] and settings.profile_for(3)["volumetric"] and settings.profile_for(3)["ssr"])
+	check("sky uses a Poly Haven HDRI panorama", game.sky.sky.sky_material is PanoramaSkyMaterial and (game.sky.sky.sky_material as PanoramaSkyMaterial).panorama != null)
+	var chunk := game.world.get_node("AssetArenaMesh").find_child("AssetChunk_*", false, false) as MeshInstance3D
+	check("terrain uses the PBR surface shader", chunk != null and chunk.mesh.surface_get_material(0).shader.resource_path.ends_with("arena_pbr.gdshader"))
 	var rig = game.player.rig
 	check("realistic character built", rig is LastBellHuman and rig.get_meshes().size() >= 1 and rig.get_skeleton() != null and rig.get_animation_tree() != null)
 	check("character surfaces use PBR materials", rig.get_meshes()[0].get_surface_override_material(0) is ShaderMaterial)
 	check("character height fits the capsule", rig.get_height() > 1.5 and rig.get_height() < 1.85)
-	var landscape_visible: bool = not settings.is_mobile() and settings.effective_quality() >= 1
-	check("landscape follows quality budget", game.sky.horizon.visible == landscape_visible)
-	check("authored clouds follow arena weather", game.sky.clouds.visible == (landscape_visible and float(game.sky.theme.get("clouds", 0.55)) > 0.05))
 	var before: Vector3 = game.player.body.position
 	rig.reset_pose()
 	rig.animate(0.5, 0.0, false, false)

@@ -8,7 +8,6 @@ const Materials = preload("res://src/world/material_library.gd")
 const ArenaArt = preload("res://src/world/arena_art.gd")
 const ArenaProps = preload("res://src/world/arena_props.gd")
 const SkyEnvironment = preload("res://src/world/sky_environment.gd")
-var ink_pass: MeshInstance3D
 const VoxelWorld = preload("res://src/world/voxel_world.gd")
 const Arenas = preload("res://src/data/arenas.gd")
 const Navigation = preload("res://src/world/schoolyard_navigation.gd")
@@ -85,13 +84,11 @@ func _ready() -> void:
 	camera.current = true
 	add_child(camera)
 	fx.camera = camera
-	_build_ink_pass()
 	cam = CameraRig.new(self, camera)
 	powers = PowerSystem.new(self)
 	_set_loading(loading, "Waking up 50 classmates...", 0.8)
 	await get_tree().process_frame
 	_build_actors()
-	LastBellTextures.stylize(self)
 	network = MatchNetwork.new()
 	network.name = "ArenaNetwork"
 	add_child(network)
@@ -147,29 +144,6 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--hud-capture="):
 			add_child(load("res://tools/hud_capture.gd").new())
-
-## Comic ink outlines: a full-screen quad parented to the camera (see ink_outline.gdshader).
-func _build_ink_pass() -> void:
-	var shader = Shader.new()
-	var code: String = (load("res://assets/shaders/ink_outline.gdshader") as Shader).code
-	if _forward_plus:
-		code = code.replace("shader_type spatial;", "shader_type spatial;\n#define USE_NORMALS")
-	shader.code = code
-	var material = ShaderMaterial.new()
-	material.shader = shader
-	material.render_priority = 127
-	var quad = QuadMesh.new()
-	quad.size = Vector2(2, 2)
-	quad.flip_faces = true
-	ink_pass = MeshInstance3D.new()
-	ink_pass.name = "InkPass"
-	ink_pass.mesh = quad
-	ink_pass.material_override = material
-	ink_pass.extra_cull_margin = 16384.0
-	ink_pass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ink_pass.position = Vector3(0, 0, -0.5)
-	camera.add_child(ink_pass)
-
 
 # --------------------------------------------------------------- loading ---
 
@@ -293,7 +267,6 @@ func load_arena(id: String) -> void:
 	apply_quality()
 	arena_ready = was_ready
 	arena_loading = false
-	LastBellTextures.stylize(self)
 	if cam.mode == "menu":
 		_arrange_showcase()
 	reset_physics_interpolation()
@@ -367,14 +340,15 @@ func apply_quality() -> void:
 	var viewport = get_viewport()
 	viewport.msaa_3d = profile["msaa"]
 	var level = Settings.effective_quality()
-	ink_pass.material_override.set_shader_parameter("normal_strength", 0.35)
-	ink_pass.material_override.set_shader_parameter("thickness", 1.05)
-	# FXAA and SMAA do not exist in the Compatibility (OpenGL) renderer, so they are
-	# only ever requested on the RenderingDevice backends that actually implement them.
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus and level >= 2 else (Viewport.SCREEN_SPACE_AA_FXAA if level == 1 and _forward_plus else Viewport.SCREEN_SPACE_AA_DISABLED)
-	viewport.use_debanding = _forward_plus and level >= 2
-	viewport.fsr_sharpness = 0.35
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if _forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
+	# Temporal AA resolves foliage, hair cards and fine scan detail. FSR 2 is itself a
+	# temporal resolve (and upscaler), so it replaces TAA rather than stacking on it.
+	var temporal: bool = _forward_plus and profile["taa"]
+	var fsr2: bool = _forward_plus and (temporal or profile["scale"] < 0.999)
+	viewport.use_taa = false
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fsr2 else (Viewport.SCREEN_SPACE_AA_SMAA if _forward_plus else Viewport.SCREEN_SPACE_AA_DISABLED)
+	viewport.use_debanding = _forward_plus
+	viewport.fsr_sharpness = 0.25
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if fsr2 else Viewport.SCALING_3D_MODE_BILINEAR
 	_render_scale = profile["scale"]
 	viewport.scaling_3d_scale = _render_scale
 	fx.budget = profile["fx"]
@@ -458,7 +432,7 @@ func _make_actor(i: int, display_name: String, look: Dictionary, spawn: Vector3)
 	body.add_child(shape)
 	var rig = Avatar.new()
 	rig.name = "Avatar"
-	rig.build_look(look, cloth_tex)
+	rig.build_look(look, null)
 	body.add_child(rig)
 	var badge = Label3D.new()
 	badge.text = display_name

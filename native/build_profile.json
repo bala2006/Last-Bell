@@ -68,6 +68,13 @@
     "PrimitiveMesh",
     "Gradient",
     "FileAccess",
-    "JSON"
+    "JSON",
+    "Environment",
+    "Sky",
+    "PanoramaSkyMaterial",
+    "DirectionalLight3D",
+    "Light3D",
+    "WorldEnvironment",
+    "RenderingServer"
   ]
 }

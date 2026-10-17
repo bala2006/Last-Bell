@@ -33,14 +33,17 @@ func _run() -> void:
 	check("adjacent walls receive corner shading", levels.size() > 4)
 	var surfaces = load("res://src/world/asset_surfaces.gd")
 	var settings = root.get_node("Settings")
-	# Use the actual shader material on native output to test live quality transitions.
-	for node in mesh_root.get_children(): node.mesh.surface_set_material(0, surfaces._surface_material(true))
-	surfaces.apply_quality(world, settings.profile_for(0, true))
+	var material: ShaderMaterial = load("res://src/world/surface_materials.gd").material()
+	check("PBR material binds albedo/normal/ORM arrays", material.get_shader_parameter("albedo_array") is TextureLayered and material.get_shader_parameter("normal_array") is TextureLayered and material.get_shader_parameter("orm_array") is TextureLayered)
+	check("every block id has a surface", (material.get_shader_parameter("block_info") as PackedVector4Array).size() == 45)
+	var low: Dictionary = settings.profile_for(0)
+	low["shadows"] = false
+	surfaces.apply_quality(world, low)
 	for node in mesh_root.get_children():
-		check("mobile low uses unshaded material and no terrain shadow", node.mesh.surface_get_material(0).shader.code.contains("render_mode unshaded;") and node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	surfaces.apply_quality(world, settings.profile_for(2, false))
+		check("shadowless profile disables terrain shadows", node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	surfaces.apply_quality(world, settings.profile_for(2))
 	for node in mesh_root.get_children():
-		check("desktop high restores lit material and shadows", not node.mesh.surface_get_material(0).shader.code.contains("render_mode unshaded;") and node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+		check("high profile restores terrain shadows", node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	world.free()
 	print("SURFACE_FAILURES=", failures)
 	quit(0 if failures == 0 else 1)

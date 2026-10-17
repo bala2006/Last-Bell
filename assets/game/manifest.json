@@ -3177,6 +3177,87 @@
       "source": "https://kenney.nl/assets/nature-kit",
       "license": "CC0-1.0",
       "license_file": "assets/licenses/kenney-nature-kit.txt"
+    },
+    {
+      "path": "assets/game/sky/industrial_sunset_puresky.hdr",
+      "sha256": "799e6fa9a58dfbec1426d62486aa87fa097a85cf16bb121c79f9ee1125a54288",
+      "bytes": 4344656,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/kloofendal_48d_partly_cloudy_puresky.hdr",
+      "sha256": "5244534e9cf5b606f2ff513aa00ddb161b0a4826ffd88a0d3bd03ac29247d198",
+      "bytes": 5451493,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/qwantani_dusk_2_puresky.hdr",
+      "sha256": "440d1b5d29c79bea0985a13777642df6829e80399602a9d5f39bc20203ae6d1b",
+      "bytes": 4612798,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/qwantani_puresky.hdr",
+      "sha256": "2759431583bc32ae741f276c10b0d7993375c81ca050c87cde844975bb9c0ea3",
+      "bytes": 4584320,
+      "author": "Poly Haven (Greg Zaal, Jarod Guest)",
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/polyhaven.txt"
+    },
+    {
+      "path": "assets/game/sky/suns.json",
+      "sha256": "393c3a9404ffceb4476fee7c2ffbb36e23376bdf57b5d34b72450d8a73b1c215",
+      "bytes": 992,
+      "author": "Last Bell",
+      "source": "tools/hdri_sun.gd",
+      "license": "LicenseRef-LastBell",
+      "license_file": ""
+    },
+    {
+      "path": "assets/game/surfaces/albedo.jpg",
+      "sha256": "f979cb32fbafb7b1263cf7069709649df6b72f6ed29fe642cdf07d5e90a5ffbb",
+      "bytes": 10096158,
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/ambientcg.txt"
+    },
+    {
+      "path": "assets/game/surfaces/layers.json",
+      "sha256": "a83ae1ba6f959eb5b4234e91f8678c0bbb1edc89af80f830a4ef941f4f62bf28",
+      "bytes": 322,
+      "author": "Last Bell",
+      "source": "tools/build_surface_textures.py",
+      "license": "LicenseRef-LastBell",
+      "license_file": ""
+    },
+    {
+      "path": "assets/game/surfaces/normal.jpg",
+      "sha256": "08672eb098249fecbcaca4a138a7ea72234326668a556cdf61756a59f73c0fe6",
+      "bytes": 20874808,
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/ambientcg.txt"
+    },
+    {
+      "path": "assets/game/surfaces/orm.jpg",
+      "sha256": "dba46342a4ffb7f0310f0d41a5b948fd0992e74c5eae45fcdacef0461137cfc3",
+      "bytes": 10969762,
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com",
+      "license": "CC0-1.0",
+      "license_file": "assets/licenses/ambientcg.txt"
     }
   ]
 }

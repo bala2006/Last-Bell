@@ -1304,62 +1304,6 @@ public:
  bool native_set(const StringName&,const Variant&) override;
  bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override;
 };
-class LastBellSky : public Node3D, public NativeAccess {
- GDCLASS(LastBellSky, Node3D);
-protected:
- static void _bind_methods();
-public:
- LastBellSky();
- ~LastBellSky() { unregister_native(this); }
- Variant f_env;
- Variant get_env() const { return f_env; }
- void set_env(Variant value) { f_env = value;  }
- Variant f_sun;
- Variant get_sun() const { return f_sun; }
- void set_sun(Variant value) { f_sun = value;  }
- Variant f_world_environment;
- Variant get_world_environment() const { return f_world_environment; }
- void set_world_environment(Variant value) { f_world_environment = value;  }
- Variant f_clouds;
- Variant get_clouds() const { return f_clouds; }
- void set_clouds(Variant value) { f_clouds = value;  }
- Variant f_cloud_material;
- Variant get_cloud_material() const { return f_cloud_material; }
- void set_cloud_material(Variant value) { f_cloud_material = value;  }
- Variant f_horizon;
- Variant get_horizon() const { return f_horizon; }
- void set_horizon(Variant value) { f_horizon = value;  }
- Variant f_sky_material;
- Variant get_sky_material() const { return f_sky_material; }
- void set_sky_material(Variant value) { f_sky_material = value;  }
- Variant f_sky;
- Variant get_sky() const { return f_sky; }
- void set_sky(Variant value) { f_sky = value;  }
- Dictionary f_theme;
- Variant get_theme() const { return f_theme; }
- void set_theme(Variant value) { f_theme = static_cast<Dictionary>(value);  }
- Variant f__base_fog;
- Variant get__base_fog() const { return f__base_fog; }
- void set__base_fog(Variant value) { f__base_fog = value;  }
- double f__clock;
- Variant get__clock() const { return f__clock; }
- void set__clock(Variant value) { f__clock = static_cast<double>(value);  }
- static V c_SKY_SHADER() { return lastbell::script("res://assets/shaders/toy_sky.gdshader"); }
- static V c_CLOUD_SHADER() { static V value = V(String::utf8("\nshader_type spatial;\nrender_mode unshaded, cull_back, shadows_disabled, fog_disabled;\nuniform vec3 sun_dir = vec3(0.4, 0.6, 0.5);\nuniform vec3 top : source_color = vec3(1.0, 0.97, 0.92);\nuniform vec3 bottom : source_color = vec3(0.68, 0.75, 0.9);\nuniform vec3 rim : source_color = vec3(1.0, 0.8, 0.55);\nuniform float dim = 1.0;\nvarying vec3 world_normal;\nvoid vertex() { world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }\nvoid fragment() {\n\tfloat lit = clamp(dot(world_normal, normalize(sun_dir)) * 0.5 + 0.5, 0.0, 1.0);\n\tfloat up = clamp(world_normal.y * 0.5 + 0.5, 0.0, 1.0);\n\tvec3 col = mix(bottom, top, smoothstep(0.15, 0.85, lit * 0.6 + up * 0.4));\n\tfloat edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);\n\tcol = mix(col, rim, edge * lit * 0.5);\n\tALBEDO = col * dim;\n}\n")); return value; }
- Variant m_build(Variant l_arena_theme = lastbell::dictionary({}));
- Variant m__build_clouds();
- Variant m_apply_theme(Variant l_arena_theme);
- Variant m__color(Variant l_key, Variant l_fallback);
- Variant m__build_horizon();
- Variant m__build_skyline(Variant l_dark, Variant l_light);
- Variant m__ready();
- Variant m__glow_levels(Variant l_level);
- Variant m_apply_quality(Variant l_profile, Variant l_forward_plus);
- Variant m_set_mood(Variant l_darkness, Variant l_delta);
- bool native_get(const StringName&,Variant&) const override;
- bool native_set(const StringName&,const Variant&) override;
- bool native_call(const StringName&,const std::vector<Variant>&,Variant&) override; void _ready() override {m__ready();}
-};
 class LastBellFx : public Node3D, public NativeAccess {
  GDCLASS(LastBellFx, Node3D);
 protected:

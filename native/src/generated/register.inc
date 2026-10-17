@@ -12,7 +12,6 @@ ClassDB::register_class<LastBellTouchButton>();
 ClassDB::register_class<LastBellStick>();
 ClassDB::register_class<LastBellHud>();
 ClassDB::register_class<LastBellCameraRig>();
-ClassDB::register_class<LastBellSky>();
 ClassDB::register_class<LastBellFx>();
 ClassDB::register_class<LastBellMinimap>();
 ClassDB::register_class<LastBellTouchControls>();

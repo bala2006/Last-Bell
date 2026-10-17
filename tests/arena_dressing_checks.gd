@@ -42,7 +42,7 @@ func _run() -> void:
 		var trees := 0
 		var ground := 0
 		var grounded := true
-		var high: Dictionary = settings.profile_for(2, false)
+		var high: Dictionary = settings.profile_for(2)
 		high["prop_distance"] = high["trees"]
 		AssetLibrary.apply_quality(forest, high)
 		for batch: MultiMeshInstance3D in forest.get_children():
@@ -50,7 +50,7 @@ func _run() -> void:
 				trees += batch.multimesh.instance_count
 				continue
 			ground += batch.multimesh.instance_count
-			grounded = grounded and batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and batch.visibility_range_end == 72.0
+			grounded = grounded and batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and is_equal_approx(batch.visibility_range_end, high["foliage"])
 		# RendererDummy does not retain MultiMesh transforms for GPU readback.
 		var layout := Forest.layout(game.world)
 		check(arena + " uploaded population matches layout", layout["placements"].size() == ground + trees)

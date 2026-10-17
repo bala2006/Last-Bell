@@ -1,0 +1,46 @@
+{
+	"industrial_sunset_puresky": {
+		"color": "ff6329",
+		"direction": [
+			0.583637773990631,
+			0.0857973098754883,
+			-0.807468712329865
+		],
+		"elevation_deg": 4.92187485801594,
+		"sky_luminance": 0.884298304462433,
+		"sun_luminance": 131.684
+	},
+	"kloofendal_48d_partly_cloudy_puresky": {
+		"color": "ffd99c",
+		"direction": [
+			0.374749690294266,
+			0.749136388301849,
+			-0.54622095823288
+		],
+		"elevation_deg": 48.5156244618607,
+		"sky_luminance": 0.528649887633324,
+		"sun_luminance": 549.4352
+	},
+	"qwantani_dusk_2_puresky": {
+		"color": "ff755d",
+		"direction": [
+			0.57309627532959,
+			0.207111388444901,
+			-0.792884409427643
+		],
+		"elevation_deg": 11.9531257175861,
+		"sky_luminance": 1.09401673448086,
+		"sun_luminance": 5.4146875
+	},
+	"qwantani_puresky": {
+		"color": "ffd69c",
+		"direction": [
+			0.513199985027313,
+			0.482183784246445,
+			-0.710017323493958
+		],
+		"elevation_deg": 28.8281257957539,
+		"sky_luminance": 0.202133230125904,
+		"sun_luminance": 273.8568
+	}
+}
